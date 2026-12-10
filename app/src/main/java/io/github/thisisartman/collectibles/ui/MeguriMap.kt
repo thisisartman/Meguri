@@ -185,6 +185,12 @@ fun MeguriMap(
         ensureActive()
         mapView.getMapAsync { m ->
             map = m
+            // MapLibre makes its view focusable (initializeMap), and its key listener zooms in on Enter's key-up. Search
+            // lets go of focus on Enter's key-down, so with a hardware keyboard the key-up landed on the map and zoomed it
+            // one level around the view's middle, pins and your dot pushed off screen. The map is moved by touch and the
+            // app's own buttons, so it never takes key focus. Set here, after initializeMap has run
+            mapView.isFocusable = false
+            mapView.isFocusableInTouchMode = false
             listeners.removeFrom(m)
             listeners.move = MapLibreMap.OnCameraMoveListener { emitAnchor(m) }.also(m::addOnCameraMoveListener)
             memoryKey?.let { key ->
