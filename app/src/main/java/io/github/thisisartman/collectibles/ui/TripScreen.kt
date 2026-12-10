@@ -514,7 +514,14 @@ fun TripScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
         fun put(p: TripPart) {
             when {
                 target != null -> setPart(target, p)
-                p is TripPart.Road && plan != null -> setParts(parts + p)
+                // The same drive shared again (same start and end) replaces its part, with the link's stops, instead of
+                // coming twice (owner, 2026-12-10)
+                p is TripPart.Road && plan != null -> {
+                    val same = parts.indexOfFirst { o ->
+                        o is TripPart.Road && o.points.firstOrNull()?.id == p.points.firstOrNull()?.id && o.points.lastOrNull()?.id == p.points.lastOrNull()?.id
+                    }
+                    if (same >= 0) setPart(same, p) else setParts(parts + p)
+                }
                 else -> {
                     val was = TripUndo(partsText, getOff)
                     val had = plan != null
