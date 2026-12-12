@@ -60,12 +60,6 @@ Some improvements made in this version. The photo editing option is now a lot be
 - The update notification opens Meguri on the update note instead of the release page in the browser, and its Update button starts the download
 - Help: "Installing updates" explains Android's and Play Protect's warnings for an app from GitHub, and the update note links to it
 - Region packs no longer carry source links, and loading a pack again clears the old ones
-
-## [0.8.0] - 2026-12-02
-
-Phones. The lines marked Tablets describe the large-screen layout, which is built in but switched off until 0.8.1; in 0.8.0 tablets use the phone layout.
-
-### Everything in this release
 - Fixed Undo and "Remove this find" leaving a display picture that points at a photo no longer there (#269)
 - Fixed Edit details' Save putting back a display picture or "No stamp here" as they were when the page opened: only what the page edits is saved now (#269)
 - Fixed the hold-to-collect fan staying on screen when the list re-sorted under your finger mid-hold (#269)
@@ -110,6 +104,12 @@ Phones. The lines marked Tablets describe the large-screen layout, which is buil
 - A link Meguri can't open (no browser, a work profile) is copied, with a message saying so, instead of nothing happening (#282)
 - The notebook uses far less memory on a page with many stamps: each stamp keeps a small preview on screen and its full pictures in a file until Save (#282)
 - The notebook asks "Which stamp is this?" instead of "Which station?", since a stamp can be a roadside station, museum or goshuin (#282)
+
+## [0.8.0] - 2026-12-02
+
+Phones. The lines marked Tablets describe the large-screen layout, which is built in but switched off until 0.8.1; in 0.8.0 tablets use the phone layout.
+
+### Everything in this release
 - Fixed the map turning blank around a box when zoomed out (Where you collected, Catalogue): with a connection the map is now always the online one, which covers everywhere; the downloaded maps are used when there is no connection
 - Phones: with Nearby's list pulled down to its handle, the list fades away instead of its chips peeking out under the handle (#287)
 - A cleaner map: shops, restaurants and other points of interest, and house numbers, are no longer labelled; towns, roads and water keep their names, and Meguri's own pins mark what you collect
