@@ -108,6 +108,10 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
     // thing first, so the page follows it when its position is edited
     val place = remember(rows, id, open, known) { Places.placeOf(rows, listOfNotNull(open, id) + known) }
     LaunchedEffect(place) { place?.let { p -> known = p.things.map { it.item.id } } }
+    // In the docked pane on a Fold held sideways, the page is tighter: a lone thing's tile row goes (its card is
+    // always open) and the gaps shrink. Phones, tablets and the Fold upright are as before
+    val tight = inSheet && rememberWideLayout()?.docked == true
+    val lone = place != null && !PlacePage.showsTiles(tight, place.things.size)
     Column(Modifier.fillMaxSize()) {
         // The first place page: the tiles, Collect and Cover directions (#224), pointing at the first tile (#315: it
         // pointed at the page's title)
@@ -121,7 +125,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 TipLine(androidx.compose.material.icons.Icons.Filled.Check, stringResource(R.string.got_it), stringResource(R.string.tip_place_collect)),
                 if (hasCard) TipLine(androidx.compose.material.icons.Icons.Outlined.Directions, stringResource(R.string.item_cover_directions_plain), stringResource(R.string.tip_place_cover)) else null,
             ),
-            enabled = place != null,
+            // Its first line is about the tiles, and it points at the first one: not while the row is hidden
+            enabled = place != null && !lone,
         )
         // In the tablet's Nearby sheet (#151, option A): a compact row with Back and the kind, as on the phone's top
         // bar (the name is the headline below), under the sheet's handle; on the phone the page's own top bar
@@ -136,6 +141,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) } },
         )
         if (place == null) return@Column
+        // With the lone tile hidden its card is always open, so there is no way left to close it
+        val shownOpen = if (lone) place.things.first().item.id else open
         val ids = place.things.map { it.item.id }
         // Each thing's finds, by its id: its photos, and the latest find that a new photo goes on
         val findsById by remember(ids) {
@@ -205,7 +212,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         val labels = sections.map { s -> if (s.ekitag != null) stationLabel else kindName(s.main.item) }
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             item {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = if (tight) 8.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     SectorRing(place.things, 76.dp, asPlace = true)
                     Spacer(Modifier.width(14.dp))
                     Column {
@@ -225,9 +232,10 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             }
             item {
                 ThingsAndCard(
-                    shown, open, onToggle = { t -> open = if (open == t) null else t }, vm, findsById,
+                    shown, shownOpen, onToggle = { t -> open = if (open == t) null else t }, vm, findsById,
                     // Your own thing removed: the page closes when it was the only one, else its card does
                     onRemoved = { t -> if (place.things.size == 1) onBack() else if (open == t) open = null },
+                    tiles = !lone, tight = tight,
                 )
             }
             item { SectionTitle(stringResource(R.string.item_photos)) }
@@ -260,7 +268,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         // Pinned at the bottom, as on the old item page: Add photo and Collect never scroll away (owner rule). They act
         // on the open card's thing; with no card open, on the first thing still to get, whose card then opens so the
         // result shows. With no card open and nothing left to get, there is no bar
-        val barThing = place.things.firstOrNull { it.item.id == open } ?: place.things.firstOrNull { !it.collected && !it.noneHere }
+        val barThing = place.things.firstOrNull { it.item.id == shownOpen } ?: place.things.firstOrNull { !it.collected && !it.noneHere }
         if (barThing != null) PlaceActions(
             barThing, kindMenu,
             onAddPhoto = { open = barThing.item.id; addFor = barThing.item.id; kindMenu = true },
@@ -337,7 +345,7 @@ private fun PlaceActions(
 @Composable
 private fun ThingsAndCard(
     things: List<ItemRow>, open: String?, onToggle: (String) -> Unit, vm: MainViewModel, findsById: Map<String, List<FindWithPhotos>>,
-    onRemoved: (String) -> Unit,
+    onRemoved: (String) -> Unit, tiles: Boolean = true, tight: Boolean = false,
 ) {
     val centres = remember { mutableStateMapOf<String, Float>() }
     var cardLeft by remember { mutableFloatStateOf(0f) }
@@ -348,7 +356,7 @@ private fun ThingsAndCard(
     // with the kind alone they read as one thing shown twice (S24 run, finding 8)
     val kinds = things.map { kindName(it.item) }
     Column {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (tiles) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             things.forEachIndexed { i, t ->
                 val selected = open == t.item.id
                 val ring = remember { RingBounds() }
@@ -392,12 +400,14 @@ private fun ThingsAndCard(
         val caret = MaterialTheme.colorScheme.surfaceContainerHigh
         val density = LocalDensity.current
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).onGloballyPositioned { cardLeft = it.boundsInRoot().left }) {
-            // The caret points up at the open tile
-            val x = with(density) { ((centres[t.item.id] ?: cardLeft) - cardLeft).toDp() - 9.dp }
-            Canvas(Modifier.padding(start = x.coerceAtLeast(12.dp)).size(18.dp, 9.dp)) {
-                drawPath(Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }, caret)
+            // The caret points up at the open tile; with no tile row, there is nothing to point at
+            if (tiles) {
+                val x = with(density) { ((centres[t.item.id] ?: cardLeft) - cardLeft).toDp() - 9.dp }
+                Canvas(Modifier.padding(start = x.coerceAtLeast(12.dp)).size(18.dp, 9.dp)) {
+                    drawPath(Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }, caret)
+                }
             }
-            ThingCard(t, vm, findsById[t.item.id].orEmpty(), onRemoved = { onRemoved(t.item.id) })
+            ThingCard(t, vm, findsById[t.item.id].orEmpty(), onRemoved = { onRemoved(t.item.id) }, tight = tight)
         }
     }
 }
@@ -410,7 +420,7 @@ private fun ThingsAndCard(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, onRemoved: () -> Unit) {
+private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, onRemoved: () -> Unit, tight: Boolean = false) {
     val ja = isJapanese()
     val context = LocalContext.current
     val tick = rememberTick()
@@ -437,7 +447,9 @@ private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>
         )
     }
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 2.dp) {
-        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 8.dp)) {
+        // Docked sideways (tight): smaller gaps between the card's parts; the 48 dp buttons and rows stay as they are
+        val gap = if (tight) 4.dp else 8.dp
+        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = if (tight) 8.dp else 12.dp, bottom = 8.dp)) {
             Row {
                 // Your photo, else the card's own picture, else its type mark; a picture opens full screen
                 var big by remember { mutableStateOf(false) }
@@ -481,7 +493,7 @@ private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>
             Column(Modifier.padding(end = 8.dp)) {
                 // Found nothing at the place (owner, 2026-11-07, at Minami-Yoshida): mark it, so it stops being "to get"
                 if (!t.collected) NoneHereRow(item, t.noneHere, onSet = { tick(); vm.setNoneHere(item.id, it) })
-                if (hasFacts(context, item, t.collected)) Facts(item, Modifier.fillMaxWidth().padding(top = 8.dp), collected = t.collected)
+                if (hasFacts(context, item, t.collected)) Facts(item, Modifier.fillMaxWidth().padding(top = if (tight && !t.collected) 0.dp else 8.dp), collected = t.collected)
                 // Standing at the place (a goshuin added where it was logged, say), directions help nobody. Add photo
                 // and Collect are in the page's bottom bar, so they never scroll away (owner rule)
                 val meters = vm.distanceTo(t)
@@ -493,7 +505,7 @@ private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>
                 val coverMeters = vm.distanceToCover(item)
                 val toCover = (item.type == ItemType.MANHOLE_CARD || item.type == ItemType.DAM_CARD) && cLat != null && cLng != null &&
                     (coverMeters == null || coverMeters >= HERE_M)
-                if (toPlace || toCover) FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (toPlace || toCover) FlowRow(Modifier.padding(top = gap), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (toPlace) FilledTonalButton(
                         onClick = { openDirections(context, item, meters) },
                         modifier = Modifier.heightIn(min = 48.dp).then(if (t.collected) Modifier.tourTarget(TourStep.PLACE) else Modifier),
@@ -517,7 +529,7 @@ private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>
             // Each time you collected it, newest first: tap one for how many and what you paid; Map; remove
             if (finds.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.item_your_record), Modifier.padding(top = 12.dp, bottom = 2.dp),
+                    stringResource(R.string.item_your_record), Modifier.padding(top = if (tight) 8.dp else 12.dp, bottom = 2.dp),
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 // Cost only where something is paid: goshuin, and your own collections that note it (owner, 2026-11-07)
@@ -588,4 +600,13 @@ private fun photoSections(things: List<ItemRow>, rows: List<ItemRow>): List<Phot
             else -> PhotoSection(t, null)
         }
     }
+}
+
+/** The place page's layout choices, pure so they are unit tested. */
+internal object PlacePage {
+    /**
+     * Whether the row of thing tiles shows. Docked on a Fold held sideways ([tight]), a place with one thing has no
+     * row: its card is open below and already shows the thing and its state. Everywhere else, always.
+     */
+    fun showsTiles(tight: Boolean, things: Int): Boolean = !tight || things != 1
 }

@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.roundToInt
 import androidx.compose.material3.BottomSheetDefaults
@@ -382,8 +383,10 @@ fun NearbyScreen(
     // sheet, the search, then a full sheet down to half
     val wideBack = if (wide == null) null else WideLayout.backStep(
         pinOpen = picked != null, placeOpen = placeId != null, searching = searching || searchFocused || searchOpen,
-        // One-handed sideways (#306) the sheet is always full height, so there is nothing to lower
-        full = wideStop == SheetStop.FULL && !(wide.oneHanded && !wide.portrait), inOnboarding = inOnboarding,
+        // One-handed sideways (#306) and docked (a Fold sideways) the sheet is always full height: nothing to lower
+        full = wideStop == SheetStop.FULL && !(wide.oneHanded && !wide.portrait) && !wide.docked, inOnboarding = inOnboarding,
+        // Docked with the list hidden, Back brings the list back before leaving the app (owner, 2026-12-10)
+        stowed = wide.docked && wideStop == SheetStop.STOWED,
     )
     androidx.activity.compose.BackHandler(enabled = wideBack != null) {
         when (wideBack) {
@@ -391,6 +394,7 @@ fun NearbyScreen(
             WideBack.PLACE -> leavePlace()
             WideBack.SEARCH -> clearSearch()
             WideBack.LOWER -> wideStop = SheetStop.HALF
+            WideBack.SHOW -> wideStop = SheetStop.HALF
             null -> {}
         }
     }
@@ -423,6 +427,8 @@ fun NearbyScreen(
     // Nearby tapped again on Nearby (owner, 2026-12-02): stowed comes back, a place goes back to the list, a search
     // steps aside (as Back does), else the sheet goes to full height. Each tick acts once, as focusSearch
     var againDone by rememberSaveable { mutableIntStateOf(nearbyAgain) }
+    // Each tick sends the list back to its top (docked's second tap on Nearby)
+    var listTop by remember { mutableIntStateOf(0) }
     LaunchedEffect(nearbyAgain) {
         if (nearbyAgain > againDone) {
             againDone = nearbyAgain
@@ -430,11 +436,12 @@ fun NearbyScreen(
             val full = if (wide != null) wideStop == SheetStop.FULL else sheet.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.Expanded
             // Any search ends, also its "N found" sheet with the list closed (trial 0.8.2 F5.10, on all three phones: the
             // tap only raised the sheet and the search stayed)
-            when (NearbyAgain.step(stowed, wide != null && placeId != null, searchFocused || searching || searchOpen, full)) {
+            when (NearbyAgain.step(stowed, wide != null && placeId != null, searchFocused || searching || searchOpen, full, docked = wide?.docked == true)) {
                 NearbyAgain.Step.RAISE -> if (wide != null) wideStop = SheetStop.HALF else phoneStowed = false
                 NearbyAgain.Step.LEAVE_PLACE -> leavePlace()
                 NearbyAgain.Step.CLOSE_SEARCH -> clearSearch()
                 NearbyAgain.Step.FULL -> if (wide != null) wideStop = SheetStop.FULL else runCatching { sheet.bottomSheetState.expand() }
+                NearbyAgain.Step.TOP -> listTop++
                 NearbyAgain.Step.NONE -> Unit
             }
         }
@@ -701,7 +708,7 @@ fun NearbyScreen(
             // Tiles per row from − and + (#225): the tile fills its cell, less the gaps and the name's side room
             // On a tablet, the sheet's own width (#151)
             val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-            val sheetWidth = (wide?.let { if (it.oneHanded) OneHanded.sheetWidthDp(screenW) else WideLayout.sheetWidthDp(screenW, it.portrait) } ?: minOf(screenW, 640)).dp
+            val sheetWidth = (wide?.let { if (it.oneHanded) OneHanded.sheetWidthDp(screenW) else WideLayout.sheetWidthDp(screenW, it.portrait, it.panelDp) } ?: minOf(screenW, 640)).dp
             val cell = SheetLayout.cellWidth(sheetWidth.value, columns, gap = SHEET_GAP.value, padding = SHEET_SIDE.value * 2).dp
             val tile = (cell - 20.dp).coerceIn(36.dp, 120.dp)
             // Each Group by type section shows the nearest few, about half the screen, so the next title stays in view
@@ -732,7 +739,7 @@ fun NearbyScreen(
                         if (tiles.isEmpty() && loadedRows != null) EmptyNote()
                         // A new search starts at the top, as on Places (trial 0.8.2, S23: "Urawa" opened part-way down,
                         // Urawa Station out of sight, when the list had been scrolled before)
-                        else SheetGrid(columns, listOf(byName, k, columns, query), topKey = tiles.firstOrNull()?.item?.id) {
+                        else SheetGrid(columns, listOf(byName, k, columns, query), topKey = tiles.firstOrNull()?.item?.id, toTop = listTop) {
                             itemsIndexed(tiles, key = { _, r -> r.item.id }) { i, r ->
                                 // The first row's tallest tile sets the resting height; top padding 4 dp
                                 Box(if (i == 0 && page == pager.currentPage) firstRow else Modifier) {
@@ -750,7 +757,7 @@ fun NearbyScreen(
                 } else if ((if (placesShown) placeList.isEmpty() else shown.isEmpty()) && loadedRows != null) {
                     EmptyNote()
                 } else SheetGrid(columns, listOf(byName, query, view, grouped, columns),
-                    topKey = if (placesShown) placeList.firstOrNull()?.id else shown.firstOrNull()?.item?.id) {
+                    topKey = if (placesShown) placeList.firstOrNull()?.id else shown.firstOrNull()?.item?.id, toTop = listTop) {
                     // Places (#192): one tile per place; Group by type puts them under a heading per type, each
                     // folding on a tap and showing its nearest few, then a more tile (#225)
                     if (placesShown) {
@@ -1076,7 +1083,33 @@ fun NearbyScreen(
                 ),
             ) else mapView(inset)
             // Not pulled down to its handle while a place shows: that would drop the place's open card
-            WideNearbySheet(wide, hand, wideStop, onStop = { wideStop = it }, canStow = !inOnboarding && placeId == null) {
+            WideNearbySheet(
+                wide, hand, wideStop, onStop = { wideStop = it }, canStow = !inOnboarding && placeId == null,
+                // With a place open the arrow is gone (stowing would drop the place), so the column shows the nearest
+                railShown = placeId != null,
+                // Docked with the list hidden (a Fold sideways): the nearest places with something still to get, up to
+                // four, in the island's column; a tap opens one in the sheet, as from the list
+                rail = if (!wide.docked || here.fix == null) null else ({ fit ->
+                    // The same nearest stay put while one of them is open in the sheet, that one marked (owner of this
+                    // branch, 2026-12-10)
+                    nearestPlaces(places, fit) { placeDist(it) }.forEach { p ->
+                        val open = p.id == placeId
+                        Box(
+                            Modifier.padding(horizontal = 6.dp)
+                                .then(
+                                    if (open) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(16.dp))
+                                        .semantics { selected = true }
+                                    else Modifier,
+                                ),
+                        ) {
+                            PlaceTile(
+                                p, 52.dp, Places.name(p, ja), distanceText(placeDist(p)),
+                                onOpen = { tick(); if (!open) openHere(p.id, Places.toOpen(p)) },
+                            )
+                        }
+                    }
+                }),
+            ) {
                 val shownPlace = placeId
                 // The list stays composed under an open place, so Back finds it as it was (scroll, tabs, search);
                 // hidden and silent meanwhile. A place fills the sheet, upright too
@@ -1157,7 +1190,7 @@ private val SHEET_SIDE = 8.dp
 /** The sheet's tile grid, [columns] equal columns per row; a change in [resetKeys] (sort, filter, tile size) starts from the top. */
 @Composable
 private fun SheetGrid(
-    columns: Int, resetKeys: List<Any?>, topKey: Any? = null,
+    columns: Int, resetKeys: List<Any?>, topKey: Any? = null, toTop: Int = 0,
     content: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit,
 ) {
     val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -1171,6 +1204,8 @@ private fun SheetGrid(
     // nearest, 24 km away, with the nearest above out of sight (trial 0.8.2, Poco F4.1). Back to the top, unless you
     // scrolled
     LaunchedEffect(topKey) { if (topKey != null && !scrolled) grid.scrollToItem(0) }
+    // Asked from outside ([toTop] ticks): back to the top, with a scroll you can see
+    LaunchedEffect(toTop) { if (toTop > 0) { scrolled = false; grid.animateScrollToItem(0) } }
     LazyVerticalGrid(
         state = grid,
         columns = GridCells.Fixed(columns),
@@ -1419,3 +1454,11 @@ internal fun stationPair(rows: List<ItemRow>, id: String): Pair<ItemRow, ItemRow
         else -> null
     }
 }
+
+/**
+ * The [n] nearest places with something still to get (not all collected, not all marked "none here"), nearest first;
+ * none without a distance.
+ */
+internal fun nearestPlaces(places: List<Place>, n: Int, dist: (Place) -> Double?): List<Place> =
+    places.asSequence().filter { p -> p.things.any { !it.collected && !it.noneHere } }.mapNotNull { p -> dist(p)?.let { p to it } }
+        .sortedBy { it.second }.take(n).map { it.first }.toList()

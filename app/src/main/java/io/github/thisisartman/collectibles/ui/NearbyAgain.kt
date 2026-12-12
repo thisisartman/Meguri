@@ -8,12 +8,15 @@ package io.github.thisisartman.collectibles.ui
  * Search itself stays on + → Search, Nearby's hold menu and the search bar. Pure, for tests.
  */
 object NearbyAgain {
-    enum class Step { RAISE, LEAVE_PLACE, CLOSE_SEARCH, FULL, NONE }
+    enum class Step { RAISE, LEAVE_PLACE, CLOSE_SEARCH, FULL, TOP, NONE }
 
-    fun step(stowed: Boolean, placeOpen: Boolean, searchUp: Boolean, full: Boolean): Step = when {
+    // Docked (a Fold sideways) the list is always full height, so going full changed nothing you could see: the
+    // list goes back to its top instead (owner, 2026-12-10)
+    fun step(stowed: Boolean, placeOpen: Boolean, searchUp: Boolean, full: Boolean, docked: Boolean = false): Step = when {
         stowed -> Step.RAISE
         placeOpen -> Step.LEAVE_PLACE
         searchUp -> Step.CLOSE_SEARCH
+        docked -> Step.TOP
         !full -> Step.FULL
         else -> Step.NONE
     }

@@ -30,6 +30,17 @@ Contents, in the owner's order:
 
 "Phone" is the bottom bar with a sheet over the map. "Tablet" is the wide layout (smallest width 600 dp and over, window 600 dp and over; `WideLayout.kt:97`), with corner islands and sheets over one shared map.
 
+"Docked" is the tablet layout on a foldable's near-square inner screen held sideways: a device with a hinge sensor (`WideLayout.foldable`), wider than tall, under 900 dp tall, and less than 1.6 times as wide as tall (so a pinned taskbar still counts) (`WideLayout.isDocked`, `WideLayout.docks`). For example a Galaxy Z Fold 8 open (1088 by 821 dp) or a Pixel Fold. Not docked: one-handed mode, upright, and larger tablets (a Galaxy Tab S9 at 1280 by 800 dp, a 4:3 tablet over 900 dp tall, or any tablet without a hinge, even with its display size turned up), which keep the floating panel beside the island (`WideLayout.kt`, `rememberWideLayout`).
+- Docked, the sheet on the hand's side (Nearby's, and a page that opens on that side) sits flush against the screen edge at full height, 8 dp below the top (`DOCK_TOP_DP`, `sideSheetTop`).
+- Its list is 40 % of the window's width, kept between 400 and 480 dp (`dockedPanelDp`; Fold 8: 435 dp), plus the island's 104 dp column. The corner island on that side sits inside the sheet's bottom corner (`sidePlace`, `dockRail`).
+- Docked, that sheet does not drag: it stays at full height, with no handle and no half or stowed stop to drag to (owner of this branch, 2026-12-10; tablets that are not docked keep the drag, #309, 2026-12-01) (`DockedSheet`, called from `WideDragSheet`).
+- Instead, an arrow button at the top of the island's column hides the list, which slides away behind the column, and brings it back. It points toward the edge to hide and away from it to show, mirrored for Interface alignment Left. TalkBack: "Hide list" / "Show list" on Nearby, "Hide page" / "Show page" on a page (一覧を隠す / 一覧を表示, ページを隠す / ページを表示).
+- Hidden, the column stays (island, My location), and the map is framed clear of its 104 dp (`wideMapSideInset`, `pageCover`).
+- Hidden is the stowed stop, so whatever brings a stowed sheet back still does (the Nearby button, Back on a page, search, opening a place).
+- Showing or hiding the list moves the map sideways, so the spot in the middle of the uncovered map stays in the middle and pins beside the list don't end up under it (owner of this branch, 2026-12-10; `MeguriMap.kt`, the `sidePx` effect). The same applies when a tablet's sheet is stowed or comes back.
+- Nearby tapped again with the list showing and nothing open: the list scrolls back to its top, as it is already full height (`NearbyAgain.Step.TOP`, owner of this branch, 2026-12-10).
+- Pages that open between the islands are unchanged.
+
 ---
 
 ## Haptics
@@ -93,6 +104,7 @@ Shown only on Nearby and My book (`App.kt:290`, `:294`). Hidden on every other p
       - on a tablet, a place open in the sheet closes back to the list;
       - a search that has the sheet (field focused, results list open, or the one-handed bar open) closes, as Back does, and the list comes back;
       - otherwise the sheet goes to full height (phone: expanded; tablet: full). Already full: nothing.
+      - docked (a Fold sideways), where the list is always full height: the list scrolls back to its top instead.
     - Hold on Nearby, from any page: opens Nearby with the sheet at full (`App.kt` `onNearbyHold = expand`).
     - Searching from here: + › Search, the hold menu's "Search" (TalkBack) and the search bar itself.
     - TalkBack actions: "Search" and "Expand list" (`App.kt:312`).
@@ -127,6 +139,7 @@ Shown only on Nearby and My book (`App.kt:290`, `:294`). Hidden on every other p
 Shown on Nearby, My book, and every page that sits in a sheet (`App.kt:296`).
 - Left island: + above Nearby. Right island: Settings above My book (`WideLayout.kt:442-452`).
 - The islands sit over the + card's area, so + closes the card again.
+- Docked (a foldable sideways, see the top): the island on the hand's side sits inside the bottom corner of the side sheet, in a column of its own (`sidePlace`, `dockRail` in `WideLayout.kt`).
 
 - **"Settings"** (right island, top)
   - Does: opens Settings. A tap while already on Settings brings its stowed sheet back up (`App.kt:309`).
@@ -139,9 +152,11 @@ Shown on Nearby, My book, and every page that sits in a sheet (`App.kt:296`).
 - **"My location"** (TalkBack, round button; tablet, not one-handed)
   - Does: moves the map to your position at street zoom, centred in the part of the map the sheet leaves free (`NearbyScreen.kt:1070`, `MeguriMap.kt:579-585`).
   - Also: none.
-  - Reacts to: hidden while there is no position (`NearbyScreen.kt:1070`). Always on the right; the hand setting does not move it (`WideLayout.kt:108`).
+  - Reacts to: hidden while there is no position (`NearbyScreen.kt:1070`). Always on the right; the hand setting does not move it (`WideLayout.kt:133`, `locationOnLeft`, owner rule 2026-12-01).
+    - Sideways, it sits beside the right island, at the bottom.
+    - Docked with the sheet on the right: in the sheet's island column, above the island, as upright (`inRail`, `WideLayout.kt:668`). With the sheet on the left, it stays beside the right island.
   - Haptic: none.
-  - Source: `ui/WideLayout.kt:626-644`, `ui/NearbyScreen.kt:1070`
+  - Source: `ui/WideLayout.kt:663-683` (`WideLocationButton`), `ui/NearbyScreen.kt:1070`
   - Status: As built, to confirm.
 
 ### Phone map controls (Nearby)
@@ -216,15 +231,17 @@ A small card that rises from just above + (`ui/LogSheet.kt`).
 
 **Tablet** (`WideLayout.kt:530-619`):
 - Sideways: a panel on the hand's side. Upright: between the islands.
-- Three stops: stowed (handle, 36 dp), half (45 %), full (90 % upright; up to 72 dp from the top sideways) (`WideLayout.kt:205-213`).
+- Docked (a foldable sideways, see the top): flush against the edge, its list 40 % of the window wide (400 to 480 dp) plus the island's column, with the island inside its bottom corner (`sidePlace`, `dockedPanelDp`).
+- Three stops: stowed (handle, 36 dp), half (45 %), full (90 % upright; up to 72 dp from the top sideways; 8 dp docked) (`WideLayout.kt:205-213`, `sideSheetTop`).
 - Drag the handle and let go: it settles at the nearest stop (`:585-590`). A tap on a stowed handle brings it to half (`:608`).
+- Docked: no handle and no drag. The sheet stays full height, and the arrow at the top of the island's column hides the list and brings it back ("Hide list" / "Show list"). Hidden counts as stowed (`DockedSheet`, see the top).
 - Its stop is saved, so a turn of the tablet keeps it (`NearbyScreen.kt:135`).
 - It cannot stow while a place is open in it, or during onboarding (`:1035`).
 
 Shared behaviour:
 - Reacts to Back, one step at a time:
   - Phone (`PhoneSheet.kt:34-41`, `NearbyScreen.kt:351-364`): pin card → search → full sheet down to resting → stowed sheet back up → leave the app.
-  - Tablet (`WideLayout.kt:123-130`, `NearbyScreen.kt:367-380`): pin card → place open in the sheet → search → full sheet down to half → leave. One-handed sideways never lowers.
+  - Tablet (`WideLayout.kt:123-130`, `NearbyScreen.kt:367-380`): pin card → place open in the sheet → search → full sheet down to half → leave. One-handed sideways never lowers. Docked never lowers either, as there is no half to lower to (`WideBack.LOWER` skipped: `full = ... && !wide.docked`, `NearbyScreen.kt`). Docked with the list hidden, Back brings the list back before leaving (`WideBack.SHOW`, owner 2026-12-10); other tablets still leave.
 - Reacts to search: see Search below.
 - Reacts to the onboarding:
   - The onboarding runs inside this sheet and sizes it step by step (`:291-294`).
@@ -393,6 +410,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
   - Does: a tap opens that thing's card under the row, with a caret pointing at the tile. A second tap on the same tile closes the card (`PlaceScreen.kt:223`, `:343`).
   - Also: press and hold opens the Collect fan, as on Nearby (`:343`).
   - Reacts to: rotation keeps the open card (`open` is saveable, `:102`). Switching cards stays on the same page, so Back leaves the place in one step.
+  - Docked on a Fold held sideways: a place with one thing shows no tile row, and its card is always open; the page's gaps are a little tighter there (`PlaceScreen.kt`, `PlacePage.showsTiles`). Everywhere else, as above.
   - Haptic: none on a tap. Hold: as Nearby's tile.
   - Status: As built, to confirm. **Differs today:** no tick on a tap.
 
@@ -560,7 +578,9 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 ## Tablet page sheets (every page other than Nearby)
 - Every page sheet opens at full, except one-handed sideways, where it opens at half (`WideLayout.kt:185`).
+- Sideways, a page on the hand's side sits where Nearby's sheet does: 72 dp below the top, or docked flush against the edge, 8 dp below the top, with the island inside its bottom corner (`WidePages.kt:225`, `sidePlace`, `sideSheetTop`). Pages between the islands (My book, Settings, Trip and so on) are unchanged.
 - **Handle**: drag between stowed, half and full. A tap on a stowed handle brings it to half ("Show page") (`WideLayout.kt:594-609`).
+- Docked, a page on the hand's side has no handle: it stays full height, and the arrow at the top of the island's column hides it ("Hide page") and brings it back ("Show page"). Hidden counts as stowed, so the reactions below bring it back (`DockedSheet`, see the top).
 - Reacts to:
   - Back on a stowed sheet brings it back to full first. Only after that does the page get Back (`WidePages.kt:96`).
   - A tap on the island for the page you are on brings a stowed sheet back (`WidePages.kt:97-107`, `App.kt:309`, `:313`).

@@ -3,9 +3,13 @@ package io.github.thisisartman.collectibles.ui
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.imePadding
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -35,6 +39,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Place
@@ -96,6 +102,53 @@ object WideLayout {
      */
     fun isWide(widthDp: Int, smallestWidthDp: Int): Boolean = smallestWidthDp >= TABLET_SW_DP && widthDp >= MIN_WIDTH_DP
 
+    /**
+     * Widest shape, sideways, that still counts as a foldable's inner screen: Fold 8 open is 1088 by 821 dp (1.33), and
+     * with a pinned taskbar 1088 by 733 (1.48). Only devices with a hinge dock ([docks]), so this need not rule tablets out.
+     */
+    const val DOCK_MAX_RATIO = 1.6f
+    /** Tallest sideways window that docks: a 4:3 tablet such as a OnePlus Pad (about 1400 by 1000 dp) keeps the islands. */
+    const val DOCK_MAX_HEIGHT_DP = 900
+
+    /**
+     * A foldable's inner screen held sideways (Z Fold 8): near square and short, so the panel floating beside the
+     * island leaves map on both sides of it. There the hand's-side sheet docks: full height against the edge, the
+     * island inside its bottom corner. Galaxy Tab S9 (1280 by 800, 1.6) and larger tablets keep the floating panel.
+     */
+    fun isDocked(widthDp: Int, heightDp: Int): Boolean =
+        widthDp > heightDp && heightDp < DOCK_MAX_HEIGHT_DP && widthDp < heightDp * DOCK_MAX_RATIO
+
+    /**
+     * Whether this window docks: only on a device that folds ([foldable], it has a hinge sensor), so a big tablet with
+     * its display size turned up, or a near-square window on one, keeps the floating panel; and never in one-handed
+     * mode, which keeps its own one island and panel.
+     */
+    fun docks(widthDp: Int, heightDp: Int, oneHanded: Boolean, foldable: Boolean): Boolean =
+        foldable && !oneHanded && isDocked(widthDp, heightDp)
+
+    /** A device that folds: it has a hinge angle sensor (Galaxy Z Fold, Pixel Fold). */
+    fun foldable(context: Context): Boolean =
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
+
+    /** Docked with the list hidden: how many tiles of [tileDp] fit in the column between [topDp] and [belowDp] from its ends. */
+    fun railFit(heightDp: Float, topDp: Float, belowDp: Float, tileDp: Float): Int =
+        if (tileDp <= 0f) 0 else ((heightDp - topDp - belowDp) / tileDp).toInt().coerceIn(0, RAIL_MAX)
+    /** The most nearby tiles the hidden list's column shows (owner of this branch, 2026-12-10). */
+    const val RAIL_MAX = 4
+
+    /** Docked, the list's share of the window's width, kept between a readable and a useful width. */
+    const val DOCK_PANEL_SHARE = 0.4f
+    /** Below this a place page's action row cuts its labels ("Add photo") and tile names break mid-word. */
+    const val DOCK_PANEL_MIN_DP = 400
+    const val DOCK_PANEL_MAX_DP = 480
+
+    /**
+     * The list's width in a docked sheet, from the window's width, so each foldable gets a pane its own size (Fold 8:
+     * 435 dp of 1088; Pixel Fold: 400 of 841, its floor) and the map keeps the rest. The island's column comes on top.
+     */
+    fun dockedPanelDp(widthDp: Int): Int =
+        kotlin.math.round(widthDp * DOCK_PANEL_SHARE).toInt().coerceIn(DOCK_PANEL_MIN_DP, DOCK_PANEL_MAX_DP)
+
     /** Nearby's sheet sits on the side of the hand: right-handed on the right (the default). */
     fun sheetOnLeft(hand: Hand): Boolean = hand == Hand.LEFT
 
@@ -108,8 +161,8 @@ object WideLayout {
     fun locationOnLeft(hand: Hand, portrait: Boolean): Boolean = false
 
     /** The sheet's width for tile sizes: a fixed panel in landscape, the room between the islands upright. */
-    fun sheetWidthDp(screenWidthDp: Int, portrait: Boolean): Int =
-        if (portrait) (screenWidthDp - 2 * CORNER_W_DP).coerceAtLeast(0) else PANEL_W_DP
+    fun sheetWidthDp(screenWidthDp: Int, portrait: Boolean, panelDp: Int = PANEL_W_DP): Int =
+        if (portrait) (screenWidthDp - 2 * CORNER_W_DP).coerceAtLeast(0) else panelDp
 
     /** Where a let-go sheet settles: the nearest of its stops ([canStow] false leaves out the handle-only stop). */
     fun nearestStop(heightPx: Float, peekPx: Float, halfPx: Float, fullPx: Float, canStow: Boolean = true): SheetStop =
@@ -118,14 +171,17 @@ object WideLayout {
 
     /**
      * What Back does on a tablet's Nearby, one step at a time (#151, #288): close a pin's card, leave the place back
-     * to the list, clear the search, lower a full sheet to half; null leaves it to the app (the onboarding has its own).
+     * to the list, clear the search, lower a full sheet to half, bring a hidden docked list back; null leaves it to the
+     * app (the onboarding has its own). Only Nearby docked (a Fold sideways) passes [stowed] (owner, 2026-12-10: "make
+     * Back bring the list back first"), like a page's sheet ([pageBackStep]) and the phone's sheet.
      */
-    fun backStep(pinOpen: Boolean, placeOpen: Boolean, searching: Boolean, full: Boolean, inOnboarding: Boolean): WideBack? = when {
+    fun backStep(pinOpen: Boolean, placeOpen: Boolean, searching: Boolean, full: Boolean, inOnboarding: Boolean, stowed: Boolean = false): WideBack? = when {
         inOnboarding -> null
         pinOpen -> WideBack.PIN
         placeOpen -> WideBack.PLACE
         searching -> WideBack.SEARCH
         full -> WideBack.LOWER
+        stowed -> WideBack.SHOW
         else -> null
     }
 
@@ -190,9 +246,11 @@ object WideLayout {
      * nothing once stowed; a sheet between the islands covers nearly all of the map, so it asks for nothing (a fit into
      * the strip above it would not fit at all).
      */
-    fun pageCover(portrait: Boolean, side: Boolean, stop: SheetStop, shown: Dp, sideLeft: Boolean): SheetCover = when {
+    fun pageCover(portrait: Boolean, side: Boolean, stop: SheetStop, shown: Dp, sideLeft: Boolean, panel: Dp = PANEL_W, docked: Boolean = false): SheetCover = when {
         portrait -> SheetCover(bottom = shown, side = 0.dp, sideLeft = sideLeft)
-        side && stop != SheetStop.STOWED -> SheetCover(bottom = 0.dp, side = CORNER_W + PANEL_W, sideLeft = sideLeft)
+        side && stop != SheetStop.STOWED -> SheetCover(bottom = 0.dp, side = CORNER_W + panel, sideLeft = sideLeft)
+        // Docked and hidden, the island's column stays on that side
+        side && docked -> SheetCover(bottom = 0.dp, side = CORNER_W, sideLeft = sideLeft)
         else -> SheetCover(bottom = 0.dp, side = 0.dp, sideLeft = sideLeft)
     }
 
@@ -211,6 +269,8 @@ object WideLayout {
     /** Sideways, the gap above a full sheet on the hand's side (Nearby's) and above one between the islands. */
     const val SIDE_TOP_DP = 72
     const val PAGE_TOP_DP = 64
+    /** Docked (a Fold sideways), the gap above a full sheet on the hand's side. */
+    const val DOCK_TOP_DP = 8
 
     /** Where the + card sits above the left island (#302): its height, or a height that clears it until measured. */
     fun plusCardBottomDp(islandDp: Float): Float = if (islandDp > 0f) islandDp else 200f
@@ -319,7 +379,7 @@ object WideRoutes {
 }
 
 /** One step of Back on a tablet's Nearby ([WideLayout.backStep]). */
-enum class WideBack { PIN, PLACE, SEARCH, LOWER }
+enum class WideBack { PIN, PLACE, SEARCH, LOWER, SHOW }
 
 /** One step of Back in Collection check on a tablet ([WideLayout.checkBack]): to the prefectures, to the categories, or out. */
 enum class CheckBack { PREFECTURES, CATEGORIES, LEAVE }
@@ -346,8 +406,13 @@ enum class Hand { LEFT, RIGHT }
  * one-handed mode they do sideways too, since the sheet is a panel wide.
  */
 @Immutable
-data class Wide(val portrait: Boolean, val oneHanded: Boolean = false, val hand: Hand = Hand.RIGHT) {
+data class Wide(
+    val portrait: Boolean, val oneHanded: Boolean = false, val hand: Hand = Hand.RIGHT, val docked: Boolean = false,
+    /** The hand's-side panel's width sideways: fixed on a tablet, from the window's width when [docked]. */
+    val panelDp: Int = WideLayout.PANEL_W_DP,
+) {
     val singlePane: Boolean get() = portrait || oneHanded
+    val panel: Dp get() = panelDp.dp
 }
 
 /** The wide layout for this window, or null on phones (and narrow windows): the one check every wide path uses. */
@@ -358,8 +423,15 @@ fun rememberWideLayout(): Wide? {
     // Read here, outside remember, so a change in Settings shows at once
     val oneHanded = OneHandedMode.on(ctx)
     val hand = Handedness.hand(ctx)
+    val foldable = remember(ctx) { WideLayout.foldable(ctx) }
     return remember(c.screenWidthDp, c.screenHeightDp, c.smallestScreenWidthDp, oneHanded, hand) {
-        if (WideLayout.LARGE_SCREENS && WideLayout.isWide(c.screenWidthDp, c.smallestScreenWidthDp)) Wide(portrait = c.screenHeightDp > c.screenWidthDp, oneHanded = oneHanded, hand = hand) else null
+        if (WideLayout.LARGE_SCREENS && WideLayout.isWide(c.screenWidthDp, c.smallestScreenWidthDp)) {
+            val docked = WideLayout.docks(c.screenWidthDp, c.screenHeightDp, oneHanded, foldable)
+            Wide(
+                portrait = c.screenHeightDp > c.screenWidthDp, oneHanded = oneHanded, hand = hand, docked = docked,
+                panelDp = if (docked) WideLayout.dockedPanelDp(c.screenWidthDp) else WideLayout.PANEL_W_DP,
+            )
+        } else null
     }
 }
 
@@ -532,8 +604,15 @@ private fun IslandPlus(label: String, onClick: () -> Unit, onHold: () -> Unit, h
 @Composable
 fun WideNearbySheet(
     wide: Wide, hand: Hand, stop: SheetStop, onStop: (SheetStop) -> Unit, canStow: Boolean,
+    /** Docked with the list hidden: what the island's column shows under the arrow, given how many tiles fit. */
+    rail: (@Composable ColumnScope.(fit: Int) -> Unit)? = null,
+    /** Docked: show [rail] with the sheet up too (a place open there leaves the column otherwise empty). */
+    railShown: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
-) = WideDragSheet(wide, hand, side = true, stop, onStop, canStow, showLabel = stringResource(R.string.wide_sheet_show), content = content)
+) = WideDragSheet(
+    wide, hand, side = true, stop, onStop, canStow, showLabel = stringResource(R.string.wide_sheet_show),
+    hideLabel = stringResource(R.string.wide_sheet_hide), rail = rail, railShown = railShown, content = content,
+)
 
 /**
  * A tablet sheet you drag by its handle (#151, #309): Nearby's, and every page's since the owner asked for them all to
@@ -547,8 +626,17 @@ fun WideNearbySheet(
 fun WideDragSheet(
     wide: Wide, hand: Hand, side: Boolean, stop: SheetStop, onStop: (SheetStop) -> Unit, canStow: Boolean,
     showLabel: String, keepContent: Boolean = false, onSettled: (Int) -> Unit = {},
+    /** Docked (a Fold sideways), the label of the arrow that hides the sheet: a page's unless Nearby's says otherwise. */
+    hideLabel: String = stringResource(R.string.wide_sheet_hide_page),
+    /** Docked with the sheet hidden: what the island's column shows under the arrow, given how many tiles fit. */
+    rail: (@Composable ColumnScope.(fit: Int) -> Unit)? = null,
+    railShown: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (side && wide.docked && !wide.portrait) {
+        Box(Modifier.fillMaxSize()) { DockedSheet(wide, hand, stop, onStop, canStow, showLabel, hideLabel, keepContent, onSettled, rail, railShown, content) }
+        return
+    }
     // imePadding: with the keyboard up, the sheet's stops are measured over the room above it, so the search field and
     // its results sit on the keyboard instead of behind it (owner, 2026-12-01, portrait search)
     // Less the navigation bar the sheet already keeps clear of, so it sits on the keyboard with no gap
@@ -557,7 +645,7 @@ fun WideDragSheet(
         val scope = rememberCoroutineScope()
         val peekPx = with(density) { PEEK.toPx() }
         val halfPx = with(density) { (maxHeight * WideLayout.HALF).toPx() }
-        val top = (if (side) WideLayout.SIDE_TOP_DP else WideLayout.PAGE_TOP_DP).dp
+        val top = sideSheetTop(wide, side)
         val fullPx = with(density) { (if (wide.portrait) maxHeight * WideLayout.FULL_UPRIGHT else maxHeight - top).toPx() }
         fun px(s: SheetStop) = when (s) { SheetStop.STOWED -> peekPx; SheetStop.HALF -> halfPx; SheetStop.FULL -> fullPx }
         val sheetH = remember { Animatable(px(stop)) }
@@ -576,12 +664,7 @@ fun WideDragSheet(
                 else oneHandSheet(wide).height(heightDp)
             wide.portrait -> Modifier.align(Alignment.BottomCenter).padding(horizontal = CORNER_W).fillMaxWidth()
                 .heightIn(max = heightDp).wrapContentHeight(Alignment.Bottom)
-            side -> {
-                val left = WideLayout.sheetOnLeft(hand)
-                Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd)
-                    .padding(start = if (left) CORNER_W else 0.dp, end = if (left) 0.dp else CORNER_W)
-                    .width(PANEL_W).height(heightDp)
-            }
+            side -> sidePlace(wide, hand).height(heightDp)
             else -> Modifier.align(Alignment.BottomCenter).padding(horizontal = CORNER_W).fillMaxWidth().height(heightDp)
         }
         val handleLabel = stringResource(R.string.wide_sheet_handle)
@@ -593,7 +676,7 @@ fun WideDragSheet(
         }
         // The app's one sheet (#309): the same surface as My book's and Settings', so a change of tab keeps it
         SheetSurface(place.onSizeChanged { shownPx = it.height }) {
-            Column {
+            Column(dockRail(wide, hand, side)) {
                 // The handle: drag up or down; let go and it settles at the nearest stop. Upright, a sheet shorter than
                 // its stop drags from where it shows
                 Box(
@@ -622,15 +705,17 @@ fun WideDragSheet(
 }
 
 /**
- * My location on a wide window: landscape, beside the island on the other side from the sheet; upright, above the
- * island on the hand's side.
+ * My location on a wide window, always on the right ([WideLayout.locationOnLeft]): sideways, beside the right island;
+ * docked with the sheet on the right, in the sheet's island column above the island; upright, above the island.
  */
 @Composable
 fun BoxScope.WideLocationButton(wide: Wide, hand: Hand, onClick: () -> Unit) {
     val left = WideLayout.locationOnLeft(hand, wide.portrait)
     val density = LocalDensity.current
     val islandPx = if (left) Islands.leftPx.intValue else Islands.rightPx.intValue
-    val pad = if (wide.portrait) {
+    // Docked (Fold sideways) with the sheet on My location's side: in the sheet's island column, above the island
+    val inRail = wide.docked && left == WideLayout.sheetOnLeft(hand)
+    val pad = if (wide.portrait || inRail) {
         val side = (CORNER_W - 48.dp) / 2
         // Until the island has been measured, a height that clears it
         val above = if (islandPx > 0) with(density) { islandPx.toDp() } + 8.dp else 200.dp
@@ -662,7 +747,12 @@ fun BoxWithConstraintsScope.oneHandSheet(wide: Wide): Modifier {
  * beside it; none upright, or with the sheet pulled down to its handle.
  */
 fun wideMapSideInset(wide: Wide, stop: SheetStop): Dp =
-    if (wide.portrait || stop == SheetStop.STOWED) 0.dp else CORNER_W + PANEL_W
+    when {
+        wide.portrait -> 0.dp
+        // Docked and hidden, the island's column stays on that side
+        stop == SheetStop.STOWED -> if (wide.docked) CORNER_W else 0.dp
+        else -> CORNER_W + wide.panel
+    }
 
 /** The map's lower part covered by the sheet upright (none beside it in landscape), for framing pins above it. */
 fun wideMapInset(wide: Wide, stop: SheetStop, screenHeightDp: Int): Dp = when {
@@ -671,3 +761,110 @@ fun wideMapInset(wide: Wide, stop: SheetStop, screenHeightDp: Int): Dp = when {
     stop == SheetStop.FULL -> (screenHeightDp * 0.9f).dp   // the portrait sheet's cap at full height
     else -> (screenHeightDp * 0.45f).dp
 }
+
+/**
+ * Where a sheet on the hand's side sits sideways (Nearby's, and a page's on that side): a panel wide beside the island;
+ * docked ([Wide.docked], a Fold held sideways), flush against the edge and as wide as panel and island together, so the
+ * island sits inside its bottom corner. Either way it covers [CORNER_W] + [Wide.panel] of the map from that edge. The
+ * caller adds its height.
+ */
+fun BoxScope.sidePlace(wide: Wide, hand: Hand): Modifier {
+    val left = WideLayout.sheetOnLeft(hand)
+    val edge = Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd)
+    return if (wide.docked) edge.width(CORNER_W + wide.panel)
+    else edge.padding(start = if (left) CORNER_W else 0.dp, end = if (left) 0.dp else CORNER_W).width(wide.panel)
+}
+
+/** Inside a docked side sheet, the content keeps a panel's width and leaves the island's column clear. */
+fun dockRail(wide: Wide, hand: Hand, side: Boolean): Modifier =
+    if (wide.docked && side && !wide.portrait) {
+        val left = WideLayout.sheetOnLeft(hand)
+        Modifier.padding(start = if (left) CORNER_W else 0.dp, end = if (left) 0.dp else CORNER_W)
+    } else Modifier
+
+/** The gap above a full sheet sideways (the sheets' box already starts under the status bar): docked, a little air. */
+fun sideSheetTop(wide: Wide, side: Boolean): Dp =
+    (if (wide.docked && side && !wide.portrait) WideLayout.DOCK_TOP_DP else if (side) WideLayout.SIDE_TOP_DP else WideLayout.PAGE_TOP_DP).dp
+
+/**
+ * The hand's-side sheet docked on a Fold held sideways: fixed at full height against the edge, no handle and no drag
+ * (owner of this branch, 2026-12-10). An arrow at the top of the island's column hides the list, which slides away
+ * behind that column, and brings it back; the column (island, My location) stays. Hidden is [SheetStop.STOWED], so
+ * everything that brings a stowed sheet back (Nearby, Back, search, a place) shows it again; any other stop is full.
+ */
+@Composable
+private fun BoxScope.DockedSheet(
+    wide: Wide, hand: Hand, stop: SheetStop, onStop: (SheetStop) -> Unit, canStow: Boolean,
+    showLabel: String, hideLabel: String, keepContent: Boolean, onSettled: (Int) -> Unit,
+    rail: (@Composable ColumnScope.(fit: Int) -> Unit)?,
+    railShown: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val left = WideLayout.sheetOnLeft(hand)
+    val hidden = stop == SheetStop.STOWED
+    val width by androidx.compose.animation.core.animateDpAsState(
+        if (hidden) CORNER_W else CORNER_W + wide.panel, androidx.compose.animation.core.tween(250), label = "dock",
+    )
+    // Fully out of sight: not drawn (or, kept for a draft's sake, not read out)
+    val gone = hidden && width <= CORNER_W + 1.dp
+    var shownPx by remember { mutableIntStateOf(0) }
+    val settled by androidx.compose.runtime.rememberUpdatedState(onSettled)
+    LaunchedEffect(shownPx, stop) { if (shownPx > 0) settled(shownPx) }
+    // As Nearby's sheet does, it stays clear of the keyboard
+    Box(Modifier.matchParentSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.ime.exclude(androidx.compose.foundation.layout.WindowInsets.navigationBars))) {
+        SheetSurface(
+            Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd)
+                .padding(top = WideLayout.DOCK_TOP_DP.dp).width(width).fillMaxHeight()
+                .onSizeChanged { shownPx = it.height },
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                if (!gone || keepContent) {
+                    // The list keeps its width and slides behind the island's column, rather than squeezing
+                    Column(
+                        Modifier.fillMaxHeight()
+                            .padding(start = if (left) CORNER_W else 0.dp, end = if (left) 0.dp else CORNER_W, top = 12.dp)
+                            .wrapContentWidth(if (left) Alignment.Start else Alignment.End, unbounded = true)
+                            .width(wide.panel)
+                            .then(if (gone) Modifier.clearAndSetSemantics {} else Modifier),
+                    ) { content() }
+                }
+                // Hidden, or with a place open, the column's empty top shows the nearest few (owner of this branch, 2026-12-10)
+                if ((gone || (railShown && !hidden)) && rail != null) {
+                    // Only as many as fit between the arrow and My location over the island, so none sits under them
+                    val density = LocalDensity.current
+                    val islandPx = if (left) Islands.leftPx.intValue else Islands.rightPx.intValue
+                    val below = (if (islandPx > 0) with(density) { islandPx.toDp() } else 200.dp) + RAIL_LOCATION
+                    val shownH = with(density) { shownPx.toDp() }
+                    val fit = WideLayout.railFit(shownH.value, RAIL_TOP.value, below.value, RAIL_TILE.value)
+                    Column(
+                        Modifier.align(if (left) Alignment.TopStart else Alignment.TopEnd).width(CORNER_W).padding(top = RAIL_TOP),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) { rail(fit) }
+                }
+                if (canStow) {
+                    // Right-hand: points right to put the list away, left to bring it out; mirrored for the left hand
+                    val out = if (left) hidden else !hidden
+                    androidx.compose.material3.IconButton(
+                        onClick = { onStop(if (hidden) SheetStop.HALF else SheetStop.STOWED) },
+                        modifier = Modifier.align(if (left) Alignment.TopStart else Alignment.TopEnd)
+                            .padding(top = 8.dp, start = if (left) (CORNER_W - 48.dp) / 2 else 0.dp, end = if (left) 0.dp else (CORNER_W - 48.dp) / 2)
+                            .size(48.dp),
+                    ) {
+                        Icon(
+                            if (out) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = if (hidden) showLabel else hideLabel,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The hidden list's column: room above the tiles for the arrow, below them for My location (48 dp and its 8 dp gap
+ * over the island), and one tile's height as drawn at 52 dp (ring, two-line name, distance; 106 dp on a Fold 8).
+ */
+private val RAIL_TOP = 64.dp
+private val RAIL_LOCATION = 64.dp
+private val RAIL_TILE = 106.dp

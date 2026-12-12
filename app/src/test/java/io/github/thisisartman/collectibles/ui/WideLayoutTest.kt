@@ -30,6 +30,103 @@ class WideLayoutTest {
         assertFalse(WideLayout.isWide(widthDp = 599, smallestWidthDp = 600))
     }
 
+    @Test fun `a foldable's near-square inner screen docks the sheet sideways`() {
+        // Z Fold 8 open, sideways: 1088 by 821 dp; Pixel Fold open: about 841 by 701 dp
+        assertTrue(WideLayout.isDocked(widthDp = 1088, heightDp = 821))
+        assertTrue(WideLayout.isDocked(widthDp = 841, heightDp = 701))
+        // Fold 8 open with a pinned taskbar: less tall
+        assertTrue(WideLayout.isDocked(widthDp = 1088, heightDp = 733))
+    }
+
+    @Test fun `tablets and upright windows keep the floating panel`() {
+        // Galaxy Tab S9 sideways (1280 by 800): too wide for its height
+        assertFalse(WideLayout.isDocked(widthDp = 1280, heightDp = 800))
+        // A 4:3 tablet such as a OnePlus Pad (about 1400 by 1000): near square but tall
+        assertFalse(WideLayout.isDocked(widthDp = 1400, heightDp = 1000))
+        // The Fold upright, and a square window
+        assertFalse(WideLayout.isDocked(widthDp = 821, heightDp = 1088))
+        assertFalse(WideLayout.isDocked(widthDp = 800, heightDp = 800))
+    }
+
+    @Test fun `a docked pane takes its width from the fold it runs on`() {
+        // Fold 8 open (1088 dp): 40 percent of the window
+        assertEquals(435, WideLayout.dockedPanelDp(1088))
+        // Pixel Fold open (841 dp) and smaller: never under 400, so labels and tile names fit
+        assertEquals(400, WideLayout.dockedPanelDp(841))
+        assertEquals(400, WideLayout.dockedPanelDp(700))
+        // Kept from growing past a useful width on a big one
+        assertEquals(480, WideLayout.dockedPanelDp(1300))
+        // Tile sizes follow the same width sideways
+        assertEquals(435, WideLayout.sheetWidthDp(1088, portrait = false, panelDp = 435))
+    }
+
+    @Test fun `docking stops at the height and shape limits`() {
+        assertTrue(WideLayout.isDocked(widthDp = 1000, heightDp = 899))
+        assertFalse(WideLayout.isDocked(widthDp = 1000, heightDp = 900))
+        assertTrue(WideLayout.isDocked(widthDp = 1279, heightDp = 800))   // 1.599
+        assertFalse(WideLayout.isDocked(widthDp = 1280, heightDp = 800))  // 1.6
+    }
+
+    @Test fun `one-handed mode never docks`() {
+        assertTrue(WideLayout.docks(1088, 821, oneHanded = false, foldable = true))
+        assertFalse(WideLayout.docks(1088, 821, oneHanded = true, foldable = true))
+    }
+
+    @Test fun `only a device that folds docks`() {
+        // A 4:3 tablet with its display size turned up can be Fold-shaped, but has no hinge
+        assertFalse(WideLayout.docks(1200, 850, oneHanded = false, foldable = false))
+        assertTrue(WideLayout.docks(1200, 850, oneHanded = false, foldable = true))
+    }
+
+    @Test fun `a docked sheet covers the island column and the list from its edge`() {
+        val docked = Wide(portrait = false, docked = true, panelDp = 435)
+        assertEquals(539.dp, wideMapSideInset(docked, SheetStop.HALF))
+        assertEquals(539.dp, wideMapSideInset(docked, SheetStop.FULL))
+        // Hidden, the island's column stays on that edge
+        assertEquals(104.dp, wideMapSideInset(docked, SheetStop.STOWED))
+        assertEquals(539.dp, WideLayout.pageCover(false, side = true, SheetStop.FULL, 0.dp, sideLeft = false, panel = docked.panel, docked = true).side)
+        assertEquals(104.dp, WideLayout.pageCover(false, side = true, SheetStop.STOWED, 0.dp, sideLeft = false, panel = docked.panel, docked = true).side)
+        // A tablet's floating panel is unchanged
+        assertEquals(524.dp, wideMapSideInset(Wide(portrait = false), SheetStop.HALF))
+    }
+
+    @Test fun `a hidden docked list leaves the island column, on either hand`() {
+        for (left in listOf(true, false)) {
+            val c = WideLayout.pageCover(portrait = false, side = true, SheetStop.STOWED, PEEK, sideLeft = left, panel = 435.dp, docked = true)
+            assertEquals(SheetCover(0.dp, CORNER_W, left), c)
+        }
+        assertEquals(CORNER_W, wideMapSideInset(Wide(portrait = false, hand = Hand.LEFT, docked = true, panelDp = 400), SheetStop.STOWED))
+    }
+
+    @Test fun `only a docked sheet keeps its column when hidden`() {
+        // Not docked, a stowed side sheet asks for nothing
+        assertEquals(0.dp, WideLayout.pageCover(false, side = true, SheetStop.STOWED, PEEK, sideLeft = false, panel = 435.dp, docked = false).side)
+        assertEquals(0.dp, wideMapSideInset(Wide(portrait = false, panelDp = 435), SheetStop.STOWED))
+        // Between the islands, docked or not, a page asks for nothing
+        for (s in SheetStop.values()) {
+            assertEquals(0.dp, WideLayout.pageCover(false, side = false, s, 700.dp, sideLeft = false, panel = 435.dp, docked = true).side)
+        }
+        // Upright, docked never applies to the side
+        assertEquals(0.dp, wideMapSideInset(Wide(portrait = true, docked = true, panelDp = 435), SheetStop.STOWED))
+    }
+
+    @Test fun `a tablet's floating panel frames the map as before`() {
+        val tablet = Wide(portrait = false)
+        assertEquals(0.dp, wideMapSideInset(tablet, SheetStop.STOWED))
+        assertEquals(524.dp, wideMapSideInset(tablet, SheetStop.HALF))
+        assertEquals(524.dp, wideMapSideInset(tablet, SheetStop.FULL))
+        assertEquals(524.dp, WideLayout.pageCover(false, side = true, SheetStop.FULL, 0.dp, sideLeft = false).side)
+        assertEquals(0.dp, WideLayout.pageCover(false, side = true, SheetStop.STOWED, 0.dp, sideLeft = false).side)
+    }
+
+    @Test fun `the hidden list's column shows up to four, as many as fit`() {
+        // Fold 8 at full height (813 dp): four fit; with a pinned taskbar (725 dp) three; never more than four
+        assertEquals(4, WideLayout.railFit(813f, 64f, 242f, 112f))
+        assertEquals(3, WideLayout.railFit(725f, 64f, 242f, 112f))
+        assertEquals(4, WideLayout.railFit(2000f, 64f, 242f, 112f))
+        assertEquals(0, WideLayout.railFit(200f, 64f, 242f, 112f))
+    }
+
     @Test fun `the sheet follows the hand`() {
         assertFalse(WideLayout.sheetOnLeft(Hand.RIGHT))
         assertTrue(WideLayout.sheetOnLeft(Hand.LEFT))
@@ -64,6 +161,23 @@ class WideLayoutTest {
         assertNull(step())
         // The onboarding has its own Back
         assertNull(step(pin = true, place = true, onb = true))
+    }
+
+    @Test fun `back on a docked sheet with nothing open leaves`() {
+        // Docked, Nearby passes full = false (the sheet is always full height), so there is no lowering step
+        assertNull(WideLayout.backStep(pinOpen = false, placeOpen = false, searching = false, full = false, inOnboarding = false))
+        // A place or search still steps back first
+        assertEquals(WideBack.PLACE, WideLayout.backStep(pinOpen = false, placeOpen = true, searching = false, full = false, inOnboarding = false))
+        assertEquals(WideBack.SEARCH, WideLayout.backStep(pinOpen = false, placeOpen = false, searching = true, full = false, inOnboarding = false))
+    }
+
+    @Test fun `back on a hidden docked list brings it back before leaving`() {
+        assertEquals(WideBack.SHOW, WideLayout.backStep(pinOpen = false, placeOpen = false, searching = false, full = false, inOnboarding = false, stowed = true))
+        // Anything open still goes first
+        assertEquals(WideBack.PIN, WideLayout.backStep(pinOpen = true, placeOpen = false, searching = false, full = false, inOnboarding = false, stowed = true))
+        assertEquals(WideBack.SEARCH, WideLayout.backStep(pinOpen = false, placeOpen = false, searching = true, full = false, inOnboarding = false, stowed = true))
+        // The onboarding has its own Back
+        assertNull(WideLayout.backStep(pinOpen = false, placeOpen = false, searching = false, full = false, inOnboarding = true, stowed = true))
     }
 
     @Test fun `a place takes the sheet to half at least`() {

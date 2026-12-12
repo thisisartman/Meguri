@@ -20,6 +20,15 @@ class NearbyAgainTest {
         assertEquals(Step.RAISE, NearbyAgain.step(stowed = true, placeOpen = true, searchUp = true, full = false))
     }
 
+    @Test fun `docked, the list goes back to its top, as it is always full height`() {
+        assertEquals(Step.TOP, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = false, full = false, docked = true))
+        assertEquals(Step.TOP, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = false, full = true, docked = true))
+        // Hidden, a place or a search still come first
+        assertEquals(Step.RAISE, NearbyAgain.step(stowed = true, placeOpen = false, searchUp = false, full = false, docked = true))
+        assertEquals(Step.LEAVE_PLACE, NearbyAgain.step(stowed = false, placeOpen = true, searchUp = false, full = false, docked = true))
+        assertEquals(Step.CLOSE_SEARCH, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = true, full = false, docked = true))
+    }
+
     @Test fun `an open place goes back to the list`() {
         assertEquals(Step.LEAVE_PLACE, NearbyAgain.step(stowed = false, placeOpen = true, searchUp = false, full = false))
     }

@@ -809,6 +809,8 @@
     <string name="wide_sheet_handle">Drag handle</string>
     <string name="wide_sheet_show">Show list</string>
     <string name="wide_sheet_show_page">Show page</string>
+    <string name="wide_sheet_hide">Hide list</string>
+    <string name="wide_sheet_hide_page">Hide page</string>
     <string name="wide_check_pick">Choose a category, then a prefecture</string>
     <!-- Settings rows: what is inside each section, like Android's own Settings (owner, 2026-12-01) -->
     <string name="settings_sub_look">Theme, colours, Nearby, language</string>

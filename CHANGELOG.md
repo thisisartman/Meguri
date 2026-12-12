@@ -4,6 +4,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### Everything in this release
+- Foldables: on a near-square inner screen held sideways (Galaxy Z Fold 8, Pixel Fold), the side sheet now runs the full height against the screen edge, with its width set by the screen and the corner buttons inside its bottom corner, so more of the map shows. The side sheet stays put instead of dragging: an arrow at its top slides the list away, leaving a thin strip with the buttons, and brings it back. Larger tablets keep the panel beside the corner buttons and its drag
+
 ## [0.8.2] - 2026-12-08
 
 ### Highlights

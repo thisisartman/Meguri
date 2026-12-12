@@ -208,7 +208,7 @@ fun WidePageSheet(
             WideDragSheet(
                 wide, hand, side, stop, onStop = { stop = it }, canStow = true,
                 showLabel = stringResource(R.string.wide_sheet_show_page), keepContent = true,
-                onSettled = { px -> publish(WideLayout.pageCover(wide.portrait, side, stop, with(density) { px.toDp() }, WideLayout.sheetOnLeft(hand))) },
+                onSettled = { px -> publish(WideLayout.pageCover(wide.portrait, side, stop, with(density) { px.toDp() }, WideLayout.sheetOnLeft(hand), wide.panel, wide.docked)) },
                 content = content,
             )
         }
@@ -221,17 +221,12 @@ fun WidePageSheet(
             wide.oneHanded -> oneHandPlace(wide)
             wide.portrait -> Modifier.align(Alignment.BottomCenter).padding(horizontal = CORNER_W).fillMaxWidth()
                 .heightIn(max = maxHeight * 0.9f).wrapContentHeight(Alignment.Bottom)
-            side -> {
-                val left = WideLayout.sheetOnLeft(hand)
-                // Nearby's sheet at full height: 72 dp below the top
-                Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd)
-                    .padding(start = if (left) CORNER_W else 0.dp, end = if (left) 0.dp else CORNER_W, top = WideLayout.SIDE_TOP_DP.dp)
-                    .width(PANEL_W).fillMaxHeight()
-            }
+            // Nearby's sheet at full height: 72 dp below the top (docked, just under the status bar)
+            side -> sidePlace(wide, hand).padding(top = sideSheetTop(wide, side)).fillMaxHeight()
             else -> Modifier.align(Alignment.BottomCenter).padding(start = CORNER_W, end = CORNER_W, top = PAGE_TOP).fillMaxSize()
         }
         SheetSurface(place) {
-            Column {
+            Column(dockRail(wide, hand, side)) {
                 SheetGrip()
                 content()
             }

@@ -430,6 +430,25 @@ fun MeguriMap(
             CameraPosition.Builder().target(t).zoom(zoom).padding(leftPx.toDouble(), 0.0, rightPx.toDouble(), bottomPx.toDouble()).build(),
         )
     }
+    // The side sheet shown or hidden (a Fold's docked list, a tablet's stowed sheet): the spot in the middle of the
+    // uncovered map stays in its middle, so pins beside the sheet don't end up under it (owner, 2026-12-10). Only
+    // when the cover changes after the map is up; the first frame is the fits' job
+    var lastSidePx by remember { mutableStateOf(sidePx) }
+    LaunchedEffect(sidePx, sideLeft) {
+        val m = map
+        if (m != null && sidePx != lastSidePx) {
+            val now = m.cameraPosition
+            // Only the sides change: the top and bottom a fit left stay, so the map moves sideways only
+            val top = now.padding?.getOrNull(1) ?: 0.0
+            val bottom = now.padding?.getOrNull(3) ?: 0.0
+            padded = true
+            m.animateCamera(
+                CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(now).padding(leftPx.toDouble(), top, rightPx.toDouble(), bottom).build()),
+                250,
+            )
+        }
+        lastSidePx = sidePx
+    }
     // A trip's whole line, framed clear of a tablet's sheet (#151); on a phone (no insets) the plain fit it always was
     fun routeFit(r: List<Pair<Double, Double>>): org.maplibre.android.camera.CameraUpdate {
         val b = LatLngBounds.Builder().includes(r.map { LatLng(it.first, it.second) }).build()

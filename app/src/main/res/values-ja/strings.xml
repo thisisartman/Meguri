@@ -788,6 +788,8 @@
     <string name="wide_sheet_handle">ドラッグハンドル</string>
     <string name="wide_sheet_show">一覧を表示</string>
     <string name="wide_sheet_show_page">ページを表示</string>
+    <string name="wide_sheet_hide">一覧を隠す</string>
+    <string name="wide_sheet_hide_page">ページを隠す</string>
     <string name="wide_check_pick">カテゴリーを選んでから、都道府県を選んでください</string>
     <string name="settings_sub_look">テーマ、色、近く、言語</string>
     <string name="settings_sub_look_wide">テーマ、色、近く、配置、言語</string>

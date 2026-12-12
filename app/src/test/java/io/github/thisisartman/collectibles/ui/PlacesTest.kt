@@ -34,6 +34,18 @@ class PlacesTest {
 
     private fun ids(places: List<Place>) = places.map { p -> p.things.map { it.item.id } }.toSet()
 
+    // Fold sideways, list hidden (2026-12-10): the island's column shows the nearest with something still to get,
+    // nearest first: never a place all collected or marked "none here", and none without a distance
+    @Test fun theRailShowsTheNearestYouCanStillGet() {
+        val far = (1..6).map { k -> row("c$k", ItemType.MANHOLE_CARD, uLat + k * 1000 * m, uLng) }
+        val gone = row("gone", ItemType.MANHOLE_CARD, uLat + 10 * m, uLng, noneHere = true)
+        val have = row("have", ItemType.MANHOLE_CARD, uLat + 20 * m, uLng, found = 1)
+        val places = Places.group(far.reversed() + gone + have)
+        val dist = { p: Place -> Places.nearestM(p, uLat, uLng) }
+        assertEquals(listOf("c1", "c2", "c3", "c4"), nearestPlaces(places, 4, dist).map { it.anchor.item.id })
+        assertEquals(emptyList<Place>(), nearestPlaces(places, 4) { null })
+    }
+
     // Trial 0.8.2 (S24, F25.6): a Spot found on OpenStreetMap near Urasa became a tile on the station
     @Test fun aSpotOfYourOwnNeverJoinsAStation() {
         val spot = row("spot-40", ItemType.PLACE, uLat + 40 * m, uLng)
