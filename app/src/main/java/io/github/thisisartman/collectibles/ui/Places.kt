@@ -3,6 +3,7 @@ package io.github.thisisartman.collectibles.ui
 import io.github.thisisartman.collectibles.data.AutoCover
 import io.github.thisisartman.collectibles.data.ItemRow
 import io.github.thisisartman.collectibles.data.ItemType
+import io.github.thisisartman.collectibles.data.PhotoKind
 import io.github.thisisartman.collectibles.location.distanceM
 
 /** What a place is, for its icon and its heading under Group by kind (#192). In heading order. */
@@ -159,6 +160,10 @@ object Places {
         val found = things.withIndex().filter { it.value.collected }
             .sortedWith(compareBy({ it.value.firstAt ?: Long.MAX_VALUE }, { it.index })).map { it.value }
         found.firstOrNull { chosenCover(it) }?.coverUri?.let { return it }
+        // A station's Ekitag, cut out plain, is its picture before the stamp photo (owner, 2026-12-08, board 5): on the
+        // Ekitag itself, or an Ekitag screenshot kept as the stamp's cover (Urasa on the Poco, 2026-12-08)
+        found.firstOrNull { (it.item.type == ItemType.EKITAG && (it.coverUri ?: it.firstPhotoUri) != null) || (it.coverRole == PhotoKind.EKITAG && it.coverUri != null) }
+            ?.let { return it.coverUri ?: it.firstPhotoUri }
         return found.firstNotNullOfOrNull { it.coverUri ?: it.firstPhotoUri }
     }
 

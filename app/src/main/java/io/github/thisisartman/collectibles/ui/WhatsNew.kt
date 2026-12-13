@@ -41,10 +41,10 @@ object WhatsNew {
             "New in 0.8.2", "0.8.2の新機能",
             listOf(
                 "New collectible, From your photos: pick many photos, check what Meguri read, then add them in one go" to "新しいコレクション「写真から」：何枚も選んで、読み取った内容を確認してからまとめて追加できます",
-                "Catalogue, now inside Data & backup: one list of regions, each with its cards and stamps, offline map and card pictures; downloads wait in a queue you can cancel" to "「データとバックアップ」の中の「カタログ」：地域を1つのリストに。カードとスタンプ、オフライン地図、カードの画像をまとめて扱えます。ダウンロードは順番待ちで、取り消しもできます",
+                "Catalogue, now inside Data & Backup: one list of regions, each with its cards and stamps, offline map and card pictures; downloads wait in a queue you can cancel" to "「データとバックアップ」の中の「カタログ」：地域を1つのリストに。カードとスタンプ、オフライン地図、カードの画像をまとめて扱えます。ダウンロードは順番待ちで、取り消しもできます",
                 "Your lists: import your own list of places from a template file, in Catalogue" to "自分のリスト：テンプレートのファイルから自分の場所のリストを読み込めます（カタログ内）",
                 "Spots: \"What is this place?\" sets a station, town, shrine, roadside station or dam, and its icon on the map" to "スポット：「どんな場所？」で駅・市町村・寺社・道の駅・ダムを選べます。地図のアイコンも変わります",
-                "Help and about: Check for updates, Last checked, a daily check and the update channel" to "ヘルプと情報：「アップデートを確認」、最終確認日時、毎日の自動確認、アップデートの種類",
+                "Help & About: Check for updates, Last checked, a daily check and the update channel" to "ヘルプと情報：「アップデートを確認」、最終確認日時、毎日の自動確認、アップデートの種類",
                 "Photo or gallery: a photo from the gallery keeps the day it was taken, and its place if it has one" to "写真：ギャラリーの写真は撮った日と、あれば撮った場所で記録します",
             ),
         ),
@@ -67,8 +67,8 @@ object WhatsNew {
             "New in 0.8.1", "0.8.1の新機能",
             listOf(
                 "Tablets and foldables: the map fills the screen, with every page in a sheet beside the corner islands" to "タブレットと折りたたみ端末：地図が画面いっぱいに。どのページも角のボタンの横のシートに開きます",
-                "Tablets: One-handed mode in Settings, Appearance puts every button and the sheet on one side" to "タブレット：設定の「外観」の「片手モード」で、ボタンとシートを片側にまとめられます",
-                "Tablets: My book and Settings open full (half in one-handed mode sideways); stow them to see the map, and they come back" to "タブレット：コレクションと設定は全画面で開きます（横向きの片手モードでは半分）。しまうと地図が見え、また戻せます",
+                "Tablets: One-handed Mode in Settings, Appearance puts every button and the sheet on one side" to "タブレット：設定の「外観」の「片手モード」で、ボタンとシートを片側にまとめられます",
+                "Tablets: My Book and Settings open full (half in one-handed mode sideways); stow them to see the map, and they come back" to "タブレット：コレクションと設定は全画面で開きます（横向きの片手モードでは半分）。しまうと地図が見え、また戻せます",
                 "New icon: a stamp with 駅 on it" to "新しいアイコン：「駅」のスタンプ",
                 "Photo editor: Circle and Square reach the photo's edge after straightening, and Auto-crop finds the card, stamp or cover again" to "写真の編集：まっすぐにした写真でも、円と四角が端まで届きます。「自動で切り抜く」でカード・スタンプ・マンホールを探し直せます",
                 "Edit the item's own picture from its full-screen view" to "アイテムの画像も、全画面表示から編集できます",
@@ -79,12 +79,12 @@ object WhatsNew {
         Section(
             "Fixed in 0.8.1", "0.8.1の修正",
             listOf(
-                "Rapid check asks before downloading card pictures, and says how many are missing" to "クイックチェックで、カードの画像をダウンロードする前に確認し、足りない枚数を表示します",
+                "Rapid Check asks before downloading card pictures, and says how many are missing" to "クイックチェックで、カードの画像をダウンロードする前に確認し、足りない枚数を表示します",
                 "Prefectures in the usual order, Hokkaido to Okinawa" to "都道府県は北海道から沖縄の順に並びます",
                 "A failed weekly backup shows in red" to "毎週のバックアップに失敗したときは赤で表示します",
-                "Edit details no longer undoes a display picture set meanwhile" to "詳細の編集で、その間に設定した表示画像が元に戻らなくなりました",
+                "Edit Details no longer undoes a display picture set meanwhile" to "詳細の編集で、その間に設定した表示画像が元に戻らなくなりました",
                 "Search results show the category and prefecture in full" to "検索結果にカテゴリーと都道府県が最後まで表示されます",
-                "Rapid check counts the same as My book; your own places are called Spots" to "クイックチェックの数がコレクションと同じになりました",
+                "Rapid Check counts the same as My Book; your own places are called Spots" to "クイックチェックの数がコレクションと同じになりました",
                 "Trip: Paste a Google Maps link is under From and To" to "トリップ：「Googleマップのリンクを貼り付け」は出発・到着の下にあります",
             ),
         ),
@@ -100,7 +100,7 @@ object WhatsNew {
                 "Photo editor: a Filter switch on every photo. The paper goes white and the colours stay" to "写真の編集：すべての写真に「フィルター」。紙は白く、色はそのまま残ります",
                 "A place's picture comes from the first thing you collected there" to "場所の画像は、そこで最初に集めたものの写真になります",
                 "Add the English name (or Japanese) under a name in only one language" to "名前が一方の言語だけのときは「英語名を追加」（または日本語名）を表示",
-                "My book: Collected or All, Rapid check under Your categories, and a Timeline through your days" to "コレクション：「取得済み」と「すべて」、カテゴリーの下に「クイックチェック」、日ごとのタイムライン",
+                "My Book: Collected or All, Rapid Check under Your Categories, and a Timeline through your days" to "コレクション：「取得済み」と「すべて」、カテゴリーの下に「クイックチェック」、日ごとのタイムライン",
                 "Photo files: a stamp or goshuin for your Place goes to the stamp or goshuin there, or becomes your own" to "写真ファイル：自分の場所のスタンプや御朱印は、そこにあるスタンプや御朱印へ。なければ自分のものとして追加できます",
                 "What's new: a chip for each recent version, and a Changelog page with every version" to "新機能：最近のバージョンごとのチップと、すべてのバージョンを見られる「変更履歴」ページ",
                 "Tile size: + makes tiles bigger, - smaller (1 to 4)" to "タイルの大きさ：＋で大きく、−で小さく（1〜4）",
@@ -125,7 +125,7 @@ object WhatsNew {
         Section(
             "Fixed in 0.7.4", "0.7.4の修正",
             listOf(
-                "An extra tap on My book while it's open no longer crashes Meguri" to "「コレクション」を開いているときにもう一度タップしても、アプリが落ちなくなりました",
+                "An extra tap on My Book while it's open no longer crashes Meguri" to "「コレクション」を開いているときにもう一度タップしても、アプリが落ちなくなりました",
             ),
         ),
     )
@@ -161,10 +161,10 @@ object WhatsNew {
             Section(
                 "New in 0.7.3", "0.7.3の新機能",
                 listOf(
-                    "Shortcuts: tap Nearby again to search, hold + to scan, hold My book for Settings" to "ショートカット：「近く」をもう一度タップで検索、＋の長押しでスキャン、「コレクション」の長押しで設定",
+                    "Shortcuts: tap Nearby again to search, hold + to scan, hold My Book for Settings" to "ショートカット：「近く」をもう一度タップで検索、＋の長押しでスキャン、「コレクション」の長押しで設定",
                     "Hold a tile, then slide to Stamp, Ekitag or Card to collect" to "タイルを長押しして、スタンプ・エキタグ・カードまで指をずらして集める",
-                    "Tips the first time you open a page. Show tips again is in Help and about" to "ページを初めて開いたときにヒントを表示。「ヘルプと情報」でもう一度表示できます",
-                    "A short tour after setup, with Skip tour. Take the tour again is in Help and about" to "設定のあとに使い方ガイド（スキップできます）。「ヘルプと情報」からもう一度見られます",
+                    "Tips the first time you open a page. Show tips again is in Help & About" to "ページを初めて開いたときにヒントを表示。「ヘルプと情報」でもう一度表示できます",
+                    "A short tour after setup, with Skip tour. Take the tour again is in Help & About" to "設定のあとに使い方ガイド（スキップできます）。「ヘルプと情報」からもう一度見られます",
                     "Photo suggestion after you collect" to "集めたあとに写真を提案",
                     "Settings, Notifications: a switch each for Alerts, Suggestions, Backups and Updates" to "設定 › 通知の種類：近くの通知・提案・バックアップ・アップデートをそれぞれオン・オフ",
                 ),
@@ -192,7 +192,7 @@ object WhatsNew {
                     "Location updates: Low power or High priority (Settings, Alerts)" to "位置の更新：省電力または高精度（設定 › 通知）",
                     "Stamp photos crop to their shape: circle or square" to "スタンプの写真は形に合わせて切り抜き：円または四角",
                     "Photo editor: Circle, Square or Free, and an Edit button on the photo" to "写真の編集：円・四角・自由、写真の上に編集ボタン",
-                    "Update from inside the app (Help and about)" to "アプリ内でアップデート（ヘルプと情報）",
+                    "Update from inside the app (Help & About)" to "アプリ内でアップデート（ヘルプと情報）",
                     "Add from a backup: merge another phone's collection, pick what to keep" to "バックアップから追加：別のスマホのコレクションを統合、残す方を選べます",
                     "Shared photos get a suggested place from the text on them" to "共有した写真は、写っている文字から行き先を提案",
                 ),
@@ -200,7 +200,7 @@ object WhatsNew {
             Section(
                 "Fixed", "修正",
                 listOf(
-                    "Travelling alerts no longer crash without location access" to "位置情報の許可がなくても移動中の通知が落ちなくなりました",
+                    "Travelling Alerts no longer crash without location access" to "位置情報の許可がなくても移動中の通知が落ちなくなりました",
                     "Your best backup is never replaced by a much smaller one" to "いちばん良いバックアップが小さなものに置き換わりません",
                     "Place search sends only a rounded position" to "場所の検索はおおよその位置だけを送ります",
                 ),
@@ -217,7 +217,7 @@ object WhatsNew {
                     "Edit a photo: crop, rotate, straighten" to "写真の編集：切り抜き、回転、傾き補正",
                     "Add photos from a file, without replacing anything" to "ファイルから写真を追加（何も置き換えません）",
                     "Cover directions, read off the manhole card" to "マンホールカードから蓋の場所へ道案内",
-                    "Long-press the icon for Add, My book and Trip" to "アイコンの長押しで追加・コレクション・トリップ",
+                    "Long-press the icon for Add, My Book and Trip" to "アイコンの長押しで追加・コレクション・トリップ",
                 ),
             ),
             Section(
@@ -239,7 +239,7 @@ object WhatsNew {
                 listOf(
                     "Ibaraki: download it in Settings, Catalogue, Regions" to "茨城県：設定 › カタログ › 地域からダウンロード",
                     "Ekitags can alert, at stations you get off at" to "エキタグも通知：降りる駅で",
-                    "Check for updates, off unless you switch it on (Help and about)" to "アップデートの確認（オンにしたときだけ、ヘルプと情報）",
+                    "Check for updates, off unless you switch it on (Help & About)" to "アップデートの確認（オンにしたときだけ、ヘルプと情報）",
                 ),
             ),
             Section(
@@ -284,7 +284,7 @@ object WhatsNew {
                     "Places: for a spot with several things to collect, like a mountain with a stamp and a goshuin. Add one with Add, Category, Place" to "スポット：スタンプと御朱印がある山など、いくつも集められる場所に。追加 › カテゴリー › スポット",
                     "Change type: the pencil on something you added has a Type row (a station stamp can become a Place; photos stay)" to "種類の変更：自分で追加したものの鉛筆ボタンに「種類」。駅スタンプをスポットに変えられます（写真はそのまま）",
                     "Opening hours: Open now, Opens at or Closed today, with holidays and the closed-Monday rule; Trip warns about closed stops" to "営業時間：営業中・何時から・本日休みを表示。祝日と月曜休みのルールにも対応。旅程では休みの場所をお知らせ",
-                    "Send feedback: a note and screenshots by email (Settings, Help and about)" to "フィードバック：メモとスクリーンショットをメールで（設定 › ヘルプと情報）",
+                    "Send feedback: a note and screenshots by email (Settings, Help & About)" to "フィードバック：メモとスクリーンショットをメールで（設定 › ヘルプと情報）",
                     "One station page: a station's stamp and its Ekitag together, each with its own Collect" to "駅のページを1つに：駅スタンプとエキタグを一緒に。それぞれ「集めた」ボタン付き",
                 ),
             ),
@@ -295,13 +295,13 @@ object WhatsNew {
                     "Map: category icons when zoomed out, pictures up close, road numbers on the offline map, smoother groups" to "地図：縮小時はカテゴリーのアイコン、拡大で写真。オフライン地図に道路番号。グループの動きもなめらかに",
                     "Motion: pages and steps slide and fade instead of jumping" to "動き：ページや手順が急に切り替わらず、スライド・フェードします",
                     "Ekitag pictures: a saved stamp image becomes the whole stamp on its tile" to "エキタグの画像：保存したスタンプ画像がタイルいっぱいに表示されます",
-                    "My book: started prefectures and lines first" to "マイブック：集め始めた都道府県・路線を先頭に",
+                    "My Book: started prefectures and lines first" to "マイブック：集め始めた都道府県・路線を先頭に",
                 ),
             ),
             Section(
                 "Fixed", "修正",
                 listOf(
-                    "Card pictures: the site's \"image coming soon\" picture is no longer kept as a card" to "カード画像：サイトの「画像準備中」をカード画像として保存しません",
+                    "Card Pictures: the site's \"image coming soon\" picture is no longer kept as a card" to "カード画像：サイトの「画像準備中」をカード画像として保存しません",
                     "A card's code shows once on its page" to "カードのページで番号が二重に表示されなくなりました",
                     "Your collection, photos and edits carry over unchanged" to "コレクション・写真・編集内容はそのまま引き継がれます",
                 ),

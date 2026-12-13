@@ -39,6 +39,9 @@ android {
         manifestPlaceholders["appLabel"] = "Meguri"
         manifestPlaceholders["appIcon"] = if (appStage.isEmpty()) "@mipmap/ic_launcher" else "@mipmap/ic_launcher_$appStage"
         ndk { abiFilters += "arm64-v8a" }
+        // Road routes for driving trips (2026-12-09): FOSSGIS's OpenStreetMap car router, one request when a road part
+        // is planned. Here rather than in the code, as FOSSGIS asks, so it can be changed without touching the app
+        buildConfigField("String", "ROUTER_URL", "\"https://routing.openstreetmap.de/routed-car/\"")
     }
 
     signingConfigs {

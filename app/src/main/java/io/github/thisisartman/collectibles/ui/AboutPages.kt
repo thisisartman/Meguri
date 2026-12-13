@@ -189,6 +189,7 @@ fun PrivacyPage() {
     listOf(
         Credit("OpenFreeMap", R.string.privacy_tiles, "Privacy", "https://openfreemap.org", "https://openfreemap.org/privacy/"),
         Credit("Nominatim", R.string.privacy_places, "Privacy", "https://nominatim.org", "https://osmfoundation.org/wiki/Privacy_Policy"),
+        Credit("FOSSGIS routing", R.string.privacy_route, "Privacy", "https://routing.openstreetmap.de", "https://www.fossgis.de/datenschutzerkl%C3%A4rung/"),
         // Region downloads come from the meguri-data releases (was missing from this list, found 2026-11-20)
         Credit("GitHub", R.string.privacy_regions, "Privacy", "https://github.com/thisisartman/meguri-data", "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"),
         Credit("GitHub", R.string.privacy_reports, "Privacy", "https://github.com/thisisartman/Meguri/issues", "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"),

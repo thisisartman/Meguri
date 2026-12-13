@@ -54,7 +54,7 @@ class TripModeService : Service() {
     private var nearestText: String? = null
     private var titleText: String? = null
     /** Today's route stations with their places, loaded once per plan. */
-    private var routeCache: Pair<SavedTrip, List<Pair<Item, Pair<Double, Double>>>>? = null
+    private var routeCache: Pair<SavedTrip, List<io.github.thisisartman.collectibles.data.StopPoint>>? = null
     private var prev: Fix? = null
     /** Stops on today's route already given a "Get off at …" alert, and the route they belong to. */
     private var getOffRoute: SavedTrip? = null
@@ -175,25 +175,31 @@ class TripModeService : Service() {
             // In quiet hours Trip mode still runs, so say why nothing is alerting
             val near = nearest?.let { notifier.nearestText(it.first, it.second) }?.let { if (quiet) notifier.quietSuffix(it) else it }
             // With a route planned for today, the notification leads with where you get off next (#46, #62)
-            val route = trips.current()?.takeIf { it.stations.isNotEmpty() }
-            val places = route?.let { r -> routeCache?.takeIf { it.first == r }?.second ?: handler.places(r.stations).also { routeCache = r to it } }
+            // Every stop with its place: saved with the trip (stations and road stops alike, 2026-12-09), or for a plan
+            // from before that, the stations looked up
+            val route = trips.current()?.takeIf { it.stations.isNotEmpty() || it.stopPoints.isNotEmpty() }
+            val places = route?.let { r ->
+                routeCache?.takeIf { it.first == r }?.second ?: r.stopPoints.ifEmpty {
+                    handler.places(r.stations).map { (i, p) -> io.github.thisisartman.collectibles.data.StopPoint(i.id, notifier.nameOf(i), p.first, p.second) }
+                }.also { routeCache = r to it }
+            }
             val off = if (route != null && places != null) {
-                nextGetOff(places.map { Triple(it.first.id, it.second.first, it.second.second) }, route.getOff, fix.lat, fix.lng)
-                    ?.let { (id, m) -> places.first { it.first.id == id }.first to m }
+                nextGetOff(places.map { Triple(it.id, it.lat, it.lng) }, route.getOff, fix.lat, fix.lng)
+                    ?.let { (id, m) -> places.first { it.id == id } to m }
             } else null
             titleText = if (route != null && places != null) {
-                val from = places.firstOrNull { it.first.id == route.from }?.first
-                val to = places.firstOrNull { it.first.id == route.to }?.first
-                if (from != null && to != null) notifier.tripRouteTitle(from, to, time(settings.tripUntilMs)) else null
+                val from = places.firstOrNull { it.id == route.from }
+                val to = places.firstOrNull { it.id == route.to }
+                if (from != null && to != null) notifier.tripRouteTitle(from.name, to.name, time(settings.tripUntilMs)) else null
             } else null
-            nearestText = listOfNotNull(off?.let { notifier.getOffText(it.first, it.second) }, near).joinToString("\n").ifEmpty { null }
+            nearestText = listOfNotNull(off?.let { notifier.getOffText(it.first.name, it.second) }, near).joinToString("\n").ifEmpty { null }
             // A sounding "Get off at …" once per stop, as it comes near (ergonomics review, finding 3); not for where you got on
             // Not in quiet hours, like item alerts: the trip notification still leads with the stop (trial 0.8.2, F15)
             if (route != null && off != null && off.first.id != route.from && !quiet) {
                 synchronized(getOffDone) { if (getOffRoute != route) { getOffRoute = route; getOffDone.reset() } }
                 // Checked and marked in one step: two fixes worked on at once sound it once (#265, review C10)
                 if (getOffDone.claim(off.first.id, off.second)) {
-                    notifier.notifyGetOff(off.first, off.second)
+                    notifier.notifyGetOff(off.first.id, off.first.name, off.second)
                     log.i("Trip", "Get off alert for a stop ${off.second.toInt()} m away")
                 }
             }

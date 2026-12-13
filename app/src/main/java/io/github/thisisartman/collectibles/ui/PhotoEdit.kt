@@ -233,7 +233,10 @@ private fun frameSide(w: Float, h: Float) = min(w, h) * 0.86f
  * edit was written.
  */
 @Composable
-fun PhotoEditScreen(photo: Photo, cleanable: Boolean = false, onCancel: () -> Unit, onSave: (PhotoEdit, (Boolean) -> Unit) -> Unit) {
+fun PhotoEditScreen(
+    photo: Photo, cleanable: Boolean = false, onCancel: () -> Unit, onSave: (PhotoEdit, (Boolean) -> Unit) -> Unit,
+    opening: EditStart = EditStart.NONE,
+) {
     // The edit is kept when the phone turns, and Back or Cancel with a change asks first (ergonomics review, finding 5)
     var turns by rememberSaveable(photo.id) { mutableStateOf(0) }
     var degrees by rememberSaveable(photo.id) { mutableStateOf(0f) }
@@ -385,6 +388,19 @@ fun PhotoEditScreen(photo: Photo, cleanable: Boolean = false, onCancel: () -> Un
                 frame = cut.frame
                 cut.crop?.let { crop = it }
                 cut.quad?.let { quad = it }
+            }
+        }
+
+        // Opened from the place picture's "Tidy this photo?" (0.8.3): Crop runs Auto-crop, Boost turns the filter on,
+        // once the photo is read; the person still sees it and saves
+        var openingDone by rememberSaveable(photo.id) { mutableStateOf(false) }
+        LaunchedEffect(b, loaded) {
+            if (b == null || !loaded || openingDone) return@LaunchedEffect
+            openingDone = true
+            when (opening) {
+                EditStart.AUTO_CROP -> auto()
+                EditStart.BOOST -> if (cleanable) filter = true
+                EditStart.NONE -> {}
             }
         }
 
@@ -791,3 +807,6 @@ private val RECT_SAVER = androidx.compose.runtime.saveable.listSaver<EditRect, F
     save = { listOf(it.left, it.top, it.right, it.bottom) },
     restore = { EditRect(it[0], it[1], it[2], it[3]) },
 )
+
+/** What the edit screen does once the photo is read: nothing, Auto-crop, or the Boost filter on (0.8.3). */
+enum class EditStart { NONE, AUTO_CROP, BOOST }

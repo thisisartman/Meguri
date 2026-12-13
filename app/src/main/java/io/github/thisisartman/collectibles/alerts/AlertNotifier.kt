@@ -227,22 +227,24 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
     }
 
     /** "浦佐 → 新潟 until 23:59" when a route is planned for today. */
-    fun tripRouteTitle(from: Item, to: Item, untilText: String): String = context.getString(R.string.trip_route_until, nameOf(from), nameOf(to), untilText)
+    fun tripRouteTitle(from: String, to: String, untilText: String): String = context.getString(R.string.trip_route_until, from, to, untilText)
 
-    fun getOffText(station: Item, meters: Double): String = context.getString(R.string.trip_get_off_next, nameOf(station), distance(meters))
+    fun getOffText(stop: String, meters: Double): String = context.getString(R.string.trip_get_off_next, stop, distance(meters))
 
     /**
      * "Get off at 浦佐" (ergonomics review, finding 3): a sounding alert on the Alerts channel when the next stop to get
      * off at comes near, as the trip notification itself is silent. One at a time: a newer stop replaces it.
      */
-    fun notifyGetOff(station: Item, meters: Double) {
+    fun notifyGetOff(id: String, name: String, meters: Double) {
         if (!canPost(NotifyCategory.ALERTS)) return
+        // A road stop is no item: its alert opens the app
+        val intent = if (io.github.thisisartman.collectibles.data.isRoadId(id)) MainActivity.launchIntent(context) else MainActivity.openItemIntent(context, id)
         val open = PendingIntent.getActivity(
-            context, GET_OFF_ID, MainActivity.openItemIntent(context, station.id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context, GET_OFF_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(context, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.get_off_title, nameOf(station)))
+            .setContentTitle(context.getString(R.string.get_off_title, name))
             .setContentText(context.getString(R.string.get_off_text, distance(meters)))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

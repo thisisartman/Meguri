@@ -23,6 +23,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,7 +54,8 @@ import io.github.thisisartman.collectibles.data.Prefectures
 import kotlinx.coroutines.launch
 
 /** Where the first-open onboarding is (#81, docs/PLAN-onboarding.md). It lives in the Nearby sheet, over the map. */
-enum class OnboardingStep { START, PERMISSIONS, ASKING, REGIONS, LOADING, HAVE, FINISHED }
+/** ALREADY: "I already have a collection" asks how to bring it in (welcome screen, owner OK'd 2026-12-08). */
+enum class OnboardingStep { START, ALREADY, PERMISSIONS, ASKING, REGIONS, LOADING, HAVE, FINISHED }
 
 /**
  * The onboarding's state, hoisted so Nearby can size the sheet and shade the chosen prefectures on the map.
@@ -83,7 +88,7 @@ fun rememberOnboardingState() = remember { OnboardingState() }
 fun onboardingPeek(state: OnboardingState): Dp {
     val screen = LocalConfiguration.current.screenHeightDp.dp
     return when (state.step) {
-        OnboardingStep.START -> screen * 0.6f
+        OnboardingStep.START, OnboardingStep.ALREADY -> screen * 0.6f
         OnboardingStep.PERMISSIONS -> screen * 0.75f
         OnboardingStep.ASKING, OnboardingStep.LOADING -> screen * 0.4f
         OnboardingStep.REGIONS -> screen * 0.6f
@@ -136,16 +141,29 @@ fun OnboardingSheet(
                 Spacer(Modifier.height(16.dp))
                 Choice(stringResource(R.string.onb_fresh), stringResource(R.string.onb_fresh_sub)) { state.already = false; state.step = OnboardingStep.PERMISSIONS }
                 Spacer(Modifier.height(10.dp))
-                Choice(stringResource(R.string.onb_already), stringResource(R.string.onb_already_sub)) { state.already = true; state.step = OnboardingStep.PERMISSIONS }
+                Choice(stringResource(R.string.onb_already), stringResource(R.string.onb_already_sub)) { state.step = OnboardingStep.ALREADY }
+                Spacer(Modifier.height(6.dp))
+                // Welcome screen (owner, 2026-12-08): two choices, and the backup as a quick link that opens the
+                // file picker straight away, the same as "Import a Meguri backup" on the next screen
+                if (restoring == null) {
+                    TextButton(onClick = onRestore, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.onb_backup_link)) }
+                } else Restoring(restoring)
+            }
+            OnboardingStep.ALREADY -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { state.step = OnboardingStep.START }, modifier = Modifier.offset(x = (-12).dp)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                    Text(stringResource(R.string.onb_already), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.offset(x = (-8).dp))
+                }
+                Text(stringResource(R.string.onb_already_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(16.dp))
+                // Add manually is the tick-off flow: permissions, regions, then the picker
+                Choice(stringResource(R.string.onb_manual), stringResource(R.string.onb_manual_sub)) { state.already = true; state.step = OnboardingStep.PERMISSIONS }
                 Spacer(Modifier.height(10.dp))
-                // Owner, 2026-12-02: someone with a backup brings their collection back here, in place of the
-                // catalogue file (which stays in Settings › Catalogue)
                 if (restoring == null) {
                     Choice(stringResource(R.string.onb_backup), stringResource(R.string.onb_backup_sub), onRestore)
-                } else {
-                    Text(restoring, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
-                    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
-                }
+                } else Restoring(restoring)
             }
             OnboardingStep.PERMISSIONS -> {
                 Text(stringResource(R.string.onb_perm_title), style = MaterialTheme.typography.headlineSmall)
@@ -238,6 +256,13 @@ fun OnboardingSheet(
 }
 
 private fun Set<String>.toggle(v: String) = if (v in this) this - v else this + v
+
+/** A backup restoring: how far it is, with a bar, in place of the backup choice. */
+@Composable
+private fun Restoring(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
+    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+}
 
 @Composable
 private fun Choice(title: String, sub: String, onClick: () -> Unit) {

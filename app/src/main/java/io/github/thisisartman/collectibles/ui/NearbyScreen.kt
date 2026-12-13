@@ -405,7 +405,10 @@ fun NearbyScreen(
     // Back steps through the onboarding (seen on the emulator: it left the app mid-picker and the picks were lost)
     androidx.activity.compose.BackHandler(enabled = inOnboarding && onboarding.step != OnboardingStep.START) {
         when (onboarding.step) {
-            OnboardingStep.PERMISSIONS, OnboardingStep.REGIONS -> onboarding.step = OnboardingStep.START
+            OnboardingStep.ALREADY -> onboarding.step = OnboardingStep.START
+            // After "Add manually", Back returns to "How do you want to bring it in?"
+            OnboardingStep.PERMISSIONS, OnboardingStep.REGIONS ->
+                onboarding.step = if (onboarding.already) OnboardingStep.ALREADY else OnboardingStep.START
             // "N added to My book": Back does what its Done does (review B3, 2026-11-29)
             OnboardingStep.FINISHED -> { onboarding.step = OnboardingStep.START; onboarding.already = false }
             else -> {} // picker, loading, finish: stay
@@ -465,7 +468,23 @@ fun NearbyScreen(
         wasOnboarding = inOnboarding
     }
     val sheetDown = sheet.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.PartiallyExpanded
-    val pins = if (picking) remember(onboarding.pickerShown) { onboarding.pickerShown.mapNotNull { it.toPin() } } else pinsNearby
+    // While Trip mode runs with a planned route (owner, 2026-12-09): the route, and what is within the trip's radius of
+    // where you get on and off; things between stations are left out. "Show everything" in the sheet brings back the rest
+    val alertsVm: AlertsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val tripUntil by alertsVm.settings.tripUntil.collectAsStateWithLifecycle()
+    val tripPlan by vm.tripPlan.collectAsStateWithLifecycle()
+    val onTrip = tripPlan != null && tripUntil > System.currentTimeMillis()
+    var tripAll by rememberSaveable { mutableStateOf(false) }
+    val tripRoute = remember(tripPlan) { tripPlan?.path.orEmpty() }
+    val tripPins = remember(tripPlan, rows) {
+        val ids = tripPlan?.atStopIds.orEmpty()
+        rows.filter { it.item.id in ids && !it.noneHere }.mapNotNull { it.toPin() }
+    }
+    val route = if (onTrip && !picking) tripRoute else emptyList()
+    // The map frames the trip's stops when the trip view comes up (Poco, 2026-12-09: it stayed where it was)
+    LaunchedEffect(onTrip, tripAll, tripPins.size) { if (onTrip && !tripAll && tripPins.isNotEmpty()) fitTick++ }
+    val pins = if (picking) remember(onboarding.pickerShown) { onboarding.pickerShown.mapNotNull { it.toPin() } }
+        else if (onTrip && !tripAll && !searching) tripPins else pinsNearby
     LaunchedEffect(picking, sheetDown, onboarding.pickerShown) {
         if (picking && sheetDown) fitTick++
     }
@@ -546,6 +565,14 @@ fun NearbyScreen(
                     modifier = Modifier.heightIn(max = onbMax - 40.dp).onSizeChanged { onbContentPx = it.height },
                 )
                 return@Column
+            }
+            if (onTrip && !searching) Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_route), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                androidx.compose.material3.FilterChip(selected = !tripAll, onClick = { tripAll = false; fitTick++ }, label = { Text(stringResource(R.string.nearby_trip_only)) })
+                androidx.compose.material3.FilterChip(selected = tripAll, onClick = { tripAll = true }, label = { Text(stringResource(R.string.nearby_trip_all)) })
             }
             // The switch with names and counts takes the full width above the sort row (Settings › Appearance)
             if (!searching && names) {
@@ -843,6 +870,7 @@ fun NearbyScreen(
             sideLeft = wide != null && WideLayout.sheetOnLeft(hand),
             focusOn = placeAt,
             padMoves = wide?.oneHanded == true,
+            route = route,
         )
     }
     // One-handed upright (#306): the bar only once the island's Search opens it (with a cross that closes it); the
@@ -1073,6 +1101,7 @@ fun NearbyScreen(
                     sideInset = wideSide, sideLeft = WideLayout.sheetOnLeft(hand),
                     focusOn = placeAt,
                     padMoves = wide.oneHanded,
+                    route = route,
                 ),
             ) else mapView(inset)
             // Not pulled down to its handle while a place shows: that would drop the place's open card

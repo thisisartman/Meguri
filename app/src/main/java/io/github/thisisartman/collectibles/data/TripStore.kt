@@ -20,7 +20,22 @@ data class SavedTrip(
     val getOff: Set<String>,
     val stations: List<String>,
     val untilMs: Long,
-)
+    /** How far from a stop counts as near, from the Trip page (owner, 2026-12-09). */
+    val radiusM: Double = TripRules.RADIUS_M,
+    /**
+     * The trip's parts by train and by road (owner, 2026-12-09). Empty for a plan saved before them: one train part
+     * from [from] to [to]. With parts, [from] and [to] are the first and last stops (a road stop is a [roadId]).
+     */
+    val parts: List<TripPart> = emptyList(),
+    /** Every stop in order with its name and place, for Trip mode's "get off next" on a road part as on a line. */
+    val stopPoints: List<StopPoint> = emptyList(),
+) {
+    /** The parts, or the one train part a plan from before parts was. */
+    val allParts: List<TripPart> get() = parts.ifEmpty { listOf(TripPart.Rail(from, to, localOnly)) }
+
+    /** A stop's name as saved: the report and the notification name road stops by it. */
+    fun nameOf(id: String): String? = stopPoints.firstOrNull { it.id == id }?.name
+}
 
 @Singleton
 class TripStore @Inject constructor(@ApplicationContext context: Context) {
@@ -41,7 +56,9 @@ class TripStore @Inject constructor(@ApplicationContext context: Context) {
         prefs.edit()
             .putString(K_FROM, t.from).putString(K_TO, t.to).putBoolean(K_LOCAL, t.localOnly)
             .putString(K_OFF, t.getOff.joinToString(SEP)).putString(K_STATIONS, t.stations.joinToString(SEP))
-            .putLong(K_UNTIL, t.untilMs)
+            .putLong(K_UNTIL, t.untilMs).putFloat(K_RADIUS, t.radiusM.toFloat())
+            .putString(K_PARTS, TripParts.encode(t.parts))
+            .putString(K_POINTS, t.stopPoints.joinToString(ROW) { listOf(it.id, it.name.replace(SEP, " ").replace(ROW, " "), it.lat, it.lng).joinToString(SEP) })
             .apply()
         _trip.value = t
     }
@@ -52,12 +69,14 @@ class TripStore @Inject constructor(@ApplicationContext context: Context) {
      */
     fun markRan(t: SavedTrip, nowMs: Long = System.currentTimeMillis()) {
         val day = TripReport.dayStart(nowMs)
-        val e = runs.edit().putString(day.toString(), t.from + SEP + t.to)
+        // A road stop is no item, so its name is kept ("=" before it) for the report to show
+        fun end(id: String) = if (isRoadId(id)) "=" + (t.nameOf(id) ?: id) else id
+        val e = runs.edit().putString(day.toString(), end(t.from) + SEP + end(t.to))
         runs.all.keys.mapNotNull { it.toLongOrNull() }.sortedDescending().drop(119).filter { it != day }.forEach { e.remove(it.toString()) }
         e.apply()
     }
 
-    /** The two ends of the route Trip mode ran with on the day starting at [dayStart], if it ran that day. */
+    /** The two ends of the route Trip mode ran with on the day starting at [dayStart], if it ran that day: an item id, or "=" and a road stop's name. */
     fun ranOn(dayStart: Long): Pair<String, String>? =
         runs.getString(dayStart.toString(), null)?.split(SEP)?.takeIf { it.size == 2 }?.let { it[0] to it[1] }
 
@@ -72,13 +91,25 @@ class TripStore @Inject constructor(@ApplicationContext context: Context) {
         val until = prefs.getLong(K_UNTIL, 0L)
         if (System.currentTimeMillis() > until) return null
         fun list(k: String) = prefs.getString(k, "").orEmpty().split(SEP).filter { it.isNotEmpty() }
-        return SavedTrip(from, to, prefs.getBoolean(K_LOCAL, false), list(K_OFF).toSet(), list(K_STATIONS), until)
+        val radius = TripRules.snapRadius(prefs.getFloat(K_RADIUS, TripRules.RADIUS_M.toFloat()).toDouble())
+        val points = prefs.getString(K_POINTS, "").orEmpty().split(ROW).filter { it.isNotEmpty() }.mapNotNull { r ->
+            val f = r.split(SEP)
+            val la = f.getOrNull(2)?.toDoubleOrNull() ?: return@mapNotNull null
+            val ln = f.getOrNull(3)?.toDoubleOrNull() ?: return@mapNotNull null
+            StopPoint(f[0], f.getOrElse(1) { f[0] }, la, ln)
+        }
+        return SavedTrip(
+            from, to, prefs.getBoolean(K_LOCAL, false), list(K_OFF).toSet(), list(K_STATIONS), until, radius,
+            TripParts.decode(prefs.getString(K_PARTS, null)), points,
+        )
     }
 
     private companion object {
         const val SEP = "\u001f"
+        const val ROW = "\u001e"
+        const val K_PARTS = "parts"; const val K_POINTS = "stop_points"
         const val K_FROM = "from"; const val K_TO = "to"; const val K_LOCAL = "local_only"
-        const val K_OFF = "get_off"; const val K_STATIONS = "stations"; const val K_UNTIL = "until"
+        const val K_OFF = "get_off"; const val K_STATIONS = "stations"; const val K_UNTIL = "until"; const val K_RADIUS = "radius_m"
     }
 }
 

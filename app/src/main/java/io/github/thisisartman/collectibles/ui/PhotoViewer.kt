@@ -53,7 +53,7 @@ import kotlinx.coroutines.withContext
 
 /** A picture loaded at [maxPx] on its long side; null while loading or when it can't be read. */
 @Composable
-private fun rememberPicture(uri: String, maxPx: Int): Pair<Bitmap?, Boolean> {
+internal fun rememberPicture(uri: String, maxPx: Int): Pair<Bitmap?, Boolean> {
     val context = LocalContext.current
     var bmp by remember(uri, maxPx) { mutableStateOf<Bitmap?>(null) }
     var done by remember(uri, maxPx) { mutableStateOf(false) }

@@ -66,6 +66,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <!-- A Google Maps directions link shared to Meguri plans a trip (2026-12-09) -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <!-- Add, My book and Trip on a long press of the icon (#205) -->
             <meta-data
                 android:name="android.app.shortcuts"

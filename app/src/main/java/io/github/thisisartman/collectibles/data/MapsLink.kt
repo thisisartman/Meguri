@@ -13,8 +13,11 @@ data class LinkEnd(val name: String?, val lat: Double?, val lng: Double?) {
     val hasPosition get() = lat != null && lng != null
 }
 
-/** What a Google Maps directions link says: where from, where to, and how (transit, walking...). */
-data class MapsTrip(val from: LinkEnd?, val to: LinkEnd?, val mode: String?)
+/**
+ * What a Google Maps directions link says: where from, where to, and how (transit, driving...). [stops] is every
+ * place in order, the stops you added between the two ends included (driving trips, owner 2026-12-09).
+ */
+data class MapsTrip(val from: LinkEnd?, val to: LinkEnd?, val mode: String?, val stops: List<LinkEnd> = listOfNotNull(from, to))
 
 /**
  * Reads a Google Maps directions link the user pastes (#60). Parsing a link you were given is fine; Meguri never
@@ -62,7 +65,11 @@ object MapsLink {
         val path = uri.rawPath.orEmpty()
         val q = query(uri.rawQuery)
         if (q["api"] == "1" && (q.containsKey("origin") || q.containsKey("destination"))) {
-            return MapsTrip(end(q["origin"]), end(q["destination"]), q["travelmode"])
+            // Stops between the ends: "waypoints=A|B" (Google's documented Maps URLs)
+            val via = q["waypoints"].orEmpty().split('|').mapNotNull { end(it) }
+            val from = end(q["origin"])
+            val to = end(q["destination"])
+            return MapsTrip(from, to, q["travelmode"], listOfNotNull(from) + via + listOfNotNull(to))
         }
         // Empty parts are kept after "dir": "dir//B" means from your location to B
         val parts = path.split('/')
@@ -87,7 +94,12 @@ object MapsLink {
         // Positions in the data part follow the named stops in order; pair them only when the counts agree
         val withPos = if (points.size == ends.size) ends.zip(points) { e, p -> (e ?: LinkEnd(null, null, null)).copy(lat = p.first, lng = p.second) }
         else if (ends.isEmpty()) points.map { LinkEnd(null, it.first, it.second) } else ends
-        return MapsTrip(withPos.firstOrNull()?.takeIf { it.name != null || it.hasPosition }, withPos.lastOrNull()?.takeIf { withPos.size >= 2 && (it.name != null || it.hasPosition) }, mode)
+        val known = withPos.filterNotNull().filter { it.name != null || it.hasPosition }
+        return MapsTrip(
+            withPos.firstOrNull()?.takeIf { it.name != null || it.hasPosition },
+            withPos.lastOrNull()?.takeIf { withPos.size >= 2 && (it.name != null || it.hasPosition) },
+            mode, known,
+        )
     }
 
     /**

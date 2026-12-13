@@ -1,12 +1,18 @@
 package io.github.thisisartman.collectibles.ui
 
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Directions
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +20,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,32 +30,46 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AutoFixHigh
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Crop
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,41 +79,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.thisisartman.collectibles.R
 import io.github.thisisartman.collectibles.data.CatalogueReport
 import io.github.thisisartman.collectibles.data.FindWithPhotos
+import io.github.thisisartman.collectibles.data.Item
 import io.github.thisisartman.collectibles.data.ItemRow
 import io.github.thisisartman.collectibles.data.ItemType
 import io.github.thisisartman.collectibles.data.Origin
+import io.github.thisisartman.collectibles.data.Photo
+import io.github.thisisartman.collectibles.data.PhotoBundle
 import io.github.thisisartman.collectibles.data.PhotoKind
 
 /**
- * The place page (#192, owner approved round 3, 2026-11-26), the one page for every thing (owner, 2026-11-26: one
- * page per place, no inner pages; it replaced the item and station pages): the place's ring, name, kind, line and
- * distance at the top; a row of round tiles, one per thing; a tap on one opens its card just under the row, a
- * second tap closes it. The card holds all the item page had: its names, state, None here, where to get it,
- * Directions, its finds, and Edit, reports and Remove in its ⋮ menu; Add photo and Collect for the open card are
- * pinned in a bottom bar so they never scroll away. Each thing's photos sit
- * below under its name with the photo viewer (cover, kind, remove). [openArg] is the thing whose card opens first.
+ * The place page (0.8.3, owner approved boards 5 to 7, 2026-12-08), the one page for every thing at a place: its
+ * picture large at the top (a station's Ekitag cut out plain, else the first stamp photo; one the app has not tidied
+ * offers Crop and Boost), the name in the app's language first with the other under it and the kind beside it, the
+ * prefecture as a chip, the address with Directions, then a chip per thing to collect. A tap on a chip collects it,
+ * dated today, and opens its sheet (its small page: the date to change, a photo to take or choose, its photos, facts,
+ * finds, and Edit, reports and Remove in its ⋮ menu); a hold collects it with the camera; a tap on a gold chip opens
+ * its sheet again. Every thing's sheet is also in the ⋮ over the picture, so one not collected yet still shows its
+ * hours, None here and reports. Your photos sit at the bottom. [openArg] is the thing the page was opened for.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> Unit, inSheet: Boolean = false) {
     val ja = isJapanese()
@@ -100,39 +120,35 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
     val here by vm.here.collectAsStateWithLifecycle()
     val lines by vm.lines.collectAsStateWithLifecycle()
     val stations by vm.lineStations.collectAsStateWithLifecycle()
-    // Switching cards is state on this page, not a new page, so Back goes straight to where the page was opened from
-    var open by rememberSaveable { mutableStateOf(openArg) }
+    // The thing whose sheet is open; state on this page, so Back closes the sheet, then the page
+    var sheetFor by rememberSaveable { mutableStateOf<String?>(null) }
     // The place's things as last seen: removing the thing the page was opened for still finds the place by the rest
     var known by remember { mutableStateOf(listOf<String>()) }
-    // Grouped as on Nearby, from the same list, so the page shows the same place and the same count; by the open
-    // thing first, so the page follows it when its position is edited
-    val place = remember(rows, id, open, known) { Places.placeOf(rows, listOfNotNull(open, id) + known) }
+    // Grouped as on Nearby, from the same list, so the page shows the same place and the same count
+    val place = remember(rows, id, openArg, sheetFor, known) { Places.placeOf(rows, listOfNotNull(sheetFor, openArg, id) + known) }
     LaunchedEffect(place) { place?.let { p -> known = p.things.map { it.item.id } } }
     Column(Modifier.fillMaxSize()) {
-        // The first place page: the tiles, Collect and Cover directions (#224), pointing at the first tile (#315: it
-        // pointed at the page's title)
-        // The Cover line only where there is a manhole card: a station page told you about Cover and manhole cards
-        // it doesn't have (S24 run, finding 1)
-        val hasCard = place?.things?.any { it.item.type == io.github.thisisartman.collectibles.data.ItemType.MANHOLE_CARD } == true
+        // The first place page: the chips, and Cover directions where there is a manhole card (#224)
+        val hasCard = place?.things?.any { it.item.type == ItemType.MANHOLE_CARD } == true
         TipHost(
             TipId.PLACE,
             listOfNotNull(
-                TipLine(androidx.compose.material.icons.Icons.Outlined.GridView, null, stringResource(R.string.tip_place_tiles)),
-                TipLine(androidx.compose.material.icons.Icons.Filled.Check, stringResource(R.string.got_it), stringResource(R.string.tip_place_collect)),
-                if (hasCard) TipLine(androidx.compose.material.icons.Icons.Outlined.Directions, stringResource(R.string.item_cover_directions_plain), stringResource(R.string.tip_place_cover)) else null,
+                TipLine(Icons.Filled.Add, null, stringResource(R.string.tip_place_tiles)),
+                TipLine(Icons.Filled.Check, null, stringResource(R.string.tip_place_collect)),
+                if (hasCard) TipLine(Icons.Outlined.Directions, stringResource(R.string.item_cover_directions_plain), stringResource(R.string.tip_place_cover)) else null,
             ),
             enabled = place != null,
         )
-        // In the tablet's Nearby sheet (#151, option A): a compact row with Back and the kind, as on the phone's top
-        // bar (the name is the headline below), under the sheet's handle; on the phone the page's own top bar
+        // In the tablet's Nearby sheet (#151, option A): a compact row with Back and the kind. On the phone no top bar
+        // (owner, 2026-12-08, board 9): Back sits on the picture
         if (inSheet) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
             Box(Modifier.weight(1f)) {
                 Text(place?.let { stringResource(it.kind.one()) } ?: "", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        } else TopAppBar(
+        } else if (place == null) TopAppBar(
             windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-            title = { Text(place?.let { stringResource(it.kind.one()) } ?: "") },
+            title = { },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) } },
         )
         if (place == null) return@Column
@@ -141,21 +157,21 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         val findsById by remember(ids) {
             kotlinx.coroutines.flow.combine(ids.map { vm.finds(it) }) { all -> ids.zip(all.toList()).toMap() }
         }.collectAsStateWithLifecycle(emptyMap())
-        // A station's stamp and its Ekitag share one set of photos, as on the station page
-        // A Place shows its own place picture on its tile, card and photos, as on the ring above (#293)
+        // A Place shows its own place picture, as on the ring (#293); a station's stamp and Ekitag share one photo set
         val shown = remember(place.things) { place.things.map { Places.ownPicture(it) } }
         val sections = remember(shown, rows) { photoSections(shown, rows) }
         val photo = LocalPhoto.current
         val context = LocalContext.current
+        val confirm = rememberConfirm()
         val ekitagLabel = sep() + stringResource(R.string.type_ekitag)
-        // The item page's photo actions (ItemScreen), per section: a photo goes on the latest find, and with none
-        // yet, adding a photo collects the thing first. On a station an Ekitag screenshot goes on the Ekitag
+        fun named(who: ItemRow) = who.item.displayName(ja).let { if (who.item.type == ItemType.EKITAG) it + ekitagLabel else it }
+        // The photo actions per section: a photo goes on the latest find, and with none yet, adding a photo collects
+        // the thing first. On a station an Ekitag screenshot goes on the Ekitag
         fun actionsFor(s: PhotoSection): FindPhotoActions {
             val target = findsById[s.main.item.id]?.firstOrNull()?.find?.id
             val tagTarget = s.ekitag?.let { findsById[it.item.id]?.firstOrNull()?.find?.id }
             fun owner(kind: String): Pair<ItemRow, String?> =
                 if (s.ekitag != null && kind == PhotoKind.EKITAG) s.ekitag to tagTarget else s.main to target
-            fun named(who: ItemRow) = who.item.displayName(ja).let { if (who.item.type == ItemType.EKITAG) it + ekitagLabel else it }
             return FindPhotoActions(
                 takePhoto = { kind ->
                     val (who, t) = owner(kind)
@@ -173,67 +189,137 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 edit = vm::editPhoto,
             )
         }
-        fun sectionOf(thingId: String?) = sections.firstOrNull { it.main.item.id == thingId || it.ekitag?.item?.id == thingId }
-        // The card's Add photo: the kinds for the thing, then camera or gallery (the item page's bottom bar). Held
-        // here, not in the card, so the gallery's answer still arrives if the card closes meanwhile
-        var addFor by rememberSaveable { mutableStateOf<String?>(null) }
-        var kindMenu by remember { mutableStateOf(false) }
-        var menuKind by rememberSaveable { mutableStateOf<String?>(null) }
-        var picking by remember { mutableStateOf(false) }
+        fun thingActions(t: ItemRow) = actionsFor(PhotoSection(t, null))
+        // Choose photo in a sheet: which thing and kind, kept so the gallery's answer still lands if the sheet closes
+        var pickFor by rememberSaveable { mutableStateOf<String?>(null) }
         val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
-            val k = menuKind
-            val s = sectionOf(addFor)
-            if (uri != null && k != null && s != null) actionsFor(s).pickPhoto(uri, k)
-            menuKind = null
+            val p = pickFor
+            pickFor = null
+            val t = p?.substringBefore('|')?.let { tid -> shown.firstOrNull { it.item.id == tid } }
+            if (uri != null && p != null && t != null) thingActions(t).pickPhoto(uri, p.substringAfter('|'))
         }
-        sectionOf(addFor)?.let { s ->
-            menuKind?.let { k ->
-                if (!picking) PhotoSourceDialog(
-                    title = stringResource(R.string.photo_add_kind, stringResource(kindLabel(s.main.item.type, k))),
-                    onCamera = { menuKind = null; actionsFor(s).takePhoto(k) },
-                    onGallery = { picking = true; pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    onDismiss = { menuKind = null },
-                )
+        fun choose(t: ItemRow) {
+            pickFor = t.item.id + "|" + defaultKind(t.item.type)
+            pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        // Tap a chip: collected at once, dated today, and its sheet opens to add a photo or change the day (board 7)
+        fun collect(t: ItemRow) { confirm(); vm.gotIt(t, named(t)); sheetFor = t.item.id }
+        // Hold a chip: the camera; still to get, it is collected with the photo (backing out of the camera undoes it)
+        // Backing out of the camera keeps it collected, dated today (owner, 2026-12-08), unlike Take photo on a thing
+        // still to get elsewhere (S24 finding 7), so the find is not marked new
+        // A thing with a photo already just opens its sheet; an Ekitag is a screenshot, so the photo picker, not the
+        // camera (owner, 2026-12-08)
+        fun hasPhoto(t: ItemRow) = findsById[t.item.id].orEmpty().any { it.photos.isNotEmpty() }
+        fun camera(t: ItemRow) {
+            if (hasPhoto(t)) { sheetFor = t.item.id; return }
+            confirm()
+            val kind = defaultKind(t.item.type)
+            val latest = findsById[t.item.id]?.firstOrNull()?.find?.id
+            if (t.item.type == ItemType.EKITAG) {
+                // Collected now, dated today, as with the camera; the screenshot goes on that find
+                if (latest == null) vm.gotIt(t, named(t))
+                choose(t)
+                return
             }
+            if (latest != null) { vm.nextPhotoKind(latest, kind); photo.capture(latest) }
+            else vm.gotIt(t, named(t)) { id -> vm.nextPhotoKind(id, kind); photo.capture(id) }
         }
-        LaunchedEffect(menuKind) { if (menuKind == null) picking = false }
+        @Composable
+        fun holdLabel(t: ItemRow, label: String) = when {
+            hasPhoto(t) -> stringResource(R.string.place_chip_open, label)
+            t.item.type == ItemType.EKITAG -> stringResource(R.string.place_chip_screenshot)
+            else -> stringResource(R.string.place_chip_camera)
+        }
+
+        // Tidy this photo? (owner, 2026-12-08): Crop or Boost opens the edit screen doing it; Not now is remembered
+        val tidy = rememberTidyNotNow(context)
+        var tidyEdit by remember { mutableStateOf<Pair<Photo, EditStart>?>(null) }
+        tidyEdit?.let { (p, how) ->
+            val type = shown.firstOrNull { t -> findsById[t.item.id].orEmpty().any { f -> f.photos.any { it.id == p.id } } }?.item?.type ?: ItemType.EKI_STAMP
+            PhotoEditScreen(
+                p, cleanable = PhotoBundle.cropsStamp(type, p.role), opening = how,
+                onCancel = { tidyEdit = null },
+                onSave = { e, done -> vm.editPhoto(p.id, e) { ok -> done(ok); if (ok) tidyEdit = null } },
+            )
+        }
+        fun photoOf(uri: String?): Pair<Photo, ItemType>? = uri?.let { u ->
+            shown.firstNotNullOfOrNull { t -> findsById[t.item.id].orEmpty().firstNotNullOfOrNull { f -> f.photos.firstOrNull { it.contentUri == u } }?.let { it to t.item.type } }
+        }
+
         val meters = here.fix?.let { Places.nearestM(place, it.lat, it.lng) }
         val lineNames = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId == place.anchor.item.id } }
             .map { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa }
-        // Each photo section's heading: the thing's kind, or Station for a stamp with its Ekitag
         val stationLabel = stringResource(R.string.station_title)
         val labels = sections.map { s -> if (s.ekitag != null) stationLabel else kindName(s.main.item) }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-            item {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SectorRing(place.things, 76.dp, asPlace = true)
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(Places.name(place, ja), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(
-                            listOfNotNull(
-                                stringResource(place.kind.one()),
-                                lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
-                                distanceText(meters),
-                                stringResource(R.string.place_of, place.collected, place.things.size),
-                            ).joinToString(sep()),
-                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val kinds = shown.map { kindName(it.item) }
+        fun chipLabel(i: Int) = if (kinds.count { it == kinds[i] } > 1) shown[i].item.displayName(ja) else kinds[i]
+        val heroUri = Places.picture(place.things)
+        val hero = photoOf(heroUri)
+        var big by remember { mutableStateOf(false) }
+        if (big && heroUri != null) FullscreenPhoto(
+            heroUri, onClose = { big = false },
+            onEdit = hero?.takeIf { io.github.thisisartman.collectibles.photo.PhotoStore.isApp(heroUri) }?.let { (p, _) -> { big = false; tidyEdit = p to EditStart.NONE } },
+        )
+        // Every thing's sheet from the picture's ⋮, collected or not: its hours, None here, Edit and the reports
+        val heroMenu: @Composable () -> Unit = {
+            var more by remember { mutableStateOf(false) }
+            Box {
+                IconButton(
+                    onClick = { more = true },
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White),
+                ) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options)) }
+                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    shown.forEachIndexed { i, t ->
+                        DropdownMenuItem(
+                            text = { Text(if (shown.size == 1) stringResource(R.string.place_details) else stringResource(R.string.place_details_of, chipLabel(i))) },
+                            onClick = { more = false; sheetFor = t.item.id },
                         )
                     }
                 }
             }
-            item {
-                ThingsAndCard(
-                    shown, open, onToggle = { t -> open = if (open == t) null else t }, vm, findsById,
-                    // Your own thing removed: the page closes when it was the only one, else its card does
-                    onRemoved = { t -> if (place.things.size == 1) onBack() else if (open == t) open = null },
+        }
+        val body: @Composable () -> Unit = {
+            hero?.takeIf { (p, type) -> untidied(type, p) && p.id !in tidy.notNow }?.let { (p, type) ->
+                TidyBubble(
+                    boost = PhotoBundle.cropsStamp(type, p.role),
+                    onCrop = { tidyEdit = p to EditStart.AUTO_CROP },
+                    onBoost = { tidyEdit = p to EditStart.BOOST },
+                    onNotNow = { tidy.dismiss(p.id) },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 )
             }
-            item { SectionTitle(stringResource(R.string.item_photos)) }
-            // Each thing's photos under its name, as on its own page: tap a photo to see it, change its kind, make
-            // it the cover or remove it; tap a dotted square to add one (owner, 2026-11-26: no second page needed)
-            // A picture stored on two things here shows once, under the first (#296)
+            run {
+                PlaceHeader(
+                    place.anchor.item, Places.name(place, ja), Places.name(place, !ja).takeIf { it != Places.name(place, ja) },
+                    place.kind.icon(), stringResource(place.kind.one()),
+                    details = listOfNotNull(
+                        lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
+                        distanceText(meters),
+                        stringResource(R.string.place_of, place.collected, place.things.size),
+                    ).joinToString(sep()),
+                    meters = vm.distanceTo(place.anchor),
+                )
+            }
+            run {
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        shown.forEachIndexed { i, t ->
+                            ThingChip(
+                                t, chipLabel(i),
+                                onTap = { if (t.collected || t.noneHere) sheetFor = t.item.id else collect(t) },
+                                onHold = { camera(t) }, holdLabel = holdLabel(t, chipLabel(i)),
+                            )
+                        }
+                    }
+                    if (shown.any { !it.collected }) Text(
+                        stringResource(R.string.place_chip_hint), Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Box(Modifier.tourTarget(TourStep.PHOTO)) { SectionTitle(stringResource(R.string.place_your_photos)) }
+            // Each thing's photos under its name: tap a photo to see it, change its kind, make it the cover or remove
+            // it; tap a dotted square to add one. A picture stored on two things here shows once, under the first (#296)
             val sectionPhotos = io.github.thisisartman.collectibles.data.SamePhoto.once(
                 sections.map { s ->
                     findsById[s.main.item.id].orEmpty().flatMap { it.photos } +
@@ -241,176 +327,332 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 },
             )
             sections.forEachIndexed { i, s ->
-                item(key = "photos-" + s.main.item.id) {
-                    val label = labels[i].let { l -> if (labels.count { it == l } > 1) l + sep() + s.main.item.displayName(ja) else l }
-                    Text(
-                        label, Modifier.padding(start = 16.dp, end = 16.dp, top = if (i == 0) 0.dp else 12.dp, bottom = 6.dp),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    val photos = sectionPhotos[i]
+                androidx.compose.runtime.key("photos-" + s.main.item.id) {
+                    if (sections.size > 1) {
+                        val label = labels[i].let { l -> if (labels.count { it == l } > 1) l + sep() + s.main.item.displayName(ja) else l }
+                        Text(
+                            label, Modifier.padding(start = 16.dp, end = 16.dp, top = if (i == 0) 0.dp else 12.dp, bottom = 6.dp),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     ItemPhotos(
-                        s.main.item.type, photos, actionsFor(s), coverId = s.main.item.coverPhotoId, shownUri = s.main.photoUri,
-                        // A station without an Ekitag here has no Ekitag screenshot square, as on the station page
+                        s.main.item.type, sectionPhotos[i], actionsFor(s), coverId = s.main.item.coverPhotoId, shownUri = s.main.photoUri,
+                        // A station without an Ekitag here has no Ekitag screenshot square (#153)
                         hasEkitag = s.main.item.type != ItemType.EKI_STAMP || s.ekitag != null,
                     )
                 }
             }
-            item { Spacer(Modifier.height(16.dp)) }
+            Spacer(Modifier.height(24.dp))
         }
-        // Pinned at the bottom, as on the old item page: Add photo and Collect never scroll away (owner rule). They act
-        // on the open card's thing; with no card open, on the first thing still to get, whose card then opens so the
-        // result shows. With no card open and nothing left to get, there is no bar
-        val barThing = place.things.firstOrNull { it.item.id == open } ?: place.things.firstOrNull { !it.collected && !it.noneHere }
-        if (barThing != null) PlaceActions(
-            barThing, kindMenu,
-            onAddPhoto = { open = barThing.item.id; addFor = barThing.item.id; kindMenu = true },
-            onCollect = { open = barThing.item.id },
-            kindMenuContent = {
-                sectionOf(addFor)?.let { s -> PhotoKindMenu(
-                    s.main.item.type, kindMenu, onDismiss = { kindMenu = false }, onPick = { menuKind = it },
-                    onCamera = { k -> actionsFor(s).takePhoto(k) },
-                ) }
-            },
-            vm = vm,
+
+        if (inSheet) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+            PlaceHero(heroUri, place.things, onOpen = { big = true }, menu = heroMenu)
+            body()
+        } else FixedHeroPage(heroUri, place.things, onOpen = { big = true }, onBack = onBack, menu = heroMenu, body = body)
+
+        val open = sheetFor?.let { sid -> shown.firstOrNull { it.item.id == sid } }
+        if (open != null) {
+            val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(onDismissRequest = { sheetFor = null }, sheetState = state) {
+                val finds = findsById[open.item.id].orEmpty()
+                val own = photoOf(open.photoUri)?.first?.takeIf { p -> finds.any { f -> f.photos.any { it.id == p.id } } }
+                ThingSheet(
+                    open, vm, finds, thingActions(open),
+                    onCollect = { collect(open) },
+                    onTake = { thingActions(open).takePhoto(defaultKind(open.item.type)) },
+                    onChoose = { choose(open) },
+                    tidyPhoto = own?.takeIf { untidied(open.item.type, it) && it.id !in tidy.notNow },
+                    onTidy = { p, how -> tidyEdit = p to how },
+                    onNotNow = { tidy.dismiss(it) },
+                    onClose = { sheetFor = null },
+                    // Your own thing removed: the page closes when it was the only one, else its sheet does
+                    onRemoved = { sheetFor = null; if (place.things.size == 1) onBack() },
+                )
+            }
+        }
+    }
+}
+
+/** The kind a photo taken or chosen from a chip or sheet is kept as: an Ekitag's screenshot, else the thing's first. */
+private fun defaultKind(type: ItemType): String = if (type == ItemType.EKITAG) PhotoKind.EKITAG else photoKinds(type).first()
+
+/**
+ * A stamp photo the app has not tidied: kept whole (no cut, so no original kept) and never boosted or turned down.
+ * Photos from before originals were kept (schema v7) may have been cut, so they are left alone.
+ */
+internal fun untidied(type: ItemType, p: Photo): Boolean =
+    PhotoBundle.cropsStamp(type, p.role) && p.originalUri == null && p.cleaned == null && !p.missing &&
+        p.createdAt >= io.github.thisisartman.collectibles.photo.EditOriginal.ORIGINALS_SINCE
+
+/** The photos whose "Tidy this photo?" was answered Not now, kept on the phone so it does not come back. */
+private class TidyNotNow(val notNow: Set<String>, val dismiss: (String) -> Unit)
+
+@Composable
+private fun rememberTidyNotNow(context: Context): TidyNotNow {
+    val prefs = remember { context.getSharedPreferences("place_page", Context.MODE_PRIVATE) }
+    var set by remember { mutableStateOf(prefs.getStringSet("tidy_not_now", emptySet()).orEmpty().toSet()) }
+    return TidyNotNow(set) { id -> set = set + id; prefs.edit().putStringSet("tidy_not_now", set).apply() }
+}
+
+/**
+ * The phone's place page (owner, 2026-12-08, board 9): the picture edge to edge and square, fixed at the top and
+ * reaching up under the status bar, with Back and ⋮ on it; the page is a sheet with round top corners that scrolls up
+ * over the picture, and can always scroll far enough to cover it. No picture yet: a lower band with the ring. Back and
+ * ⋮ fade as the sheet comes up to them (the phone's back gesture still works).
+ */
+@Composable
+private fun ColumnScope.FixedHeroPage(
+    uri: String?, things: List<ItemRow>, onOpen: () -> Unit, onBack: () -> Unit, menu: @Composable () -> Unit, body: @Composable () -> Unit,
+) {
+    val openPicture = stringResource(R.string.item_picture_open)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
+    val scroll = rememberScrollState()
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        val heroH = if (uri != null) maxWidth else maxWidth / 2
+        val pageH = maxHeight
+        val overlap = 24.dp
+        val (bmp, done) = if (uri != null) rememberPicture(uri, 1200) else (null to true)
+        // Behind everything, the colour at the picture's bottom edge, so pulling the sheet down or its round corners
+        // never show another colour under the picture (owner, 2026-12-08)
+        val edgeColour = remember(bmp) { bmp?.let { bottomEdgeColour(it) } }
+        if (edgeColour != null) Box(Modifier.fillMaxSize().background(edgeColour))
+        // The picture, fixed; drawn up under the status bar, with a light shade there so the clock stays readable
+        Box(
+            Modifier.fillMaxWidth().layout { m, c ->
+                val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, heroH.roundToPx() + statusTop))
+                layout(c.maxWidth, heroH.roundToPx()) { p.place(0, -statusTop) }
+            }.background(MaterialTheme.colorScheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.fillMaxSize().padding(top = with(density) { statusTop.toDp() }), contentAlignment = Alignment.Center) {
+                if (uri != null) {
+                    when {
+                        bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        done -> SectorRing(things, 120.dp, asPlace = true)
+                        else -> CircularProgressIndicator()
+                    }
+                } else SectorRing(things, 96.dp, asPlace = true)
+            }
+            Box(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().height(with(density) { statusTop.toDp() } + 24.dp)
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent))),
+            )
+        }
+        // The page, scrolling over the picture: the gap above it opens the picture
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Spacer(
+                Modifier.fillMaxWidth().height(heroH - overlap).then(
+                    if (uri != null) Modifier.clickable(onClickLabel = openPicture, role = androidx.compose.ui.semantics.Role.Image) { onOpen() } else Modifier,
+                ),
+            )
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = pageH)
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(MaterialTheme.colorScheme.background)
+                    .padding(top = 8.dp),
+            ) { body() }
+        }
+        // Back and ⋮ on the picture, fading as the sheet's edge reaches them
+        val edge = with(density) { (heroH - overlap).toPx() } - scroll.value
+        val below = with(density) { 64.dp.toPx() }
+        val shown = ((edge - below) / with(density) { 24.dp.toPx() }).coerceIn(0f, 1f)
+        if (shown > 0f) Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).alpha(shown),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = onBack,
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White),
+            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
+            Spacer(Modifier.weight(1f))
+            menu()
+        }
+    }
+}
+
+/** The average colour of [bmp]'s bottom rows, opaque: what fills the page behind a fixed picture. */
+private fun bottomEdgeColour(bmp: android.graphics.Bitmap): Color {
+    val rows = 4.coerceAtMost(bmp.height)
+    val step = (bmp.width / 64).coerceAtLeast(1)
+    var r = 0L; var g = 0L; var b = 0L; var n = 0L
+    for (y in bmp.height - rows until bmp.height) for (x in 0 until bmp.width step step) {
+        val c = bmp.getPixel(x, y)
+        r += (c shr 16) and 0xFF; g += (c shr 8) and 0xFF; b += c and 0xFF; n++
+    }
+    return Color((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
+}
+
+/** The place's picture, large, with the ⋮ menu over its corner; no picture yet, the place's ring. Tap to see it whole. */
+@Composable
+private fun PlaceHero(uri: String?, things: List<ItemRow>, onOpen: () -> Unit, menu: @Composable () -> Unit) {
+    val openPicture = stringResource(R.string.item_picture_open)
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+        Box(
+            // Square, as stamps and Ekitags are (a wider frame cut a round stamp's top and bottom off, 2026-12-08);
+            // no picture yet, a low band with the ring
+            Modifier.heightIn(max = if (uri != null) 340.dp else 180.dp).aspectRatio(if (uri != null) 1f else 2f).clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (uri != null) {
+                val (bmp, done) = rememberPicture(uri, 1200)
+                when {
+                    bmp != null -> Image(
+                        bmp.asImageBitmap(), contentDescription = openPicture, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().tapShape(RoundedCornerShape(20.dp), onClickLabel = openPicture) { onOpen() },
+                    )
+                    done -> SectorRing(things, 120.dp, asPlace = true)
+                    else -> CircularProgressIndicator()
+                }
+            } else SectorRing(things, 96.dp, asPlace = true)
+            Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { menu() }
+        }
+    }
+}
+
+/**
+ * The name in the app's language, large, with the other language under it and the kind beside it (board 6); the
+ * prefecture (and city, in Japanese) as a chip with the lines, distance and count, and a round Directions button.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlaceHeader(item: Item, name: String, other: String?, kindIcon: androidx.compose.ui.graphics.vector.ImageVector, kind: String, details: String, meters: Double?) {
+    val ja = isJapanese()
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                other?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            // The kind as a muted chip, like the place chip (owner, 2026-12-08)
+            Surface(Modifier.padding(start = 12.dp, top = 4.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                Row(Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(kindIcon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(kind, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+        // No address line (owner, 2026-12-08: "city, prefecture is enough with the directions button"): the chip, the
+        // lines and distance, and Directions at the row's end
+        val toPlace = item.lat != null && item.lng != null && (meters == null || meters >= HERE_M)
+        // The place chip with Directions right after it, the chip's height (owner's hand edit on board 9, 2026-12-08);
+        // the button is drawn 30 dp but takes taps over 48 dp. The lines and distance on the line under them
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val pref = item.prefecture?.takeIf { it.isNotBlank() }
+            if (pref != null) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                Row(Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    // The city in Japanese only: the catalogue has no English city names, so English shows the prefecture
+                    val town = item.municipality?.takeIf { ja && it.isNotBlank() }
+                    Text(listOfNotNull(prefectureName(pref, ja), town).joinToString(" "), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            // Standing at the place, directions help nobody
+            if (toPlace) {
+                val label = distanceText(meters)?.let { stringResource(R.string.item_directions, it) } ?: stringResource(R.string.item_directions_plain)
+                Box(
+                    // 48 dp to tap, pulled left so the drawn button sits 8 dp after the chip (9 dp margin inside the 48)
+                    Modifier.offset(x = if (pref != null) (-1).dp else (-9).dp).size(48.dp).clip(CircleShape)
+                        .clickable(onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button) { openDirections(context, item, meters) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(Modifier.size(30.dp), shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painterResource(R.drawable.ic_directions), contentDescription = label,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (details.isNotBlank()) Text(
+            details, Modifier.padding(top = 4.dp),
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 /**
- * The place page's bottom bar, the old item page's: Add photo (outlined, opens the kinds for the thing) and Collect
- * (filled) while the thing is not collected; once collected, Add photo alone, full width (#211). A flow row: at large
- * text sizes the buttons take a row each instead of wrapping their labels (#165). It sits under the list, so the
- * list's end is never hidden behind it.
+ * A thing to collect, as a chip (board 7): still to get, "+" and its kind; collected, gold with a check; none here,
+ * plain. Tap collects it (or opens it once collected); hold opens the camera. TalkBack offers both as actions.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PlaceActions(
-    t: ItemRow, kindMenu: Boolean, onAddPhoto: () -> Unit, onCollect: () -> Unit,
-    kindMenuContent: @Composable () -> Unit, vm: MainViewModel,
-) {
-    val ja = isJapanese()
-    val confirm = rememberConfirm()
-    val ekitagLabel = sep() + stringResource(R.string.type_ekitag)
-    val name = t.item.displayName(ja)
-    FlowRow(
-        Modifier.fillMaxWidth().padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+private fun ThingChip(t: ItemRow, label: String, onTap: () -> Unit, onHold: () -> Unit, holdLabel: String) {
+    val c = MaterialTheme.colorScheme
+    val shape = CircleShape
+    val bg = if (t.collected) c.primary else if (t.noneHere) Color.Transparent else c.surfaceContainerHighest
+    val fg = if (t.collected) c.onPrimary else if (t.noneHere) c.onSurfaceVariant else c.onSurface
+    val icon = when {
+        t.collected -> Icons.Filled.Check
+        t.noneHere -> Icons.Outlined.DoNotDisturbOn
+        else -> Icons.Filled.Add
+    }
+    val state = stringResource(if (t.collected) R.string.state_collected else if (t.noneHere) noneHereLabel(t.item.type) else R.string.state_to_get)
+    val tapLabel = if (t.collected || t.noneHere) stringResource(R.string.place_chip_open, label) else stringResource(R.string.quick_collect_action, label)
+    Surface(
+        shape = shape, color = bg, contentColor = fg,
+        border = if (t.collected) null else BorderStroke(1.dp, if (t.noneHere) c.outlineVariant else c.outline),
+        modifier = Modifier.heightIn(min = 48.dp).padding(vertical = 4.dp).clip(shape)
+            .combinedClickable(
+                onClickLabel = tapLabel, onLongClickLabel = holdLabel,
+                onClick = onTap, onLongClick = onHold,
+            )
+            .semantics { stateDescription = state },
     ) {
-        Box(Modifier.weight(1f).tourTarget(TourStep.PHOTO)) {
-            InkOutlinedButton(onClick = onAddPhoto, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Icon(painterResource(R.drawable.ic_add_photo), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.place_add_photo), maxLines = 1, softWrap = false)
-            }
-            // Anchored here, so the kinds open over the button
-            if (kindMenu) kindMenuContent()
-        }
-        // Once collected, Add photo stands alone, full width (#211). An Ekitag is named with its kind
-        if (!t.collected) {
-            Button(
-                onClick = {
-                    confirm()
-                    onCollect()
-                    vm.gotIt(t, if (t.item.type == ItemType.EKITAG) name + ekitagLabel else name)
-                },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tourTarget(TourStep.PLACE),
-            ) {
-                Icon(painterResource(R.drawable.ic_collect), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.got_it), maxLines = 1, softWrap = false)
-            }
-            // Collected before today: pick the day (owner, 2026-12-07, trial board 11)
-            var pickDay by remember { mutableStateOf(false) }
-            FilledTonalIconButton(onClick = { pickDay = true }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.CalendarMonth, contentDescription = stringResource(R.string.collected_on))
-            }
-            if (pickDay) DateDialog(null, onClose = { pickDay = false }) { day ->
-                confirm()
-                onCollect()
-                vm.gotItOn(t, if (t.item.type == ItemType.EKITAG) name + ekitagLabel else name, day)
-            }
+        Row(Modifier.padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = if (t.collected || t.noneHere) fg else c.primary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (t.collected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
         }
     }
 }
 
-/** The row of round tiles, one per thing, and the open thing's card just under it with a caret at its tile. */
+/** "Tidy this photo?" under a photo the app kept whole: Crop, Boost (stamps), or Not now; a caret points up at it. */
 @Composable
-private fun ThingsAndCard(
-    things: List<ItemRow>, open: String?, onToggle: (String) -> Unit, vm: MainViewModel, findsById: Map<String, List<FindWithPhotos>>,
-    onRemoved: (String) -> Unit,
-) {
-    val centres = remember { mutableStateMapOf<String, Float>() }
-    var cardLeft by remember { mutableFloatStateOf(0f) }
-    // Press and hold a tile for Collect, as on Nearby (#227)
-    val quickCollect = rememberQuickCollect(vm)
-    val ja = isJapanese()
-    // Two things of one kind at a place (two of your own spots added at the same spot) are told apart by their names:
-    // with the kind alone they read as one thing shown twice (S24 run, finding 8)
-    val kinds = things.map { kindName(it.item) }
-    Column {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            things.forEachIndexed { i, t ->
-                val selected = open == t.item.id
-                val ring = remember { RingBounds() }
-                val ctx = LocalContext.current
-                val quick = quickItems(listOf(t)) { it.item.displayName(ja) }
-                val mark: @Composable () -> Unit = { SectorRing(listOf(t), 56.dp) }
-                Column(
-                    Modifier.width(100.dp).then(if (t === things.first()) Modifier.tipAnchor(TipId.PLACE) else Modifier).clip(RoundedCornerShape(16.dp))
-                        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
-                        .tileGestures(onTap = { onToggle(t.item.id) }, items = quick, onCollect = quickCollect, ring = ring.get, mark = mark)
-                        .semantics(mergeDescendants = true) {
-                            this.selected = selected
-                            role = androidx.compose.ui.semantics.Role.Tab
-                            onClick { onToggle(t.item.id); true }
-                            if (!t.collected) customActions = listOf(
-                                androidx.compose.ui.semantics.CustomAccessibilityAction(ctx.getString(R.string.quick_collect_action, t.item.displayName(ja))) { quickCollect(quick.first()); true },
-                            )
-                        }
-                        .onGloballyPositioned { c -> c.boundsInRoot().let { centres[t.item.id] = it.left + it.width / 2 } }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(ring.modifier) { mark() }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (kinds.count { it == kinds[i] } > 1) t.item.displayName(ja) else kinds[i],
-                        style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        when {
-                            t.collected -> t.lastAt?.let { dateText(it) } ?: stringResource(R.string.state_collected)
-                            t.noneHere -> stringResource(noneHereLabel(t.item.type))
-                            else -> stringResource(R.string.place_to_get)
-                        },
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    )
-                }
-            }
+private fun TidyBubble(boost: Boolean, onCrop: () -> Unit, onBoost: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+    val bg = MaterialTheme.colorScheme.primaryContainer
+    Column(modifier.fillMaxWidth()) {
+        Canvas(Modifier.padding(start = 28.dp).size(18.dp, 9.dp)) {
+            drawPath(Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }, bg)
         }
-        val t = things.firstOrNull { it.item.id == open } ?: return@Column
-        val caret = MaterialTheme.colorScheme.surfaceContainerHigh
-        val density = LocalDensity.current
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).onGloballyPositioned { cardLeft = it.boundsInRoot().left }) {
-            // The caret points up at the open tile
-            val x = with(density) { ((centres[t.item.id] ?: cardLeft) - cardLeft).toDp() - 9.dp }
-            Canvas(Modifier.padding(start = x.coerceAtLeast(12.dp)).size(18.dp, 9.dp)) {
-                drawPath(Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }, caret)
+        Surface(shape = RoundedCornerShape(16.dp), color = bg, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+            Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.tidy_title), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                TextButton(onClick = onCrop) {
+                    Icon(Icons.Outlined.Crop, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.tidy_crop))
+                }
+                if (boost) TextButton(onClick = onBoost) { Text(stringResource(R.string.tidy_boost)) }
+                IconButton(onClick = onNotNow) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.tidy_not_now), modifier = Modifier.size(18.dp)) }
             }
-            ThingCard(t, vm, findsById[t.item.id].orEmpty(), onRemoved = { onRemoved(t.item.id) })
         }
     }
 }
 
 /**
- * One thing's card on the place page, all the old item page had (owner, 2026-11-26: no inner pages): its picture
- * (tap for full screen), name lines and state; None here; where to get it (hours, place, phone, notes); Directions,
- * Add photo and Collect in the page's pinned bottom bar; its finds (tap one for how many and what you paid, Map, remove). Edit, the catalogue reports
- * and Remove are in the card's ⋮ menu.
+ * One thing's small page, in a sheet (board 7, owner 2026-12-08: "the tiny mini page of the Ekitag, the mini page for
+ * the station stamp"): its picture and name with a check once collected; the day it was collected, to change; "Add a
+ * photo?" with Take photo and Choose photo until it has one, then its photos with a "+"; "Tidy this photo?" for a stamp
+ * the app kept whole; still to get, None here and Collect. Then where to get it, directions, its finds (how many,
+ * what you paid, remove), and Edit, the catalogue reports and Remove in its ⋮ menu.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, onRemoved: () -> Unit) {
+private fun ThingSheet(
+    t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, actions: FindPhotoActions,
+    onCollect: () -> Unit, onTake: () -> Unit, onChoose: () -> Unit,
+    tidyPhoto: Photo?, onTidy: (Photo, EditStart) -> Unit, onNotNow: (String) -> Unit,
+    onClose: () -> Unit, onRemoved: () -> Unit,
+) {
     val ja = isJapanese()
     val context = LocalContext.current
     val tick = rememberTick()
@@ -436,88 +678,144 @@ private fun ThingCard(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 2.dp) {
-        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 8.dp)) {
-            Row {
-                // Your photo, else the card's own picture, else its type mark; a picture opens full screen
-                var big by remember { mutableStateOf(false) }
-                val cards by io.github.thisisartman.collectibles.photo.CardPictures.have.collectAsState()
-                val picture = t.photoUri ?: item.code?.takeIf { it in cards && item.type == ItemType.MANHOLE_CARD }
-                    ?.let { io.github.thisisartman.collectibles.photo.CardPictures.uri(context, it) }
-                val openPicture = stringResource(R.string.item_picture_open)
-                Mark(
-                    t, 84.dp,
-                    // The press in the picture's own corners (#316)
-                    if (picture != null) Modifier.tapShape(RoundedCornerShape(84.dp * 0.22f), onClickLabel = openPicture) { big = true }
-                        .semantics { contentDescription = openPicture } else Modifier,
-                )
-                // Edit from here too (owner, 2026-12-04: no edit button on the item's picture), when it is one of your
-                // photos the app keeps a copy of; a downloaded card picture has nothing to edit
-                val ownPhoto = if (picture == null || !io.github.thisisartman.collectibles.photo.PhotoStore.isApp(picture)) null
-                else finds.firstNotNullOfOrNull { f -> f.photos.firstOrNull { it.contentUri == picture } }
-                var cropping by remember { mutableStateOf<io.github.thisisartman.collectibles.data.Photo?>(null) }
-                if (big && picture != null) FullscreenPhoto(picture, onClose = { big = false }, onEdit = ownPhoto?.let { p -> { cropping = p } })
-                cropping?.let { p ->
-                    PhotoEditScreen(
-                        p, cleanable = io.github.thisisartman.collectibles.data.PhotoBundle.cropsStamp(item.type, p.role),
-                        onCancel = { cropping = null },
-                        onSave = { e, done -> vm.editPhoto(p.id, e) { ok -> done(ok); if (ok) big = false } },
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).padding(top = 4.dp)) {
-                    Text(item.cardTitle(ja).first, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    ThingNameLines(item, ja)
-                    // Only an English or only a Japanese name: offer the other from OpenStreetMap (#297)
-                    NameGap.missing(item)?.let { m -> MissingNameLine(m) { suggest = m; editing = true } }
+    val photos = finds.flatMap { it.photos }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 4.dp, bottom = 24.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Your photo, else the card's own picture, else its type mark; a picture opens full screen, with Edit
+            var big by remember { mutableStateOf(false) }
+            val cards by io.github.thisisartman.collectibles.photo.CardPictures.have.collectAsStateWithLifecycle()
+            val picture = t.photoUri ?: item.code?.takeIf { it in cards && item.type == ItemType.MANHOLE_CARD }
+                ?.let { io.github.thisisartman.collectibles.photo.CardPictures.uri(context, it) }
+            val openPicture = stringResource(R.string.item_picture_open)
+            Mark(
+                t, 64.dp,
+                if (picture != null) Modifier.tapShape(RoundedCornerShape(64.dp * 0.22f), onClickLabel = openPicture) { big = true }
+                    .semantics { contentDescription = openPicture } else Modifier,
+            )
+            val ownPhoto = if (picture == null || !io.github.thisisartman.collectibles.photo.PhotoStore.isApp(picture)) null
+            else photos.firstOrNull { it.contentUri == picture }
+            if (big && picture != null) FullscreenPhoto(picture, onClose = { big = false }, onEdit = ownPhoto?.let { p -> { big = false; onTidy(p, EditStart.NONE) } })
+            Spacer(Modifier.width(12.dp))
+            // A station's stamp or Ekitag is named after the station, which the page already says: its sheet leads with
+            // what it is, "Station stamp", and the station under it (owner, 2026-12-09)
+            val stampOfStation = item.type == io.github.thisisartman.collectibles.data.ItemType.EKI_STAMP ||
+                item.type == io.github.thisisartman.collectibles.data.ItemType.EKITAG
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        kindName(item) + sep() + stringResource(if (t.collected) R.string.state_collected else if (t.noneHere) noneHereLabel(item.type) else R.string.state_to_get),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (t.collected) LocalTypeColors.current.of(item.type) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        if (stampOfStation) kindName(item) else item.cardTitle(ja).first, Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
+                    if (t.collected) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.state_collected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    }
                 }
-                ThingMenu(t, onEdit = { suggest = null; editing = true },onRemove = { confirmRemove = true }, vm)
+                Text(if (stampOfStation) item.cardTitle(ja).first else kindName(item), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Column(Modifier.padding(end = 8.dp)) {
-                // Found nothing at the place (owner, 2026-11-07, at Minami-Yoshida): mark it, so it stops being "to get"
-                if (!t.collected) NoneHereRow(item, t.noneHere, onSet = { tick(); vm.setNoneHere(item.id, it) })
-                if (hasFacts(context, item, t.collected)) Facts(item, Modifier.fillMaxWidth().padding(top = 8.dp), collected = t.collected)
-                // Standing at the place (a goshuin added where it was logged, say), directions help nobody. Add photo
-                // and Collect are in the page's bottom bar, so they never scroll away (owner rule)
-                val meters = vm.distanceTo(t)
-                val toPlace = item.lat != null && item.lng != null && (meters == null || meters >= HERE_M)
-                // A card's cover, where the card says it is (#203, owner 2026-11-26: "directions to the cover should be
-                // accessible too"). Shown at the hand-out place too: that is where you set off for the cover
-                val cLat = item.coverLat
-                val cLng = item.coverLng
-                val coverMeters = vm.distanceToCover(item)
-                val toCover = (item.type == ItemType.MANHOLE_CARD || item.type == ItemType.DAM_CARD) && cLat != null && cLng != null &&
-                    (coverMeters == null || coverMeters >= HERE_M)
-                if (toPlace || toCover) FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (toPlace) FilledTonalButton(
-                        onClick = { openDirections(context, item, meters) },
-                        modifier = Modifier.heightIn(min = 48.dp).then(if (t.collected) Modifier.tourTarget(TourStep.PLACE) else Modifier),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_directions), contentDescription = null, modifier = Modifier.size(18.dp))
+            ThingMenu(t, onEdit = { suggest = null; editing = true }, onRemove = { confirmRemove = true }, vm)
+            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.place_close)) }
+        }
+        Column(Modifier.padding(end = 12.dp)) {
+            ThingNameLines(item, ja)
+            // Only an English or only a Japanese name: offer the other from OpenStreetMap (#297)
+            NameGap.missing(item)?.let { m -> MissingNameLine(m) { suggest = m; editing = true } }
+            tidyPhoto?.let { p ->
+                TidyBubble(
+                    boost = PhotoBundle.cropsStamp(item.type, p.role),
+                    onCrop = { onTidy(p, EditStart.AUTO_CROP) }, onBoost = { onTidy(p, EditStart.BOOST) }, onNotNow = { onNotNow(p.id) },
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            val latest = finds.firstOrNull()?.find
+            if (t.collected && latest != null) {
+                // Collected today on the tap; the day changes here (owner, 2026-12-08: no separate calendar button)
+                var pickDay by remember { mutableStateOf(false) }
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        stringResource(R.string.place_collected_on, latest.acquiredAt?.let { dateText(it) } ?: stringResource(R.string.find_date_unavailable)),
+                        Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+                    )
+                    IconButton(onClick = { pickDay = true }) { Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.place_change_date)) }
+                }
+                if (pickDay) DateDialog(latest.acquiredAt, onClose = { pickDay = false }) { day -> vm.setFindDate(latest.id, day) }
+            } else if (!t.collected) {
+                // Found nothing at the place (owner, 2026-11-07): mark it, so it stops being "to get"
+                NoneHereRow(item, t.noneHere, onSet = { tick(); vm.setNoneHere(item.id, it) })
+                Button(onClick = onCollect, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
+                    Icon(painterResource(R.drawable.ic_collect), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.got_it), maxLines = 1)
+                }
+            }
+            if (t.collected && photos.isEmpty()) {
+                Text(stringResource(R.string.place_photo_q), Modifier.padding(top = 16.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // An Ekitag is a screenshot from its app: no camera (owner, 2026-12-08), so Choose is the one button
+                    if (item.type == ItemType.EKITAG) Button(onClick = onChoose, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(distanceText(meters)?.let { stringResource(R.string.item_directions, it) } ?: stringResource(R.string.item_directions_plain), maxLines = 1)
+                        Text(stringResource(R.string.place_choose_photo), maxLines = 1)
+                    } else {
+                        Button(onClick = onTake, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Icon(Icons.Outlined.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.place_take_photo), maxLines = 1)
+                        }
+                        FilledTonalButton(onClick = onChoose, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.place_choose_photo), maxLines = 1)
+                        }
                     }
-                    if (toCover && cLat != null && cLng != null) OutlinedButton(onClick = { openCoverDirections(context, cLat, cLng, coverMeters) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(painterResource(if (item.type == ItemType.DAM_CARD) R.drawable.ic_type_dam else R.drawable.ic_type_manhole), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        val dam = item.type == ItemType.DAM_CARD
-                        Text(
-                            distanceText(coverMeters)?.let { stringResource(if (dam) R.string.item_dam_directions else R.string.item_cover_directions, it) }
-                                ?: stringResource(if (dam) R.string.item_dam_directions_plain else R.string.item_cover_directions_plain),
-                            maxLines = 1,
-                        )
-                    }
+                }
+            }
+        }
+        if (photos.isNotEmpty()) {
+            Text(
+                stringResource(R.string.item_photos), Modifier.padding(top = 16.dp, bottom = 6.dp),
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Box(Modifier.padding(end = 12.dp)) {
+                ItemPhotos(
+                    item.type, photos, actions, coverId = item.coverPhotoId, shownUri = t.photoUri,
+                    hasEkitag = item.type != ItemType.EKI_STAMP, hasStamp = item.type != ItemType.EKITAG, edge = 0.dp,
+                )
+            }
+        }
+        Column(Modifier.padding(end = 12.dp)) {
+            if (hasFacts(context, item, t.collected)) Facts(item, Modifier.fillMaxWidth().padding(top = 12.dp), collected = t.collected)
+            val meters = vm.distanceTo(t)
+            val toPlace = item.lat != null && item.lng != null && (meters == null || meters >= HERE_M)
+            // A card's cover, where the card says it is (#203)
+            val cLat = item.coverLat
+            val cLng = item.coverLng
+            val coverMeters = vm.distanceToCover(item)
+            val toCover = (item.type == ItemType.MANHOLE_CARD || item.type == ItemType.DAM_CARD) && cLat != null && cLng != null &&
+                (coverMeters == null || coverMeters >= HERE_M)
+            if (toPlace || toCover) FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (toPlace) FilledTonalButton(onClick = { openDirections(context, item, meters) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(painterResource(R.drawable.ic_directions), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(distanceText(meters)?.let { stringResource(R.string.item_directions, it) } ?: stringResource(R.string.item_directions_plain), maxLines = 1)
+                }
+                if (toCover && cLat != null && cLng != null) OutlinedButton(onClick = { openCoverDirections(context, cLat, cLng, coverMeters) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(painterResource(if (item.type == ItemType.DAM_CARD) R.drawable.ic_type_dam else R.drawable.ic_type_manhole), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    val dam = item.type == ItemType.DAM_CARD
+                    Text(
+                        distanceText(coverMeters)?.let { stringResource(if (dam) R.string.item_dam_directions else R.string.item_cover_directions, it) }
+                            ?: stringResource(if (dam) R.string.item_dam_directions_plain else R.string.item_cover_directions_plain),
+                        maxLines = 1,
+                    )
                 }
             }
             // Each time you collected it, newest first: tap one for how many and what you paid; Map; remove
             if (finds.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.item_your_record), Modifier.padding(top = 12.dp, bottom = 2.dp),
+                    stringResource(R.string.item_your_record), Modifier.padding(top = 16.dp, bottom = 2.dp),
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 // Cost only where something is paid: goshuin, and your own collections that note it (owner, 2026-11-07)

@@ -153,7 +153,9 @@ fun TripReportScreen(
             val shown = rows.take(MAX_LINES)
             // The route Trip mode ran with that day names the trip; any other day is just its date (#276)
             val routeLine = ran?.let { (from, to) ->
-                listOfNotNull(items[from]?.item?.displayName(ja), items[to]?.item?.displayName(ja)).takeIf { it.size == 2 }?.joinToString(" → ")
+                // A road stop is kept by its name, "=" before it (driving trips, 2026-12-09)
+                fun end(e: String) = if (e.startsWith("=")) e.drop(1) else items[e]?.item?.displayName(ja)
+                listOfNotNull(end(from), end(to)).takeIf { it.size == 2 }?.joinToString(" → ")
             }
             ReportSpec(
                 title = Dates.day(context, chosen), subtitle = routeLine, countText = countText,

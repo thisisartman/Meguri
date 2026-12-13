@@ -29,7 +29,10 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
     /** Trip mode runs until this time; 0 when off. */
     var tripUntilMs: Long
         get() = prefs.getLong(KEY_TRIP_UNTIL, 0L)
-        set(v) = prefs.edit().putLong(KEY_TRIP_UNTIL, v).apply()
+        set(v) { prefs.edit().putLong(KEY_TRIP_UNTIL, v).apply(); tripUntil.value = v }
+
+    /** [tripUntilMs] as it changes, for the Nearby map's trip view (owner, 2026-12-09). */
+    val tripUntil = kotlinx.coroutines.flow.MutableStateFlow(prefs.getLong(KEY_TRIP_UNTIL, 0L))
 
     val tripOn: Boolean get() = tripUntilMs > System.currentTimeMillis()
 

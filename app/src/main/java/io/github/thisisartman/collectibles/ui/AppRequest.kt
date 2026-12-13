@@ -10,6 +10,8 @@ sealed interface AppRequest {
     data class Collect(val itemId: String, val fix: Fix?) : AppRequest
     data object StartTrip : AppRequest
     data class Share(val uris: List<android.net.Uri>) : AppRequest
+    /** A Google Maps link shared from Maps (2026-12-09): Trip, reading it. */
+    data class TripLink(val text: String) : AppRequest
     data class Attach(val itemId: String, val uri: android.net.Uri) : AppRequest
     /** An app shortcut on the launcher icon (#205). */
     data class Shortcut(val target: ShortcutTarget) : AppRequest
@@ -34,8 +36,16 @@ sealed interface AppRequest {
             intent ?: return null
             // Photos shared from the gallery (#80): one, or several at once
             when (intent.action) {
-                Intent.ACTION_SEND -> androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java)
-                    ?.let { return Share(listOf(it)) }
+                Intent.ACTION_SEND -> {
+                    androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java)
+                        ?.let { return Share(listOf(it)) }
+                    // Text with a web address in it: only read as a link, never run
+                    intent.getStringExtra(Intent.EXTRA_TEXT)?.take(4_000)?.takeIf { t ->
+                        io.github.thisisartman.collectibles.data.MapsLink.findUrl(t)?.let { u ->
+                            io.github.thisisartman.collectibles.data.MapsLink.isShort(u) || io.github.thisisartman.collectibles.data.MapsLink.parse(u) != null
+                        } == true
+                    }?.let { return TripLink(it) }
+                }
                 Intent.ACTION_SEND_MULTIPLE -> androidx.core.content.IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java)
                     ?.takeIf { it.isNotEmpty() }?.let { return Share(it.toList()) }
             }
