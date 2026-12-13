@@ -38,6 +38,31 @@ object WhatsNew {
     /** Notes for this version; empty means nothing to show. */
     val current: List<Section> = listOf(
         Section(
+            "New in 0.8.3", "0.8.3の新機能",
+            listOf(
+                "Station page: a big picture of the station, chips to collect its stamp, Ekitag or goshuin, and your photos grouped by kind" to "駅のページ：駅の大きな画像、スタンプ・駅タグ・御朱印を集めるチップ、種類ごとにまとめた写真",
+                "Driving trips: share a Google Maps driving route to Meguri, or plan one in Trip; train and car in one trip" to "車のトリップ：Googleマップの車のルートをMeguriに共有するか、トリップで作れます。電車と車を1つのトリップに",
+                "Trip: choose how far from your stops counts, and Nearby shows what is near them while a trip runs" to "トリップ：立ち寄り先からの距離を選べます。トリップ中は「近く」に立ち寄り先の近くのものを表示します",
+                "Welcome: start fresh, or bring in the collection you already have" to "ようこそ画面：新しく始めるか、今のコレクションを読み込むかを選べます",
+                "New status bar icon: the 駅 stamp, tilted" to "ステータスバーの新しいアイコン：少し傾いた「駅」のスタンプ",
+            ),
+        ),
+        Section(
+            "Fixed in 0.8.3", "0.8.3の修正",
+            listOf(
+                "Remove on a region says how many places go, and how to bring them back" to "地域の「削除」で、消える場所の数と元に戻す方法を表示します",
+                "A share that opens Meguri finds what you already have" to "共有でMeguriを開いたときも、持っているものを見つけます",
+                "The same drive shared again replaces it instead of adding it twice" to "同じ車のルートをもう一度共有すると、二重にならず置き換わります",
+                "A drive's notification says Next stop, not Get off" to "車のトリップの通知は「降りる駅」ではなく「次の立ち寄り先」と表示します",
+                "Station names keep Station on tiles; titles are capitalised" to "タイルの駅名に「駅」を付けたままにしました。タイトルの表記もそろえました",
+                "Trip works better with TalkBack" to "トリップがTalkBackで使いやすくなりました",
+            ),
+        ),
+    )
+
+    /** 0.8.2's notes as it shipped, for the version chips and Changelog. */
+    private val v082: List<Section> = listOf(
+        Section(
             "New in 0.8.2", "0.8.2の新機能",
             listOf(
                 "New collectible, From your photos: pick many photos, check what Meguri read, then add them in one go" to "新しいコレクション「写真から」：何枚も選んで、読み取った内容を確認してからまとめて追加できます",
@@ -138,7 +163,7 @@ object WhatsNew {
 
     /** Release dates from GitHub; 0.4.0 and older were put on GitHub later, so their dates there are not theirs. */
     private val DATES = mapOf(
-        "0.8.1" to "2026-12-04", "0.8.0" to "2026-12-02",
+        "0.8.2" to "2026-12-08", "0.8.1" to "2026-12-04", "0.8.0" to "2026-12-02",
         "0.7.4" to "2026-11-29", "0.7.3" to "2026-11-29", "0.7.2" to "2026-11-29", "0.7.1" to "2026-11-28",
         "0.7.0" to "2026-11-26", "0.6.0" to "2026-11-19", "0.5.0" to "2026-11-19",
     )
@@ -152,6 +177,7 @@ object WhatsNew {
      */
     val releases: List<Release> = listOf(
         Release(BuildConfig.VERSION_NAME.substringBefore('-'), current),
+        Release("0.8.2", v082),
         Release("0.8.1", v081),
         Release("0.8.0", v080),
         Release("0.7.4", v074),
