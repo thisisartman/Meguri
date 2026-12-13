@@ -4,8 +4,8 @@
     <string name="tip_plus_scan">カードやスタンプをカメラで読み取ります。</string>
     <string name="tip_plus_add">Meguriにまだないものを追加します。</string>
     <string name="tip_plus_hold">{plus}を長押しすると、すぐにスキャンします。</string>
-    <string name="tip_place_tiles">タイルをタップすると開きます。長押しして指をずらすと集めます。</string>
-    <string name="tip_place_collect">「集める」で今日の日付でコレクションに入ります。</string>
+    <string name="tip_place_tiles">チップをタップで集め、長押しでカメラを開きます。</string>
+    <string name="tip_place_collect">集めたチップは金色になります。もう一度タップでそのページを開きます。</string>
     <string name="tip_place_cover">「マンホール」でカードのマンホール蓋までの経路を開きます。</string>
     <string name="tip_photo_edit">{edit}で切り抜きや回転ができます。</string>
     <string name="tip_book_rings">セットを集めるほどリングが埋まります。</string>

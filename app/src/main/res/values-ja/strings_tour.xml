@@ -14,13 +14,13 @@
     <string name="tour_nearby_title">場所とスタンプ・カード</string>
     <string name="tour_nearby">「場所」は近くの場所を表示します。集めるほどリングが埋まります。</string>
     <string name="tour_place_title">場所のページ</string>
-    <string name="tour_place">タイルをタップすると開きます。ページに「集める」と「経路」があります。</string>
+    <string name="tour_place">チップをタップで集め、長押しでカメラ。住所の横に「経路」があります。</string>
     <string name="tour_hold_title">タイルを長押し（見本）</string>
     <string name="tour_hold">タイルを長押しして、スタンプ・エキタグ・カードまで指をずらして離します。あとで取り消せます。</string>
     <string name="tour_plus_title">追加</string>
     <string name="tour_plus">{plus}でカードやスタンプを読み取るか、追加します。長押しですぐ読み取ります。</string>
     <string name="tour_photo_title">写真</string>
-    <string name="tour_photo">「写真を追加」で記録に写真を付けます。「編集」で円・四角・自由に切り抜きます。</string>
+    <string name="tour_photo">「＋」で写真を追加します。「編集」で円・四角・自由に切り抜きます。</string>
     <string name="tour_book_title">コレクション</string>
     <string name="tour_book">カテゴリーごとにリングがあります。{book}を長押しすると設定が開きます。</string>
     <string name="tour_trip_title">トリップ</string>

@@ -274,6 +274,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
             AppRequest.StartTrip -> if (!startTrip(context, alertsVm, askFirst = true)) tripPerms.launch(foregroundAlertPermissions())
             // Photos shared from the gallery open the same review as Choose photos (trial 0.8.2, F27.44)
             is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.navigate(WideRoutes.ADD_PHOTOS) }
+            is AppRequest.TripLink -> { vm.tripLink.value = r.text; nav.navigate("trip") { popUpTo(NEARBY); launchSingleTop = true } }
             is AppRequest.Attach -> vm.attachPhoto(r.itemId, r.uri) { nav.openItem(r.itemId) }
             // Take photo on the suggestion after a collect (#228): the camera, the picture as the find's place photo
             is AppRequest.PlacePhoto -> {
@@ -527,15 +528,8 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     composable(WideRoutes.TIMELINE) { Sheet(vm, nav, WideRoutes.TIMELINE) { TimelineScreen(vm, nav, onBack = { nav.popBackStack() }) } }
                     composable(WideRoutes.TRIP_CHECK) {
                         // The route's things as today's plan has them (Already went, #46 and owner item 9)
-                        val rows by vm.rows.collectAsStateWithLifecycle()
-                        val trip by vm.trip.collectAsStateWithLifecycle()
-                        val graph by vm.railGraph.collectAsStateWithLifecycle()
-                        val only = remember(trip, rows, graph) {
-                            trip?.let { t ->
-                                val legs = graph.route(t.from, t.to, avoid = if (t.localOnly) setOf(io.github.thisisartman.collectibles.data.RailGraph.SHINKANSEN) else emptySet())
-                                legs?.let { io.github.thisisartman.collectibles.data.TripRules.plan(it, rows, t.getOff).countedIds.toSet() }
-                            } ?: emptySet()
-                        }
+                        val tripPlan by vm.tripPlan.collectAsStateWithLifecycle()
+                        val only = remember(tripPlan) { tripPlan?.countedIds?.toSet() ?: emptySet() }
                         Sheet(vm, nav, WideRoutes.TRIP_CHECK) { CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() }, only = only, tripDay = true) }
                     }
                 }

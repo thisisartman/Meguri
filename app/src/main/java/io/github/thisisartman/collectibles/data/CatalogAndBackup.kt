@@ -155,6 +155,10 @@ class CatalogAndBackup @Inject constructor(
         db.withTransaction { dao.clearMissingCovers(); dao.deleteUntouched(prefecture, type.name).also { dao.deleteEmptyLines() } }
     }
 
+    /** How many items [removeUntouched] would take from [prefecture] for these [types]. */
+    suspend fun countUntouched(prefecture: String, types: Collection<ItemType>): Int =
+        if (types.isEmpty()) 0 else withContext(Dispatchers.IO) { dao.countUntouched(prefecture, types.map { it.name }) }
+
     private val bundledPrefs get() = context.getSharedPreferences("catalogue", Context.MODE_PRIVATE)
 
     private fun bundledText() = context.assets.open(BUNDLED_CATALOGUE).use { it.readBytes().toString(Charsets.UTF_8) }

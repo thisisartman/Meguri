@@ -134,7 +134,7 @@ class PlacesTest {
 
     @Test fun aPlaceIsNamedForItsStationOrWhereItIsHandedOut() {
         val station = Places.group(urasa).single()
-        assertEquals("Urasa", Places.name(station, japanese = false))
+        assertEquals("Urasa Station", Places.name(station, japanese = false))
         assertEquals("浦佐駅", Places.name(station, japanese = true))
         val card = Place(listOf(row("tsubame", ItemType.MANHOLE_CARD, 37.6, 138.9, nameJa = "燕市 合併20周年", romaji = "Tsubame · 20 years as one city", placeName = "燕市役所 2階 下水道課 20番窓口（土日祝は夜間休日受付）")))
         assertEquals("燕市役所", Places.name(card, japanese = true))

@@ -144,6 +144,10 @@ fun ItemPhotos(
     type: ItemType, photos: List<Photo>, actions: FindPhotoActions, coverId: String? = null, shownUri: String? = null,
     // A station without an Ekitag has no Ekitag screenshot slot (#153), unless one was added before
     hasEkitag: Boolean = true,
+    // An Ekitag's own sheet (0.8.3) has no Station stamp square, unless a stamp photo was kept on it before
+    hasStamp: Boolean = true,
+    // The squares' side margin; the place page's sheet is padded already
+    edge: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
     var adding by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Photo?>(null) }
@@ -172,14 +176,17 @@ fun ItemPhotos(
         if (uri != null) actions.pickPhoto(uri, pendingKind)
     }
     val sorted = photos.sortedBy { it.createdAt }
-    val kinds = photoKinds(type).filter { k -> k != PhotoKind.EKITAG || hasEkitag || sorted.any { sameKind(it.role, k, type) } }
+    val kinds = photoKinds(type).filter { k ->
+        (k != PhotoKind.EKITAG || hasEkitag || sorted.any { sameKind(it.role, k, type) }) &&
+            (k != PhotoKind.STAMP || hasStamp || sorted.any { sameKind(it.role, k, type) })
+    }
     // One square per kind (the first photo of that kind, or empty), then the rest of the photos, then "Other"
     val (slots, extra) = photoSlots(type, photos, kinds)
 
     // A grid that wraps to the screen, not a sideways strip: every kind is visible without scrolling
     // (map-app study, 2026-11-07: the strip cut off "Other photo")
     // Up to four squares per line, sized to the screen (owner, 2026-11-08: "smaller to fit on the same line")
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = edge)) {
     val count = (slots.size + extra.size + 1).coerceAtMost(5)
     val gap = 8.dp
     val slot = ((maxWidth - gap * (count - 1)) / count).coerceIn(64.dp, 96.dp)

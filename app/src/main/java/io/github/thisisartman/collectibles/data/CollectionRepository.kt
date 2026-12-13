@@ -600,6 +600,33 @@ class CollectionRepository @Inject constructor(
         }
     }
 
+    /**
+     * Once (owner, 2026-12-08): every Ekitag picture made again as the stamp at 80% on a pale wash of its ink
+     * ([io.github.thisisartman.collectibles.photo.EkitagArt.crop]), from its kept screenshot, or from the picture as it
+     * is when none was kept (that picture then stays as its original). Pictures edited by hand are left alone. The
+     * number made again.
+     */
+    suspend fun redoEkitagPictures(): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences("photo_passes", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean(EKITAG_WASH, false)) return@withContext 0
+        val store = io.github.thisisartman.collectibles.photo.PhotoStore
+        var done = 0
+        backup.lock.withLock {
+            for (p in dao.allPhotos()) {
+                if (p.role != PhotoKind.EKITAG || p.lastEdit != null || p.missing || !store.exists(context, p.contentUri)) continue
+                val kept = p.originalUri?.takeIf { store.exists(context, it) }
+                val uri = store.recutEkitag(context, kept ?: p.contentUri, p.id) ?: continue
+                if (kept == null) dao.setPhotoOriginal(p.id, p.contentUri)
+                dao.setPhotoUri(p.id, uri)
+                if (kept != null && p.contentUri != kept) store.delete(context, p.contentUri)
+                done++
+            }
+        }
+        prefs.edit().putBoolean(EKITAG_WASH, true).apply()
+        log.i("Photo", "Ekitag pictures made again on the ink wash: $done")
+        done
+    }
+
     /** A camera photo: Meguri keeps its own copy (#79); if the copy fails, the photo points at the gallery and a later start copies it. */
     suspend fun attachPhoto(findId: String, photo: PhotoInfo) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val id = newId()
@@ -676,3 +703,6 @@ internal object EditedFields {
         coverLat = edited.coverLat, coverLng = edited.coverLng, placeKind = edited.placeKind,
     )
 }
+
+/** The once-only pass that made every Ekitag picture again on its ink wash (owner, 2026-12-08). */
+private const val EKITAG_WASH = "ekitag_wash_80"

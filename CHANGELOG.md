@@ -4,6 +4,37 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-14
+
+### Highlights
+- **Station page.** A big picture of the station at the top, chips to collect its stamp, Ekitag or goshuin in one tap, and your photos grouped by kind
+
+  Every time I opened the station page, I would feel depressed. It just looked like a dead space. Well, not anymore! Now, it looks like a more lively dead space!
+
+- **Share your route from Google Maps.** Share a train or driving route from Google Maps to Meguri, or plan one in Trip. A trip can be part train, part car (#218)
+
+  Every time I wanted to plan a trip, I had to make it again by hand in Meguri, copying what I already had in Google Maps. Not anymore! Now, I can share a link to my train or road trip route, and Meguri fills your trip with the collectibles along the way.
+
+- **Trip, roomier.** Pick how far from your stops counts, and Nearby shows what is near your stops while a trip runs
+- **Welcome screen.** Two choices on a new phone: start fresh, or bring in the collection you already have
+
+### Everything in this release
+- Station page: the station's picture fills the top edge to edge and the page scrolls over it; the page behind takes the colour of the picture's bottom edge; the kind and the place are muted chips; no address line
+- Station page: chips collect the station stamp, Ekitag or goshuin with a tap; hold opens the camera, or the sheet once there is a photo; an Ekitag uses the picker
+- Station page: an Ekitag kept as the stamp's cover counts as the station's picture; Ekitag pictures already in the app are made again on their ink wash
+- Driving trips: a Google Maps driving link shared to Meguri, or pasted in Trip, becomes a car part with its stops in order and the road route on the map; train and car parts in one trip; Continue by train and Continue by car add the next part (#218)
+- Driving trips: a shared drive goes on after a planned trip; the same drive shared again replaces its part instead of coming twice; long drives load faster
+- Trip: only the last station is ticked at first, the boarding station counts, Distance from stops (500 m to 5 km) is on the Trip page, and Nearby offers Near your stops or Show everything while a trip runs
+- Trip: each part has its own block, drive stops are one per line, and each control says what it does; TalkBack reads each stop button once, a drive as its stops, and sections as headings
+- Trip: the notification on a drive says "Next stop" and its alert "Stop at", in place of the train words "Get off"
+- Welcome screen: "I'm starting fresh" or "I already have a collection", which asks how to bring it in (a Meguri backup, or add manually), with a link to import a backup
+- Region Remove: the dialog says how many places you haven't collected go, and that a region that came with the app can be downloaded again
+- Station names keep "Station" on tiles; a station stamp or Ekitag sheet leads with what it is, the station under it
+- Titles of two words are capitalised and use "&" in place of "and" ("My Book", "Data & Backup")
+- Status bar icon: the 駅 stamp, tilted slightly
+- A share that starts Meguri matches the items it already has
+
+
 ## [0.8.2] - 2026-12-08
 
 ### Highlights

@@ -288,7 +288,10 @@
     <string name="trip_link_missing">リンクの出発地か到着地に、アプリの路線の駅が見つかりません。</string>
     <string name="trip_link_far">アプリの路線で一番近い駅は%1$sです（リンクの場所から%2$s）。</string>
     <string name="trip_link_mode">リンクは%1$sの経路です。アプリは2つの駅の間の電車を計画します。</string>
-    <string name="trip_empty">路線から2 km以内の集められるものを表示します。</string>
+    <string name="trip_empty">路線の駅の近くで集められるものを表示します。</string>
+    <string name="trip_radius">停車地からの距離</string>
+    <string name="nearby_trip_only">降りる駅の近く</string>
+    <string name="nearby_trip_all">すべて表示</string>
     <string name="trip_no_lines">この端末にはまだ路線がありません。路線は地域と一緒にダウンロードされます。</string>
     <string name="trip_no_route">アプリの路線では、この2駅はつながっていません。</string>
     <string name="trip_shinkansen">新幹線</string>
@@ -313,6 +316,7 @@
     <string name="trip_share_directions">経路：%1$s</string>
     <string name="trip_route_until">%1$s → %2$s（%3$sまで）</string>
     <string name="trip_get_off_next">次に降りる駅：%1$s・%2$s</string>
+    <string name="trip_road_next">次の立ち寄り先：%1$s・%2$s</string>
     <string name="trip_clear">クリア</string>
     <string name="trip_report">トリップレポート</string>
     <string name="trip_report_none">まだ集めたものがありません。集めたものはそれぞれ集めた日に残ります。</string>
@@ -349,13 +353,17 @@
         <item quantity="other">取得</item>
     </plurals>
     <string name="onb_welcome">Meguriへようこそ</string>
-    <string name="onb_question">はじめから始めますか？それとも、持っているカード・スタンプ・御朱印を登録しますか？</string>
+    <string name="onb_question">はじめから始めますか？それとも、カード・スタンプ・御朱印をもう持っていますか？</string>
     <string name="onb_fresh">はじめから始める</string>
-    <string name="onb_fresh_sub">集める地域を選んで始めます</string>
-    <string name="onb_already">もう持っているものがある</string>
-    <string name="onb_already_sub">地域を選んでから、持っているものにチェックします</string>
-    <string name="onb_backup">Meguriのバックアップがある</string>
-    <string name="onb_backup_sub">バックアップファイルからコレクションを戻す</string>
+    <string name="onb_fresh_sub">ゼロから始めて、全部集めましょう</string>
+    <string name="onb_already">もうコレクションがある</string>
+    <string name="onb_already_sub">今のコレクションを、手で追加するか、Meguriのバックアップから取り込みます</string>
+    <string name="onb_backup">Meguriのバックアップを取り込む</string>
+    <string name="onb_backup_sub">Meguriのバックアップファイルからコレクションを戻します</string>
+    <string name="onb_backup_link">Meguriのバックアップがありますか？取り込む</string>
+    <string name="onb_already_how">どうやって取り込みますか？</string>
+    <string name="onb_manual">手で追加する</string>
+    <string name="onb_manual_sub">場所ごとに、持っているものをすばやく選べます。写真はあとで追加できます。</string>
     <string name="onb_perm_title">Meguriに必要な許可</string>
     <string name="onb_perm_sub">このあとAndroidが一つずつ確認します。設定からいつでも変更できます。</string>
     <string name="onb_perm_location">位置情報</string>
@@ -685,11 +693,11 @@
     <string name="privacy_online">オンラインサービス</string>
     <string name="privacy_online_sub">Meguriがこれらのサービスに接続するのは、書かれている機能を使ったときだけです。名前をタップするとサービスが、ボタンでプライバシーポリシーが開きます。</string>
     <string name="privacy_tiles">オフライン地図の外の地図タイル：見ている範囲</string>
-    <string name="privacy_places">場所検索（アイテムの追加・編集時と、貼ったGoogleマップのリンクの場所）：名前と、近くの場所を先に出すための現在地周辺の範囲（約50 km。現在地は約1 km単位に丸めて送ります）</string>
+    <string name="privacy_places">場所検索（アイテムの追加・編集時と、Googleマップのリンクの場所、車の旅の立ち寄り先）：名前と、近くの場所を先に出すための現在地周辺の範囲（約50 km。現在地は約1 km単位に丸めて送ります）</string>
     <string name="privacy_feedback">フィードバックを送る（使ったとき）：メモ、追加したスクリーンショット、アプリのバージョンと端末名、選んだ場合はアプリのログを、メールアプリから開発者へ送ります</string>
     <string name="privacy_exact">バックアップ、復元や読み込みの前にMeguriが残す控え、トリップレポートのCSVには、正確な位置と日時が入っています。共有するときはご注意ください。</string>
     <string name="privacy_cards">「ダウンロード」を押したときのカード画像：カード番号</string>
-    <string name="privacy_directions">経路はGoogleマップで場所を開きます。トリップに貼ったGoogleマップのリンクは、行き先を調べるために一度開きます</string>
+    <string name="privacy_directions">経路はGoogleマップで場所を開きます。トリップに貼った・共有したGoogleマップのリンクは、行き先を調べるために一度開きます</string>
     <string name="privacy_play">通知のための現在地とカードスキャンは、スマホのGoogle Playサービスを使います</string>
     <string name="photo_cover_auto">選ぶまでは最初の写真を表示します。</string>
     <string name="photo_cover_keep">カバー写真のままにする</string>
@@ -730,6 +738,10 @@
     <string name="regions_remove">削除</string>
     <string name="regions_remove_title">%1$sを削除しますか？</string>
     <string name="regions_remove_text">地図と、まだ集めていない・編集していない・印をつけていないものが削除されます。記録・写真・編集はそのまま残ります。</string>
+    <plurals name="regions_remove_count">
+        <item quantity="other">まだ集めていない%d件が合計から消えます。</item>
+    </plurals>
+    <string name="regions_remove_builtin">この地域はアプリに入っていたものです。もう一度ダウンロードすればいつでも戻せます。</string>
     <string name="regions_note">オフライン地図がない地域は、オンラインで地図を読み込みます。</string>
     <!-- Send feedback (2026-11-15) -->
     <string name="feedback_title">フィードバックを送る</string>
@@ -900,4 +912,74 @@
     <plurals name="addp_kn_stamp"><item quantity="other">駅スタンプ%d個</item></plurals>
     <plurals name="addp_kn_goshuin"><item quantity="other">御朱印%d枚</item></plurals>
     <plurals name="addp_kn_other"><item quantity="other">写真%d枚</item></plurals>
+    <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
+    <string name="place_chip_hint">タップで集める、長押しでカメラ</string>
+    <string name="place_collected_on">%1$s に集めました</string>
+    <string name="place_change_date">日付を変更</string>
+    <string name="place_photo_q">写真を追加しますか？</string>
+    <string name="place_take_photo">写真を撮る</string>
+    <string name="place_choose_photo">写真を選ぶ</string>
+    <string name="place_your_photos">あなたの写真</string>
+    <string name="place_details">詳細</string>
+    <string name="place_details_of">%1$sの詳細</string>
+    <string name="place_chip_camera">カメラで集める</string>
+    <string name="place_chip_screenshot">スクリーンショットで集める</string>
+    <string name="place_chip_open">%1$sを開く</string>
+    <string name="place_close">閉じる</string>
+    <string name="tidy_title">この写真を整えますか？</string>
+    <string name="tidy_crop">切り抜き</string>
+    <string name="tidy_boost">補正</string>
+    <string name="tidy_not_now">今はしない</string>
+    <string name="trip_by_car">車</string>
+    <string name="trip_by_train">電車</string>
+    <string name="trip_continue_train">電車で続ける</string>
+    <string name="trip_continue_car">車で続ける</string>
+    <string name="trip_remove_part">この区間を削除</string>
+    <string name="trip_change_car">ここから車</string>
+    <string name="trip_change_train">ここから電車</string>
+    <string name="trip_summary_stops">%1$d か所・未取得%2$d</string>
+    <string name="trip_road_more">車の区間に立ち寄り先を2か所以上追加してください。</string>
+    <string name="trip_road_title">車で立ち寄る場所</string>
+    <string name="trip_part_train">電車で</string>
+    <string name="trip_part_car">車で</string>
+    <string name="trip_remove_train">電車の区間を削除</string>
+    <string name="trip_remove_car">車の区間を削除</string>
+    <string name="trip_pick_again">別の駅を選ぶ</string>
+    <string name="trip_road_change">立ち寄り先を変更</string>
+    <string name="trip_continue_train_from">%1$sから電車で続ける</string>
+    <string name="trip_continue_car_from">%1$sから車で続ける</string>
+    <string name="trip_radius_about">停車地からの距離。この範囲内のものがトリップに数えられ、通知されます。</string>
+    <string name="trip_radius_chip">各停車地から%1$s以内</string>
+    <string name="trip_shinkansen_desc">新幹線を使うルート</string>
+    <string name="trip_local_desc">在来線だけのルート</string>
+    <string name="trip_already_desc">行った：このトリップでもう持っているものに印を付ける</string>
+    <string name="trip_get_off_desc">%1$sで降りる：近くのものを数える</string>
+    <string name="trip_stop_desc">%1$sに寄る：近くのものを数える</string>
+    <string name="trip_stop_here_desc">%1$sに寄る：車の立ち寄り先に追加</string>
+    <string name="trip_open_item">ページを開く</string>
+    <string name="trip_start_desc">トリップ開始：停車地と近くのものを通知</string>
+    <string name="trip_stop_trip_desc">トリップ終了：トリップの通知をオフ</string>
+    <string name="trip_clear_desc">トリップをクリア</string>
+    <string name="trip_map_desc">トリップのルートと停車地の地図</string>
+    <plurals name="trip_road_desc">
+        <item quantity="other">%1$dか所：%2$s</item>
+    </plurals>
+    <string name="trip_road_add">立ち寄り先を追加</string>
+    <string name="trip_road_search">場所を検索</string>
+    <string name="trip_road_here">現在地</string>
+    <string name="trip_road_remove">%1$sを削除</string>
+    <string name="trip_road_nothing">その名前の場所は見つかりませんでした。</string>
+    <string name="trip_road_done">完了</string>
+    <string name="trip_road_offline">オフラインのため、立ち寄り先を直線でつないでいます。オンラインで立ち寄り先を変えると道路のルートになります。</string>
+    <string name="trip_road_none">この立ち寄り先の間に道路のルートがないため、直線でつないでいます。</string>
+    <string name="trip_along">道沿い</string>
+    <string name="trip_off_road">道路から%1$s</string>
+    <string name="trip_stop_here">ここに寄る</string>
+    <string name="trip_stop_here_at">%1$sに寄る</string>
+    <string name="trip_link_missed">リンク内で見つからなかった場所: %1$d</string>
+    <string name="trip_link_missing_road">Meguri で見つかる場所が2か所以上必要です。</string>
+    <string name="privacy_route">車の旅の道路ルート（計画したとき）: 立ち寄り先の位置</string>
+    <string name="trip_stop_chip">寄る</string>
+    <string name="trip_if_stop">寄れば</string>
+    <string name="trip_link_replaced">リンクでトリップを置き換えました</string>
 </resources>
