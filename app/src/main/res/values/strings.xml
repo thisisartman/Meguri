@@ -711,7 +711,7 @@
     <string name="privacy_webdav">Backup to your own server (WebDAV), when you set one up: the backup file, sent only to that server</string>
     <string name="privacy_online">Online services</string>
     <string name="privacy_online_sub">Meguri connects to these services only when you use the feature listed. Tap a name to open the service, or the button for its privacy policy.</string>
-    <string name="privacy_tiles">Map tiles outside the offline pack: the area you look at</string>
+    <string name="privacy_tiles">Map tiles when online: the area you look at</string>
     <string name="privacy_places">Place search, when adding or editing a collectible and for places in a Google Maps link and stops for a car trip: the name, and the area around your position (about 50 km, from a position rounded to about 1 km) so nearby places come first</string>
     <string name="privacy_feedback">Send feedback, when you use it: your note, screenshots you add, the app version and phone model, and the app log if you tick it, mailed to the developer from your mail app</string>
     <string name="privacy_exact">Backups, the safety copies Meguri keeps before a restore or import, and the Trip Report CSV hold exact positions and times. Share them with care.</string>
