@@ -7,6 +7,37 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ### Everything in this release
 - Foldables: on a near-square inner screen held sideways (Galaxy Z Fold 8, Pixel Fold), the side sheet now runs the full height against the screen edge, with its width set by the screen and the corner buttons inside its bottom corner, so more of the map shows. The side sheet stays put instead of dragging: an arrow at its top slides the list away, leaving a thin strip with the buttons, and brings it back. Larger tablets keep the panel beside the corner buttons and its drag
 
+## [0.8.3] - 2026-12-14
+
+### Highlights
+- **Station page.** A big picture of the station at the top, chips to collect its stamp, Ekitag or goshuin in one tap, and your photos grouped by kind
+
+  Every time I opened the station page, I would feel depressed. It just looked like a dead space. Well, not anymore! Now, it looks like a more lively dead space!
+
+- **Share your route from Google Maps.** Share a train or driving route from Google Maps to Meguri, or plan one in Trip. A trip can be part train, part car (#218)
+
+  Every time I wanted to plan a trip, I had to make it again by hand in Meguri, copying what I already had in Google Maps. Not anymore! Now, I can share a link to my train or road trip route, and Meguri fills your trip with the collectibles along the way.
+
+- **Trip, roomier.** Pick how far from your stops counts, and Nearby shows what is near your stops while a trip runs
+- **Welcome screen.** Two choices on a new phone: start fresh, or bring in the collection you already have
+
+### Everything in this release
+- Station page: the station's picture fills the top edge to edge and the page scrolls over it; the page behind takes the colour of the picture's bottom edge; the kind and the place are muted chips; no address line
+- Station page: chips collect the station stamp, Ekitag or goshuin with a tap; hold opens the camera, or the sheet once there is a photo; an Ekitag uses the picker
+- Station page: an Ekitag kept as the stamp's cover counts as the station's picture; Ekitag pictures already in the app are made again on their ink wash
+- Driving trips: a Google Maps driving link shared to Meguri, or pasted in Trip, becomes a car part with its stops in order and the road route on the map; train and car parts in one trip; Continue by train and Continue by car add the next part (#218)
+- Driving trips: a shared drive goes on after a planned trip; the same drive shared again replaces its part instead of coming twice; long drives load faster
+- Trip: only the last station is ticked at first, the boarding station counts, Distance from stops (500 m to 5 km) is on the Trip page, and Nearby offers Near your stops or Show everything while a trip runs
+- Trip: each part has its own block, drive stops are one per line, and each control says what it does; TalkBack reads each stop button once, a drive as its stops, and sections as headings
+- Trip: the notification on a drive says "Next stop" and its alert "Stop at", in place of the train words "Get off"
+- Welcome screen: "I'm starting fresh" or "I already have a collection", which asks how to bring it in (a Meguri backup, or add manually), with a link to import a backup
+- Region Remove: the dialog says how many places you haven't collected go, and that a region that came with the app can be downloaded again
+- Station names keep "Station" on tiles; a station stamp or Ekitag sheet leads with what it is, the station under it
+- Titles of two words are capitalised and use "&" in place of "and" ("My Book", "Data & Backup")
+- Status bar icon: the 駅 stamp, tilted slightly
+- A share that starts Meguri matches the items it already has
+
+
 ## [0.8.2] - 2026-12-08
 
 ### Highlights
@@ -63,12 +94,6 @@ Some improvements made in this version. The photo editing option is now a lot be
 - The update notification opens Meguri on the update note instead of the release page in the browser, and its Update button starts the download
 - Help: "Installing updates" explains Android's and Play Protect's warnings for an app from GitHub, and the update note links to it
 - Region packs no longer carry source links, and loading a pack again clears the old ones
-
-## [0.8.0] - 2026-12-02
-
-Phones. The lines marked Tablets describe the large-screen layout, which is built in but switched off until 0.8.1; in 0.8.0 tablets use the phone layout.
-
-### Everything in this release
 - Fixed Undo and "Remove this find" leaving a display picture that points at a photo no longer there (#269)
 - Fixed Edit details' Save putting back a display picture or "No stamp here" as they were when the page opened: only what the page edits is saved now (#269)
 - Fixed the hold-to-collect fan staying on screen when the list re-sorted under your finger mid-hold (#269)
@@ -113,6 +138,12 @@ Phones. The lines marked Tablets describe the large-screen layout, which is buil
 - A link Meguri can't open (no browser, a work profile) is copied, with a message saying so, instead of nothing happening (#282)
 - The notebook uses far less memory on a page with many stamps: each stamp keeps a small preview on screen and its full pictures in a file until Save (#282)
 - The notebook asks "Which stamp is this?" instead of "Which station?", since a stamp can be a roadside station, museum or goshuin (#282)
+
+## [0.8.0] - 2026-12-02
+
+Phones. The lines marked Tablets describe the large-screen layout, which is built in but switched off until 0.8.1; in 0.8.0 tablets use the phone layout.
+
+### Everything in this release
 - Fixed the map turning blank around a box when zoomed out (Where you collected, Catalogue): with a connection the map is now always the online one, which covers everywhere; the downloaded maps are used when there is no connection
 - Phones: with Nearby's list pulled down to its handle, the list fades away instead of its chips peeking out under the handle (#287)
 - A cleaner map: shops, restaurants and other points of interest, and house numbers, are no longer labelled; towns, roads and water keep their names, and Meguri's own pins mark what you collect

@@ -134,6 +134,17 @@ class MoreViewModel @Inject constructor(
         refresh()
     }
 
+    /**
+     * What Remove would take from [prefecture], said before it happens (Poco run 2026-12-08: removing a region that
+     * came with the app dropped 17 stamps from My Book with no number in the dialog): the places that would go, and
+     * whether the region came inside the app.
+     */
+    suspend fun removeImpact(prefecture: String): Pair<Int, Boolean> {
+        val types = packIndex.value?.of(prefecture).orEmpty()
+            .filter { it.id in packs.installed.value }.mapNotNull { it.type }.toSet()
+        return io.countUntouched(prefecture, types) to (prefecture in io.bundledPrefectures())
+    }
+
     /** Takes only the offline map of [prefecture] off the phone (#321). */
     fun removeMap(prefecture: String) = run {
         val index = packIndex.value ?: return@run

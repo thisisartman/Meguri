@@ -88,7 +88,41 @@ class PlacePictureTest {
     @Test fun sameDayKeepsThePlacesOrder() {
         val things = listOf(
             row("stamp", ItemType.EKI_STAMP, firstAt = 100, first = "stamp.jpg"),
-            row("tag", ItemType.EKITAG, firstAt = 100, first = "tag.jpg"),
+            row("card", ItemType.MANHOLE_CARD, firstAt = 100, first = "card.jpg"),
+        )
+        assertEquals("stamp.jpg", Places.picture(things))
+    }
+
+    @Test fun aStationsEkitagComesBeforeItsStamp() {
+        // 0.8.3 (owner, 2026-12-08): the Ekitag's plain cut is the station's picture, even when the stamp came first
+        val things = listOf(
+            row("stamp", ItemType.EKI_STAMP, firstAt = 100, first = "stamp.jpg"),
+            row("tag", ItemType.EKITAG, firstAt = 200, first = "tag.jpg"),
+        )
+        assertEquals("tag.jpg", Places.picture(things))
+    }
+
+    @Test fun anEkitagKeptAsTheStampsCoverCounts() {
+        // Urasa (Poco, 2026-12-08): the plain cut sits on the stamp as its cover, an older titled one on the Ekitag
+        val things = listOf(
+            row("stamp", ItemType.EKI_STAMP, firstAt = 100, first = "stamp.jpg", cover = "plain.jpg", coverRole = PhotoKind.EKITAG),
+            row("tag", ItemType.EKITAG, firstAt = 200, first = "titled.jpg"),
+        )
+        assertEquals("plain.jpg", Places.picture(things))
+    }
+
+    @Test fun aCoverYouChoseStillBeatsTheEkitag() {
+        val things = listOf(
+            row("stamp", ItemType.EKI_STAMP, firstAt = 100, first = "stamp.jpg", cover = "platform.jpg", coverRole = PhotoKind.PLACE),
+            row("tag", ItemType.EKITAG, firstAt = 200, first = "tag.jpg"),
+        )
+        assertEquals("platform.jpg", Places.picture(things))
+    }
+
+    @Test fun anEkitagWithNoPictureFallsToTheStamp() {
+        val things = listOf(
+            row("stamp", ItemType.EKI_STAMP, firstAt = 100, first = "stamp.jpg"),
+            row("tag", ItemType.EKITAG, firstAt = 200),
         )
         assertEquals("stamp.jpg", Places.picture(things))
     }

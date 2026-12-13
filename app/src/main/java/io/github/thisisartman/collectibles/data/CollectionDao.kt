@@ -136,6 +136,12 @@ interface CollectionDao {
         AND id NOT IN (SELECT item_id FROM acquisition)""")
     suspend fun deleteUntouched(prefecture: String, type: String): Int
 
+    /** How many items [deleteUntouched] would take for these types: said in the Remove dialog before anything goes. */
+    @Query("""SELECT COUNT(*) FROM item WHERE prefecture = :prefecture AND type IN (:types) AND origin = 'CSV_IMPORT'
+        AND edited_at IS NULL AND none_here_at IS NULL AND cover_photo_id IS NULL
+        AND id NOT IN (SELECT item_id FROM acquisition)""")
+    suspend fun countUntouched(prefecture: String, types: List<String>): Int
+
     /**
      * Removing one of your place lists (#326): its entries you have not touched, as [deleteUntouched] does for a region.
      * An entry with a find cannot go (the find's key forbids it), nor one you edited, marked or gave a cover.

@@ -38,12 +38,19 @@ class AlertHandler @Inject constructor(
      * trip planned no station alerts at all. Places marked "No stamp here" never alert.
      */
     suspend fun candidates(): List<Item> {
-        val getOff = trips.current()?.getOff.orEmpty()
-        val places = dao.uncollectedPlaces().filter { it.type != ItemType.EKI_STAMP || it.id in getOff }
-        // Ekitag follow the station rule too (#138): only those at a station you get off at today, found by place
-        // (within 300 m), since an Ekitag and that station's stamp are separate items
-        if (getOff.isEmpty()) return places
-        val stops = places(getOff.toList()).map { it.second }
+        // The station you get on at counts as a stop too (owner, 2026-12-09): it is no longer ticked by default
+        val trip = trips.current()
+        val getOff = trip?.let { it.getOff + it.from }.orEmpty()
+        if (getOff.isEmpty()) return dao.uncollectedPlaces().filter { it.type != ItemType.EKI_STAMP }
+        // Where those stops are: saved with the trip (road stops have no item), else the stations looked up
+        val stops = trip?.stopPoints?.filter { it.id in getOff }?.map { it.lat to it.lng }?.ifEmpty { null }
+            ?: places(getOff.filterNot { io.github.thisisartman.collectibles.data.isRoadId(it) }).map { it.second }
+        // A station stamp alerts at a station you stop at, or at one beside a road stop (within 300 m)
+        val places = dao.uncollectedPlaces().filter { p ->
+            p.type != ItemType.EKI_STAMP || p.id in getOff || stops.any { (la, ln) -> distanceM(p.lat!!, p.lng!!, la, ln) <= EKITAG_AT_STATION_M }
+        }
+        // Ekitag follow the station rule too (#138): only those at a stop today, found by place (within 300 m), since
+        // an Ekitag and that station's stamp are separate items
         val tags = dao.uncollectedEkitag().filter { t -> stops.any { (la, ln) -> distanceM(t.lat!!, t.lng!!, la, ln) <= EKITAG_AT_STATION_M } }
         return places + tags
     }

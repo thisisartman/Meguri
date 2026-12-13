@@ -14,13 +14,13 @@
     <string name="tour_nearby_title">Places and Collectibles</string>
     <string name="tour_nearby">Places shows each place near you. Its ring fills as you collect there.</string>
     <string name="tour_place_title">A place</string>
-    <string name="tour_place">Tap a tile to open it. Collect and Directions are on its page.</string>
+    <string name="tour_place">Tap a chip to collect it, hold it for the camera. Directions is beside the address.</string>
     <string name="tour_hold_title">Hold a tile (preview)</string>
     <string name="tour_hold">Hold a tile, then slide to Stamp, Ekitag or Card and let go. You can undo it.</string>
     <string name="tour_plus_title">Add</string>
     <string name="tour_plus">Tap {plus} to scan a card or stamp, or to add one. Hold {plus} to scan right away.</string>
     <string name="tour_photo_title">Photos</string>
-    <string name="tour_photo">Add photo puts a picture on a find. Edit crops it to Circle, Square or Free.</string>
+    <string name="tour_photo">Tap + to add a photo. Edit crops it to Circle, Square or Free.</string>
     <string name="tour_book_title">My book</string>
     <string name="tour_book">Each category has its own ring. Hold {book} to open Settings.</string>
     <string name="tour_trip_title">Trip</string>

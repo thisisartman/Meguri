@@ -104,6 +104,8 @@ fun MeguriMap(
     viewKey: String? = null,
     // One-handed mode (#306): My location and a lone pin also centre above [bottomInset], not only beside the sheet
     padMoves: Boolean = false,
+    // What a screen reader says for the map, in place of MapLibre's "Showing a Map created with MapLibre" (TalkBack, 2026-12-10)
+    description: String? = null,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -185,6 +187,12 @@ fun MeguriMap(
         ensureActive()
         mapView.getMapAsync { m ->
             map = m
+            // MapLibre makes its view focusable (initializeMap), and its key listener zooms in on Enter's key-up. Search
+            // lets go of focus on Enter's key-down, so with a hardware keyboard the key-up landed on the map and zoomed it
+            // one level around the view's middle, pins and your dot pushed off screen. The map is moved by touch and the
+            // app's own buttons, so it never takes key focus. Set here, after initializeMap has run
+            mapView.isFocusable = false
+            mapView.isFocusableInTouchMode = false
             listeners.removeFrom(m)
             listeners.move = MapLibreMap.OnCameraMoveListener { emitAnchor(m) }.also(m::addOnCameraMoveListener)
             memoryKey?.let { key ->
@@ -586,9 +594,12 @@ fun MeguriMap(
             m.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, leftPx + 40, 140, rightPx + 40, insetPx + 40), 600)
         }
     }
-    LaunchedEffect(fitTick) {
-        if (fitTick == 0) return@LaunchedEffect
+    // A fit asked for before the map is ready runs once it is (Nearby opening on a trip, Poco 2026-12-09)
+    var fitDone by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(fitTick, map) {
+        if (fitTick == 0 || fitTick == fitDone) return@LaunchedEffect
         val m = map ?: return@LaunchedEffect
+        fitDone = fitTick
         // Pins at one place fit as one point, not a box of no size (trial 0.8.2, S24 F6.1)
         val pts = framing(pins, null, all = true)
         when {
@@ -621,7 +632,7 @@ fun MeguriMap(
         m.easeCamera(to(LatLng(f.first, f.second), zoom, bottomPx = fitInsetPx), 900)
     }
     androidx.compose.foundation.layout.Box(modifier) {
-        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize(), update = { v -> if (description != null) v.contentDescription = description })
         if (interactive && !inCard) MapCreditsButton(Modifier.align(androidx.compose.ui.Alignment.TopStart).padding(start = 4.dp, top = 116.dp))
     }
 }

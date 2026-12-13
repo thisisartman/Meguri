@@ -4,8 +4,8 @@
     <string name="tip_plus_scan">read a card or stamp with the camera.</string>
     <string name="tip_plus_add">something that isn\'t in Meguri yet.</string>
     <string name="tip_plus_hold">Hold {plus} to scan right away.</string>
-    <string name="tip_place_tiles">Tap a tile to open it. Hold it, then slide to collect.</string>
-    <string name="tip_place_collect">Collect adds it to My book with today\'s date.</string>
+    <string name="tip_place_tiles">Tap a chip to collect it. Hold it for the camera.</string>
+    <string name="tip_place_collect">A collected chip turns gold. Tap it again for its page.</string>
     <string name="tip_place_cover">Cover opens directions to the manhole cover on the card.</string>
     <string name="tip_photo_edit">Tap {edit} to crop or rotate this photo.</string>
     <string name="tip_book_rings">Each ring fills as you collect that set.</string>

@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import io.github.thisisartman.collectibles.R
 import io.github.thisisartman.collectibles.data.Pack
 import io.github.thisisartman.collectibles.photo.CardPictures
@@ -359,7 +360,17 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmRemove = null },
             title = { Text(stringResource(R.string.regions_remove_title, prefectureName(pref, ja))) },
-            text = { Text(stringResource(R.string.regions_remove_text)) },
+            text = {
+                // Says how many places go before anything does (Poco run 2026-12-08)
+                val impact by androidx.compose.runtime.produceState<Pair<Int, Boolean>?>(null, pref) { value = vm.removeImpact(pref) }
+                Column {
+                    impact?.let { (n, builtIn) ->
+                        if (n > 0) Text(androidx.compose.ui.res.pluralStringResource(R.plurals.regions_remove_count, n, n), fontWeight = FontWeight.SemiBold)
+                        if (builtIn) Text(stringResource(R.string.regions_remove_builtin), Modifier.padding(top = 6.dp))
+                    }
+                    Text(stringResource(R.string.regions_remove_text), Modifier.padding(top = 6.dp))
+                }
+            },
             confirmButton = { TextButton(onClick = { confirmRemove = null; vm.removePrefecture(pref, context) }) { Text(stringResource(R.string.regions_remove)) } },
             dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(android.R.string.cancel)) } },
         )

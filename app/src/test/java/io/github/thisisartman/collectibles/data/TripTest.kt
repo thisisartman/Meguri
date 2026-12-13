@@ -70,11 +70,34 @@ class TripRulesTest {
         assertEquals(2, p.itemIds.size)
     }
 
-    @Test fun manholeNearAPassedStationCountsWithoutGettingOff() {
+    // Owner, 2026-12-09: something near a station you only pass cannot be collected from the train, so it is listed
+    // ("if you get off") but counts only where you get on or off
+    @Test fun manholeNearAPassedStationIsListedButCountsOnlyAtAStop() {
         val m = row("m", ItemType.MANHOLE_CARD, 37.0 + 0.015, 139.0) // about 1.7 km north of a
-        val p = TripRules.plan(legs, listOf(a, b, m), getOff = emptySet())
-        assertEquals(listOf("m"), p.countedIds)
-        assertEquals("a", p.stops.first { s -> s.things.any { it.row.item.id == "m" } }.stationId)
+        val passing = TripRules.plan(legs, listOf(a, b, m), getOff = emptySet())
+        assertTrue("m" in passing.itemIds)
+        assertTrue("m" !in passing.countedIds)
+        assertEquals("a", passing.stops.first { s -> s.things.any { it.row.item.id == "m" } }.stationId)
+        assertTrue("m" in TripRules.plan(legs, listOf(a, b, m), getOff = setOf("a")).countedIds)
+    }
+
+    @Test fun theStationYouGetOnAtCountsWithoutBeingTicked() {
+        val p = TripRules.plan(legs, listOf(a, b), getOff = setOf("b"), boarding = "a")
+        assertEquals(listOf("a", "b"), p.countedIds)
+        assertEquals(setOf("a", "b"), p.atStopIds)
+        assertTrue(p.stops.first().atStop && !p.stops.first().getOff)
+    }
+
+    @Test fun theRadiusDecidesWhatIsNear() {
+        val m = row("m", ItemType.MANHOLE_CARD, 37.0 + 0.015, 139.0) // about 1.7 km from a
+        assertTrue("m" !in TripRules.plan(legs, listOf(a, b, m), setOf("a"), radiusM = 1_000.0).itemIds)
+        assertTrue("m" in TripRules.plan(legs, listOf(a, b, m), setOf("a"), radiusM = 2_000.0).countedIds)
+    }
+
+    @Test fun anOddSavedRadiusSnapsToAChoice() {
+        assertEquals(2_000.0, TripRules.snapRadius(1_900.0), 0.0)
+        assertEquals(5_000.0, TripRules.snapRadius(9_000.0), 0.0)
+        assertEquals(500.0, TripRules.snapRadius(0.0), 0.0)
     }
 
     @Test fun beyondTwoKilometresIsNotListed() {

@@ -16,15 +16,13 @@ fun Item.displayName(japanese: Boolean): String = if (japanese) nameJa else name
 
 /**
  * A tile's name, short enough for two lines (owner, 2026-11-09: "Urasa Station · Ekit…", "Michi-no-Eki Kurosu Ten T…"
- * were cut off). The tile's icon already says what it is, so "Station" and "Michi-no-Eki" go, and an Ekitag is told
- * apart from its station by a badge on the tile, not by words. Item pages keep the full name.
+ * were cut off). "Michi-no-Eki" goes, and an Ekitag is told apart from its station by a badge on the tile. A station
+ * keeps "Station" (owner, 2026-12-09: "Yairo" alone did not say it was a station). Item pages keep the full name.
  */
 fun Item.tileLabel(japanese: Boolean): String = TileName.short(displayName(japanese), type, japanese)
 
 object TileName {
     fun short(name: String, type: ItemType, japanese: Boolean): String = when (type) {
-        ItemType.EKI_STAMP, ItemType.EKITAG ->
-            if (japanese) name else name.removeSuffix(" Station").removeSuffix(" station")
         ItemType.ROADSIDE_STATION ->
             if (japanese) name.removePrefix("道の駅").trim() else name.removePrefix("Michi-no-Eki").removePrefix("Michi-no-eki").trim()
         // "Niigata-ken (Ryuiki Gesuido) A001" was cut before its code (#146): the part in brackets goes

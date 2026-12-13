@@ -2,7 +2,7 @@
 <resources>
     <string name="sep">", "</string>
     <string name="nav_nearby">Nearby</string>
-    <string name="nav_book">My book</string>
+    <string name="nav_book">My Book</string>
 
     <string name="nearby_location_off">Location is switched off, A to Z</string>
     <string name="nearby_location_not_allowed">Location not allowed, A to Z</string>
@@ -34,13 +34,13 @@
     <string name="m">%1$s m</string>
     <string name="here">here</string>
 
-    <string name="book_title">My book</string>
+    <string name="book_title">My Book</string>
     <string name="book_fold">Fold</string>
     <string name="book_unfold">Unfold</string>
     <string name="complete">Complete</string>
     <string name="book_other_stations">Other stations</string>
     <string name="book_no_prefecture">No prefecture</string>
-    <string name="book_mark_owned">Rapid check</string>
+    <string name="book_mark_owned">Rapid Check</string>
     <string name="book_mark_done">Mark %1$d as collected</string>
     <string name="book_marked">Marked %1$d</string>
     <string name="cancel">Cancel</string>
@@ -82,7 +82,7 @@
     <string name="item_remove_find_text">This removes the find from %1$s. If it is the only one, the collectible goes back to Not collected. Its photos leave Meguri; ones you took with the camera stay in your gallery.</string>
     <string name="line_nearest">Next: %1$s, %2$s</string>
 
-    <string name="new_title">New collectible</string>
+    <string name="new_title">New Collectible</string>
     <string name="new_save">Collect</string>
 
     <string name="more_title">Settings</string>
@@ -146,10 +146,10 @@
     <string name="more_about">About</string>
 
     <!-- Alerts (M4) -->
-    <string name="trip_title">Travelling alerts</string>
+    <string name="trip_title">Travelling Alerts</string>
     <string name="trip_sub_on">On until %1$s. Turn it off here or from its notification.</string>
-    <string name="trip_needs_location">Travelling alerts need location access.</string>
-    <string name="trip_stopped_no_location">Travelling alerts turned off: Meguri no longer has location access.</string>
+    <string name="trip_needs_location">Travelling Alerts need location access.</string>
+    <string name="trip_stopped_no_location">Travelling Alerts turned off: Meguri no longer has location access.</string>
     <!-- Location updates (#218) -->
     <string name="alerts_location_updates">Update frequency</string>
     <string name="alerts_location_battery">Low power</string>
@@ -160,25 +160,25 @@
     <string name="bg_sub_accuracy">Not working: Google Location Accuracy is off. Tap to open Location settings, then turn on Location services › Location Accuracy.</string>
     <string name="bg_sub_failed">Not working right now. Tap to try again.</string>
     <string name="bg_sub_needs">Needs location set to \"Allow all the time\". Tap to allow it.</string>
-    <string name="bg_sub_no_play">Not available on this phone (no Google Play services). Use Travelling alerts.</string>
+    <string name="bg_sub_no_play">Not available on this phone (no Google Play services). Use Travelling Alerts.</string>
     <string name="bg_dialog_title">Allow location all the time?</string>
     <string name="bg_dialog_text">Android asks on a separate page. Choose \"Allow all the time\" so alerts can come while the app is closed. Meguri never sends your location anywhere.</string>
     <string name="bg_dialog_go">Continue</string>
-    <string name="quiet_title">Bedtime mode</string>
+    <string name="quiet_title">Bedtime Mode</string>
     <string name="quiet_sub">No alerts from 22:00 to 07:00</string>
     <string name="setup_title">Allow background activity</string>
     <string name="setup_sub">Set battery use for Meguri to Unrestricted, so the phone does not stop alerts.</string>
     <string name="setup_sub_samsung">Set battery use for Meguri to Unrestricted and keep it out of Sleeping apps, so the phone does not stop alerts.</string>
     <string name="notif_off">Notifications are off for Meguri. Alerts need them: tap to turn them on.</string>
     <string name="alerts_channel_sub">When you are close to something you still need</string>
-    <string name="trip_channel">Travelling alerts</string>
-    <string name="trip_channel_sub">Shown while Travelling alerts are on</string>
+    <string name="trip_channel">Travelling Alerts</string>
+    <string name="trip_channel_sub">Shown while Travelling Alerts are on</string>
     <string name="alert_text">%1$s, %2$s away</string>
     <string name="alert_text_here">%1$s, you are here</string>
     <string name="alert_done">Collect</string>
     <string name="alert_dismiss">Dismiss</string>
     <string name="alert_logged">Collected %1$s</string>
-    <string name="trip_on_until">Travelling alerts on until %1$s</string>
+    <string name="trip_on_until">Travelling Alerts on until %1$s</string>
     <string name="trip_checking">Looking for collectibles nearby</string>
     <string name="trip_nearest">Nearest: %1$s, %2$s</string>
     <string name="trip_stop">Stop</string>
@@ -202,7 +202,7 @@
     <string name="welcome_catalogue">A catalogue lists what there is to collect and where. Start with the Niigata one, which comes with the app, or load your own CSV file.</string>
     <string name="welcome_load_bundled">Load the Niigata catalogue</string>
     <string name="welcome_load_file">Load a CSV file</string>
-    <string name="welcome_other_ways">Moving from another phone? Settings › Data &amp; backup › Restore backup. Anything not in a catalogue can still be logged with +.</string>
+    <string name="welcome_other_ways">Moving from another phone? Settings › Data &amp; Backup › Restore backup. Anything not in a catalogue can still be logged with +.</string>
 
     <!-- Colour setting (#57, Legion) -->
     <string name="look_device_colours_sub">Use your wallpaper\'s colours instead of Meguri\'s own. The colours for each category stay the same.</string>
@@ -245,13 +245,13 @@
     <string name="new_offline">You\'re offline. Search again when you\'re online.</string>
     <string name="new_position_found">Your position is used, unless you search for the place.</string>
     <string name="new_position_finding">Finding your position…</string>
-    <string name="new_position_none">Your position isn\'t found yet. Without it, the collectible is saved with no place. You can add one later in Edit details.</string>
+    <string name="new_position_none">Your position isn\'t found yet. Without it, the collectible is saved with no place. You can add one later in Edit Details.</string>
     <string name="new_already">Already in Meguri: %1$s</string>
     <string name="new_already_open">Open</string>
     <string name="new_already_use">Use it</string>
     <string name="osm_credit">Places © OpenStreetMap contributors</string>
     <string name="new_cost">What you paid</string>
-    <string name="collection_new_title">New category</string>
+    <string name="collection_new_title">New Category</string>
     <string name="collection_name">Name</string>
     <string name="collection_color">Colour</string>
     <string name="collection_icon">Icon</string>
@@ -265,7 +265,7 @@
     <string name="a11y_less">Decrease</string>
     <string name="a11y_more">Increase</string>
     <string name="nearby_tab_mine">Other</string>
-    <string name="check_title">Rapid check</string>
+    <string name="check_title">Rapid Check</string>
     <string name="check_hint">Tick what you already have. Swipe left or right for the next group.</string>
     <string name="check_nothing">Load a catalogue first; then you can tick what you already have.</string>
     <string name="check_tick_some">Tick the ones you have</string>
@@ -289,7 +289,10 @@
     <string name="trip_link_missing">The link has no start or end that matches a station on the lines in the app.</string>
     <string name="trip_link_far">%1$s is the nearest station on the lines in the app, %2$s from the place in the link.</string>
     <string name="trip_link_mode">The link is for %1$s; the app plans the train between the two stations.</string>
-    <string name="trip_empty">Shows what to collect within 2 km of the line.</string>
+    <string name="trip_empty">Shows what to collect near the stations on the line.</string>
+    <string name="trip_radius">Distance from stops</string>
+    <string name="nearby_trip_only">Near your stops</string>
+    <string name="nearby_trip_all">Show everything</string>
     <string name="trip_no_lines">No railway lines on this phone yet. They come with a region.</string>
     <string name="trip_no_route">These two stations are not joined by the lines in the app.</string>
     <string name="trip_shinkansen">Shinkansen</string>
@@ -301,7 +304,7 @@
     <string name="trip_if_off">if you get off</string>
     <string name="trip_start">Start trip</string>
     <string name="trip_stop_trip">Stop trip</string>
-    <string name="trip_on_note">Travelling alerts are on until %1$s: they tell you where to get off next and what is close.</string>
+    <string name="trip_on_note">Travelling Alerts are on until %1$s: they tell you where to get off next and what is close.</string>
     <string name="trip_already">Already went</string>
     <string name="trip_already_title">Already went</string>
     <string name="trip_already_hint">Tick what you got along this route. They are saved on the day at the top.</string>
@@ -314,8 +317,9 @@
     <string name="trip_share_directions">Directions: %1$s</string>
     <string name="trip_route_until">%1$s → %2$s until %3$s</string>
     <string name="trip_get_off_next">Get off next: %1$s, %2$s</string>
+    <string name="trip_road_next">Next stop: %1$s, %2$s</string>
     <string name="trip_clear">Clear</string>
-    <string name="trip_report">Trip report</string>
+    <string name="trip_report">Trip Report</string>
     <string name="trip_report_none">Nothing collected yet. Each find keeps the day it was collected.</string>
     <string name="trip_report_share_image">Share image</string>
     <string name="trip_report_share_csv">Share CSV</string>
@@ -334,11 +338,11 @@
     <string name="photo_cover_clear">Remove cover photo</string>
     <string name="alert_station_rule">Station stamps alert only at stations you get off at in today\'s trip (menu, Trip). Riding through a station never alerts, and with no trip planned there are no station alerts.</string>
     <string name="settings_alerts">Alerts</string>
-    <string name="settings_data">Data &amp; backup</string>
+    <string name="settings_data">Data &amp; Backup</string>
     <string name="settings_look">Appearance</string>
     <string name="settings_catalogue">Catalogue</string>
     <string name="settings_catalogue_sub">Regions, card pictures, load a CSV for more</string>
-    <string name="settings_help">Help and about</string>
+    <string name="settings_help">Help &amp; About</string>
     <string name="settings_help_sub">Version %1$s</string>
     <string name="settings_collections_sub">None yet</string>
     <string name="photo_kind_label">Type</string>
@@ -351,13 +355,17 @@
         <item quantity="other">finds</item>
     </plurals>
     <string name="onb_welcome">Welcome to Meguri</string>
-    <string name="onb_question">Are you starting fresh, or do you already have cards, stamps or goshuin to put in?</string>
+    <string name="onb_question">Are you starting fresh, or do you already have cards, stamps or goshuin?</string>
     <string name="onb_fresh">I\'m starting fresh</string>
-    <string name="onb_fresh_sub">Pick where you collect and start</string>
-    <string name="onb_already">I already have some</string>
-    <string name="onb_already_sub">Pick where you collect, then tick off what you have</string>
-    <string name="onb_backup">I have a Meguri backup</string>
-    <string name="onb_backup_sub">Bring your collection back from a backup file</string>
+    <string name="onb_fresh_sub">Start from zero, and collect it all</string>
+    <string name="onb_already">I already have a collection</string>
+    <string name="onb_already_sub">Import your existing collection, either manually or via an existing Meguri backup</string>
+    <string name="onb_backup">Import a Meguri backup</string>
+    <string name="onb_backup_sub">Bring your collection back from a Meguri backup file</string>
+    <string name="onb_backup_link">Have a Meguri backup? Import it</string>
+    <string name="onb_already_how">How do you want to bring it in?</string>
+    <string name="onb_manual">Add manually</string>
+    <string name="onb_manual_sub">Location by location, quickly select what you already have. You can add photos later.</string>
     <string name="onb_perm_title">What Meguri needs</string>
     <string name="onb_perm_sub">Android asks for each one next. You can change them any time in Settings.</string>
     <string name="onb_perm_location">Location</string>
@@ -366,7 +374,7 @@
     <string name="onb_perm_notify_why">To tell you when you are near something you don\'t have yet.</string>
     <string name="onb_perm_background">Location all the time (later)</string>
     <string name="onb_perm_background_why">Only if you want alerts while Meguri is closed. Asked later, from Alerts.</string>
-    <string name="onb_perm_photos">Photos and camera</string>
+    <string name="onb_perm_photos">Photos &amp; Camera</string>
     <string name="onb_perm_photos_why">Nothing to allow: you pick each photo or open the camera yourself, and Meguri keeps its own copy.</string>
     <string name="onb_next">Next</string>
     <string name="onb_asking">Allow what you\'re comfortable with</string>
@@ -378,7 +386,7 @@
     <string name="onb_regions_all">Select all of Japan</string>
     <string name="onb_regions_more">More prefectures are coming.</string>
     <string name="onb_loading">Loading…</string>
-    <string name="onb_load_partial">Part of your region didn\'t download. Open Settings, Data &amp; backup, Catalogue to get the rest.</string>
+    <string name="onb_load_partial">Part of your region didn\'t download. Open Settings, Data &amp; Backup, Catalogue to get the rest.</string>
     <plurals name="onb_load">
         <item quantity="one">Load %d region</item>
         <item quantity="other">Load %d regions</item>
@@ -394,18 +402,18 @@
         <item quantity="other">%d added</item>
     </plurals>
     <plurals name="onb_finished_title">
-        <item quantity="one">%d added to My book</item>
-        <item quantity="other">%d added to My book</item>
+        <item quantity="one">%d added to My Book</item>
+        <item quantity="other">%d added to My Book</item>
     </plurals>
-    <string name="onb_finished_how">Your finds are in My book (bottom right), with your photos and details; open one there to add photos.</string>
-    <string name="onb_finished_profile">Go to My book</string>
+    <string name="onb_finished_how">Your finds are in My Book (bottom right), with your photos and details; open one there to add photos.</string>
+    <string name="onb_finished_profile">Go to My Book</string>
     <string name="onb_finished_done">Done</string>
     <plurals name="profile_collections">
         <item quantity="one">category</item>
         <item quantity="other">categories</item>
     </plurals>
     <string name="profile_recent">Recently collected</string>
-    <string name="edit_title">Edit details</string>
+    <string name="edit_title">Edit Details</string>
     <string name="edit_name_ja">Name in Japanese</string>
     <string name="edit_name_en">Name in English</string>
     <string name="edit_address">Address</string>
@@ -458,7 +466,7 @@
     <plurals name="share_hidden"><item quantity="one">Your gallery hid where %d photo was taken, so it can\'t be grouped by place. Meguri can read it if you allow photo access and photo locations.</item><item quantity="other">Your gallery hid where %d photos were taken, so they can\'t be grouped by place. Meguri can read it if you allow photo access and photo locations.</item></plurals>
     <string name="share_allow_places">Allow</string>
     <!-- My book by type (B1) -->
-    <string name="book_your_collections">Your categories</string>
+    <string name="book_your_collections">Your Categories</string>
     <string name="kind_your_own">your own</string>
     <plurals name="kind_lines"><item quantity="one">%d line</item><item quantity="other">%d lines</item></plurals>
     <plurals name="kind_prefectures"><item quantity="one">%d prefecture</item><item quantity="other">%d prefectures</item></plurals>
@@ -484,7 +492,7 @@
     <string name="photo_edit_free">Free</string>
     <string name="photo_edit_corner_handle">Corner: drag to move</string>
     <string name="photo_edit_filter">Boost image</string>
-    <string name="photo_edit_title">Edit photo</string>
+    <string name="photo_edit_title">Edit Photo</string>
     <string name="photo_edit_frame">Crop frame</string>
     <string name="photo_edit_move_left">Move left</string>
     <string name="photo_edit_move_right">Move right</string>
@@ -500,15 +508,15 @@
     <string name="type_place">Spot</string>
     <string name="edit_type">Type</string>
     <string name="type_place_plural">Spots</string>
-    <string name="cards_download">Card pictures</string>
+    <string name="cards_download">Card Pictures</string>
     <string name="cards_download_sub">%1$d of %2$d on this phone</string>
     <string name="cards_progress">Downloading %1$d of %2$d…</string>
-    <string name="cards_done_ok">Card pictures: %1$d downloaded.</string>
+    <string name="cards_done_ok">Card Pictures: %1$d downloaded.</string>
     <plurals name="cards_not_on_site">
         <item quantity="one">%d card has no picture on the card site yet; Meguri looks again in a week.</item>
         <item quantity="other">%d cards have no picture on the card site yet; Meguri looks again in a week.</item>
     </plurals>
-    <string name="cards_done">Card pictures: %1$d downloaded. %2$d couldn\'t be downloaded: tap Card pictures to try again</string>
+    <string name="cards_done">Card Pictures: %1$d downloaded. %2$d couldn\'t be downloaded: tap Card Pictures to try again</string>
     <string name="cards_remove">Remove card pictures</string>
     <string name="scan_or_maybe">Or is it %1$s?</string>
     <string name="nb_review_title">Stamps on this page</string>
@@ -559,9 +567,9 @@
     <string name="add_cat_other">Other</string>
     <string name="add_kind">Category</string>
     <string name="add_kind_hint">Pick one, or write a new one</string>
-    <string name="add_new_kind">New category: %1$s</string>
+    <string name="add_new_kind">New Category: %1$s</string>
     <string name="add_new_kind_pick">Choose card, stamp or other for the new category.</string>
-    <string name="add_new_kind_note">It becomes a category of its own, with its own place in My book.</string>
+    <string name="add_new_kind_note">It becomes a category of its own, with its own place in My Book.</string>
     <string name="add_save_photo">Photo</string>
     <string name="scan_reading">Reading the card…</string>
     <string name="scan_unavailable">The scanner isn\'t available on this phone (it needs Google Play services). Add the photo from the collectible\'s page instead.</string>
@@ -622,7 +630,7 @@
     <string name="weekly_keep_n">Last %1$d</string>
     <string name="weekly_keep_sub">Older backups are removed, unless the newest has fewer finds than the one before.</string>
     <string name="weekly_started">Backing up…</string>
-    <string name="cat_edit_title">Edit category</string>
+    <string name="cat_edit_title">Edit Category</string>
     <string name="cat_remove">Remove</string>
     <plurals name="cat_remove_blocked">
         <item quantity="one">It has %1$d collectible. To remove the category, remove the collectible first: open it, then More options, Remove collectible.</item>
@@ -631,7 +639,7 @@
     <string name="cat_empty">No categories of your own yet.</string>
     <string name="cat_save">Save</string>
     <string name="about_dev_mode">Developer mode</string>
-    <string name="about_dev_mode_sub">Logs every tap, page, import, backup and scan, so a problem can be traced. Open them in Help and about, then Logs.</string>
+    <string name="about_dev_mode_sub">Logs every tap, page, import, backup and scan, so a problem can be traced. Open them in Help &amp; About, then Logs.</string>
     <string name="about_dev_mode_dev">Always on in the dev build: every tap, page, import, backup and scan is logged.</string>
     <string name="alerts_distances">Set custom alert distance</string>
     <string name="alerts_main_sub">Alerts for every category, unless set below.</string>
@@ -639,7 +647,7 @@
     <string name="alerts_distance_for">Distance for %1$s</string>
     <string name="alerts_distances_hide">Hide distances</string>
     <string name="alerts_distances_show">Show distances</string>
-    <string name="cat_yours">Your categories</string>
+    <string name="cat_yours">Your Categories</string>
     <string name="alerts_line_trip">Travelling</string>
     <plurals name="alerts_line_categories">
         <item quantity="one">%1$d category</item>
@@ -662,7 +670,7 @@
     <string name="about_credits">Credits</string>
     <string name="about_sources">Map and data sources</string>
     <string name="about_sources_intro">Where the map, places and catalogue come from. Tap a name to open its site, or the licence beside it.</string>
-    <string name="about_art">Fonts and icons</string>
+    <string name="about_art">Fonts &amp; Icons</string>
     <string name="about_inspired">Inspired by</string>
     <string name="about_inspired_intro">Apps whose ideas Meguri follows. No code is taken from them.</string>
     <string name="credit_image_toolbox">Photo editor: its crop frames</string>
@@ -704,11 +712,11 @@
     <string name="privacy_online">Online services</string>
     <string name="privacy_online_sub">Meguri connects to these services only when you use the feature listed. Tap a name to open the service, or the button for its privacy policy.</string>
     <string name="privacy_tiles">Map tiles outside the offline pack: the area you look at</string>
-    <string name="privacy_places">Place search, when adding or editing a collectible and for places in a pasted Google Maps link: the name, and the area around your position (about 50 km, from a position rounded to about 1 km) so nearby places come first</string>
+    <string name="privacy_places">Place search, when adding or editing a collectible and for places in a Google Maps link and stops for a car trip: the name, and the area around your position (about 50 km, from a position rounded to about 1 km) so nearby places come first</string>
     <string name="privacy_feedback">Send feedback, when you use it: your note, screenshots you add, the app version and phone model, and the app log if you tick it, mailed to the developer from your mail app</string>
-    <string name="privacy_exact">Backups, the safety copies Meguri keeps before a restore or import, and the Trip report CSV hold exact positions and times. Share them with care.</string>
-    <string name="privacy_cards">Card pictures, when you tap Download: the card codes</string>
-    <string name="privacy_directions">Directions open Google Maps with the place. A Google Maps link pasted into Trip is opened once to see where it leads</string>
+    <string name="privacy_exact">Backups, the safety copies Meguri keeps before a restore or import, and the Trip Report CSV hold exact positions and times. Share them with care.</string>
+    <string name="privacy_cards">Card Pictures, when you tap Download: the card codes</string>
+    <string name="privacy_directions">Directions open Google Maps with the place. A Google Maps link pasted or shared into Trip is opened once to see where it leads</string>
     <string name="privacy_play">Position for alerts and the card scanner run through Google Play services on this phone</string>
     <string name="photo_cover_auto">The first photo is shown until you choose one.</string>
     <string name="photo_cover_keep">Keep as cover photo</string>
@@ -751,6 +759,11 @@
     <string name="regions_remove">Remove</string>
     <string name="regions_remove_title">Remove %1$s?</string>
     <string name="regions_remove_text">The map and anything you haven\'t collected, edited or marked go. Your finds, photos and edits stay.</string>
+    <plurals name="regions_remove_count">
+        <item quantity="one">%d place you haven\'t collected goes from your totals.</item>
+        <item quantity="other">%d places you haven\'t collected go from your totals.</item>
+    </plurals>
+    <string name="regions_remove_builtin">This region came with the app. Download it again any time to bring them back.</string>
     <string name="regions_note">Without the offline map, the map loads online for that area.</string>
     <!-- Send feedback (2026-11-15) -->
     <string name="feedback_title">Send feedback</string>
@@ -763,7 +776,7 @@
     <string name="feedback_send">Send by email</string>
     <string name="feedback_no_mail_app">No mail app could open this. Install or set up a mail app and try again.</string>
     <string name="regions_builtin">Its cards and stamps come with the app. Downloading keeps your finds and adds updates and the map.</string>
-    <string name="map_credits_title">Map data</string>
+    <string name="map_credits_title">Map Data</string>
     <string name="item_picture_open">Open cover photo</string>
     <plurals name="no_stamp_count"><item quantity="one">%d has no stamp</item><item quantity="other">%d have no stamp</item></plurals>
     <string name="filter_empty_have">Nothing collected here yet</string>
@@ -781,8 +794,8 @@
     <string name="nearby_help_got_it">Got it</string>
     <string name="nearby_group_type">Group by category</string>
     <string name="place_kind_stations">Stations</string>
-    <string name="place_kind_cities">Cities and towns</string>
-    <string name="place_kind_shrines">Shrines and temples</string>
+    <string name="place_kind_cities">Cities &amp; Towns</string>
+    <string name="place_kind_shrines">Shrines &amp; Temples</string>
     <string name="place_kind_roadside">Roadside stations</string>
     <string name="place_kind_dams">Dams</string>
     <string name="place_kind_other">Other</string>
@@ -804,7 +817,7 @@
     <string name="look_hand_left">Left</string>
     <string name="look_hand_sub">Which side the panel opens on. In one-handed mode, the side of the island and its buttons too.</string>
     <string name="look_hand_right">Right</string>
-    <string name="look_one_handed">One-handed mode</string>
+    <string name="look_one_handed">One-handed Mode</string>
     <string name="look_one_handed_sub">Puts every control and the sheet on one side</string>
     <string name="wide_sheet_handle">Drag handle</string>
     <string name="wide_sheet_show">Show list</string>
@@ -817,7 +830,7 @@
     <string name="settings_sub_look_wide">Theme, colours, Nearby, alignment, language</string>
     <string name="settings_sub_alerts">Alert type, distance, update frequency, categories, bedtime mode</string>
     <string name="settings_sub_notify">Alerts, suggestions, backups, updates</string>
-    <string name="settings_sub_data">Your categories, photos, catalogue, backup, restore</string>
+    <string name="settings_sub_data">Your Categories, Your Photos, Catalogue, backup, restore</string>
     <string name="settings_sub_catalogue">Regions, offline maps, card pictures, your lists</string>
     <string name="settings_sub_help">Feedback, what\'s new, tips, updates, about</string>
     <string name="link_copied">No app here can open this link, so it was copied</string>
@@ -906,7 +919,7 @@
     <string name="addp_pk_dam">Dam</string>
     <string name="addp_pk_other">Spot</string>
     <string name="addp_save">Save</string>
-    <string name="addp_open_book">Open My book</string>
+    <string name="addp_open_book">Open My Book</string>
     <string name="addp_l_collected">%1$s, collected %2$s</string>
     <string name="addp_l_both">%1$s, both %2$s</string>
     <string name="addp_l_all">%1$s, all %2$s</string>
@@ -924,4 +937,75 @@
     <plurals name="addp_kn_stamp"><item quantity="one">%d station stamp</item><item quantity="other">%d station stamps</item></plurals>
     <plurals name="addp_kn_goshuin"><item quantity="one">%d goshuin</item><item quantity="other">%d goshuin</item></plurals>
     <plurals name="addp_kn_other"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
+    <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
+    <string name="place_chip_hint">Tap to collect, hold for the camera</string>
+    <string name="place_collected_on">Collected %1$s</string>
+    <string name="place_change_date">Change the date</string>
+    <string name="place_photo_q">Add a photo?</string>
+    <string name="place_take_photo">Take photo</string>
+    <string name="place_choose_photo">Choose photo</string>
+    <string name="place_your_photos">Your photos</string>
+    <string name="place_details">Details</string>
+    <string name="place_details_of">%1$s details</string>
+    <string name="place_chip_camera">Collect with the camera</string>
+    <string name="place_chip_screenshot">Collect with a screenshot</string>
+    <string name="place_chip_open">Open %1$s</string>
+    <string name="place_close">Close</string>
+    <string name="tidy_title">Tidy this photo?</string>
+    <string name="tidy_crop">Crop</string>
+    <string name="tidy_boost">Boost</string>
+    <string name="tidy_not_now">Not now</string>
+    <string name="trip_by_car">Car</string>
+    <string name="trip_by_train">Train</string>
+    <string name="trip_continue_train">Continue by train</string>
+    <string name="trip_continue_car">Continue by car</string>
+    <string name="trip_remove_part">Remove this part</string>
+    <string name="trip_change_car">Change to the car</string>
+    <string name="trip_change_train">Change to the train</string>
+    <string name="trip_summary_stops">%1$d stops, %2$d to collect</string>
+    <string name="trip_road_more">Add at least two stops for the drive.</string>
+    <string name="trip_road_title">Stops by car</string>
+    <string name="trip_part_train">By train</string>
+    <string name="trip_part_car">By car</string>
+    <string name="trip_remove_train">Remove the train part</string>
+    <string name="trip_remove_car">Remove the car part</string>
+    <string name="trip_pick_again">choose another station</string>
+    <string name="trip_road_change">change the stops</string>
+    <string name="trip_continue_train_from">Continue by train from %1$s</string>
+    <string name="trip_continue_car_from">Continue by car from %1$s</string>
+    <string name="trip_radius_about">Distance from stops. What is within it counts for the trip and gets alerts.</string>
+    <string name="trip_radius_chip">Within %1$s of each stop</string>
+    <string name="trip_shinkansen_desc">Route with the Shinkansen</string>
+    <string name="trip_local_desc">Route on local lines only</string>
+    <string name="trip_already_desc">Already went: mark what you already have on this trip</string>
+    <string name="trip_get_off_desc">Get off at %1$s: what is near it counts</string>
+    <string name="trip_stop_desc">Stop at %1$s: what is near it counts</string>
+    <string name="trip_stop_here_desc">Stop at %1$s: adds it to the drive</string>
+    <string name="trip_open_item">open its page</string>
+    <string name="trip_start_desc">Start trip: alerts at your stops and for what is near them</string>
+    <string name="trip_stop_trip_desc">Stop trip: the trip alerts turn off</string>
+    <string name="trip_clear_desc">Clear the trip</string>
+    <string name="trip_map_desc">Map of the trip route and stops</string>
+    <plurals name="trip_road_desc">
+        <item quantity="one">%1$d stop: %2$s</item>
+        <item quantity="other">%1$d stops: %2$s</item>
+    </plurals>
+    <string name="trip_road_add">Add a stop</string>
+    <string name="trip_road_search">Search places</string>
+    <string name="trip_road_here">Where you are</string>
+    <string name="trip_road_remove">Remove %1$s</string>
+    <string name="trip_road_nothing">No place found by that name.</string>
+    <string name="trip_road_done">Done</string>
+    <string name="trip_road_offline">No connection, so the stops are joined by straight lines. The road route comes when you change the stops online.</string>
+    <string name="trip_road_none">No road route between these stops, so they are joined by straight lines.</string>
+    <string name="trip_along">Along the way</string>
+    <string name="trip_off_road">%1$s off the road</string>
+    <string name="trip_stop_here">Stop here</string>
+    <string name="trip_stop_here_at">Stop at %1$s</string>
+    <string name="trip_link_missed">Places in the link not found: %1$d</string>
+    <string name="trip_link_missing_road">The link needs at least two places Meguri can find.</string>
+    <string name="privacy_route">Road routes for car trips, when you plan one: the positions of the stops</string>
+    <string name="trip_stop_chip">Stop</string>
+    <string name="trip_if_stop">if you stop</string>
+    <string name="trip_link_replaced">The link replaced the trip</string>
 </resources>
