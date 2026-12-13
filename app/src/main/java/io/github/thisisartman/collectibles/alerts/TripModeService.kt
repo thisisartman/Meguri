@@ -192,7 +192,7 @@ class TripModeService : Service() {
                 val to = places.firstOrNull { it.id == route.to }
                 if (from != null && to != null) notifier.tripRouteTitle(from.name, to.name, time(settings.tripUntilMs)) else null
             } else null
-            nearestText = listOfNotNull(off?.let { notifier.getOffText(it.first.name, it.second) }, near).joinToString("\n").ifEmpty { null }
+            nearestText = listOfNotNull(off?.let { notifier.getOffText(it.first.id, it.first.name, it.second) }, near).joinToString("\n").ifEmpty { null }
             // A sounding "Get off at …" once per stop, as it comes near (ergonomics review, finding 3); not for where you got on
             // Not in quiet hours, like item alerts: the trip notification still leads with the stop (trial 0.8.2, F15)
             if (route != null && off != null && off.first.id != route.from && !quiet) {

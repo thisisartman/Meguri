@@ -317,6 +317,7 @@
     <string name="trip_share_directions">Directions: %1$s</string>
     <string name="trip_route_until">%1$s → %2$s until %3$s</string>
     <string name="trip_get_off_next">Get off next: %1$s, %2$s</string>
+    <string name="trip_road_next">Next stop: %1$s, %2$s</string>
     <string name="trip_clear">Clear</string>
     <string name="trip_report">Trip Report</string>
     <string name="trip_report_none">Nothing collected yet. Each find keeps the day it was collected.</string>

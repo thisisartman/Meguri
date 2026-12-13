@@ -316,6 +316,7 @@
     <string name="trip_share_directions">経路：%1$s</string>
     <string name="trip_route_until">%1$s → %2$s（%3$sまで）</string>
     <string name="trip_get_off_next">次に降りる駅：%1$s・%2$s</string>
+    <string name="trip_road_next">次の立ち寄り先：%1$s・%2$s</string>
     <string name="trip_clear">クリア</string>
     <string name="trip_report">トリップレポート</string>
     <string name="trip_report_none">まだ集めたものがありません。集めたものはそれぞれ集めた日に残ります。</string>

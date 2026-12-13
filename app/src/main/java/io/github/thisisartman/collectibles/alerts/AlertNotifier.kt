@@ -229,7 +229,10 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
     /** "浦佐 → 新潟 until 23:59" when a route is planned for today. */
     fun tripRouteTitle(from: String, to: String, untilText: String): String = context.getString(R.string.trip_route_until, from, to, untilText)
 
-    fun getOffText(stop: String, meters: Double): String = context.getString(R.string.trip_get_off_next, stop, distance(meters))
+    /** "Get off next: 浦佐, 2 km" for a station; a road stop on a drive is "Next stop: …" (0.8.3 check, 2026-12-14). */
+    fun getOffText(id: String, stop: String, meters: Double): String = context.getString(
+        if (io.github.thisisartman.collectibles.data.isRoadId(id)) R.string.trip_road_next else R.string.trip_get_off_next, stop, distance(meters),
+    )
 
     /**
      * "Get off at 浦佐" (ergonomics review, finding 3): a sounding alert on the Alerts channel when the next stop to get
@@ -237,14 +240,15 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
      */
     fun notifyGetOff(id: String, name: String, meters: Double) {
         if (!canPost(NotifyCategory.ALERTS)) return
-        // A road stop is no item: its alert opens the app
-        val intent = if (io.github.thisisartman.collectibles.data.isRoadId(id)) MainActivity.launchIntent(context) else MainActivity.openItemIntent(context, id)
+        // A road stop is no item: its alert opens the app, and it is a stop on a drive, not a station to get off at
+        val road = io.github.thisisartman.collectibles.data.isRoadId(id)
+        val intent = if (road) MainActivity.launchIntent(context) else MainActivity.openItemIntent(context, id)
         val open = PendingIntent.getActivity(
             context, GET_OFF_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(context, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.get_off_title, name))
+            .setContentTitle(context.getString(if (road) R.string.trip_stop_here_at else R.string.get_off_title, name))
             .setContentText(context.getString(R.string.get_off_text, distance(meters)))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
