@@ -17,10 +17,10 @@
     <string name="install_help_sub">Android や Play プロテクトに警告されたとき</string>
     <string name="install_help_link">Play プロテクトの警告が出たら</string>
     <string name="install_help_intro">Meguri は Play ストアではなく GitHub から配布しています。ストア以外のアプリは Android が慎重に確認するため、最初のアップデートで警告が出ることがあります。Meguri に問題があるという意味ではありません。</string>
-    <string name="install_help_1">1. 初回は、Meguri にアプリのインストールを許可するか聞かれます。「設定」をタップし、「この提供元のアプリを許可」をオンにして戻ります。</string>
-    <string name="install_help_2">2. Play プロテクトに「アプリのスキャンを推奨」または「安全でないアプリをブロックしました」と表示されたら、「詳細」をタップし、「インストールする」をタップします。スキャンを勧められたら、そのままスキャンしても構いません。</string>
-    <string name="install_help_3">3. 「このアプリを更新しますか？」と聞かれたら「更新」をタップします。コレクション、写真、設定はそのまま残ります。</string>
-    <string name="install_help_4">4. 何も起きないときは、Meguri をもう一度開いて「更新」をタップします。</string>
+    <string name="install_help_1">1. 初回は、Meguri にアプリのインストールを許可するか聞かれます。「設定」をタップし、「権限を許可」（機種によっては「この提供元のアプリを許可」）をオンにして戻ります。</string>
+    <string name="install_help_2">2. 「このアプリを更新しますか？」と聞かれたら「更新」をタップします。コレクション、写真、設定はそのまま残ります。</string>
+    <string name="install_help_3">3. Play プロテクトに「アプリのスキャンを推奨」と表示されたら、「詳細」をタップし、「スキャンせずにインストール」（または「インストールする」）をタップします。先にスキャンしても構いません。</string>
+    <string name="install_help_4">4. 「アプリを更新しました」と表示されたら「開く」をタップします。何も起きないときは、Meguri をもう一度開いて「更新」をタップします。</string>
     <string name="install_help_safe">Meguri は、今のアプリと署名が一致し、リリースページのファイルと同じであることを確認したファイルだけをインストーラーに渡します。</string>
     <string name="privacy_updates">アップデートの確認（オフにしない限りオン）：1日1回、最新のバージョン番号。「更新」をタップしたときは、そのバージョンのアプリファイル</string>
     <!-- Check for updates in Help and About (owner, 2026-12-05) -->

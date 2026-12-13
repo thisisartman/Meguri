@@ -829,7 +829,7 @@ fun MoreScreen(
                             contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    RowDivider()
                 }
                 TextButton(onClick = { adding = true }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.collection_new))
@@ -960,7 +960,7 @@ fun MoreScreen(
                     photoSummary?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.photos_kept_sub, it.kept, it.kept, android.text.format.Formatter.formatShortFileSize(context, it.bytes)) },
                 ) { section = S_PHOTOS }
                 // Regions, offline maps, card pictures and place lists are data too (owner, 2026-12-06)
-                MoreRow(stringResource(R.string.settings_catalogue), stringResource(R.string.settings_sub_catalogue)) { section = S_CATALOGUE }
+                MoreRow(stringResource(R.string.settings_catalogue), stringResource(R.string.settings_sub_catalogue), divider = false) { section = S_CATALOGUE }
                 // Owner, 2026-11-09: weekly backup as a row with its own switch; its details one tap in
                 SectionTitle(stringResource(R.string.backup_section))
                 // Its own choice each time, not the weekly backup's "Include photos" (finding 31)
@@ -1115,7 +1115,7 @@ fun MoreScreen(
                     androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
                     androidx.compose.material3.Switch(checked = dev, onCheckedChange = null, enabled = !BuildConfig.DEBUG)
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                RowDivider()
             }
             S_SOURCES -> CreditList(stringResource(R.string.about_sources_intro), SOURCES)
             S_ART -> CreditList(null, ART)
@@ -1277,9 +1277,11 @@ private fun SectionLine(title: String, sub: String, icon: Int, last: Boolean = f
         Modifier.fillMaxWidth()
             // The section shown beside the list on a tablet held sideways (#151)
             // and the press, in the same rounded shape (#316)
+            // Handbook rule 5: the highlight sits 8 dp in, so it never touches the line between the panes; the icon on the gutter
+            .padding(horizontal = GUTTER / 2)
             .tapShape(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
             .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer).semantics { this.selected = true } else Modifier)
-            .clickable(onClick = onClick).heightIn(min = 68.dp).padding(horizontal = 18.dp, vertical = 12.dp),
+            .clickable(onClick = onClick).heightIn(min = 68.dp).padding(horizontal = GUTTER / 2, vertical = 12.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         Box(
@@ -1303,7 +1305,8 @@ private fun SectionLine(title: String, sub: String, icon: Int, last: Boolean = f
             contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (!last) HorizontalDivider(Modifier.padding(start = 74.dp, end = 18.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    // From the text's start (gutter, 40 dp icon, 16 dp) to the right gutter
+    if (!last) RowDivider(start = GUTTER + 56.dp)
 }
 
 /** The file types the catalogue picker offers (Settings and the onboarding). */
@@ -1395,7 +1398,7 @@ private fun ToggleRow(title: String, sub: String?, checked: Boolean, onChange: (
         androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
         androidx.compose.material3.Switch(checked = checked, onCheckedChange = null)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }
 
 /** Words that open a page, a thin line, then a switch (Android's own settings pattern; owner, 2026-11-09). */
@@ -1412,7 +1415,7 @@ private fun SplitSwitchRow(title: String, sub: String, checked: Boolean, onOpen:
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) { androidx.compose.material3.Switch(checked = checked, onCheckedChange = null) }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }
 
 /** A line that only tells (nothing to tap). */
@@ -1422,11 +1425,11 @@ private fun InfoRow(title: String, sub: String?) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }
 
 @Composable
-private fun MoreRow(title: String, sub: String?, enabled: Boolean = true, onClick: () -> Unit) {
+private fun MoreRow(title: String, sub: String?, enabled: Boolean = true, divider: Boolean = true, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().tapShape(enabled = enabled, onClick = onClick)
             .then(if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA))
@@ -1435,10 +1438,21 @@ private fun MoreRow(title: String, sub: String?, enabled: Boolean = true, onClic
         Text(title, style = MaterialTheme.typography.bodyLarge)
         if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (divider) RowDivider()
 }
 
 private const val DISABLED_ALPHA = 0.38f
+
+/**
+ * The one edge every Settings row lines up on, on both sides (handbook rule 5, owner 2026-12-14: the inner pages'
+ * edge spacing felt unpolished): text, icons, dividers, switches, buttons, section labels.
+ */
+internal val GUTTER = 16.dp
+
+/** A line between two rows, from the text's start [start] to the right gutter; never edge to edge (rule 5). */
+@Composable
+internal fun RowDivider(start: androidx.compose.ui.unit.Dp = GUTTER) =
+    HorizontalDivider(Modifier.padding(start = start, end = GUTTER), color = MaterialTheme.colorScheme.outlineVariant)
 
 /**
  * Check for updates, in Help and About alike (owner, 2026-12-05: B, the rows in the list; the words other apps use,
@@ -1482,7 +1496,7 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
         }
         if (checking) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
     updates.last.value?.let { last ->
         val res = context.resources
         val locale = res.configuration.locales[0] ?: java.util.Locale.getDefault()
@@ -1518,7 +1532,7 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
             Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
     UpdateNote(onHelp = onHelp)
     MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), onClick = onHelp)
     sheet?.let { r -> UpdateSheet(r, onDismiss = { sheet = null }) }
@@ -1631,5 +1645,5 @@ private fun JobRow(
             }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }

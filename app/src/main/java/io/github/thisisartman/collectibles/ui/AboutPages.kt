@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
@@ -257,7 +259,8 @@ fun UpdateNote(onHelp: (() -> Unit)? = null) {
                 modifier = Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 8.dp),
             )
             // Just before Android's installer opens (owner, 2026-12-04): what to do when Play Protect warns
-            if (onHelp != null && release.apk != null) TextButton(onClick = onHelp, modifier = Modifier.padding(bottom = 2.dp)) {
+            // Pulled left by the button's own 12 dp, so its words start under the line above (handbook rule 5)
+            if (onHelp != null && release.apk != null) TextButton(onClick = onHelp, modifier = Modifier.offset(x = (-12).dp).padding(bottom = 2.dp)) {
                 Text(stringResource(R.string.install_help_link))
             }
         }
@@ -266,17 +269,32 @@ fun UpdateNote(onHelp: (() -> Unit)? = null) {
 
 /**
  * Installing updates: Play Protect warnings (owner, 2026-12-04). Meguri comes from GitHub, not the Play Store, so
- * Android asks once to allow installs from Meguri, and Play Protect may warn about an app it has not scanned. Text
- * only for now: the owner's S23 screenshots come later.
+ * Android asks once to allow installs from Meguri, and Play Protect may warn about an app it has not scanned. Each
+ * step has the owner's S23 screenshot of it (2026-12-14), and its words follow what those show.
  */
 @Composable
 fun InstallHelpPage() {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         listOf(
-            R.string.install_help_intro, R.string.install_help_1, R.string.install_help_2,
-            R.string.install_help_3, R.string.install_help_4, R.string.install_help_safe,
-        ).forEach { s ->
+            R.string.install_help_intro to emptyList(),
+            R.string.install_help_1 to listOf(R.drawable.install_help_allow),
+            R.string.install_help_2 to listOf(R.drawable.install_help_update),
+            // Before and after More details
+            R.string.install_help_3 to listOf(R.drawable.install_help_scan, R.drawable.install_help_details),
+            R.string.install_help_4 to listOf(R.drawable.install_help_done),
+            R.string.install_help_safe to emptyList(),
+        ).forEach { (s, pictures) ->
             Text(stringResource(s), Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium)
+            // What Android shows at this step; the words above say it, so the pictures need no description of their own
+            if (pictures.isNotEmpty()) Row(Modifier.padding(top = 2.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pictures.forEach { p ->
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(p), contentDescription = null,
+                        modifier = Modifier.weight(1f, fill = false).widthIn(max = 280.dp).clip(MaterialTheme.shapes.medium),
+                        contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
+                    )
+                }
+            }
         }
     }
 }

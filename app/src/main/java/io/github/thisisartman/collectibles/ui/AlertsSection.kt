@@ -234,7 +234,7 @@ fun AlertsSection(onCategories: () -> Unit, vm: AlertsViewModel = hiltViewModel(
         }
         AlertBlock.NONE -> {}
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 
     // With alerts Off, the rest is hidden (owner, Al1 C, #324): faded at 45 % it looked disabled but still worked
     if (mode != 0) androidx.compose.foundation.layout.Column {
@@ -269,7 +269,7 @@ fun AlertsSection(onCategories: () -> Unit, vm: AlertsViewModel = hiltViewModel(
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 
     val types = remember(tick) { s.types }
     val on = ALERT_TYPES.filter { it.first in types }
@@ -425,7 +425,7 @@ private fun DistanceSlider(
             }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }
 
 /** Off / Travelling / Always. */
@@ -459,7 +459,7 @@ private fun SwitchRow(title: String, sub: String?, checked: Boolean, enabled: Bo
         Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }
 
 @Composable
@@ -468,7 +468,7 @@ private fun MoreLink(title: String, sub: String, onClick: () -> Unit) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    RowDivider()
 }
 
 private fun openLocationSettings(context: Context) {

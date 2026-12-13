@@ -17,10 +17,10 @@
     <string name="install_help_sub">What to do when Android or Play Protect warns you</string>
     <string name="install_help_link">Play Protect warning? Here\'s what to do</string>
     <string name="install_help_intro">Meguri comes from GitHub, not the Play Store. Android checks apps from outside the store more carefully, so the first update can show a warning or two. They don\'t mean anything is wrong with Meguri.</string>
-    <string name="install_help_1">1. The first time, Android asks whether Meguri may install apps. Tap \"Settings\", turn on \"Allow from this source\", then go back.</string>
-    <string name="install_help_2">2. If Play Protect says \"App scan recommended\" or \"Unsafe app blocked\", tap \"More details\", then \"Install anyway\". If it offers to scan the app first, you can let it.</string>
-    <string name="install_help_3">3. When Android asks \"Do you want to update this app?\", tap \"Update\". Your collection, photos and settings stay as they are.</string>
-    <string name="install_help_4">4. If nothing happens, open Meguri again and tap \"Update\" once more.</string>
+    <string name="install_help_1">1. The first time, Android asks whether Meguri may install apps. Tap \"Settings\", turn on \"Allow permission\" (on some phones \"Allow from this source\"), then go back.</string>
+    <string name="install_help_2">2. When Android asks \"Update this app?\", tap \"Update\". Your collection, photos and settings stay as they are.</string>
+    <string name="install_help_3">3. If Play Protect says \"App scan recommended\", tap \"More details\", then \"Install without scanning\" (or \"Install anyway\"). You can also let it scan the app first.</string>
+    <string name="install_help_4">4. When it says \"App updated\", tap \"Open\". If nothing happens, open Meguri again and tap \"Update\" once more.</string>
     <string name="install_help_safe">Meguri only installs a file whose signature matches the app you already have, and checks that it is the file on the release page before it opens the installer.</string>
     <string name="privacy_updates">Check for updates (on unless you turn it off): once a day, the latest version number. When you tap Update, that version\'s app file</string>
     <!-- Check for updates in Help and About (owner, 2026-12-05) -->
