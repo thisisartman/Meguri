@@ -692,7 +692,7 @@
     <string name="privacy_intro">Meguriにはアカウントも専用のサーバーもありません。記録、写真、設定はこのスマホと、保存したバックアップの中だけに残ります。あなたについての情報は集めません。</string>
     <string name="privacy_online">オンラインサービス</string>
     <string name="privacy_online_sub">Meguriがこれらのサービスに接続するのは、書かれている機能を使ったときだけです。名前をタップするとサービスが、ボタンでプライバシーポリシーが開きます。</string>
-    <string name="privacy_tiles">オフライン地図の外の地図タイル：見ている範囲</string>
+    <string name="privacy_tiles">オンライン時の地図タイル：見ている範囲</string>
     <string name="privacy_places">場所検索（アイテムの追加・編集時と、Googleマップのリンクの場所、車の旅の立ち寄り先）：名前と、近くの場所を先に出すための現在地周辺の範囲（約50 km。現在地は約1 km単位に丸めて送ります）</string>
     <string name="privacy_feedback">フィードバックを送る（使ったとき）：メモ、追加したスクリーンショット、アプリのバージョンと端末名、選んだ場合はアプリのログを、メールアプリから開発者へ送ります</string>
     <string name="privacy_exact">バックアップ、復元や読み込みの前にMeguriが残す控え、トリップレポートのCSVには、正確な位置と日時が入っています。共有するときはご注意ください。</string>
