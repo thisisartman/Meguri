@@ -107,6 +107,15 @@ class WebDavTest {
         assertEquals(listOf("meguri-auto-20261120-101500.zip"), files.map { it.name })
     }
 
+    // OkHttp 5 tries a server's addresses side by side and can keep the handshake that reached it as a suppressed error
+    // under another address's failure to connect: the fingerprint must still come out, not "server unreachable"
+    @Test fun anUntrustedCertificateKeptUnderAConnectErrorIsStillFound() {
+        val handshake = javax.net.ssl.SSLHandshakeException("certificate_unknown").apply { initCause(WebDav.UntrustedCertificate("AA:BB")) }
+        val connect = java.net.ConnectException("Failed to connect to localhost/[::1]").apply { addSuppressed(handshake) }
+        assertEquals("AA:BB", WebDav.untrustedIn(java.io.IOException(connect)))
+        assertEquals(null, WebDav.untrustedIn(java.net.ConnectException("refused")))
+    }
+
     private companion object {
         const val LISTING = """<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">

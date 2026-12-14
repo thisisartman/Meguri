@@ -105,6 +105,9 @@ class WebDav(folderUrl: String, private val user: String, private val password: 
         } catch (e: SafeFiles.TooBig) {
             throw e
         } catch (e: IOException) {
+            // OkHttp 5 tries a server's addresses side by side: the one that reached it (and met its own certificate) can
+            // be kept as a suppressed error under another address's failure to connect
+            untrustedIn(e)?.let { throw ServerError.Untrusted(it) }
             throw ServerError.Offline(e)
         }
     }
@@ -120,7 +123,7 @@ class WebDav(folderUrl: String, private val user: String, private val password: 
     }
 
     /** Thrown inside the TLS handshake when the phone doesn't trust the certificate; carries its fingerprint out. */
-    private class UntrustedCertificate(val sha256: String) : CertificateException("untrusted $sha256")
+    internal class UntrustedCertificate(val sha256: String) : CertificateException("untrusted $sha256")
 
     companion object {
         private val XML = "application/xml; charset=utf-8".toMediaType()
@@ -144,12 +147,12 @@ class WebDav(folderUrl: String, private val user: String, private val password: 
             MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString(":") { "%02X".format(it) }
 
         /** The fingerprint carried by an untrusted-certificate failure, if that is what [e] is. */
-        private fun untrustedIn(e: Throwable): String? {
-            var t: Throwable? = e
-            while (t != null) {
-                if (t is UntrustedCertificate) return t.sha256
-                t = t.cause
-            }
+        /** The fingerprint of a certificate not trusted, from the error, its causes or the errors kept with them. */
+        internal fun untrustedIn(e: Throwable, seen: MutableSet<Throwable> = mutableSetOf()): String? {
+            if (!seen.add(e)) return null
+            if (e is UntrustedCertificate) return e.sha256
+            e.cause?.let { c -> untrustedIn(c, seen)?.let { return it } }
+            e.suppressed.forEach { s -> untrustedIn(s, seen)?.let { return it } }
             return null
         }
 
