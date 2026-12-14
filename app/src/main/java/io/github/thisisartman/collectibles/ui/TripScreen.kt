@@ -442,14 +442,24 @@ fun TripScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
     val wide = rememberWideLayout()
     if (wide == null) Column(Modifier.fillMaxSize()) { Plan(showMap = true, fillList = true) }
     else {
-        // Tablets (#151, B): sideways a full-height sheet, the plan on the left and the route on a map on the right;
-        // upright the plan in a sheet as tall as it needs, the route on the map behind it, framed above the sheet
+        // Tablets (#151): the route always goes on the app's one map (#309), never a second map in the sheet.
+        // Upright the plan is in a sheet as tall as it needs, the route framed above it; one-handed sideways (#306)
+        // the plan is a panel beside the island; sideways (owner, 2026-12-14) the plan is in Nearby's panel on the
+        // hand's side, the route on the map beside it
         var sheetPx by remember { mutableIntStateOf(0) }
         val density = androidx.compose.ui.platform.LocalDensity.current
-        // Upright the route goes on the app's one map behind the sheet (#309); sideways that map shows where you
-        // collected, and the route is in the sheet's right pane
-        // One-handed sideways (#306) the plan is a panel beside the island, so the route goes on the map beside it
-        if (wide.singlePane) {
+        if (!wide.singlePane) {
+            val left = WideLayout.sheetOnLeft(Handedness.hand(LocalContext.current))
+            if (onWideMap()) ShowOnWideMap(
+                MapSpec(
+                    "trip", routePins, here.fix?.let { it.lat to it.lng }, onPinTap = { nav.openItem(it) }, route = routePts,
+                    sideInset = CORNER_W + PANEL_W, sideLeft = left,
+                ),
+            ) else RouteMap(Modifier.fillMaxSize(), inCard = false, bottomInset = 0.dp)
+            WidePageSheet(wide, side = true) {
+                Column(Modifier.padding(horizontal = 8.dp)) { Plan(showMap = false, fillList = true) }
+            }
+        } else {
             val inset = if (wide.portrait) with(density) { sheetPx.toDp() } else 0.dp
             val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
             val side = if (wide.portrait) 0.dp else CORNER_W + OneHanded.sheetWidthDp(screenW).dp
@@ -459,14 +469,14 @@ fun TripScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
                     bottomInset = inset, sideInset = side, sideLeft = wide.hand == Hand.LEFT,
                 ),
             ) else RouteMap(Modifier.fillMaxSize(), inCard = false, bottomInset = inset)
+            // One pane: only the list shows, so the page is empty
+            WidePanes(
+                wide, pageOpen = false,
+                list = { Plan(showMap = false, fillList = !wide.portrait) },
+                page = {},
+                onSheetHeight = { sheetPx = it },
+            )
         }
-        WidePanes(
-            wide, pageOpen = false,
-            list = { Plan(showMap = false, fillList = !wide.portrait) },
-            // In the sheet, so drawn as an ordinary view (as the category map beside My book)
-            page = { RouteMap(Modifier.fillMaxSize(), inCard = true, bottomInset = 0.dp) },
-            onSheetHeight = { sheetPx = it },
-        )
     }
 
     picking?.let { (pi, choosingFrom) ->
