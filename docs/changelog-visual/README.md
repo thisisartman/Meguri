@@ -32,10 +32,17 @@ In 0.1.0 the More tab held everything; in 0.8.2 Settings is five groups.
 
 ![Settings](start/settings.jpg)
 
+## On a tablet
+
+From 0.8.1, on a tablet held sideways the map fills the screen and pages open in a panel beside it. Below, a station in 0.8.1 beside 0.8.3, taken on a Galaxy Tab S9 with test data. Each version's page has more tablet pictures.
+
+![On a tablet](start/tablet.jpg)
+
 ## Every version
 
 | Version | Date | In pictures |
 |---|---|---|
+| [0.8.3](0.8.3.md) | 14 Dec 2026 | Station page, trips by train or car, tablet pictures |
 | [0.8.2](0.8.2.md) | 7 Dec 2026 | From your photos, Catalogue in Data & backup, update channel |
 | [0.8.1](0.8.1.md) | 4 Dec 2026 | Installing updates, simpler Alerts, Your Photos |
 | [0.8.0](0.8.0.md) | 1 Dec 2026 | Rapid check, Changelog and Shortcuts pages, Restore choices |
