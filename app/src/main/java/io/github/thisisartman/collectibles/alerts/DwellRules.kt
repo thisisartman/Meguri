@@ -49,11 +49,18 @@ object DwellRules {
     /** Faster than this between two positions is riding or driving, not standing at a station (18 km/h). */
     const val FAST_MPS = 5.0
 
-    /** Moving fast between two positions; positions too close in time (under 5 s) say nothing. */
-    fun fast(lat0: Double, lng0: Double, t0: Long, lat1: Double, lng1: Double, t1: Long): Boolean {
+    /** How far off a position may be when it does not say (indoors at a station, 20 m is usual). */
+    const val UNKNOWN_ACCURACY_M = 20.0
+
+    /**
+     * Moving fast between two positions. Each position may be off by its accuracy, so only the distance beyond both is
+     * counted: a position that jumps 40 m inside a station is not a train. Positions under 5 s apart say nothing.
+     */
+    fun fast(lat0: Double, lng0: Double, t0: Long, lat1: Double, lng1: Double, t1: Long, acc0: Float? = null, acc1: Float? = null): Boolean {
         val dt = (t1 - t0) / 1000.0
         if (dt < 5.0) return false
-        return distanceM(lat0, lng0, lat1, lng1) / dt > FAST_MPS
+        val slack = (acc0?.toDouble() ?: UNKNOWN_ACCURACY_M) + (acc1?.toDouble() ?: UNKNOWN_ACCURACY_M)
+        return (distanceM(lat0, lng0, lat1, lng1) - slack) / dt > FAST_MPS
     }
 
     /** Today, where the phone is, as a key: the question comes once a day per station. */

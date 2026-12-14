@@ -57,9 +57,16 @@ class DwellRulesTest {
 
     @Test fun movingFastIsNotStaying() {
         // 200 m in 10 s is 72 km/h; 20 m in 10 s is walking
-        assertTrue(DwellRules.fast(37.9122, 139.0613, 0L, 37.9140, 139.0613, 10_000L))
-        assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.91238, 139.0613, 10_000L))
+        assertTrue(DwellRules.fast(37.9122, 139.0613, 0L, 37.9140, 139.0613, 10_000L, 10f, 10f))
+        assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.91238, 139.0613, 10_000L, 10f, 10f))
         // Too close in time to tell
-        assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.9140, 139.0613, 2_000L))
+        assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.9140, 139.0613, 2_000L, 10f, 10f))
+    }
+
+    @Test fun aJumpyPositionInsideTheStationIsNotFast() {
+        // 55 m in 10 s would be 20 km/h, but each position is only good to 25 m: standing still
+        assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.91270, 139.0613, 10_000L, 25f, 25f))
+        // No accuracy given: 20 m each is assumed
+        assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.91270, 139.0613, 10_000L))
     }
 }

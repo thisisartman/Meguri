@@ -63,7 +63,7 @@ class AlertHandler @Inject constructor(
     suspend fun onPosition(fix: Fix, source: String): Pair<Item, Double>? = lock.withLock {
         val items = candidates()
         alert(fix, items, source)
-        val fast = lastFix?.let { DwellRules.fast(it.lat, it.lng, it.timeMs, fix.lat, fix.lng, fix.timeMs) } ?: false
+        val fast = lastFix?.let { DwellRules.fast(it.lat, it.lng, it.timeMs, fix.lat, fix.lng, fix.timeMs, it.accuracyM, fix.accuracyM) } ?: false
         // Keep a position at least 5 s old to measure from: Trip mode can send them closer together
         if (lastFix.let { it == null || fix.timeMs - it.timeMs >= 5_000L || fix.timeMs < it.timeMs }) lastFix = fix
         if (settings.dwellOn) {
