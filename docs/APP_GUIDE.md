@@ -963,6 +963,7 @@ Ekitag and your own categories are not listed and never alert (`ui/AlertsSection
     - When a thing at the place collects it (a station, museum or roadside stamp for a stamp, a goshuin for a goshuin; the first on the place page when there are several): "Stamp → Mt. Hakkai Ropeway stamp" ("スタンプ → …"). The photo goes to that thing as its main photo, and the thing is collected on the photo's day if it wasn't.
     - When nothing there collects it: "Stamp → Mt. Hakkai Ropeway" (the Place), with a tick box "Add as your own stamp here" ("自分のスタンプとしてここに追加"; for a goshuin "Add as your own goshuin here", "自分の御朱印としてここに追加"), off to start with. Ticked, the line names the new item ("Mt. Hakkai Ropeway stamp", "八海山ロープウェーのスタンプ"), and "Add" makes it at the Place's position, a museum stamp (or a goshuin) of your own, with the photo on it. Not ticked, the photo goes on the Place as an "Other photo".
     - A Place the file adds itself has nothing beside it yet, so its photos stay on it as filed.
+- "Restore from server", with "The newest backup on your server", shown only while a backup server is set up (#268, `ui/MoreScreen.kt:981-982`). Tap: the newest backup on the server goes through the same restore dialog as a file. With none there yet, the snackbar "No backups on the server yet."
 - "Find my photos again", with "Needs access to all photos, to match them to your finds.", shown only while photos from a restore still need finding. Tap: asks for photo access, then matches photos to gallery pictures (section 3.13).
 
 
@@ -980,12 +981,22 @@ Ekitag and your own categories are not listed and never alert (`ui/AlertsSection
 #### 2.21.6 Weekly backup
 
 (`ui/MoreScreen.kt:500-525`)
-- "Weekly backup" switch, "Once a week Meguri saves a backup to a folder you choose, and keeps the last few." Same as the switch on Data & backup.
+Updated for the three places a weekly backup can go (#268; `ui/MoreScreen.kt:640-660`, `ui/MoreScreen.kt:990-1030`).
+- "Weekly backup" switch, "Once a week Meguri saves a backup where you choose." Same as the switch on Data & backup. Turning it on first asks "Where?" (`ui/BackupPlaces.kt:38`):
+  - "Folder", "On this phone": Android's folder picker, starting in Documents.
+  - "One file", "Google Drive and other cloud apps. Replaced each week.": Android's save dialog, with the name `meguri-backup.zip` (dev: `meguri-dev-backup.zip`), where Drive or another cloud app can be picked.
+  - "Server", "Nextcloud or any WebDAV": the Server page (below).
 - When on:
-  - "Folder", with the folder's name ("?" when unknown). Tap: pick another folder.
+  - "Where", with the kind and its name, for example "Folder, Backups", "One file, meguri-backup.zip" or "Server, cloud.example.com" ("?" when unknown). Tap: "Where?" again, to pick another.
   - "Include photos" switch, "Bigger files, and the photos come back on a new phone". On to start with.
-  - "Keep": "Last 2", "Last 4", "Last 8" ("Last 4" to start with). "Older backups are removed, unless the newest has fewer finds than the one before."
-  - "Back up now", with the state line. Tap: starts a backup in the background, and the snackbar "Backing up…".
+  - For a folder or a server, "Keep": "Last 2", "Last 4", "Last 8" ("Last 4" to start with). "Older backups are removed, unless the newest has fewer finds than the one before." For one file, instead: "One copy, replaced each week."
+  - "Run the weekly backup now", with the state line. Tap: starts a backup in the background, and the snackbar "Backing up…".
+
+**Server page** (`data/BackupServer.kt`, `data/WebDav.kt`).
+- "Address", with the hint `https://cloud.example.com/remote.php/dav/files/you/Meguri`; "User name"; "Password"; and "Use an app password if your account has two-step sign-in."
+- "Connect" signs in and makes sure the folder is there before anything is saved (`ui/BackupPlaces.kt:86-100`). An address without `https://` gets it added; `http://` is refused ("Use an https:// address."). Other answers: "Check the address.", "Wrong user name or password.", "Folder not found. Check the address.", "Couldn't reach the server.", "The server said no (%1$d)."
+- A server whose certificate the phone does not know (usual for a home server) shows "Trust this server?": "Its certificate isn't signed by anyone your phone knows, which is normal for a home server. Only trust it if this fingerprint matches your server's.", the fingerprint, and "Trust". That certificate is remembered, besides the ones the phone already trusts; if it changes, the weekly backup stops with "Last weekly backup failed: the server's certificate changed."
+- The password is kept encrypted on the phone. "Remove" forgets the server, and turns the weekly backup off if it was going there.
 
 #### 2.21.7 Your Photos
 
@@ -1218,7 +1229,7 @@ A mark is the round or rounded-square picture that stands for an item on tiles, 
 2. A manhole card whose card picture is downloaded: that picture, grey and faded until collected (section 3.14).
 3. A collected manhole card with a code: a seal in the category colour with the code's last part, such as "A001".
 4. Anything else collected: a seal in the category colour with the category icon.
-5. Uncollected: an empty dashed circle.
+5. Not collected: an empty dashed circle.
 
 On a line's stamp book the nearest uncollected station shows a solid dark ring instead (`ui/Marks.kt:148-162`).
 
@@ -1374,7 +1385,8 @@ App settings (alerts, theme, language, weekly backup) are not in backups.
 7. The app restarts from its first page.
 
 **Weekly backup** (`data/AutoBackup.kt`).
-- Turning it on keeps access to the chosen folder, makes one backup at once, and schedules one every 7 days (first after 7 days).
+- Turning it on keeps access to the chosen folder or file (or saves the server), makes one backup at once, and schedules one every 7 days (first after 7 days). Backups to a server wait for a network connection (#268, `data/AutoBackup.kt:117-120`).
+- One file is written over each week, so it is always the newest backup and nothing is pruned. A folder or a server keeps the last few.
 - Each start of the app also makes one if the last success is more than 7 days old, since Android can stop scheduled work for an app left unused.
 - Name: `meguri-auto-YYYYMMDD-HHMMSS` (the dev build uses `meguri-dev-auto-`, so it never prunes the real app's backups). Files from before 0.4.0, named `collectibles-auto-` (dev: `collectibles-dev-auto-`), count as the app's own too, and the newest are kept by the date in the name (`data/AutoBackup.kt`).
 - Each backup is read back and checked like a restore before it counts.
@@ -1596,7 +1608,7 @@ From the code:
 - Controls are at least 48 dp tall, including chips, text buttons and rows (for example `ui/Theme.kt:120-140`).
 - Icon-only buttons have screen-reader labels ("Back", "Clear search", "Sort", "Tile size", "Menu", "Edit details", "Swap start and end", "View full screen", "Close", "Directions", "Collect").
 - "Collect" and "Photo" buttons that sit beside a name are read with it: "Collect %1$s", "Photo of %1$s" (`ui/Format.kt:117-119`).
-- Rows and stamp book slots announce their state, "Collected" or "Uncollected" (`ui/Format.kt:121-123`).
+- Rows and stamp book slots announce their state, "Collected" or "Not collected" (`state_collected`, `state_to_get`; `ui/BookScreen.kt:374`).
 - Whole rows act as one switch or checkbox and are read with their words (`ui/MoreScreen.kt:746-762`, `ui/AlertsSection.kt:498-516`).
 - Colour swatches are read as "Colour 1" to "Colour 6" and act as radio buttons; icons are read by their meaning (`ui/CustomTypes.kt:191-218`).
 - Photo squares are read as "Photo: %1$s. Tap to change or remove." or "Add: %1$s".
