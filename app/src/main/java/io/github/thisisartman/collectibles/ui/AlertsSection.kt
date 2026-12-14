@@ -280,6 +280,12 @@ fun AlertsSection(onCategories: () -> Unit, vm: AlertsViewModel = hiltViewModel(
         onClick = onCategories,
     )
 
+    // After two minutes at a station, ask to collect what is still there (board 11, owner 2026-12-14)
+    val dwell = remember(tick) { s.dwellOn }
+    SwitchRow(stringResource(R.string.dwell_setting), stringResource(R.string.dwell_setting_sub), dwell, onChange = {
+        s.dwellOn = it; vm.geofences.refreshInBackground(); tick++
+    })
+
     val quiet = remember(tick) { s.quietOn }
     SwitchRow(stringResource(R.string.quiet_title), if (quiet) stringResource(R.string.quiet_sub) else null, quiet, onChange = { s.quietOn = it; tick++ })
     }

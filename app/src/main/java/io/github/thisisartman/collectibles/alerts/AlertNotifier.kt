@@ -173,6 +173,37 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
     fun cancel(itemId: String) = nm.cancel(notificationId(itemId))
 
     /**
+     * Two minutes at a station (board 11): "You are at Asakadai Station / Available to collect: Ekitag & Stamp". It takes
+     * the arrival alert's place (the station's alerts are cleared, this one goes where the station's own would be).
+     * Collect opens the station page, where a chip collects; nothing is saved from here. Dismiss closes it.
+     */
+    fun notifyDwell(station: Item, group: List<Item>, kinds: List<ItemType>) {
+        if (!canPost(NotifyCategory.ALERTS) || kinds.isEmpty()) return
+        val id = notificationId(station.id)
+        group.forEach { if (it.id != station.id) cancel(it.id) }
+        val open = PendingIntent.getActivity(
+            context, id + 6, MainActivity.openItemIntent(context, station.id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val dismiss = broadcast(AlertReceiver.ACTION_DISMISS, id + 3) { putExtra(AlertReceiver.EXTRA_ITEM, station.id) }
+        val names = kinds.map { context.getString(if (it == ItemType.EKITAG) R.string.type_ekitag else R.string.dwell_stamp) }
+        val what = if (names.size == 2) context.getString(R.string.dwell_two, names[0], names[1]) else names.first()
+        val title = context.getString(R.string.dwell_title, nameOf(station))
+        val text = context.getString(R.string.dwell_text, what)
+        val n = NotificationCompat.Builder(context, CH_ALERTS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .addAction(0, context.getString(R.string.alert_done), open)
+            .addAction(0, context.getString(R.string.alert_dismiss), dismiss)
+            .build()
+        post(id, n)
+    }
+
+    /**
      * After a collect (#228): "Collected <name>. Take a photo of the place, or a selfie with it?", with Take photo
      * (the camera, the picture going on the newest find as its place photo) and Not now. One notification for a
      * whole [Nudge], updated as it grows; quiet after the first.

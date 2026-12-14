@@ -55,10 +55,26 @@ class AlertHandler @Inject constructor(
         return places + tags
     }
 
+    /** Trip mode's own "still here" clock for stations (geofences have Android's dwell instead), and the last position. */
+    private val dwellClock = DwellRules.Tracker()
+    private var lastFix: Fix? = null
+
     /** A position from Trip mode. Returns the nearest item still to get and its distance, for the status line. */
     suspend fun onPosition(fix: Fix, source: String): Pair<Item, Double>? = lock.withLock {
         val items = candidates()
         alert(fix, items, source)
+        val fast = lastFix?.let { DwellRules.fast(it.lat, it.lng, it.timeMs, fix.lat, fix.lng, fix.timeMs) } ?: false
+        // Keep a position at least 5 s old to measure from: Trip mode can send them closer together
+        if (lastFix.let { it == null || fix.timeMs - it.timeMs >= 5_000L || fix.timeMs < it.timeMs }) lastFix = fix
+        if (settings.dwellOn) {
+            val p = settings.snapshot()
+            // Moving fast (a train through, a car past) starts the clock again
+            val inside = if (fast) emptySet() else items.filter {
+                it.type in DwellRules.STATION_TYPES && it.type in p.types && distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) <= p.radiusFor(it.type)
+            }.map { it.id }.toSet()
+            val stayed = dwellClock.update(inside, System.currentTimeMillis())
+            if (stayed.isNotEmpty()) dwell(stayed, items, source)
+        }
         items.minByOrNull { distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) }?.let { it to distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) }
     }
 
@@ -79,6 +95,37 @@ class AlertHandler @Inject constructor(
             if (due.isEmpty()) log.d("Alert", "geofence (no position): ${items.size} items, none due (kind off or cooldown)")
             settings.recordAlerts(due.map { it.id }, now)
             if (due.isNotEmpty()) log.i("Alert", "geofence (no position): ${due.size} alerts")
+        }
+    }
+
+    /** A geofence dwell: two minutes inside a station item's fence (board 11). */
+    suspend fun onDwell(itemIds: List<String>, fix: Fix?) = lock.withLock {
+        if (!settings.dwellOn) return@withLock
+        dwell(itemIds.toSet(), candidates(), "geofence" + if (fix == null) " (no position)" else "")
+    }
+
+    /**
+     * Ask once about each station you have stayed at: its stamp and Ekitag still to get, in the kinds switched on,
+     * outside quiet hours, once a day per station.
+     */
+    private fun dwell(stayedIds: Set<String>, items: List<Item>, source: String) {
+        val p = settings.snapshot()
+        val now = System.currentTimeMillis()
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        if (p.quietOn && AlertRules.inQuietHours(hour, p.quietFromHour, p.quietToHour)) return log.d("Dwell", "$source: quiet hours")
+        val byId = items.associateBy { it.id }
+        val spots = items.filter { it.type in DwellRules.STATION_TYPES && it.type in p.types }
+            .map { DwellRules.Spot(it.id, it.type, it.lat!!, it.lng!!) }
+        val today = DwellRules.dayKey(now)
+        val asked = settings.dwellAsked().toMutableMap()
+        spots.filter { it.id in stayedIds }.forEach { anchor ->
+            val group = DwellRules.atStation(anchor, spots)
+            if (DwellRules.askedToday(group, asked, today)) return@forEach
+            val lead = DwellRules.lead(group)?.let { byId[it.id] } ?: return@forEach
+            notifier.notifyDwell(lead, group.mapNotNull { byId[it.id] }, DwellRules.kinds(group))
+            group.forEach { asked[it.id] = today }
+            settings.recordDwell(asked.filterValues { it == today }.keys, today)
+            log.i("Dwell", "$source: asked at ${lead.id} (${group.size} to collect)")
         }
     }
 

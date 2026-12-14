@@ -176,6 +176,13 @@
     <string name="alert_text_here">%1$s・ここです</string>
     <string name="alert_done">集める</string>
     <string name="alert_dismiss">閉じる</string>
+    <!-- Two minutes at a station (board 11) -->
+    <string name="dwell_title">%1$sにいます</string>
+    <string name="dwell_text">集められるもの：%1$s</string>
+    <string name="dwell_stamp">スタンプ</string>
+    <string name="dwell_two">%1$s・%2$s</string>
+    <string name="dwell_setting">駅に2分いたら集めるか聞く</string>
+    <string name="dwell_setting_sub">1駅につき1日1回、速く移動中は聞きません</string>
     <string name="alert_logged">%1$sを集めました</string>
     <string name="trip_on_until">移動中の通知 %1$sまで</string>
     <string name="trip_checking">近くの未取得を確認中</string>
