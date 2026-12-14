@@ -2,16 +2,14 @@
 
 What's coming to Meguri, roughly in order. Each item has an issue where you can follow it or add your thoughts, and everything is on the [project board](https://github.com/users/thisisartman/projects/2), with each version's issues under its [milestone](https://github.com/thisisartman/Meguri/milestones). Plans change, so treat this as a direction rather than a promise.
 
-## Done: 0.8.2
+## Done: 0.8.3
 
-[Released 2026-12-08](https://github.com/thisisartman/Meguri/releases/tag/v0.8.2): region downloads with updates, a queue and Download all; adding many photos at once; Spot kinds; Check for updates in Settings. Every earlier version is in the [changelog](CHANGELOG.md).
+[Released 2026-12-14](https://github.com/thisisartman/Meguri/releases/tag/v0.8.3): a page for each station, with its Ekitag as the station's picture; trips by train or by car, from a Google Maps link or planned in the app; a welcome screen for a first start. Every earlier version is in the [changelog](CHANGELOG.md), and in [pictures](docs/changelog-visual/README.md).
 
-## Now: 0.8.3
+## Now: 0.8.4
 
-- **A page for each station**, with what you can collect there, and its Ekitag as the station's picture.
-- **Trip mode for trains.** Plan a route and Nearby shows what is near the stations you get on and off at; "Show everything" brings back the rest.
-- **Driving trips.** Open a Google Maps driving link in Meguri, plan the drive in the app, or mix train and car in one day, and share it back to Google Maps. ([#7](https://github.com/thisisartman/Meguri/issues/7), [#218](https://github.com/thisisartman/Meguri/issues/218))
-- **A welcome screen** for a first start.
+- **Tablets.** Trip draws its route on the main map beside the plan; Settings pages line up on one edge. ([#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346))
+- **Driving trips, next steps.** Alerts while driving, then planning a road trip both ways with Google Maps. ([#218](https://github.com/thisisartman/Meguri/issues/218), [#7](https://github.com/thisisartman/Meguri/issues/7))
 - **Galaxy Z Fold inner screen.** The Nearby list docks beside the map when the Fold is open sideways. ([#333](https://github.com/thisisartman/Meguri/issues/333))
 - **Polish** from the 0.8.0 page review and testing: Back on every page, Rapid check, docs. ([#324](https://github.com/thisisartman/Meguri/issues/324), [#288](https://github.com/thisisartman/Meguri/issues/288), [#185](https://github.com/thisisartman/Meguri/issues/185), [#269](https://github.com/thisisartman/Meguri/issues/269), [#282](https://github.com/thisisartman/Meguri/issues/282), [#268](https://github.com/thisisartman/Meguri/issues/268))
 
