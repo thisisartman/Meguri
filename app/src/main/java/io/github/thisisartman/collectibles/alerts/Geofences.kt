@@ -83,8 +83,14 @@ class Geofences @Inject constructor(
             return
         }
         val here = around ?: location.lastKnown()
-        val items = handler.candidates().filter { it.type in settings.types }
-        val ranked = if (here != null) items.sortedBy { distanceM(here.lat, here.lng, it.lat!!, it.lng!!) } else items
+        val planned = handler.candidates().filter { it.type in settings.types }
+        val plannedIds = planned.mapTo(HashSet()) { it.id }
+        // Stations off today's trip only get the two-minute question, so they only get a fence while it is on
+        val items = if (settings.dwellOn) handler.dwellCandidates(planned).filter { it.type in settings.types } else planned
+        // Planned first (owner, 2026-12-14): the trip's stations always get a fence, the rest go nearest first
+        val stops = planned.filter { it.type in DwellRules.STATION_TYPES }
+        val rest = items.filter { it !in stops }
+        val ranked = stops + if (here != null) rest.sortedBy { distanceM(here.lat, here.lng, it.lat!!, it.lng!!) } else rest
         val chosen = ranked.take(MAX_ITEMS)
         val fences = chosen.map {
             Geofence.Builder()
@@ -92,9 +98,13 @@ class Geofences @Inject constructor(
                 .setCircularRegion(it.lat!!, it.lng!!, settings.radiusFor(it.type).toFloat())
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
                 // Stations also say when you have stayed two minutes (board 11), unless that question is switched off
+                // A station off the trip only asks after two minutes: no arrival alert there
                 .setTransitionTypes(
-                    if (settings.dwellOn && it.type in DwellRules.STATION_TYPES) Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_DWELL
-                    else Geofence.GEOFENCE_TRANSITION_ENTER,
+                    when {
+                        it.id !in plannedIds -> Geofence.GEOFENCE_TRANSITION_DWELL
+                        settings.dwellOn && it.type in DwellRules.STATION_TYPES -> Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_DWELL
+                        else -> Geofence.GEOFENCE_TRANSITION_ENTER
+                    },
                 )
                 .setLoiteringDelay(DwellRules.DWELL_MS.toInt())
                 .setNotificationResponsiveness(AlertRules.responsivenessMs(it.type))

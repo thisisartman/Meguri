@@ -55,6 +55,19 @@ class AlertHandler @Inject constructor(
         return places + tags
     }
 
+    /**
+     * What the two-minute question can ask about (board 11; owner 2026-12-14: "any station, but planned first"):
+     * [planned] (the alert candidates, so the stops of today's trip come first), then every other station stamp and
+     * Ekitag still to get. Arrival alerts keep to [candidates]; only the question reaches stations off the trip.
+     */
+    suspend fun dwellCandidates(planned: List<Item>? = null): List<Item> {
+        val first = planned ?: candidates()
+        val ids = first.mapTo(HashSet()) { it.id }
+        val others = (dao.uncollectedPlaces().filter { it.type == ItemType.EKI_STAMP } + dao.uncollectedEkitag())
+            .filter { it.id !in ids && it.lat != null && it.lng != null }
+        return first + others
+    }
+
     /** Trip mode's own "still here" clock for stations (geofences have Android's dwell instead), and the last position. */
     private val dwellClock = DwellRules.Tracker()
     private var lastFix: Fix? = null
@@ -68,12 +81,13 @@ class AlertHandler @Inject constructor(
         if (lastFix.let { it == null || fix.timeMs - it.timeMs >= 5_000L || fix.timeMs < it.timeMs }) lastFix = fix
         if (settings.dwellOn) {
             val p = settings.snapshot()
+            val stations = dwellCandidates(items)
             // Moving fast (a train through, a car past) starts the clock again
-            val inside = if (fast) emptySet() else items.filter {
+            val inside = if (fast) emptySet() else stations.filter {
                 it.type in DwellRules.STATION_TYPES && it.type in p.types && distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) <= p.radiusFor(it.type)
             }.map { it.id }.toSet()
             val stayed = dwellClock.update(inside, System.currentTimeMillis())
-            if (stayed.isNotEmpty()) dwell(stayed, items, source)
+            if (stayed.isNotEmpty()) dwell(stayed, stations, source)
         }
         items.minByOrNull { distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) }?.let { it to distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) }
     }
@@ -101,7 +115,7 @@ class AlertHandler @Inject constructor(
     /** A geofence dwell: two minutes inside a station item's fence (board 11). */
     suspend fun onDwell(itemIds: List<String>, fix: Fix?) = lock.withLock {
         if (!settings.dwellOn) return@withLock
-        dwell(itemIds.toSet(), candidates(), "geofence" + if (fix == null) " (no position)" else "")
+        dwell(itemIds.toSet(), dwellCandidates(), "geofence" + if (fix == null) " (no position)" else "")
     }
 
     /**
