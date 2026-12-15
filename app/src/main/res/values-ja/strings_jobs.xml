@@ -15,6 +15,11 @@
     <string name="job_failed">%1$sに失敗しました</string>
     <string name="job_today">今日 %1$s</string>
     <string name="job_yesterday">昨日 %1$s</string>
+    <string name="job_done_backup">バックアップを保存しました</string>
+    <string name="job_done_restore">バックアップを復元しました</string>
+    <string name="job_done_added">写真を追加しました</string>
+    <string name="job_done_merge">バックアップから追加しました</string>
+    <string name="job_count_sep">・</string>
     <string name="job_try_again">もう一度試す</string>
     <string name="job_busy">実行中のバックアップや復元が終わるまでお待ちください</string>
     <string name="job_channel">バックアップと復元</string>

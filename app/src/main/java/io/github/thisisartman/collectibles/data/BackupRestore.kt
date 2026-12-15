@@ -214,6 +214,9 @@ class BackupRestore @Inject constructor(
             // Every photo already has its picture: nothing left to find, so a later start mustn't relink them
             if (rows.photos.isNotEmpty() && placed == rows.photos.size) prefs.edit().putBoolean(KEY_RELINK, false).commit()
             log.i("Restore", "Restore done in ${System.currentTimeMillis() - t0} ms: $placed photos put back from the backup")
+            // The restored book is tidied on the next start (owner, 2026-12-16)
+            context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
+                .edit().remove(io.github.thisisartman.collectibles.photo.PhotoTidy.DONE).apply()
             RestoreResult(rows.items.size, rows.finds.size, rows.photos.size, safety, rows.photos.isNotEmpty() && relink == null)
         } catch (e: Exception) {
             // Logged as an error by the screen that started it

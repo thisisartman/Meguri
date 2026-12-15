@@ -424,7 +424,7 @@ fun NearbyScreen(
         else if (!searchFocused && query.isEmpty()) { raisedFrom?.let { wideStop = it }; raisedFrom = null }
     }
     // Nearby tapped again on Nearby (owner, 2026-12-02): stowed comes back, a place goes back to the list, a search
-    // steps aside (as Back does), else the sheet goes to full height. Each tick acts once, as focusSearch
+    // steps aside (as Back does), else search opens (owner, 2026-12-15). Each tick acts once, as focusSearch
     var againDone by rememberSaveable { mutableIntStateOf(nearbyAgain) }
     LaunchedEffect(nearbyAgain) {
         if (nearbyAgain > againDone) {
@@ -437,8 +437,11 @@ fun NearbyScreen(
                 NearbyAgain.Step.RAISE -> if (wide != null) wideStop = SheetStop.HALF else phoneStowed = false
                 NearbyAgain.Step.LEAVE_PLACE -> leavePlace()
                 NearbyAgain.Step.CLOSE_SEARCH -> clearSearch()
-                NearbyAgain.Step.FULL -> if (wide != null) wideStop = SheetStop.FULL else runCatching { sheet.bottomSheetState.expand() }
-                NearbyAgain.Step.NONE -> Unit
+                NearbyAgain.Step.SEARCH -> {
+                    // The list's search bar, as + → Search (one-handed upright shows the bar first, #306)
+                    if (wide != null && wide.oneHanded && wide.portrait) searchOpen = true
+                    kotlinx.coroutines.delay(250); runCatching { focusRequester.requestFocus() }
+                }
             }
         }
     }

@@ -492,6 +492,7 @@
     <string name="photo_edit_straighten">Straighten</string>
     <string name="photo_edit_reset">Reset</string>
     <string name="photo_edit_auto">Auto-crop</string>
+    <string name="photo_edit_card_says">The card says %1$s</string>
     <string name="photo_edit_auto_none">Couldn\'t find a card, stamp or cover to crop.</string>
     <string name="photo_edit_circle">Circle</string>
     <string name="photo_edit_square">Square</string>

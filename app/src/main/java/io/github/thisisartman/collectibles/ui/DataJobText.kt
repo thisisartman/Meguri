@@ -112,6 +112,26 @@ object DataJobText {
         Day.EARLIER -> Dates.dayTime(atMs, locale)
     }
 
+    /**
+     * The finished notification's title (owner, 2026-12-16: "backup restored, what was restored is sufficient"):
+     * what happened, not the button's name. A failed run keeps the job's own name and says Failed in the text.
+     */
+    fun doneTitle(job: DataJob, ok: Boolean): Int? = if (!ok) null else when (job) {
+        DataJob.BACKUP -> R.string.job_done_backup
+        DataJob.RESTORE -> R.string.job_done_restore
+        DataJob.PHOTO_FILE -> R.string.job_done_added
+        DataJob.MERGE -> R.string.job_done_merge
+    }
+
+    /** The counts alone ("97 finds · 142 photos"), the notification's line; null when the run carried none. */
+    fun countsText(res: Resources, r: DataResult): String? {
+        val line = result(r, System.currentTimeMillis())
+        return listOfNotNull(
+            line.finds?.let { res.getQuantityString(R.plurals.finds, it, it) },
+            line.photos?.let { res.getQuantityString(R.plurals.photos, it, it) },
+        ).joinToString(res.getString(R.string.job_count_sep)).ifEmpty { null }
+    }
+
     fun resultText(res: Resources, r: DataResult, nowMs: Long = System.currentTimeMillis()): String {
         val line = result(r, nowMs)
         val locale = res.configuration.locales[0] ?: Locale.getDefault()

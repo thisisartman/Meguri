@@ -189,6 +189,10 @@ interface CollectionDao {
     @Query("UPDATE photo SET role = :role WHERE id = :id")
     suspend fun setPhotoRole(id: String, role: String)
 
+    /** A photo moved to another find (an Ekitag screenshot off a station stamp, [CollectionRepository.tidyPhotos]). */
+    @Query("UPDATE photo SET acquisition_id = :findId WHERE id = :id")
+    suspend fun movePhoto(id: String, findId: String)
+
     /** Only the link: the picture itself stays in the gallery. */
     @Query("DELETE FROM photo WHERE id = :id")
     suspend fun deletePhoto(id: String)

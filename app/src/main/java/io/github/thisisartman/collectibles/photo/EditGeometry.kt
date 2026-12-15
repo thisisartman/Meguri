@@ -33,6 +33,8 @@ data class PhotoEdit(
     val quad: List<Float>? = null, val clean: Boolean? = null,
     /** The edit screen's state as saved ([EditMemory.encode]), so it opens there next time. */
     val memory: String? = null,
+    /** A card's corners warped flat: made clear ([CardLook.enhance]) as a card is on the way in. */
+    val enhance: Boolean = false,
 )
 
 /**

@@ -206,6 +206,19 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
         vm.retryPosition(capture.findId)
         vm.reshowLogged(capture.findId)
     }
+    // A photo just added for a card, a stamp, a goshuin or a cover opens cut in the edit screen, to set its corners
+    // (owner, 2026-12-16); Back keeps the cut as the app made it
+    val reviewId by vm.reviewPhoto.collectAsStateWithLifecycle()
+    var reviewing by remember { mutableStateOf<Pair<io.github.thisisartman.collectibles.data.Photo, io.github.thisisartman.collectibles.data.ItemType?>?>(null) }
+    LaunchedEffect(reviewId) { reviewing = reviewId?.let { vm.photoAndType(it) } }
+    reviewing?.let { (p, type) ->
+        PhotoEditScreen(
+            p, cleanable = type != null && io.github.thisisartman.collectibles.data.PhotoBundle.cropsStamp(type, p.role),
+            card = io.github.thisisartman.collectibles.photo.PhotoSort.isCardType(type),
+            onCancel = { reviewing = null; vm.reviewDone() },
+            onSave = { e, done -> vm.editPhoto(p.id, e, done) },
+        )
+    }
     val photo = remember {
         PhotoLauncher { findId, newFind ->
             val uri = CameraCapture.newPhotoUri(resolver) ?: return@PhotoLauncher

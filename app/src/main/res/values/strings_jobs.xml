@@ -17,6 +17,11 @@
     <string name="job_failed">Failed %1$s</string>
     <string name="job_today">today %1$s</string>
     <string name="job_yesterday">yesterday %1$s</string>
+    <string name="job_done_backup">Backup saved</string>
+    <string name="job_done_restore">Backup restored</string>
+    <string name="job_done_added">Photos added</string>
+    <string name="job_done_merge">Added from the backup</string>
+    <string name="job_count_sep">" · "</string>
     <string name="job_try_again">Try again</string>
     <string name="job_busy">Wait for the backup or restore that\'s running</string>
     <string name="job_channel">Backup and restore</string>

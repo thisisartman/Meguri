@@ -103,6 +103,7 @@ object PhotoStore {
         val cut: Bitmap? = when (decision.crop) {
             PhotoSort.Crop.CIRCLE -> runCatching { CoverCrop.crop(whole) }.getOrNull()
             PhotoSort.Crop.CARD -> runCatching { CardTrim.trim(whole).first }.getOrNull()
+                ?.let { t -> if (t === whole) t else runCatching { CardLook.enhance(t) }.getOrNull()?.also { t.recycle() } ?: t }
             PhotoSort.Crop.STAMP -> StampCrop.cut(whole)
             PhotoSort.Crop.PAGE -> StampCrop.cut(whole, page = true)
             PhotoSort.Crop.EKITAG -> runCatching { EkitagArt.crop(whole) }.getOrNull()
@@ -187,6 +188,8 @@ object PhotoStore {
             drawBitmap(src, matrix, paint)
         }
         if (edit.clean == true) out = cleaned(out)
+        // A card cut flat by its corners is made clear, as on the way in (owner, 2026-12-16)
+        if (edit.enhance && quad != null) out = CardLook.enhance(out).also { out.recycle() }
         if (circle) {
             // As CoverCrop cuts a cover: transparent outside the circle
             val round = Bitmap.createBitmap(out.width, out.height, Bitmap.Config.ARGB_8888)

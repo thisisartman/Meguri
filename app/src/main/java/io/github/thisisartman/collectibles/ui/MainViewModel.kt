@@ -82,7 +82,7 @@ class MainViewModel @Inject constructor(
 ) : ViewModel() {
 
     // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08)
-    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() } } }
+    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() } } }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
     val rowsOrNull: StateFlow<List<ItemRow>?> = repo.itemRows().stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -342,8 +342,15 @@ class MainViewModel @Inject constructor(
     }
 
     fun attachPhoto(findId: String, info: PhotoInfo) {
-        viewModelScope.launch { repo.attachPhoto(findId, info) }
+        viewModelScope.launch { repo.attachPhoto(findId, info, review = true) }
     }
+
+    /** A photo just added that the app cut, to look over in the edit screen (owner, 2026-12-16); null when none. */
+    val reviewPhoto = repo.review
+
+    fun reviewDone() { repo.review.value = null }
+
+    suspend fun photoAndType(photoId: String) = repo.photoAndType(photoId)
 
     fun retryPosition(findId: String) = repo.retryPosition(findId)
 
@@ -362,7 +369,7 @@ class MainViewModel @Inject constructor(
     }
     fun addGalleryPhoto(context: android.content.Context, findId: String, uri: android.net.Uri, kind: String) {
         log.d("Photo", "Gallery photo picked for find $findId, kind $kind")
-        viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind) }
+        viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind, review = true) }
     }
     fun setPhotoKind(photoId: String, kind: String) { viewModelScope.launch { repo.setPhotoKind(photoId, kind) } }
     fun removeItem(itemId: String, alsoItem: Boolean, onDone: () -> Unit = {}) {
