@@ -311,7 +311,7 @@
     <string name="trip_share_head">トリップ：%1$s → %2$s</string>
     <string name="trip_share_lines">路線：%1$s</string>
     <string name="trip_share_off">降りる駅：%1$s</string>
-    <string name="trip_share_collect">路線から2 km以内の未取得：</string>
+    <string name="trip_share_collect">停車駅から%1$s以内の未取得：</string>
     <string name="trip_share_none">路線沿いに未取得はありません。</string>
     <string name="trip_share_directions">経路：%1$s</string>
     <string name="trip_route_until">%1$s → %2$s（%3$sまで）</string>
@@ -727,6 +727,7 @@
     <string name="regions_intro">この端末で使用中：%1$s。</string>
     <string name="regions_offline">ダウンロードサーバーに接続できません。接続を確認して、もう一度開いてください。</string>
     <string name="regions_update_all">すべて更新 (%1$s)</string>
+    <string name="regions_mobile_data">モバイルデータを使用</string>
     <string name="regions_with_map">オフライン地図 (%1$s)</string>
     <string name="regions_download">ダウンロード (%1$s)</string>
     <string name="regions_on_phone">ダウンロード済み</string>

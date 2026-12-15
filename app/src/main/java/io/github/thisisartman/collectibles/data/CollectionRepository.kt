@@ -304,9 +304,15 @@ class CollectionRepository @Inject constructor(
      */
     private val nextKind = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /** Kept on disk too: the S23 restarts Meguri while the camera is open, and the kind asked for was lost (2026-12-14 log). */
+    private val kindPrefs = context.getSharedPreferences("photo_next_kind", android.content.Context.MODE_PRIVATE)
+
     fun setNextPhotoKind(findId: String, kind: String) {
         nextKind[findId] = kind
+        kindPrefs.edit().putString(findId, kind).apply()
     }
+
+    private fun savedKind(findId: String): String? = kindPrefs.getString(findId, null)
 
     /**
      * A picture chosen from the gallery (a screenshot of an Ekitag, say) gets only Meguri's own copy (#79), with no
@@ -632,7 +638,7 @@ class CollectionRepository @Inject constructor(
         val id = newId()
         // Sorted like a gallery pick (2026-11-27): a card photographed for the cover slot goes to the card, uncut
         val type = dao.itemOfFind(findId)?.type
-        val asked = nextKind[findId] ?: PhotoKind.OTHER
+        val asked = nextKind[findId] ?: savedKind(findId) ?: PhotoKind.OTHER
         val source = android.net.Uri.parse(photo.uri)
         val camera = hasCameraExif(source)
         val sorted = io.github.thisisartman.collectibles.photo.PhotoStore.importSorted(context, source, id, decide = { bmp ->
@@ -649,7 +655,8 @@ class CollectionRepository @Inject constructor(
     }
 
     private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null) {
-        val role = nextKind.remove(findId) ?: PhotoKind.OTHER
+        val role = nextKind.remove(findId) ?: savedKind(findId) ?: PhotoKind.OTHER
+        kindPrefs.edit().remove(findId).apply()
         // Undo can remove the find while its photo is still being read and trimmed (a second or more): the photo then
         // has nothing to go on, so it is dropped instead of closing Meguri (review C1, 2026-11-29)
         try {

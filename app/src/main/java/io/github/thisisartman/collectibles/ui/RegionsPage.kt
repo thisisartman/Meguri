@@ -308,7 +308,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                                         mapHere -> R.string.regions_on_phone_plain
                                         else -> R.string.catalogue_state_not
                                     },
-                                ) + ", " + size(map.bytes),
+                                ) + ", " + size(map.bytes) +
+                                    // On mobile data the map starts unticked and says what ticking it costs (RG2, owner 2026-12-15)
+                                    (if (metered && !mapHere) ", " + stringResource(R.string.regions_mobile_data) else ""),
                                 toggle = if (!haveCatalogue) withMap else null, onToggle = { withMap = it }, enabled = !busy,
                             ) {
                                 if (haveCatalogue && !mapHere) Button(

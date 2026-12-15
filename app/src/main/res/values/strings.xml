@@ -312,7 +312,7 @@
     <string name="trip_share_head">Trip: %1$s → %2$s</string>
     <string name="trip_share_lines">Lines: %1$s</string>
     <string name="trip_share_off">Get off at: %1$s</string>
-    <string name="trip_share_collect">To collect within 2 km of the line:</string>
+    <string name="trip_share_collect">To collect within %1$s of the stops:</string>
     <string name="trip_share_none">Nothing left to collect along the line.</string>
     <string name="trip_share_directions">Directions: %1$s</string>
     <string name="trip_route_until">%1$s → %2$s until %3$s</string>
@@ -747,6 +747,7 @@
     <string name="regions_intro">On this phone: %1$s.</string>
     <string name="regions_offline">Can\'t reach the download server. Check your connection and open this page again.</string>
     <string name="regions_update_all">Update all (%1$s)</string>
+    <string name="regions_mobile_data">uses mobile data</string>
     <string name="regions_with_map">Offline map (%1$s)</string>
     <string name="regions_download">Download (%1$s)</string>
     <string name="regions_on_phone">Downloaded</string>

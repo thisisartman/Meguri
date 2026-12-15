@@ -279,7 +279,7 @@ fun TripScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
                 }
                 IconButton(enabled = plan != null, onClick = {
                     val p = plan ?: return@IconButton
-                    shareTrip(context, p, legsByPart.filterNotNull().flatten(), ::stopName, byId, lineName, ja, hasRoad)
+                    shareTrip(context, p, legsByPart.filterNotNull().flatten(), ::stopName, byId, lineName, ja, hasRoad, radiusM)
                 }) { Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.trip_share)) }
             },
         )
@@ -864,7 +864,7 @@ fun distanceLabel(context: Context, m: Double): String = formatDistance(m).let {
 /** The plan as text for a message (#69): the ends, the lines, where to get off, what to collect, and a Directions link. */
 private fun shareTrip(
     context: Context, p: TripPlan, legs: List<Leg>, name: (TripStop) -> String, byId: Map<String, ItemRow>,
-    lineName: Map<String, String>, ja: Boolean, byCar: Boolean,
+    lineName: Map<String, String>, ja: Boolean, byCar: Boolean, radiusM: Double,
 ) {
     val first = p.stops.first()
     val last = p.stops.last()
@@ -876,7 +876,7 @@ private fun shareTrip(
         val todo = p.stops.filter { s -> s.things.any { it.counts } }
         appendLine()
         if (todo.isEmpty()) appendLine(context.getString(R.string.trip_share_none)) else {
-            appendLine(context.getString(R.string.trip_share_collect))
+            appendLine(context.getString(R.string.trip_share_collect, distanceLabel(context, radiusM)))
             todo.forEach { s ->
                 val things = s.things.filter { it.counts }.joinToString(", ") { t ->
                     t.row.item.displayName(ja) + if (t.meters >= 25) " (" + distanceLabel(context, t.meters) + ")" else ""

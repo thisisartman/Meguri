@@ -171,7 +171,8 @@ fun ItemPhotos(
             }
         })
     }
-    var pendingKind by remember { mutableStateOf(PhotoKind.STAMP) }
+    // Saved, so the gallery's answer keeps its kind when Android restarts Meguri meanwhile (2026-12-14 log)
+    var pendingKind by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(PhotoKind.STAMP) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) actions.pickPhoto(uri, pendingKind)
     }
