@@ -69,4 +69,16 @@ class DwellRulesTest {
         // No accuracy given: 20 m each is assumed
         assertFalse(DwellRules.fast(37.9122, 139.0613, 0L, 37.91270, 139.0613, 10_000L))
     }
+
+    @Test
+    fun waitingWhileTheTwoMinutesRunThenNot() {
+        val t = DwellRules.Tracker()
+        assertFalse(t.waiting(0))
+        t.update(setOf("a"), 0)
+        assertTrue(t.waiting(60_000))
+        t.update(setOf("a"), DwellRules.DWELL_MS)
+        assertFalse(t.waiting(DwellRules.DWELL_MS))
+        t.update(emptySet(), DwellRules.DWELL_MS + 1)
+        assertFalse(t.waiting(DwellRules.DWELL_MS + 1))
+    }
 }

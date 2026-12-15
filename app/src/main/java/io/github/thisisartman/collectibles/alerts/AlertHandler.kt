@@ -72,6 +72,10 @@ class AlertHandler @Inject constructor(
     private val dwellClock = DwellRules.Tracker()
     private var lastFix: Fix? = null
 
+    /** Set by each Trip mode position: a station's two minutes are running, so Trip mode looks again sooner. */
+    @Volatile var dwellWaiting = false
+        private set
+
     /** A position from Trip mode. Returns the nearest item still to get and its distance, for the status line. */
     suspend fun onPosition(fix: Fix, source: String): Pair<Item, Double>? = lock.withLock {
         val items = candidates()
@@ -86,7 +90,9 @@ class AlertHandler @Inject constructor(
             val inside = if (fast) emptySet() else stations.filter {
                 it.type in DwellRules.STATION_TYPES && it.type in p.types && distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) <= p.radiusFor(it.type)
             }.map { it.id }.toSet()
-            val stayed = dwellClock.update(inside, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            val stayed = dwellClock.update(inside, now)
+            dwellWaiting = dwellClock.waiting(now)
             if (stayed.isNotEmpty()) dwell(stayed, stations, source)
         }
         items.minByOrNull { distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) }?.let { it to distanceM(fix.lat, fix.lng, it.lat!!, it.lng!!) }

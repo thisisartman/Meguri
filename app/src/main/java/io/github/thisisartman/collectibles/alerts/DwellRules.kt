@@ -31,7 +31,13 @@ object DwellRules {
             insideIds.forEach { since.putIfAbsent(it, nowMs) }
             return since.filterValues { nowMs - it >= DWELL_MS }.keys
         }
+
+        /** Whether a station's two minutes are still running: Trip mode then asks for positions more often. */
+        fun waiting(nowMs: Long): Boolean = since.values.any { nowMs - it < DWELL_MS }
     }
+
+    /** Trip mode's longest gap between positions while a station's two minutes run (else up to two minutes more). */
+    const val CHECK_MS = 30_000L
 
     /**
      * The station's things around [anchor]: its stamp and Ekitag still to get, within [EKITAG_AT_STATION_M] (an Ekitag

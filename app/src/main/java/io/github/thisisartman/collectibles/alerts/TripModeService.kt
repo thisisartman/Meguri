@@ -169,7 +169,8 @@ class TripModeService : Service() {
         run {
             val nearest = handler.onPosition(fix, "trip")
             val edge = nearest?.let { it.second - settings.radiusFor(it.first.type) }
-            val next = AlertRules.nextIntervalMs(edge, speed, mode)
+            // At a station whose two minutes are running, look again within 30 s so the question comes near 2 minutes
+            val next = AlertRules.nextIntervalMs(edge, speed, mode).let { if (handler.dwellWaiting) minOf(it, DwellRules.CHECK_MS) else it }
             val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
             val quiet = settings.quietOn && AlertRules.inQuietHours(hour, AlertSettings.QUIET_FROM, AlertSettings.QUIET_TO)
             // In quiet hours Trip mode still runs, so say why nothing is alerting
