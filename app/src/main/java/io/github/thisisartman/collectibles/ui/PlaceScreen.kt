@@ -1,5 +1,9 @@
 package io.github.thisisartman.collectibles.ui
 
+import androidx.compose.foundation.gestures.draggable
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.animation.animateContentSize
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -260,11 +264,21 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         fun chipLabel(i: Int) = if (kinds.count { it == kinds[i] } > 1) shown[i].item.displayName(ja) else kinds[i]
         val heroUri = Places.picture(place.things)
         val hero = photoOf(heroUri)
-        var big by remember { mutableStateOf(false) }
-        if (big && heroUri != null) FullscreenPhoto(
-            heroUri, onClose = { big = false },
-            onEdit = hero?.takeIf { io.github.thisisartman.collectibles.photo.PhotoStore.isApp(heroUri) }?.let { (p, _) -> { big = false; tidyEdit = p to EditStart.NONE } },
-        )
+        // The cover swipes through the collectibles' pictures (owner, 2026-12-15, board 16): the cover first, one page
+        // per collected thing with a picture; the chip says whose it is, and a tap opens that thing
+        val coverNames = shown.associate { it.item.id to kindName(it.item) }
+        val coverPages = remember(heroUri, shown, findsById, coverNames, ja) {
+            fun owns(t: ItemRow, u: String) = t.coverUri == u || t.firstPhotoUri == u || t.photoUri == u ||
+                findsById[t.item.id].orEmpty().any { f -> f.photos.any { it.contentUri == u } }
+            val first = heroUri?.let { u ->
+                val who = shown.firstOrNull { owns(it, u) } ?: shown.firstOrNull { it.collected } ?: place.anchor
+                CoverPage(u, coverNames[who.item.id] ?: who.item.displayName(ja), who.item.id)
+            }
+            val rest = shown.filter { it.collected && it.item.id != first?.itemId }.mapNotNull { t ->
+                (t.coverUri ?: t.firstPhotoUri)?.let { CoverPage(it, coverNames[t.item.id] ?: t.item.displayName(ja), t.item.id) }
+            }
+            (listOfNotNull(first) + rest).distinctBy { it.uri }
+        }
         // Every thing's sheet from the picture's ⋮, collected or not: its hours, None here, Edit and the reports
         val heroMenu: @Composable () -> Unit = {
             var more by remember { mutableStateOf(false) }
@@ -400,9 +414,9 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
 
         if (inSheet) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            PlaceHero(heroUri, place.things, onOpen = { big = true }, menu = heroMenu)
+            PlaceHero(heroUri, coverPages, place.things, onOpen = { id -> sheetFor = id }, menu = heroMenu)
             body()
-        } else FixedHeroPage(heroUri, place.things, onOpen = { big = true }, onBack = onBack, menu = heroMenu, body = body)
+        } else FixedHeroPage(heroUri, coverPages, place.things, onOpen = { id -> sheetFor = id }, onBack = onBack, menu = heroMenu, body = body)
 
         tagUri?.let { u ->
             val uri = android.net.Uri.parse(u)
@@ -478,9 +492,13 @@ private fun rememberTidyNotNow(context: Context): TidyNotNow {
  */
 @Composable
 private fun ColumnScope.FixedHeroPage(
-    uri: String?, things: List<ItemRow>, onOpen: () -> Unit, onBack: () -> Unit, menu: @Composable () -> Unit, body: @Composable () -> Unit,
+    uri: String?, pages: List<CoverPage>, things: List<ItemRow>, onOpen: (String) -> Unit, onBack: () -> Unit, menu: @Composable () -> Unit, body: @Composable () -> Unit,
 ) {
     val openPicture = stringResource(R.string.item_picture_open)
+    // Not saved: coming back to the page starts on the cover again (owner, 2026-12-15)
+    val pageCount by androidx.compose.runtime.rememberUpdatedState(pages.size.coerceAtLeast(1))
+    val pager = remember { androidx.compose.foundation.pager.PagerState(0) { pageCount } }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
     val scroll = rememberScrollState()
@@ -502,12 +520,16 @@ private fun ColumnScope.FixedHeroPage(
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.fillMaxSize().padding(top = with(density) { statusTop.toDp() }), contentAlignment = Alignment.Center) {
-                if (uri != null) {
-                    when {
-                        bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        done -> SectorRing(things, 120.dp, asPlace = true)
-                        else -> CircularProgressIndicator()
+                if (uri != null && pages.isNotEmpty()) {
+                    // Swiped from the gap above the page (it lies over the picture), so the pager takes no touches itself
+                    androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = false) { i ->
+                        CoverImage(pages[i.coerceAtMost(pages.size - 1)].uri, things)
                     }
+                    CoverMarks(pages, pager.currentPage, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = overlap + 10.dp))
+                } else if (uri != null) when {
+                    bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    done -> SectorRing(things, 120.dp, asPlace = true)
+                    else -> CircularProgressIndicator()
                 } else SectorRing(things, 96.dp, asPlace = true)
             }
             Box(
@@ -519,7 +541,19 @@ private fun ColumnScope.FixedHeroPage(
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(
                 Modifier.fillMaxWidth().height(heroH - overlap).then(
-                    if (uri != null) Modifier.clickable(onClickLabel = openPicture, role = androidx.compose.ui.semantics.Role.Image) { onOpen() } else Modifier,
+                    if (uri != null) Modifier
+                        .draggable(
+                            androidx.compose.foundation.gestures.rememberDraggableState { d -> pager.dispatchRawDelta(-d) },
+                            androidx.compose.foundation.gestures.Orientation.Horizontal,
+                            onDragStopped = { v ->
+                                val from = pager.settledPage
+                                val to = when { v < -400f -> from + 1; v > 400f -> from - 1; else -> pager.currentPage }
+                                scope.launch { pager.animateScrollToPage(to.coerceIn(0, pages.size.coerceAtLeast(1) - 1)) }
+                            },
+                        )
+                        .clickable(onClickLabel = openPicture, role = androidx.compose.ui.semantics.Role.Image) {
+                            pages.getOrNull(pager.currentPage)?.let { onOpen(it.itemId) }
+                        } else Modifier,
                 ),
             )
             Column(
@@ -560,7 +594,7 @@ private fun bottomEdgeColour(bmp: android.graphics.Bitmap): Color {
 
 /** The place's picture, large, with the ⋮ menu over its corner; no picture yet, the place's ring. Tap to see it whole. */
 @Composable
-private fun PlaceHero(uri: String?, things: List<ItemRow>, onOpen: () -> Unit, menu: @Composable () -> Unit) {
+private fun PlaceHero(uri: String?, pages: List<CoverPage>, things: List<ItemRow>, onOpen: (String) -> Unit, menu: @Composable () -> Unit) {
     val openPicture = stringResource(R.string.item_picture_open)
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         Box(
@@ -570,16 +604,14 @@ private fun PlaceHero(uri: String?, things: List<ItemRow>, onOpen: () -> Unit, m
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center,
         ) {
-            if (uri != null) {
-                val (bmp, done) = rememberPicture(uri, 1200)
-                when {
-                    bmp != null -> Image(
-                        bmp.asImageBitmap(), contentDescription = openPicture, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().tapShape(RoundedCornerShape(20.dp), onClickLabel = openPicture) { onOpen() },
-                    )
-                    done -> SectorRing(things, 120.dp, asPlace = true)
-                    else -> CircularProgressIndicator()
+            if (uri != null && pages.isNotEmpty()) {
+                val pageCount by androidx.compose.runtime.rememberUpdatedState(pages.size)
+                val pager = remember { androidx.compose.foundation.pager.PagerState(0) { pageCount } }
+                androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize()) { i ->
+                    val pg = pages[i.coerceAtMost(pages.size - 1)]
+                    CoverImage(pg.uri, things, Modifier.fillMaxSize().tapShape(RoundedCornerShape(20.dp), onClickLabel = openPicture) { onOpen(pg.itemId) })
                 }
+                CoverMarks(pages, pager.currentPage, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp))
             } else SectorRing(things, 96.dp, asPlace = true)
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { menu() }
         }
@@ -971,6 +1003,46 @@ private fun photoSections(things: List<ItemRow>, rows: List<ItemRow>): List<Phot
             t.item.type == ItemType.EKITAG && pair != null && pair.first.item.id in ids -> null
             t.item.type == ItemType.EKI_STAMP -> PhotoSection(t, pair?.second?.takeIf { it.item.id in ids })
             else -> PhotoSection(t, null)
+        }
+    }
+}
+
+
+/** One page of a place's cover: a collected thing's picture, what it is, and the thing a tap opens. */
+data class CoverPage(val uri: String, val label: String, val itemId: String)
+
+@Composable
+private fun CoverImage(uri: String, things: List<ItemRow>, modifier: Modifier = Modifier.fillMaxSize()) {
+    val (bmp, done) = rememberPicture(uri, 1200)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        when {
+            bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            done -> SectorRing(things, 120.dp, asPlace = true)
+            else -> CircularProgressIndicator()
+        }
+    }
+}
+
+/**
+ * The cover's chip and dots, on the picture (owner, 2026-12-15): the chip stays where it is and changes size, its
+ * name fading to the next; the dots count only the things with a picture.
+ */
+@Composable
+private fun CoverMarks(pages: List<CoverPage>, page: Int, modifier: Modifier) {
+    val p = pages.getOrNull(page) ?: return
+    Box(modifier) {
+        Surface(
+            Modifier.align(Alignment.BottomStart).widthIn(max = 200.dp).animateContentSize(),
+            shape = CircleShape, color = Color.Black.copy(alpha = 0.55f), contentColor = Color.White,
+        ) {
+            androidx.compose.animation.Crossfade(p.label, label = "cover chip") { t ->
+                Text(t, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+            }
+        }
+        if (pages.size > 1) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            pages.indices.forEach { i ->
+                Box(Modifier.size(if (i == page) 8.dp else 6.dp).background(Color.White.copy(alpha = if (i == page) 1f else 0.6f), CircleShape))
+            }
         }
     }
 }
