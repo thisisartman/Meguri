@@ -222,18 +222,14 @@ class MainViewModel @Inject constructor(
      * Which tag? saved (board 13 A): the screenshot goes on the station's tag, the same tag again, one of your own with
      * that line and design, or a new one at [station] ([io.github.thisisartman.collectibles.data.TagChoice]).
      */
-    fun fileTag(
-        context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item,
-        tags: List<ItemRow>, sub: String?, line: String?, note: String?, label: String,
-    ) {
-        log.d("Photo", "Which tag? saved at ${station.id}: design ${sub ?: "regular"}, line ${if (line.isNullOrBlank()) "none" else "picked"}")
+    /**
+     * An Ekitag screenshot at a station, filed at once (owner, 2026-12-15: keep it instant): on [ontoId], a tag here
+     * without a picture yet, else as a new tag of your own at the station. Its line and design are asked on its page.
+     */
+    fun fileTagNow(context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item, ontoId: String?, label: String) {
+        log.d("Photo", "Ekitag screenshot at ${station.id}: ${if (ontoId != null) "on its tag" else "a new tag"}")
         viewModelScope.launch {
-            val catalogue = tags.firstOrNull { it.item.catalogKey != null }
-            val own = tags.filter { it.item.catalogKey == null }.map { it.item }
-            val itemId = when (val t = io.github.thisisartman.collectibles.data.TagChoice.target(catalogue?.item, (catalogue?.findCount ?: 0) > 0, own, sub, line)) {
-                is io.github.thisisartman.collectibles.data.TagChoice.Target.Existing -> t.itemId.also { repo.setTagDetails(it, line, sub, note) }
-                io.github.thisisartman.collectibles.data.TagChoice.Target.New -> repo.addOwnTag(station, line, sub, note)
-            }
+            val itemId = ontoId ?: repo.addOwnTag(station, null, null, null)
             val latest = repo.latestFindId(itemId)
             if (latest != null) repo.attachFromGallery(context, latest, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
             else {
@@ -242,6 +238,10 @@ class MainViewModel @Inject constructor(
                 repo.attachFromGallery(context, id, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
             }
         }
+    }
+
+    fun changeTag(itemId: String, line: String?, sub: String?, note: String?) {
+        viewModelScope.launch { repo.changeTagDetails(itemId, line, sub, note) }
     }
 
     /** The line an Ekitag screenshot names, of the station's [lines]; null when it names none or can't be read. */

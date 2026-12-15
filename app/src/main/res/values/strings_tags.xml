@@ -30,4 +30,14 @@
     <string name="tile_details">Details</string>
     <string name="tile_tell_catalogue">Tell the catalogue</string>
     <string name="tile_report_text">None here marks it on this phone. Tell the catalogue opens a report on GitHub.</string>
+    <!-- Owner round 2026-12-15: add sheet, instant Ekitag, line on the tag's page, folded categories -->
+    <string name="tile_add_photo">Add another photo</string>
+    <string name="tile_which_line">Which line?</string>
+    <string name="tag_line_q">%1$s?</string>
+    <string name="tag_reading">Reading the line…</string>
+    <string name="tag_yes">Yes</string>
+    <string name="tag_change">Change</string>
+    <string name="tag_pick">Pick</string>
+    <string name="cat_unfold">Show sub-categories</string>
+    <string name="cat_fold">Hide sub-categories</string>
 </resources>

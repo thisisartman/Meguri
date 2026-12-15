@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -63,6 +64,8 @@ data class StationTile(
     val dayMs: Long?,
     val collected: Boolean,
     val stationPhoto: Boolean = false,
+    /** An Ekitag whose line is not set yet: a small Which line? under it opens its page, where it is asked. */
+    val needsLine: Boolean = false,
 )
 
 private val BIG = 96.dp
@@ -70,7 +73,7 @@ private val SMALL = 64.dp
 /** Room under a small tile for a name such as Station stamp on two lines. */
 private val LABEL = 84.dp
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun StationTiles(
     tiles: List<StationTile>,
@@ -79,15 +82,46 @@ fun StationTiles(
     onNoneHere: (StationTile) -> Unit,
     onTellCatalogue: (StationTile) -> Unit,
     onAddTag: (() -> Unit)?,
+    onTake: (StationTile) -> Unit,
+    onChoose: (StationTile) -> Unit,
+    morePlace: StationTile?,
 ) {
     var reporting by remember { mutableStateOf<StationTile?>(null) }
+    // An empty tile asks how (owner, 2026-12-15): a photo taken already is chosen from the gallery. An Ekitag is a
+    // screenshot, so it goes straight to the gallery (owner, 2026-12-08: no camera for it)
+    var adding by remember { mutableStateOf<StationTile?>(null) }
+    fun add(t: StationTile) { if (!t.stationPhoto && t.row.item.type == io.github.thisisartman.collectibles.data.ItemType.EKITAG) onChoose(t) else adding = t }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        tiles.forEach { t -> Tile(t, onOpen, onCollect, onReport = { reporting = t }) }
+        tiles.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onReport = { reporting = t }) }
+        // Another photo of the place: its own tile (owner, 2026-12-15)
+        if (morePlace != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
+            EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_photo)) { adding = morePlace }) {
+                Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+            Text(stringResource(R.string.tile_station_photo), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (onAddTag != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
             EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_tag)) { onAddTag() }) {
                 Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
             Text(stringResource(R.string.type_ekitag), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    adding?.let { t ->
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { adding = null }) {
+            Column(Modifier.padding(bottom = 24.dp)) {
+                Text(t.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 24.dp, bottom = 8.dp))
+                androidx.compose.material3.ListItem(
+                    headlineContent = { Text(stringResource(R.string.place_take_photo)) },
+                    leadingContent = { Icon(Icons.Outlined.PhotoCamera, null) },
+                    modifier = Modifier.clickable { adding = null; onTake(t) },
+                )
+                androidx.compose.material3.ListItem(
+                    headlineContent = { Text(stringResource(R.string.place_choose_photo)) },
+                    leadingContent = { Icon(Icons.Outlined.Image, null) },
+                    modifier = Modifier.clickable { adding = null; onChoose(t) },
+                )
+            }
         }
     }
     // Report availability (owner, 2026-12-15: both): mark it on this phone, or tell the catalogue
@@ -140,6 +174,11 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                 }
                 Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp))
             }
+            if (t.needsLine) Text(
+                stringResource(R.string.tile_which_line), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 30.dp).clickable { onOpen(t) }
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+            )
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (t.collected) DropdownMenuItem(
                     text = { Text(stringResource(R.string.tile_details)) }, leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },

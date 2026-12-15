@@ -1,5 +1,7 @@
 package io.github.thisisartman.collectibles.ui
 
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Backup
 import io.github.thisisartman.collectibles.photo.CardPictures
 import io.github.thisisartman.collectibles.data.CollectiblesDb
@@ -827,11 +829,15 @@ fun MoreScreen(
                 var addingIn by remember { mutableStateOf<io.github.thisisartman.collectibles.data.CollectibleGroup?>(null) }
                 var subFor by remember { mutableStateOf<String?>(null) }
                 var editingSub by remember { mutableStateOf<CollectionType?>(null) }
+                // Folded (owner, 2026-12-15): a category's sub-categories and Add sub-category show when it is opened
+                var unfolded by rememberSaveable { mutableStateOf(emptyList<String>()) }
                 @Composable
-                fun CategoryRow(icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?) {
+                fun CategoryRow(key: String, icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?) {
+                    val isOpen = key in unfolded
+                    fun fold() { unfolded = if (isOpen) unfolded - key else unfolded + key }
                     Row(
-                        Modifier.fillMaxWidth().let { m -> if (onTap != null) m.tapShape { onTap() } else m }.heightIn(min = 56.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth().tapShape { if (onTap != null) onTap() else fold() }.heightIn(min = 56.dp)
+                            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
                         androidx.compose.material3.Icon(
@@ -841,10 +847,17 @@ fun MoreScreen(
                         androidx.compose.foundation.layout.Spacer(Modifier.width(16.dp))
                         Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Text("$n", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        androidx.compose.material3.IconButton(onClick = { fold() }) {
+                            androidx.compose.material3.Icon(
+                                if (isOpen) androidx.compose.material.icons.Icons.Outlined.KeyboardArrowUp else androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown,
+                                contentDescription = stringResource(if (isOpen) R.string.cat_fold else R.string.cat_unfold),
+                            )
+                        }
                     }
                 }
                 @Composable
                 fun SubRows(parent: String) {
+                    if (parent !in unfolded) return
                     io.github.thisisartman.collectibles.data.CollectibleGroups.subsOf(parent, subs).forEach { sub ->
                         Row(
                             Modifier.fillMaxWidth().tapShape { editingSub = sub }.heightIn(min = 48.dp).padding(start = 56.dp, end = 16.dp),
@@ -864,11 +877,11 @@ fun MoreScreen(
                         modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
                     )
                     BookKinds.ORDER.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { type ->
-                        CategoryRow(typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null)
+                        CategoryRow(type.name, typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null)
                         SubRows(type.name)
                     }
                     cats.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { t ->
-                        CategoryRow(customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0) { editing = t }
+                        CategoryRow(t.id, customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0) { editing = t }
                         SubRows(t.id)
                     }
                     TextButton(onClick = { addingIn = g }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {

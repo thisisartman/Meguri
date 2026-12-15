@@ -1,30 +1,10 @@
 package io.github.thisisartman.collectibles.data
 
 /**
- * Where an Ekitag screenshot added at a station goes (owner, 2026-12-15, board 13 A: one sheet with the line, the
- * design and a note). One Ekitag per station comes from the catalogue; more exist only when you add them.
+ * An Ekitag screenshot's line (owner, 2026-12-15): read from the picture and offered on the tag's page, where Yes or
+ * Change sets it. The screenshot itself is filed at once, on the station's tag or as a new tag of your own.
  */
 object TagChoice {
-    sealed interface Target {
-        /** On a tag that is already here: its photo and find go on it. */
-        data class Existing(val itemId: String) : Target
-        /** A new Ekitag of your own at the station, with this line and design. */
-        data object New : Target
-    }
-
-    /**
-     * The station's catalogue tag while it is still to collect and the design is Regular (no sub-category); the same
-     * tag again (same line and design) when it was collected before; else one of your own with that line and design;
-     * else a new one.
-     */
-    fun target(catalogue: Item?, catalogueCollected: Boolean, own: List<Item>, sub: String?, line: String?): Target {
-        if (catalogue != null && sub == null && (!catalogueCollected || sameLine(catalogue.lineName, line))) return Target.Existing(catalogue.id)
-        own.firstOrNull { it.subTypeId == sub && sameLine(it.lineName, line) }?.let { return Target.Existing(it.id) }
-        return Target.New
-    }
-
-    fun sameLine(a: String?, b: String?) = norm(a.orEmpty()) == norm(b.orEmpty())
-
     /**
      * The line an Ekitag screenshot names: the first of the station's lines whose name, in Japanese or in rōmaji,
      * appears in the text read from it. Null when none does; the sheet still asks either way.

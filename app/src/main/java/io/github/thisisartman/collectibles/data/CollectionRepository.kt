@@ -243,12 +243,12 @@ class CollectionRepository @Inject constructor(
         return itemId
     }
 
-    /** The line, design and note picked in Which tag? on a tag already here: a line only where it has none, a note added. */
-    suspend fun setTagDetails(itemId: String, lineName: String?, subTypeId: String?, note: String?) {
+    /** The line and design picked on a tag's page (Yes or Change): they replace what it had; a note is added. */
+    suspend fun changeTagDetails(itemId: String, lineName: String?, subTypeId: String?, note: String?) {
         val i = dao.item(itemId) ?: return
         val n = note?.trim()?.ifEmpty { null }
         val notes = when { n == null -> i.notes; i.notes.isNullOrBlank() -> n; n in i.notes -> i.notes; else -> i.notes + "\n" + n }
-        dao.upsertItem(i.copy(lineName = i.lineName ?: lineName?.trim()?.ifEmpty { null }, subTypeId = i.subTypeId ?: subTypeId, notes = notes, updatedAt = now()))
+        dao.upsertItem(i.copy(lineName = lineName?.trim()?.ifEmpty { null }, subTypeId = subTypeId, notes = notes, updatedAt = now()))
     }
 
     suspend fun latestFindId(itemId: String): String? = dao.latestFindId(itemId)

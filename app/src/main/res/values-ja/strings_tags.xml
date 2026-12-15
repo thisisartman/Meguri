@@ -28,4 +28,14 @@
     <string name="tile_details">詳細</string>
     <string name="tile_tell_catalogue">カタログに報告</string>
     <string name="tile_report_text">「ここにはなし」はこのスマホに記録します。「カタログに報告」はGitHubで報告を開きます。</string>
+    <!-- Owner round 2026-12-15: add sheet, instant Ekitag, line on the tag's page, folded categories -->
+    <string name="tile_add_photo">写真を追加</string>
+    <string name="tile_which_line">どの路線？</string>
+    <string name="tag_line_q">%1$s？</string>
+    <string name="tag_reading">路線を読み取り中…</string>
+    <string name="tag_yes">はい</string>
+    <string name="tag_change">変更</string>
+    <string name="tag_pick">選ぶ</string>
+    <string name="cat_unfold">サブカテゴリを表示</string>
+    <string name="cat_fold">サブカテゴリを隠す</string>
 </resources>
