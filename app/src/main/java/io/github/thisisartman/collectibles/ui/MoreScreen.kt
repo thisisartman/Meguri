@@ -197,7 +197,8 @@ class MoreViewModel @Inject constructor(
                 .mapValues { (_, l) -> l.groupingBy { it.type }.eachCount() }
             listCounts.value = all.filter { PlaceList.isListKey(it.catalogKey) }
                 .mapNotNull { it.customTypeId }.groupingBy { it }.eachCount()
-            customNames.value = db.dao().allCollectionTypes().map { it.name }
+            // Your own categories only; sub-categories (Limited edition) sit under a category, not beside it
+            customNames.value = db.dao().allCollectionTypes().filter { it.parentType == null }.map { it.name }
             findCount.value = db.dao().findTotal()
             // By your own category id, by sub-category id and by built-in type name (Settings > Categories, grouped)
             val items = db.dao().allItems()
@@ -1006,7 +1007,7 @@ fun MoreScreen(
                 SectionTitle(stringResource(R.string.data_section))
                 MoreRow(
                     stringResource(R.string.cat_yours),
-                    if (customNames.isEmpty()) stringResource(R.string.settings_collections_sub) else customNames.joinToString(", "),
+                    (listOf(R.string.group_stamps, R.string.group_cards, R.string.group_digital).map { stringResource(it) } + customNames).joinToString(", "),
                 ) { section = S_COLLECTIONS }
                 val photoSummary by vm.photos.collectAsState()
                 LaunchedEffect(Unit) { vm.watchPhotos(context) }

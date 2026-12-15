@@ -67,6 +67,8 @@ data class StationTile(
 
 private val BIG = 96.dp
 private val SMALL = 64.dp
+/** Room under a small tile for a name such as Station stamp on two lines. */
+private val LABEL = 84.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -81,7 +83,7 @@ fun StationTiles(
     var reporting by remember { mutableStateOf<StationTile?>(null) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tiles.forEach { t -> Tile(t, onOpen, onCollect, onReport = { reporting = t }) }
-        if (onAddTag != null) Column(Modifier.width(SMALL), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (onAddTag != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
             EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_tag)) { onAddTag() }) {
                 Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
@@ -104,7 +106,7 @@ fun StationTiles(
 private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (StationTile) -> Unit, onReport: () -> Unit) {
     val size = if (t.collected) BIG else SMALL
     var menu by remember { mutableStateOf(false) }
-    Column(Modifier.width(maxOf(size, SMALL))) {
+    Column(Modifier.width(maxOf(size, LABEL)), horizontalAlignment = Alignment.CenterHorizontally) {
         if (t.collected) {
             Box(Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable { onOpen(t) }) {
                 t.pictureUri?.let { u ->
@@ -133,7 +135,7 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
         Box {
             Row(Modifier.clickable(onClickLabel = stringResource(R.string.tile_actions)) { menu = true }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f, fill = false)) {
-                    Text(t.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(t.label, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     t.detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp))
