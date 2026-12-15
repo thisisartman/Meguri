@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_which_title">どのタグ？</string>
+    <string name="tag_line">路線</string>
+    <string name="tag_line_other">ほかの路線</string>
+    <string name="tag_line_other_hint">路線名</string>
+    <string name="tag_line_reading">路線を読み取り中…</string>
+    <string name="tag_design">デザイン</string>
+    <string name="tag_design_regular">通常</string>
+    <string name="tag_design_new">新規</string>
+    <string name="tag_design_new_title">新しいデザイン</string>
+    <string name="tag_design_new_hint">名前（例：記念デザイン）</string>
+    <string name="tag_add">追加</string>
+</resources>

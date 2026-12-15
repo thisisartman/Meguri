@@ -209,6 +209,49 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { onDone(repo.addCollectionType(name, color, icon, hasCost)) }
     }
 
+    /** Sub-categories (schema v11): Ekitag's designs and any you add under a category. */
+    val subTypes: StateFlow<List<io.github.thisisartman.collectibles.data.CollectionType>> =
+        repo.subTypes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** A sub-category under [parent] (a built-in type's name or your own category's id), as + New in Which tag? makes. */
+    fun addSubType(name: String, parent: String, icon: String, onDone: (String) -> Unit = {}) {
+        viewModelScope.launch { onDone(repo.addCollectionType(name, 0xFFE0B252, icon, hasCost = false, parentType = parent)) }
+    }
+
+    /**
+     * Which tag? saved (board 13 A): the screenshot goes on the station's tag, the same tag again, one of your own with
+     * that line and design, or a new one at [station] ([io.github.thisisartman.collectibles.data.TagChoice]).
+     */
+    fun fileTag(
+        context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item,
+        tags: List<ItemRow>, sub: String?, line: String?, note: String?, label: String,
+    ) {
+        log.d("Photo", "Which tag? saved at ${station.id}: design ${sub ?: "regular"}, line ${if (line.isNullOrBlank()) "none" else "picked"}")
+        viewModelScope.launch {
+            val catalogue = tags.firstOrNull { it.item.catalogKey != null }
+            val own = tags.filter { it.item.catalogKey == null }.map { it.item }
+            val itemId = when (val t = io.github.thisisartman.collectibles.data.TagChoice.target(catalogue?.item, (catalogue?.findCount ?: 0) > 0, own, sub, line)) {
+                is io.github.thisisartman.collectibles.data.TagChoice.Target.Existing -> t.itemId.also { repo.setTagDetails(it, line, sub, note) }
+                io.github.thisisartman.collectibles.data.TagChoice.Target.New -> repo.addOwnTag(station, line, sub, note)
+            }
+            val latest = repo.latestFindId(itemId)
+            if (latest != null) repo.attachFromGallery(context, latest, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            else {
+                val id = repo.logFindFromPhoto(itemId, uri)
+                emit(Logged(id, label, System.currentTimeMillis()))
+                repo.attachFromGallery(context, id, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            }
+        }
+    }
+
+    /** The line an Ekitag screenshot names, of the station's [lines]; null when it names none or can't be read. */
+    suspend fun readTagLine(context: android.content.Context, uri: android.net.Uri, lines: List<io.github.thisisartman.collectibles.data.Line>) =
+        runCatching {
+            io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { r ->
+                io.github.thisisartman.collectibles.data.TagChoice.guessLine(r.read(context, uri).text, lines)
+            }
+        }.getOrNull()
+
     fun setQuantity(findId: String, quantity: Int) { viewModelScope.launch { repo.setQuantity(findId, quantity) } }
 
     fun setCost(findId: String, yen: Int?) { viewModelScope.launch { repo.setCost(findId, yen) } }

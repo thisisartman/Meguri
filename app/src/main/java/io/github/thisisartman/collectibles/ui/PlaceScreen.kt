@@ -165,6 +165,9 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         val confirm = rememberConfirm()
         val ekitagLabel = sep() + stringResource(R.string.type_ekitag)
         fun named(who: ItemRow) = who.item.displayName(ja).let { if (who.item.type == ItemType.EKITAG) it + ekitagLabel else it }
+        // Which tag? (board 13 A): an Ekitag screenshot added at a station waits here for its line, design and note
+        var tagUri by rememberSaveable { mutableStateOf<String?>(null) }
+        val atStation = shown.any { it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG }
         // The photo actions per section: a photo goes on the latest find, and with none yet, adding a photo collects
         // the thing first. On a station an Ekitag screenshot goes on the Ekitag
         fun actionsFor(s: PhotoSection): FindPhotoActions {
@@ -179,9 +182,12 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     else vm.gotIt(who, named(who)) { id -> vm.nextPhotoKind(id, kind); photo.capture(id, newFind = true) }
                 },
                 pickPhoto = { uri, kind ->
-                    val (who, t) = owner(kind)
-                    if (t != null) vm.addGalleryPhoto(context, t, uri, kind)
-                    else vm.collectFromGallery(who, named(who), context, uri, kind)
+                    if (kind == PhotoKind.EKITAG && atStation) tagUri = uri.toString()
+                    else {
+                        val (who, t) = owner(kind)
+                        if (t != null) vm.addGalleryPhoto(context, t, uri, kind)
+                        else vm.collectFromGallery(who, named(who), context, uri, kind)
+                    }
                 },
                 setKind = vm::setPhotoKind,
                 remove = vm::removePhoto,
@@ -216,8 +222,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             val kind = defaultKind(t.item.type)
             val latest = findsById[t.item.id]?.firstOrNull()?.find?.id
             if (t.item.type == ItemType.EKITAG) {
-                // Collected now, dated today, as with the camera; the screenshot goes on that find
-                if (latest == null) vm.gotIt(t, named(t))
+                // Collected when Which tag? is saved, on the tag the screenshot turns out to be (board 13 A)
                 choose(t)
                 return
             }
@@ -350,6 +355,28 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             body()
         } else FixedHeroPage(heroUri, place.things, onOpen = { big = true }, onBack = onBack, menu = heroMenu, body = body)
 
+        tagUri?.let { u ->
+            val uri = android.net.Uri.parse(u)
+            val here = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId == place.anchor.item.id } }
+            fun lineLabel(l: io.github.thisisartman.collectibles.data.Line) = if (ja) l.nameJa else l.nameRomaji ?: l.nameJa
+            var guess by remember(u) { mutableStateOf<String?>(null) }
+            var reading by remember(u) { mutableStateOf(true) }
+            LaunchedEffect(u) { guess = vm.readTagLine(context, uri, here)?.let(::lineLabel); reading = false }
+            val subs by vm.subTypes.collectAsStateWithLifecycle()
+            val tags = shown.filter { it.item.type == ItemType.EKITAG }
+            val station = place.anchor.item
+            WhichTagSheet(
+                stationName = station.displayName(ja), lines = here.map(::lineLabel), guessed = guess, reading = reading,
+                designs = io.github.thisisartman.collectibles.data.CollectibleGroups.subsOf(ItemType.EKITAG.name, subs), ja = ja,
+                onNewDesign = { name -> vm.addSubType(name, ItemType.EKITAG.name, "ekitag") },
+                onSave = { line, sub, note ->
+                    confirm()
+                    vm.fileTag(context, uri, station, tags, sub, line, note, station.displayName(ja) + ekitagLabel)
+                    tagUri = null
+                },
+                onDismiss = { tagUri = null },
+            )
+        }
         val open = sheetFor?.let { sid -> shown.firstOrNull { it.item.id == sid } }
         if (open != null) {
             val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)

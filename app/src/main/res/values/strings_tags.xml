@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which tag? (owner, 2026-12-15, board 13 A): one sheet when an Ekitag screenshot is added at a station -->
+    <string name="tag_which_title">Which tag?</string>
+    <string name="tag_line">Line</string>
+    <string name="tag_line_other">Other line</string>
+    <string name="tag_line_other_hint">Line name</string>
+    <string name="tag_line_reading">Reading the line…</string>
+    <string name="tag_design">Design</string>
+    <string name="tag_design_regular">Regular</string>
+    <string name="tag_design_new">New</string>
+    <string name="tag_design_new_title">New design</string>
+    <string name="tag_design_new_hint">Name, such as Anniversary</string>
+    <string name="tag_add">Add</string>
+</resources>

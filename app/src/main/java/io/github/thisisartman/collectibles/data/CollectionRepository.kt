@@ -1,5 +1,6 @@
 package io.github.thisisartman.collectibles.data
 
+import kotlinx.coroutines.flow.map
 import androidx.room.withTransaction
 import io.github.thisisartman.collectibles.debug.FileLog
 import io.github.thisisartman.collectibles.location.LocationSource
@@ -216,7 +217,41 @@ class CollectionRepository @Inject constructor(
     }
 
     // Your own collections (#64) and the details of a collection: how many (duplicates) and what you paid
-    fun collectionTypes(): kotlinx.coroutines.flow.Flow<List<CollectionType>> = dao.observeCollectionTypes()
+    /** Categories only; sub-categories (schema v11) come from [subTypes], so no list shows one as a category. */
+    fun collectionTypes(): kotlinx.coroutines.flow.Flow<List<CollectionType>> =
+        dao.observeCollectionTypes().map { all -> all.filter { it.parentType == null } }
+
+    fun subTypes(): kotlinx.coroutines.flow.Flow<List<CollectionType>> =
+        dao.observeCollectionTypes().map { all -> all.filter { it.parentType != null } }
+
+    /**
+     * An Ekitag of your own at the station [at] (board 13 A): its position and place copied, so it groups with the
+     * station, with the line and design picked in Which tag?. No find yet: the screenshot added next gives it one.
+     */
+    suspend fun addOwnTag(at: Item, lineName: String?, subTypeId: String?, note: String?): String {
+        val itemId = newId()
+        dao.insertItem(
+            Item(
+                id = itemId, type = ItemType.EKITAG, nameJa = at.nameJa, nameRomaji = at.nameRomaji,
+                lat = at.lat, lng = at.lng, placeName = at.placeName ?: at.nameJa, address = at.address,
+                prefecture = at.prefecture, municipality = at.municipality, origin = Origin.USER,
+                lineName = lineName?.trim()?.ifEmpty { null }, subTypeId = subTypeId, notes = note?.trim()?.ifEmpty { null },
+                createdAt = now(), updatedAt = now(),
+            ),
+        )
+        log.i("Log", "New Ekitag $itemId at ${at.id}, design ${subTypeId ?: "regular"}")
+        return itemId
+    }
+
+    /** The line, design and note picked in Which tag? on a tag already here: a line only where it has none, a note added. */
+    suspend fun setTagDetails(itemId: String, lineName: String?, subTypeId: String?, note: String?) {
+        val i = dao.item(itemId) ?: return
+        val n = note?.trim()?.ifEmpty { null }
+        val notes = when { n == null -> i.notes; i.notes.isNullOrBlank() -> n; n in i.notes -> i.notes; else -> i.notes + "\n" + n }
+        dao.upsertItem(i.copy(lineName = i.lineName ?: lineName?.trim()?.ifEmpty { null }, subTypeId = i.subTypeId ?: subTypeId, notes = notes, updatedAt = now()))
+    }
+
+    suspend fun latestFindId(itemId: String): String? = dao.latestFindId(itemId)
 
     /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own), or a sub-category of [parentType]. */
     suspend fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null, parentType: String? = null): String {

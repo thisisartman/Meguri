@@ -182,7 +182,8 @@ class CatalogAndBackup @Inject constructor(
         val names = read.rows.map { it.list }.distinct()
         val merged = lock.withLock {
             db.withTransaction {
-                val types = dao.allCollectionTypes().toMutableList()
+                // Categories only: a sub-category (schema v11) never takes a CSV category by its name
+                val types = dao.allCollectionTypes().filter { it.parentType == null }.toMutableList()
                 val typeOf = names.associateWith { name ->
                     types.firstOrNull { it.name.trim().equals(name, ignoreCase = true) || it.nameJa?.trim()?.equals(name, ignoreCase = true) == true }
                         ?: run {
