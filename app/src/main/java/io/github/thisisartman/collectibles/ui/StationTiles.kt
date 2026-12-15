@@ -115,11 +115,13 @@ fun StationTiles(
                     headlineContent = { Text(stringResource(R.string.place_take_photo)) },
                     leadingContent = { Icon(Icons.Outlined.PhotoCamera, null) },
                     modifier = Modifier.clickable { adding = null; onTake(t) },
+                    colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
                 androidx.compose.material3.ListItem(
                     headlineContent = { Text(stringResource(R.string.place_choose_photo)) },
                     leadingContent = { Icon(Icons.Outlined.Image, null) },
                     modifier = Modifier.clickable { adding = null; onChoose(t) },
+                    colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
             }
         }
