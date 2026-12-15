@@ -1,0 +1,70 @@
+# Collectible groups, sub-categories and station tiles
+
+Agreed with the owner on 2026-12-15 from Lunacy boards 13 to 17 (Meguri.free, page Layouts).
+
+## Why
+
+Stations can have more than one Ekitag (celebration, limited and custom designs), and stamps have the same
+kinds of variants. Collectors want to file these without the app growing a separate category for each one.
+The owner also wants collectibles grouped the way people think of them (stamps, cards, digital), and a
+station page that leads with the things themselves.
+
+## Structure
+
+- Places and Spots hold collectibles.
+- Each category sits in a group:
+  - **Stamps**: Station stamps, Museum stamps, Goshuin, Roadside station stamps.
+  - **Cards**: Manhole cards, Dam cards (and your own, such as Ropeway cards).
+  - **Digital**: Ekitag.
+  - Your own categories pick their group when created (Stamps, Cards, Digital, or Your own).
+- Any category can have sub-categories. Ekitag starts with "Limited edition" and "Custom design";
+  "Regular" means no sub-category. Station stamps and the others start with none; you add your own.
+
+## Data (schema 10 to 11)
+
+- `collection_type.group_key` TEXT: `stamps`, `cards`, `digital` or null (Your own).
+- `collection_type.parent_type` TEXT: null for a category; for a sub-category, the built-in ItemType name
+  (for example `EKITAG`) or the id of the parent custom category.
+- `item.sub_type_id` TEXT: the sub-category (a `collection_type` id), null for Regular.
+- `item.line_name` TEXT: the line a tag or stamp belongs to, as text (private lines such as Tokyo Metro are
+  not in the station data).
+- Built-in categories get their group from a fixed mapping in code (`CollectibleGroups`).
+- The two Ekitag sub-categories are seeded on start when missing, with stable ids.
+- Backups carry the columns (the zip holds the database; CSVs and merge rules gain the columns).
+
+## Adding an Ekitag (board 13 A)
+
+A screenshot added at a station opens one "Which tag?" sheet: the line (chips from the station's lines plus
+free text; the line read from the picture is already selected but still asked), the design (Regular,
+Limited edition, Custom design, + New) and a note. Save adds the photo to the station's Ekitag, or, when that
+one is already collected or the user picks another line or design, to a new Ekitag of their own at the same
+station.
+
+## Tag page (board 14)
+
+Title "<Station>, <Line>", line and design as chips, the date, the note, then photos.
+
+## Station page (board 16)
+
+- The big collect chips go. A "Collectibles" section shows three tiles: Station stamp, Ekitag (one) and
+  Station photo, plus a small "+ Ekitag" tile to add another tag of your own. Extra tags show as tiles once
+  added.
+- Collected tiles are large, with a check and a small date on the picture. Empty tiles are small and light.
+- Tapping a tile opens its page. The arrow under it opens a small menu:
+  - empty: Collect, Report availability;
+  - collected: Details, Report availability.
+  - Report availability offers "None here" (marks it on this phone) and "Tell the catalogue" (the GitHub form).
+- The cover swipes through the pictures of the station's collectibles, starting at the cover, and returns to
+  the cover when the page is opened again. Tapping the picture opens that collectible's page. A small chip on
+  the picture says what it is; it stays in place and its label fades. Dots on the picture count only the
+  collectibles that have a picture.
+
+## Your Categories and My Book (boards 15 A, 17)
+
+Grouped under Stamps, Cards, Digital and Your own, with "Add category" in each group. Sub-categories are
+listed under their category with "Add sub-category". My Book uses the same groups, a total per group and
+progress per category.
+
+## Not in this change
+
+The Add form still leaves Ekitag out (tags come from screenshots). Nearby filter pills keep their order.

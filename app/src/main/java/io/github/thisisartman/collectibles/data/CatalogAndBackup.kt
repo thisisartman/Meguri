@@ -404,10 +404,10 @@ class CatalogAndBackup @Inject constructor(
     companion object {
         fun itemsCsv(items: List<Item>) = buildString {
             append(Csv.line("id", "type", "catalog_key", "code", "name_ja", "name_romaji", "series", "release_date", "prefecture", "municipality",
-                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind"))
+                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind", "sub_type_id", "line_name"))
             items.forEach { i ->
                 append(Csv.line(i.id, i.type, i.catalogKey, i.code, i.nameJa, i.nameRomaji, i.series, i.releaseDate, i.prefecture, i.municipality,
-                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind))
+                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind, i.subTypeId, i.lineName))
             }
         }
 
@@ -439,8 +439,8 @@ class CatalogAndBackup @Inject constructor(
         }
 
         fun categoriesCsv(categories: List<CollectionType>) = buildString {
-            append(Csv.line("id", "name", "name_ja", "color", "icon", "has_cost", "created_at"))
-            categories.forEach { c -> append(Csv.line(c.id, c.name, c.nameJa, c.color, c.icon, c.hasCost, c.createdAt)) }
+            append(Csv.line("id", "name", "name_ja", "color", "icon", "has_cost", "created_at", "group_key", "parent_type"))
+            categories.forEach { c -> append(Csv.line(c.id, c.name, c.nameJa, c.color, c.icon, c.hasCost, c.createdAt, c.groupKey, c.parentType)) }
         }
     }
 }

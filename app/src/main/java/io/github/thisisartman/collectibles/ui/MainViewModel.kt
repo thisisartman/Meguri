@@ -82,7 +82,7 @@ class MainViewModel @Inject constructor(
 ) : ViewModel() {
 
     // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08)
-    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() } } }
+    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() } } }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
     val rowsOrNull: StateFlow<List<ItemRow>?> = repo.itemRows().stateIn(viewModelScope, SharingStarted.Eagerly, null)

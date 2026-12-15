@@ -26,7 +26,7 @@ abstract class CollectiblesDb : RoomDatabase() {
 
     companion object {
         const val NAME = "collectibles.db"
-        const val VERSION = 10
+        const val VERSION = 11
 
         /**
          * v1 to v2 (2026-11-07), additions only, so every v1 row and every v1 backup stays as it is:
@@ -119,8 +119,21 @@ abstract class CollectiblesDb : RoomDatabase() {
             }
         }
 
+        /** v10 to v11 (2026-12-15): category groups and sub-categories; an item's sub-category and line. All null for older rows. */
+        val SQL_10_11 = listOf(
+            "ALTER TABLE `item` ADD COLUMN `sub_type_id` TEXT",
+            "ALTER TABLE `item` ADD COLUMN `line_name` TEXT",
+            "ALTER TABLE `collection_type` ADD COLUMN `group_key` TEXT",
+            "ALTER TABLE `collection_type` ADD COLUMN `parent_type` TEXT",
+        )
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                SQL_10_11.forEach { db.execSQL(it) }
+            }
+        }
+
         /** Used by the app and by restore, so an older backup migrates the same way the app does. */
-        val MIGRATIONS = arrayOf<Migration>(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+        val MIGRATIONS = arrayOf<Migration>(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
     }
 }
 

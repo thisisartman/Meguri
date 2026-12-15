@@ -141,6 +141,9 @@ data class CatalogRow(
         // Yours, not the catalogue's: a reload keeps them
         customTypeId = existing?.customTypeId,
         noneHereAt = existing?.noneHereAt,
+        placeKind = existing?.placeKind,
+        subTypeId = existing?.subTypeId,
+        lineName = existing?.lineName,
         coverPhotoId = existing?.coverPhotoId,
         editedAt = existing?.editedAt,
         // The pair together: the catalogue's when it has one, else the one you already had (from a scan, say)
