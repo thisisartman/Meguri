@@ -20,4 +20,12 @@
     <string name="sub_new_title">新しいサブカテゴリ</string>
     <string name="sub_edit_title">サブカテゴリ</string>
     <string name="sub_name_hint">名前（例：限定デザイン）</string>
+    <!-- Station tiles (owner, 2026-12-15, board 16) -->
+    <string name="tile_station_photo">駅の写真</string>
+    <string name="tile_add_tag">駅タグを追加</string>
+    <string name="tile_actions">操作</string>
+    <string name="tile_collect">集めた</string>
+    <string name="tile_details">詳細</string>
+    <string name="tile_tell_catalogue">カタログに報告</string>
+    <string name="tile_report_text">「ここにはなし」はこのスマホに記録します。「カタログに報告」はGitHubで報告を開きます。</string>
 </resources>

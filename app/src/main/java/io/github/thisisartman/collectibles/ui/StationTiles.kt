@@ -1,0 +1,171 @@
+package io.github.thisisartman.collectibles.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.thisisartman.collectibles.R
+import io.github.thisisartman.collectibles.data.ItemRow
+
+/**
+ * One tile on a station page (owner, 2026-12-15, board 16): a collectible, or the station photo. Collected tiles are
+ * large with their picture, a check and the day; empty ones are small and light.
+ */
+data class StationTile(
+    val key: String,
+    val row: ItemRow,
+    val label: String,
+    val detail: String?,
+    val pictureUri: String?,
+    val dayMs: Long?,
+    val collected: Boolean,
+    val stationPhoto: Boolean = false,
+)
+
+private val BIG = 96.dp
+private val SMALL = 64.dp
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StationTiles(
+    tiles: List<StationTile>,
+    onOpen: (StationTile) -> Unit,
+    onCollect: (StationTile) -> Unit,
+    onNoneHere: (StationTile) -> Unit,
+    onTellCatalogue: (StationTile) -> Unit,
+    onAddTag: (() -> Unit)?,
+) {
+    var reporting by remember { mutableStateOf<StationTile?>(null) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        tiles.forEach { t -> Tile(t, onOpen, onCollect, onReport = { reporting = t }) }
+        if (onAddTag != null) Column(Modifier.width(SMALL), horizontalAlignment = Alignment.CenterHorizontally) {
+            EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_tag)) { onAddTag() }) {
+                Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+            Text(stringResource(R.string.type_ekitag), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    // Report availability (owner, 2026-12-15: both): mark it on this phone, or tell the catalogue
+    reporting?.let { t ->
+        AlertDialog(
+            onDismissRequest = { reporting = null },
+            title = { Text(stringResource(R.string.report_availability)) },
+            text = { Text(stringResource(R.string.tile_report_text)) },
+            confirmButton = { TextButton(onClick = { onTellCatalogue(t); reporting = null }) { Text(stringResource(R.string.tile_tell_catalogue)) } },
+            dismissButton = { TextButton(onClick = { onNoneHere(t); reporting = null }) { Text(stringResource(R.string.none_here)) } },
+        )
+    }
+}
+
+@Composable
+private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (StationTile) -> Unit, onReport: () -> Unit) {
+    val size = if (t.collected) BIG else SMALL
+    var menu by remember { mutableStateOf(false) }
+    Column(Modifier.width(maxOf(size, SMALL))) {
+        if (t.collected) {
+            Box(Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable { onOpen(t) }) {
+                t.pictureUri?.let { u ->
+                    val (bmp, _) = rememberPicture(u, 300)
+                    if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = t.label, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+                Icon(
+                    Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.state_collected), tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp)),
+                )
+                // The day, small, on the picture; no word for it (owner, 2026-12-15)
+                t.dayMs?.let { d ->
+                    Text(
+                        shortDateText(d), style = MaterialTheme.typography.labelSmall, color = Color.White,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(4.dp)
+                            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
+            }
+        } else EmptyBox(size, Modifier.clickable { onOpen(t) }) {
+            val tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            if (t.stationPhoto) Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = tint)
+            else Icon(androidx.compose.ui.res.painterResource(typeIcon(t.row.item.type)), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        }
+        // The name with a small arrow; the arrow opens what you can do with it (actions only)
+        Box {
+            Row(Modifier.clickable(onClickLabel = stringResource(R.string.tile_actions)) { menu = true }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(t.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    t.detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                if (t.collected) DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tile_details)) }, leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
+                    onClick = { menu = false; onOpen(t) },
+                ) else DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tile_collect)) }, leadingIcon = { Icon(Icons.Filled.CheckCircle, null) },
+                    onClick = { menu = false; onCollect(t) },
+                )
+                // A station photo is yours to take; there is nothing to report about it
+                if (!t.stationPhoto) DropdownMenuItem(
+                    text = { Text(stringResource(R.string.report_availability)) }, leadingIcon = { Icon(Icons.Outlined.Info, null) },
+                    onClick = { menu = false; onReport() },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyBox(size: Dp, modifier: Modifier, content: @Composable () -> Unit) {
+    val line = MaterialTheme.colorScheme.outline
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(14.dp)).drawBehind {
+            drawRoundRect(
+                line.copy(alpha = 0.6f), cornerRadius = CornerRadius(14.dp.toPx()),
+                style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))),
+            )
+        },
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}

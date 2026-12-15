@@ -22,4 +22,12 @@
     <string name="sub_new_title">New sub-category</string>
     <string name="sub_edit_title">Sub-category</string>
     <string name="sub_name_hint">Name, such as Limited edition</string>
+    <!-- Station tiles (owner, 2026-12-15, board 16) -->
+    <string name="tile_station_photo">Station photo</string>
+    <string name="tile_add_tag">Add another Ekitag</string>
+    <string name="tile_actions">Actions</string>
+    <string name="tile_collect">Collect</string>
+    <string name="tile_details">Details</string>
+    <string name="tile_tell_catalogue">Tell the catalogue</string>
+    <string name="tile_report_text">None here marks it on this phone. Tell the catalogue opens a report on GitHub.</string>
 </resources>

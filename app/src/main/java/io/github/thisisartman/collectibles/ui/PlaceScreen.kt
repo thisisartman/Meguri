@@ -305,7 +305,56 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     meters = vm.distanceTo(place.anchor),
                 )
             }
-            run {
+            // A station (owner, 2026-12-15, board 16): its stamp, one Ekitag (more only when you add them) and the
+            // station photo as tiles; collected ones large with picture and day, the rest small and light
+            if (atStation) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
+                val stationPhotoLabel = stringResource(R.string.tile_station_photo)
+                val tileNames = shown.associate { it.item.id to kindName(it.item) }
+                val tiles = remember(shown, findsById, ja, tileNames) {
+                    fun photosOf(t: ItemRow) = findsById[t.item.id].orEmpty().flatMap { it.photos }.filter { !it.missing }
+                    fun tile(t: ItemRow, label: String, detail: String?, kind: String) = StationTile(
+                        t.item.id, t, label, detail,
+                        photosOf(t).let { ps -> (ps.firstOrNull { it.role == kind } ?: ps.firstOrNull())?.contentUri },
+                        t.lastAt, t.collected,
+                    )
+                    val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
+                    val tags = shown.filter { it.item.type == ItemType.EKITAG }
+                    // One Ekitag: those you have or added yourself, else the first one still to get
+                    val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER }
+                        .ifEmpty { tags.take(1) }
+                    val main = stamps.firstOrNull() ?: shown.first()
+                    val placePhoto = shown.flatMap { photosOf(it) }.firstOrNull { it.role == PhotoKind.PLACE }
+                    stamps.map { tile(it, tileNames.getValue(it.item.id), null, PhotoKind.STAMP) } +
+                        keptTags.map { tile(it, tileNames.getValue(it.item.id), it.item.lineName, PhotoKind.EKITAG) } +
+                        StationTile(
+                            "station-photo", main, stationPhotoLabel, null, placePhoto?.contentUri,
+                            placePhoto?.let { it.takenAt ?: main.lastAt }, placePhoto != null, stationPhoto = true,
+                        )
+                }
+                val anyTag = tiles.any { !it.stationPhoto && it.row.item.type == ItemType.EKITAG && it.collected }
+                StationTiles(
+                    tiles,
+                    onOpen = { t ->
+                        when {
+                            t.stationPhoto && t.collected -> t.pictureUri?.let { u -> photoOf(u)?.let { sheetFor = t.row.item.id } }
+                            t.stationPhoto -> actionsFor(PhotoSection(t.row, null)).takePhoto(PhotoKind.PLACE)
+                            t.collected -> sheetFor = t.row.item.id
+                            else -> camera(t.row)
+                        }
+                    },
+                    onCollect = { t -> if (t.stationPhoto) actionsFor(PhotoSection(t.row, null)).takePhoto(PhotoKind.PLACE) else collect(t.row) },
+                    onNoneHere = { t -> vm.setNoneHere(t.row.item.id, true) },
+                    onTellCatalogue = { t ->
+                        vm.log.i("Report", "Opened the availability form")
+                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(CatalogueReport.url(CatalogueReport.Kind.AVAILABILITY, t.row.item)))) }
+                    },
+                    // + Ekitag: another tag here, through Which tag? (its line and design)
+                    onAddTag = if (anyTag) ({
+                        pickFor = shown.first().item.id + "|" + PhotoKind.EKITAG
+                        pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) else null,
+                )
+            } else run {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         shown.forEachIndexed { i, t ->
