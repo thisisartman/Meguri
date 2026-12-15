@@ -503,6 +503,7 @@
     <string name="type_place_plural">スポット</string>
     <string name="cards_download">カードの画像</string>
     <string name="cards_download_sub">%2$d枚中%1$d枚がこの端末に</string>
+    <string name="cards_wait_other">ほかの地域の写真をダウンロード中</string>
     <string name="cards_progress">ダウンロード中 %1$d / %2$d…</string>
     <string name="cards_done_ok">カードの画像：%1$d枚ダウンロードしました。</string>
     <plurals name="cards_not_on_site">

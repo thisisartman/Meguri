@@ -109,6 +109,7 @@ fun openLink(context: Context, url: String) {
         runCatching {
             context.getSystemService(android.content.ClipboardManager::class.java)
                 ?.setPrimaryClip(android.content.ClipData.newPlainText("link", url))
+            // Android 13 and later confirms a copy itself (#282 AB2); the link still needs saying why it was copied
             android.widget.Toast.makeText(context, context.getString(io.github.thisisartman.collectibles.R.string.link_copied), android.widget.Toast.LENGTH_LONG).show()
         }
     }
@@ -132,8 +133,9 @@ fun AboutHeader() {
             stringResource(R.string.about_version, version),
             Modifier.clip(MaterialTheme.shapes.small).clickable {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Meguri", version))
-                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
-            }.padding(horizontal = 8.dp, vertical = 4.dp),
+                // Android 13 and later shows its own "Copied" (#282 AB2)
+                if (android.os.Build.VERSION.SDK_INT < 33) Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+            }.heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 14.dp),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

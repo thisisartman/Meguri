@@ -510,6 +510,7 @@
     <string name="type_place_plural">Spots</string>
     <string name="cards_download">Card Pictures</string>
     <string name="cards_download_sub">%1$d of %2$d on this phone</string>
+    <string name="cards_wait_other">Another region\'s pictures are downloading</string>
     <string name="cards_progress">Downloading %1$d of %2$d…</string>
     <string name="cards_done_ok">Card Pictures: %1$d downloaded.</string>
     <plurals name="cards_not_on_site">
