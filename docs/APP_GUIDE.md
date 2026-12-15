@@ -1389,6 +1389,13 @@ On a line's stamp book the nearest uncollected station shows a solid dark ring i
 
 **Ekitag screenshots** (`photo/EkitagArt.kt:18-26`, `photo/EkitagArt.kt:133-138`). The Ekitag app draws each stamp on a pure white outline. The app finds the largest pure white shape that does not touch the screen's sides (for collaboration stamps without an outline, the largest compact shape unlike the page), cuts the stamp out by that shape, and sets it on a rounded square tinted with its ink colour, with the station's name in two lines at the bottom: the app's language first, then the other. The font is M PLUS Rounded 1c.
 
+**Taking a good Ekitag screenshot (how-to).**
+1. In the Ekitag app, open the tag. Any of the app's three views works (tested on 68 screenshots).
+2. Make sure the whole stamp is on screen, with its white outline clear of the screen's sides: a stamp cut off at the edge, or one touching the header bar, is not found.
+3. Keep the station's details below the stamp in the shot. The date printed there dates the find (section 2.8, Dates).
+4. Use the phone's own screenshot, not a camera photo of the screen, and do not crop it. Meguri knows a screenshot by its file name or by a tall picture with no camera details; a cropped or photographed one is filed as an ordinary photo.
+5. Add it from the station page (the Ekitag square, or hold the Ekitag chip), or with "From your photos" for several at once.
+
 ### 3.7 Notebook stamps: finding and matching
 
 **Is it a notebook page?** A page that is mostly plain paper is treated as one, after the card and code checks fail (`ui/ScanCard.kt:229-243`).
