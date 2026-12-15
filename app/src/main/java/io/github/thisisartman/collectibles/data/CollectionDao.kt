@@ -136,6 +136,22 @@ interface CollectionDao {
         AND id NOT IN (SELECT item_id FROM acquisition)""")
     suspend fun deleteUntouched(prefecture: String, type: String): Int
 
+    /** The items [deleteUntouched] would take, for a pack update to keep those still in its new file (#269 D3). */
+    @Query("""SELECT * FROM item WHERE prefecture = :prefecture AND type = :type AND origin = 'CSV_IMPORT'
+        AND edited_at IS NULL AND none_here_at IS NULL AND cover_photo_id IS NULL
+        AND id NOT IN (SELECT item_id FROM acquisition)""")
+    suspend fun untouchedOf(prefecture: String, type: String): List<Item>
+
+    /** One prefecture's places on lines for one type: a pack's own, never another prefecture's on the same line. */
+    @Query("SELECT ls.* FROM line_station ls JOIN item i ON i.id = ls.item_id WHERE i.prefecture = :prefecture AND i.type = :type")
+    suspend fun lineStationsOf(prefecture: String, type: String): List<LineStation>
+
+    @Query("DELETE FROM item WHERE id IN (:ids)")
+    suspend fun deleteItemsByIds(ids: List<String>): Int
+
+    @Query("DELETE FROM line_station WHERE line_id = :lineId AND item_id = :itemId")
+    suspend fun deleteLineStation(lineId: String, itemId: String): Int
+
     /** How many items [deleteUntouched] would take for these types: said in the Remove dialog before anything goes. */
     @Query("""SELECT COUNT(*) FROM item WHERE prefecture = :prefecture AND type IN (:types) AND origin = 'CSV_IMPORT'
         AND edited_at IS NULL AND none_here_at IS NULL AND cover_photo_id IS NULL
