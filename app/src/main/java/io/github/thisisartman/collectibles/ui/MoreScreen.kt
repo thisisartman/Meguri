@@ -199,7 +199,11 @@ class MoreViewModel @Inject constructor(
                 .mapNotNull { it.customTypeId }.groupingBy { it }.eachCount()
             customNames.value = db.dao().allCollectionTypes().map { it.name }
             findCount.value = db.dao().findTotal()
-            customCounts.value = db.dao().allItems().mapNotNull { it.customTypeId }.groupingBy { it }.eachCount()
+            // By your own category id, by sub-category id and by built-in type name (Settings > Categories, grouped)
+            val items = db.dao().allItems()
+            customCounts.value = items.mapNotNull { it.customTypeId }.groupingBy { it }.eachCount() +
+                items.mapNotNull { it.subTypeId }.groupingBy { it }.eachCount() +
+                items.filter { it.type != ItemType.CUSTOM }.groupingBy { it.type.name }.eachCount()
             cardCodesByPrefecture.value = db.dao().allItems()
                 .filter { it.type == ItemType.MANHOLE_CARD && it.prefecture != null && it.code != null }
                 .groupBy({ it.prefecture!! }, { it.code!! })
@@ -237,18 +241,30 @@ class MoreViewModel @Inject constructor(
         refresh()
     }
 
-    fun addCategory(name: String, color: Long, icon: String, hasCost: Boolean) = saveCategory(
+    /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own). */
+    fun addCategory(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null) = saveCategory(
         CollectionType(
             id = java.util.UUID.randomUUID().toString(), name = name, color = color, icon = icon, hasCost = hasCost,
-            createdAt = System.currentTimeMillis(),
+            createdAt = System.currentTimeMillis(), groupKey = groupKey,
         ),
     )
 
-    /** Removes a category only when nothing is in it. */
+    /** A sub-category under [parent]: a built-in type's name (EKITAG) or your own category's id. */
+    fun addSub(name: String, parent: String) = saveCategory(
+        CollectionType(
+            id = java.util.UUID.randomUUID().toString(), name = name, color = 0xFFE0B252, icon = "collect", hasCost = false,
+            createdAt = System.currentTimeMillis(), parentType = parent,
+        ),
+    )
+
+    /** Removes a category or sub-category only when nothing is in it; a category goes with its sub-categories, all empty. */
     fun removeCategory(id: String) = viewModelScope.launch {
-        if (db.dao().allItems().none { it.customTypeId == id }) {
-            db.dao().deleteCollectionType(id)
-            log.i("Categories", "Removed category $id")
+        val items = db.dao().allItems()
+        val subs = db.dao().allCollectionTypes().filter { it.parentType == id }.map { it.id }
+        val used = (subs + id).toSet()
+        if (items.none { it.customTypeId in used || it.subTypeId in used }) {
+            (subs + id).forEach { db.dao().deleteCollectionType(it) }
+            log.i("Categories", "Removed category $id with ${subs.size} sub-categories")
         }
         refresh()
     }
@@ -800,52 +816,91 @@ fun MoreScreen(
                 SectionLine(titles.getValue(S_HELP), stringResource(R.string.settings_sub_help), R.drawable.ic_settings_help, last = true, selected = highlight == S_HELP) { section = S_HELP }
             }
             S_COLLECTIONS -> {
-                // Owner, 2026-11-09: "categories you added yourself"; tap one to change it, remove it when empty
-                val types by vm.customTypes.collectAsState()
+                // Grouped (owner, 2026-12-15, boards 15 A and 17): Stamps, Cards, Digital and Your own, each category with
+                // its sub-categories listed under it. Built-in categories are listed too, so their sub-categories have a home
+                val all by vm.customTypes.collectAsState()
                 val counts by vm.customCounts.collectAsState()
+                val cats = all.filter { it.parentType == null }
+                val subs = all.filter { it.parentType != null }
                 var editing by remember { mutableStateOf<CollectionType?>(null) }
-                var adding by remember { mutableStateOf(false) }
-                if (types.isEmpty()) Note(stringResource(R.string.cat_empty))
-                types.forEach { t ->
+                var addingIn by remember { mutableStateOf<io.github.thisisartman.collectibles.data.CollectibleGroup?>(null) }
+                var subFor by remember { mutableStateOf<String?>(null) }
+                var editingSub by remember { mutableStateOf<CollectionType?>(null) }
+                @Composable
+                fun CategoryRow(icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?) {
                     Row(
-                        Modifier.fillMaxWidth().tapShape { editing = t }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().let { m -> if (onTap != null) m.tapShape { onTap() } else m }.heightIn(min = 56.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
                         androidx.compose.material3.Icon(
-                            androidx.compose.ui.res.painterResource(customIconRes(t.icon)), contentDescription = null,
-                            tint = androidx.compose.ui.graphics.Color(t.color),
+                            androidx.compose.ui.res.painterResource(icon), contentDescription = null,
+                            tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         androidx.compose.foundation.layout.Spacer(Modifier.width(16.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(t.name, style = MaterialTheme.typography.bodyLarge)
-                            val n = counts[t.id] ?: 0
-                            Text(
-                                stringResource(t.category().label()) + ", " + pluralStringResource(R.plurals.items, n, n),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Text("$n", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                @Composable
+                fun SubRows(parent: String) {
+                    io.github.thisisartman.collectibles.data.CollectibleGroups.subsOf(parent, subs).forEach { sub ->
+                        Row(
+                            Modifier.fillMaxWidth().tapShape { editingSub = sub }.heightIn(min = 48.dp).padding(start = 56.dp, end = 16.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Text(if (isJapanese()) sub.nameJa ?: sub.name else sub.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            Text("${counts[sub.id] ?: 0}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        androidx.compose.material3.Icon(
-                            androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    }
+                    TextButton(onClick = { subFor = parent }, modifier = Modifier.padding(start = 48.dp).heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.sub_add))
+                    }
+                }
+                io.github.thisisartman.collectibles.data.CollectibleGroup.ORDER.forEach { g ->
+                    Text(
+                        stringResource(groupLabel(g)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
+                    )
+                    BookKinds.ORDER.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { type ->
+                        CategoryRow(typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null)
+                        SubRows(type.name)
+                    }
+                    cats.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { t ->
+                        CategoryRow(customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0) { editing = t }
+                        SubRows(t.id)
+                    }
+                    TextButton(onClick = { addingIn = g }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.cat_add))
                     }
                     RowDivider()
-                }
-                TextButton(onClick = { adding = true }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.collection_new))
                 }
                 editing?.let { t ->
                     NewCollectionDialog(
                         onDismiss = { editing = null },
-                        existingNames = types.filter { it.id != t.id }.map { it.name }.toSet(),
+                        existingNames = cats.filter { it.id != t.id }.map { it.name }.toSet(),
                         initial = t, itemCount = counts[t.id] ?: 0,
                         onRemove = { vm.removeCategory(t.id); editing = null },
                     ) { name, color, icon, hasCost ->
                         vm.saveCategory(t.copy(name = name, color = color, icon = icon, hasCost = hasCost)); editing = null
                     }
                 }
-                if (adding) NewCollectionDialog(onDismiss = { adding = false }, existingNames = types.map { it.name }.toSet()) { name, color, icon, hasCost ->
-                    vm.addCategory(name, color, icon, hasCost); adding = false
+                addingIn?.let { g ->
+                    NewCollectionDialog(onDismiss = { addingIn = null }, existingNames = cats.map { it.name }.toSet()) { name, color, icon, hasCost ->
+                        vm.addCategory(name, color, icon, hasCost, g.key); addingIn = null
+                    }
+                }
+                subFor?.let { parent ->
+                    SubCategoryDialog(null, 0, subsOfNames(parent, subs), onDismiss = { subFor = null }, onRemove = null) { name ->
+                        vm.addSub(name, parent); subFor = null
+                    }
+                }
+                editingSub?.let { sub ->
+                    val n = counts[sub.id] ?: 0
+                    SubCategoryDialog(sub, n, subsOfNames(sub.parentType!!, subs) - sub.name, onDismiss = { editingSub = null },
+                        onRemove = { vm.removeCategory(sub.id); editingSub = null }) { name ->
+                        vm.saveCategory(sub.copy(name = name)); editingSub = null
+                    }
                 }
             }
             S_ALERTS -> AlertsSection(onCategories = { section = S_ALERT_CATS })
@@ -1646,4 +1701,46 @@ private fun JobRow(
         }
     }
     RowDivider()
+}
+
+
+/** The title of a group of categories (boards 15 A and 17). */
+fun groupLabel(g: io.github.thisisartman.collectibles.data.CollectibleGroup): Int = when (g) {
+    io.github.thisisartman.collectibles.data.CollectibleGroup.STAMPS -> R.string.group_stamps
+    io.github.thisisartman.collectibles.data.CollectibleGroup.CARDS -> R.string.group_cards
+    io.github.thisisartman.collectibles.data.CollectibleGroup.DIGITAL -> R.string.group_digital
+    io.github.thisisartman.collectibles.data.CollectibleGroup.OWN -> R.string.group_own
+}
+
+private fun subsOfNames(parent: String, subs: List<CollectionType>) =
+    io.github.thisisartman.collectibles.data.CollectibleGroups.subsOf(parent, subs).map { it.name }.toSet()
+
+/** Add or rename a sub-category; Remove only while nothing is in it. */
+@Composable
+private fun SubCategoryDialog(
+    initial: CollectionType?, itemCount: Int, taken: Set<String>, onDismiss: () -> Unit, onRemove: (() -> Unit)?, onSave: (String) -> Unit,
+) {
+    var name by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initial?.name ?: "") }
+    val clash = taken.any { it.trim().equals(name.trim(), ignoreCase = true) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (initial == null) R.string.sub_new_title else R.string.sub_edit_title)) },
+        text = {
+            Column {
+                androidx.compose.material3.OutlinedTextField(name, { name = it }, singleLine = true, isError = clash,
+                    label = { Text(stringResource(R.string.sub_name_hint)) })
+                if (onRemove != null && itemCount > 0) Text(
+                    pluralStringResource(R.plurals.items, itemCount, itemCount), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank() && !clash) { Text(stringResource(R.string.edit_save)) } },
+        dismissButton = {
+            androidx.compose.foundation.layout.Row {
+                if (onRemove != null && itemCount == 0) TextButton(onClick = onRemove) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
 }

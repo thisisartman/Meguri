@@ -11,4 +11,13 @@
     <string name="tag_design_new_title">新しいデザイン</string>
     <string name="tag_design_new_hint">名前（例：記念デザイン）</string>
     <string name="tag_add">追加</string>
+    <string name="group_stamps">スタンプ</string>
+    <string name="group_cards">カード</string>
+    <string name="group_digital">デジタル</string>
+    <string name="group_own">自分の</string>
+    <string name="cat_add">カテゴリを追加</string>
+    <string name="sub_add">サブカテゴリを追加</string>
+    <string name="sub_new_title">新しいサブカテゴリ</string>
+    <string name="sub_edit_title">サブカテゴリ</string>
+    <string name="sub_name_hint">名前（例：限定デザイン）</string>
 </resources>

@@ -71,7 +71,7 @@ object BookKinds {
     /** One collection inside a kind: a line's stamps, a prefecture's cards, or all of an open-ended kind. */
     data class Group(val key: String, val lineId: String?, val prefecture: String?, val rows: List<ItemRow>, val collected: Int, val total: Int?)
 
-    private val ORDER = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.PLACE)
+    val ORDER = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.PLACE)
 
     /** Goshuin and museum stamps have no fixed list, so they count up with no total. */
     fun openEnded(type: ItemType) = type == ItemType.GOSHUIN || type == ItemType.MUSEUM_STAMP || type == ItemType.PLACE

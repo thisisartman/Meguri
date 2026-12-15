@@ -738,13 +738,24 @@ private fun ThingSheet(
                         Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.state_collected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                 }
-                Text(if (stampOfStation) item.cardTitle(ja).first else kindName(item), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // A tag or stamp with its line (board 14): "Ueno Station, Ginza Line"
+                val sub = if (stampOfStation) item.cardTitle(ja).first + (item.lineName?.let { ", $it" } ?: "") else kindName(item)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             ThingMenu(t, onEdit = { suggest = null; editing = true }, onRemove = { confirmRemove = true }, vm)
             IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.place_close)) }
         }
         Column(Modifier.padding(end = 12.dp)) {
             ThingNameLines(item, ja)
+            // Its line and design as chips (board 14); Regular shows no design chip
+            val subs by vm.subTypes.collectAsStateWithLifecycle()
+            val design = item.subTypeId?.let { id -> subs.firstOrNull { it.id == id } }
+            if (item.lineName != null || design != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item.lineName?.let { l -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(l) }) }
+                    design?.let { d -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(if (ja) d.nameJa ?: d.name else d.name) }) }
+                }
+            }
             // Only an English or only a Japanese name: offer the other from OpenStreetMap (#297)
             NameGap.missing(item)?.let { m -> MissingNameLine(m) { suggest = m; editing = true } }
             tidyPhoto?.let { p ->

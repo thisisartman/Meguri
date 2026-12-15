@@ -263,7 +263,6 @@
     <string name="collection_color">Colour</string>
     <string name="collection_icon">Icon</string>
     <string name="collection_has_cost">Note what I paid</string>
-    <string name="collection_new">New category</string>
     <string name="more_my_collections">Categories</string>
     <string name="quantity_times">×%1$d</string>
     <string name="find_edit_title">This find</string>
@@ -643,7 +642,6 @@
         <item quantity="one">It has %1$d collectible. To remove the category, remove the collectible first: open it, then More options, Remove collectible.</item>
         <item quantity="other">It has %1$d collectibles. To remove the category, remove them first: open each, then More options, Remove collectible.</item>
     </plurals>
-    <string name="cat_empty">No categories of your own yet.</string>
     <string name="cat_save">Save</string>
     <string name="about_dev_mode">Developer mode</string>
     <string name="about_dev_mode_sub">Logs every tap, page, import, backup and scan, so a problem can be traced. Open them in Help &amp; About, then Logs.</string>
