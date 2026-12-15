@@ -1595,6 +1595,13 @@ Geofences and Travelling Alerts both go through the same rules, so they never di
 - Shows an ongoing notification (section 4.2), and stops itself at 23:59.
 - During quiet hours it keeps running and says why nothing alerts ("%1$s, quiet until %2$s").
 
+**Ask to collect at a station** (0.8.4, #357; `alerts/DwellRules.kt`, `alerts/AlertHandler.kt`).
+- The switch is "Ask to collect after 2 minutes at a station", "Once a day per station, never while moving fast", in Alerts; it is on unless switched off (`alerts/AlertSettings.kt:80-83`, `ui/AlertsSection.kt:285`).
+- After two minutes at a station that still has an uncollected Ekitag or station stamp, Meguri asks once: "You are at %1$s", "Available to collect: %1$s" ("Ekitag", "Stamp" or "Ekitag & Stamp"), with "Collect" (opens the station's page, where you pick what you got) and "Dismiss" (`alerts/AlertNotifier.kt:180-201`).
+- Any station counts, also one off today's trip; the trip's stops are watched first. Arrival alerts still come only at the trip's stops.
+- Moving faster than 18 km/h between two positions (riding through) restarts the clock (`alerts/DwellRules.kt:55-56`). While the two minutes run, Travelling Alerts check every 30 seconds (`DwellRules.CHECK_MS`).
+- Asked at most once a day per station.
+
 ### 3.19 Theme, colours, language and vibration
 
 - **Theme** ("System", "Light", "Dark"). The map, the status bar and the navigation bar follow it. The palette is Meguri's "seal gold": a gold accent (#8A5A00 light, #E0B252 dark) on warm off-white (#FBF8F3) or dark violet-grey (#17151F) pages (`ui/Theme.kt:26-61`).
@@ -1788,6 +1795,7 @@ Not confirmed from code: map pins have no screen-reader access of their own; the
 | Photo suggestion | "Suggestions" | "Photo near %1$s" | "%1$s, %2$s from where it was taken" | "Attach", "Pick another" ("From your photos" with the photo, section 2.8) | |
 | Travelling Alerts (ongoing) | "Travelling Alerts" (silent) | "Travelling Alerts on until %1$s", or "%1$s → %2$s until %3$s" with a route | "Looking for collectibles nearby", or lines "Get off next: %1$s, %2$s" (a station) or "Next stop: %1$s, %2$s" (a road stop on a drive, 0.8.3), then "Nearest: %1$s, %2$s", with "%1$s, quiet until %2$s" in quiet hours | "Stop" | Opens the app |
 | Get off or stop (0.8.3 wording) | "Alerts" | "Get off at %1$s" (a station) or "Stop at %1$s" (a road stop) | "%1$s to go" | none | Opens the station's page, or the app for a road stop |
+| Ask to collect (0.8.4) | "Alerts" | "You are at %1$s" | "Available to collect: %1$s" ("Ekitag", "Stamp" or "Ekitag & Stamp") | "Collect" (opens the station's page), "Dismiss" | Opens the station's page |
 | Update | "Updates" | "Meguri %1$s is available" | "Tap to update." | "Update" (starts the download) | Opens Settings at the update note |
 | Collected (old alerts only) | "Alerts" (silent, 30 s) | "Collected %1$s" | none | "Undo" | none |
 
