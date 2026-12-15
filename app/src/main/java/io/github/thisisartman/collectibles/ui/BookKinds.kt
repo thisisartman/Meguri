@@ -68,6 +68,21 @@ object BookKinds {
     /** [noStamp]: places marked "No stamp here", left out of [total] and said under it (#156). */
     data class Kind(val key: String, val type: ItemType, val customTypeId: String?, val collected: Int, val total: Int?, val groups: Int, val noStamp: Int = 0)
 
+    /**
+     * My book's kinds by group (owner, 2026-12-15, board 17): Stamps, Cards, Digital, Your own, each with what you
+     * have in it; Places (null group) last, since they hold the others. Empty groups are left out.
+     */
+    data class GroupOfKinds(val group: io.github.thisisartman.collectibles.data.CollectibleGroup?, val kinds: List<Kind>) {
+        val collected get() = kinds.sumOf { it.collected }
+    }
+
+    fun byGroup(kinds: List<Kind>, groupOfCustom: (String) -> io.github.thisisartman.collectibles.data.CollectibleGroup): List<GroupOfKinds> {
+        fun groupOf(k: Kind) = if (k.type == ItemType.CUSTOM) groupOfCustom(k.customTypeId.orEmpty()) else io.github.thisisartman.collectibles.data.CollectibleGroups.of(k.type)
+        val by = kinds.groupBy(::groupOf)
+        return (io.github.thisisartman.collectibles.data.CollectibleGroup.ORDER + listOf(null))
+            .mapNotNull { g -> by[g]?.takeIf { it.isNotEmpty() }?.let { GroupOfKinds(g, it) } }
+    }
+
     /** One collection inside a kind: a line's stamps, a prefecture's cards, or all of an open-ended kind. */
     data class Group(val key: String, val lineId: String?, val prefecture: String?, val rows: List<ItemRow>, val collected: Int, val total: Int?)
 

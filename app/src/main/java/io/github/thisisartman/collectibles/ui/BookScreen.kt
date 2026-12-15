@@ -205,7 +205,24 @@ private fun BookHome(
                     }
                     if (kinds.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.book_your_collections))
-                        KindTiles(kinds, nav, selected = (chosen as? BookPage.Kind)?.key, onOpen = onOpen?.let { o -> { k: String -> o(BookPage.Kind(k)) } })
+                        // Grouped (board 17): Stamps, Cards, Digital, Your own, then Places; each with what you have in it
+                        val groups = BookKinds.byGroup(kinds) { id ->
+                            customTypes[id]?.let { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) }
+                                ?: io.github.thisisartman.collectibles.data.CollectibleGroup.OWN
+                        }
+                        groups.forEach { g ->
+                            androidx.compose.foundation.layout.Row(
+                                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    g.group?.let { stringResource(groupLabel(it)) } ?: stringResource(ItemType.PLACE.pluralLabel()),
+                                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f),
+                                )
+                                Text("${g.collected}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                            KindTiles(g.kinds, nav, selected = (chosen as? BookPage.Kind)?.key, onOpen = onOpen?.let { o -> { k: String -> o(BookPage.Kind(k)) } })
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     // Rapid check (#301, was "Collection check" in the header): part of Your collections. Only catalogue
