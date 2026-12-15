@@ -77,6 +77,23 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
         get() = prefs.getBoolean(KEY_QUIET, true)
         set(v) = prefs.edit().putBoolean(KEY_QUIET, v).apply()
 
+    /** After two minutes at a station, ask to collect what is still there (board 11); on unless switched off. */
+    var dwellOn: Boolean
+        get() = prefs.getBoolean(KEY_DWELL, true)
+        set(v) = prefs.edit().putBoolean(KEY_DWELL, v).apply()
+
+    /** Which station things were asked about, and on which day (DwellRules.dayKey). */
+    fun dwellAsked(): Map<String, String> =
+        prefs.all.filterKeys { it.startsWith(DWELL) }.mapNotNull { (k, v) -> (v as? String)?.let { k.removePrefix(DWELL) to it } }.toMap()
+
+    /** Records today's question for [ids] and forgets other days', so the file stays small. */
+    fun recordDwell(ids: Collection<String>, today: String) {
+        val e = prefs.edit()
+        dwellAsked().filterValues { it != today }.keys.forEach { e.remove(DWELL + it) }
+        ids.forEach { e.putString(DWELL + it, today) }
+        e.apply()
+    }
+
     /** How often Trip mode reads the position (#218): Battery saver, as before, or Real time. */
     var locationMode: LocationMode
         get() = LocationMode.entries.firstOrNull { it.name == prefs.getString(KEY_LOCATION_MODE, null) } ?: LocationMode.BATTERY
@@ -118,7 +135,8 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
     }
 
     fun listen(onChange: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener {
-        val l = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key?.startsWith(COOL) != true) onChange() }
+        // Records of alerts and dwell questions are not settings: they must not refresh the fences each time
+        val l = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key?.startsWith(COOL) != true && key?.startsWith(DWELL) != true) onChange() }
         prefs.registerOnSharedPreferenceChangeListener(l)
         return l
     }
@@ -179,6 +197,8 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
         private const val KEY_LOCATION_MODE = "location_mode"
         private const val KEY_TRIP_NO_LOCATION = "trip_no_location"
         private const val COOL = "cool:"
+        private const val KEY_DWELL = "dwell_on"
+        private const val DWELL = "dwell:"
 
         /** Trip mode switches itself off at the end of the day (FR-12b). */
         fun endOfDay(nowMs: Long = System.currentTimeMillis()): Long = Calendar.getInstance().apply {

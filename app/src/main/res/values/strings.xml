@@ -177,6 +177,13 @@
     <string name="alert_text_here">%1$s, you are here</string>
     <string name="alert_done">Collect</string>
     <string name="alert_dismiss">Dismiss</string>
+    <!-- Two minutes at a station (board 11) -->
+    <string name="dwell_title">You are at %1$s</string>
+    <string name="dwell_text">Available to collect: %1$s</string>
+    <string name="dwell_stamp">Stamp</string>
+    <string name="dwell_two">%1$s &amp; %2$s</string>
+    <string name="dwell_setting">Ask to collect after 2 minutes at a station</string>
+    <string name="dwell_setting_sub">Once a day per station, never while moving fast</string>
     <string name="alert_logged">Collected %1$s</string>
     <string name="trip_on_until">Travelling Alerts on until %1$s</string>
     <string name="trip_checking">Looking for collectibles nearby</string>

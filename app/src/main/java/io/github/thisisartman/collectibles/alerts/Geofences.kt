@@ -83,15 +83,30 @@ class Geofences @Inject constructor(
             return
         }
         val here = around ?: location.lastKnown()
-        val items = handler.candidates().filter { it.type in settings.types }
-        val ranked = if (here != null) items.sortedBy { distanceM(here.lat, here.lng, it.lat!!, it.lng!!) } else items
+        val planned = handler.candidates().filter { it.type in settings.types }
+        val plannedIds = planned.mapTo(HashSet()) { it.id }
+        // Stations off today's trip only get the two-minute question, so they only get a fence while it is on
+        val items = if (settings.dwellOn) handler.dwellCandidates(planned).filter { it.type in settings.types } else planned
+        // Planned first (owner, 2026-12-14): the trip's stations always get a fence, the rest go nearest first
+        val stops = planned.filter { it.type in DwellRules.STATION_TYPES }
+        val rest = items.filter { it !in stops }
+        val ranked = stops + if (here != null) rest.sortedBy { distanceM(here.lat, here.lng, it.lat!!, it.lng!!) } else rest
         val chosen = ranked.take(MAX_ITEMS)
         val fences = chosen.map {
             Geofence.Builder()
                 .setRequestId(it.id)
                 .setCircularRegion(it.lat!!, it.lng!!, settings.radiusFor(it.type).toFloat())
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
+                // Stations also say when you have stayed two minutes (board 11), unless that question is switched off
+                // A station off the trip only asks after two minutes: no arrival alert there
+                .setTransitionTypes(
+                    when {
+                        it.id !in plannedIds -> Geofence.GEOFENCE_TRANSITION_DWELL
+                        settings.dwellOn && it.type in DwellRules.STATION_TYPES -> Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_DWELL
+                        else -> Geofence.GEOFENCE_TRANSITION_ENTER
+                    },
+                )
+                .setLoiteringDelay(DwellRules.DWELL_MS.toInt())
                 .setNotificationResponsiveness(AlertRules.responsivenessMs(it.type))
                 .build()
         }.toMutableList()
@@ -108,7 +123,7 @@ class Geofences @Inject constructor(
         runCatching { client.removeGeofences(pendingIntent).await() }
         if (fences.isEmpty()) return
         val request = GeofencingRequest.Builder()
-            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
+            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER or GeofencingRequest.INITIAL_TRIGGER_DWELL)
             .addGeofences(fences)
             .build()
         runCatching { client.addGeofences(request, pendingIntent).await() }
@@ -158,7 +173,8 @@ class GeofenceReceiver : BroadcastReceiver() {
         }
         val fix = event.triggeringLocation?.let { Fix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null, it.time) }
         val ids = event.triggeringGeofences.orEmpty().map { it.requestId }
-        log.d("Geofence", (if (event.geofenceTransition == Geofence.GEOFENCE_TRANSITION_EXIT) "Exit" else "Enter") + ": ${ids.joinToString()}" + (fix?.accuracyM?.let { ", ±${it.toInt()} m" } ?: ""))
+        val kind = when (event.geofenceTransition) { Geofence.GEOFENCE_TRANSITION_EXIT -> "Exit"; Geofence.GEOFENCE_TRANSITION_DWELL -> "Dwell"; else -> "Enter" }
+        log.d("Geofence", kind + ": ${ids.joinToString()}" + (fix?.accuracyM?.let { ", ±${it.toInt()} m" } ?: ""))
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -168,6 +184,7 @@ class GeofenceReceiver : BroadcastReceiver() {
                 }
                 val items = ids - Geofences.REFRESH_ID
                 if (event.geofenceTransition == Geofence.GEOFENCE_TRANSITION_ENTER && items.isNotEmpty()) handler.onGeofence(items, fix)
+                if (event.geofenceTransition == Geofence.GEOFENCE_TRANSITION_DWELL && items.isNotEmpty()) handler.onDwell(items, fix)
             } catch (e: Exception) {
                 log.e("Geofence", "Handling an event failed", e)
             } finally {
