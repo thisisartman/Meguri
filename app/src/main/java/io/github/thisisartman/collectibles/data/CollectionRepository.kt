@@ -381,9 +381,10 @@ class CollectionRepository @Inject constructor(
             // Filed by what the picture shows, not only by what it was filed as (2026-11-27): a card is the card, a screenshot an Ekitag
             val camera = hasCameraExif(picked)
             val folder = pickedFolder(picked)
+            val upright = io.github.thisisartman.collectibles.photo.CardUpright()
             val sorted = io.github.thisisartman.collectibles.photo.PhotoStore.importSorted(context, picked, id, decide = { bmp ->
                 sort(item?.type, kind, bmp, info.displayName, folder, camera, cutStamps)
-            }, ekitagTitle = title)
+            }, ekitagTitle = title, turnCard = upright::turn)
             val uri = sorted?.uri
             if (uri == null) {
                 sorted?.originalUri?.let { io.github.thisisartman.collectibles.photo.PhotoStore.delete(context, it) }
@@ -397,7 +398,7 @@ class CollectionRepository @Inject constructor(
             val kept = original?.let { io.github.thisisartman.collectibles.photo.PhotoStore.importOriginal(context, it, id) } ?: sorted.originalUri
             if (original != null) log.d("Photo", "Scan original kept: ${kept != null}")
             insertPhoto(id, findId, info.copy(uri = uri), kept)
-            if (review) offerReview(id, d.kind, d.crop)
+            if (review) offerReview(id, d.kind, d.crop, sorted.originalUri != null || original != null, upright, item?.code)
             true
         }
 
@@ -789,9 +790,21 @@ class CollectionRepository @Inject constructor(
      */
     val review = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
-    private fun offerReview(photoId: String, kind: String, crop: io.github.thisisartman.collectibles.photo.PhotoSort.Crop) {
+    /**
+     * Instant when the app is sure, as an Ekitag is (owner, 2026-12-16): a card cut flat whose code was read and is this
+     * card's, a stamp cut by its shape, a cover cut as a circle. Anything the app cuts but couldn't ([cut] false), or a
+     * card that reads as another card or not at all, opens in the edit screen.
+     */
+    private fun offerReview(
+        photoId: String, kind: String, crop: io.github.thisisartman.collectibles.photo.PhotoSort.Crop, cut: Boolean,
+        upright: io.github.thisisartman.collectibles.photo.CardUpright? = null, itemCode: String? = null,
+    ) {
         if (crop == io.github.thisisartman.collectibles.photo.PhotoSort.Crop.EKITAG) return
-        if (kind == PhotoKind.STAMP || kind == PhotoKind.GOSHUIN || kind == PhotoKind.MANHOLE) review.value = photoId
+        if (kind != PhotoKind.STAMP && kind != PhotoKind.GOSHUIN && kind != PhotoKind.MANHOLE) return
+        val sure = cut && (crop != io.github.thisisartman.collectibles.photo.PhotoSort.Crop.CARD ||
+            upright?.code?.let { c -> itemCode == null || c == itemCode } == true)
+        log.i("Photo", "Added $photoId as $kind, cut $crop: ${if (sure) "kept as cut" else "opened to check"}" + (upright?.let { ", card reads ${it.code ?: "nothing"}" } ?: ""))
+        if (!sure) review.value = photoId
     }
 
     /** The photo to show in the edit screen and its thing's type. */
@@ -804,13 +817,15 @@ class CollectionRepository @Inject constructor(
     suspend fun attachPhoto(findId: String, photo: PhotoInfo, review: Boolean = false) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val id = newId()
         // Sorted like a gallery pick (2026-11-27): a card photographed for the cover slot goes to the card, uncut
-        val type = dao.itemOfFind(findId)?.type
+        val thing = dao.itemOfFind(findId)
+        val type = thing?.type
         val asked = nextKind[findId] ?: PhotoKind.OTHER
         val source = android.net.Uri.parse(photo.uri)
         val camera = hasCameraExif(source)
+        val upright = io.github.thisisartman.collectibles.photo.CardUpright()
         val sorted = io.github.thisisartman.collectibles.photo.PhotoStore.importSorted(context, source, id, decide = { bmp ->
             sort(type, asked, bmp, photo.displayName, photo.relativePath, camera, cutStamps = true)
-        })
+        }, turnCard = upright::turn)
         val uri = sorted?.uri
         if (uri == null) sorted?.originalUri?.let { io.github.thisisartman.collectibles.photo.PhotoStore.delete(context, it) }
         // A photo that couldn't be read keeps the kind asked for; the copy is tried again later
@@ -819,7 +834,7 @@ class CollectionRepository @Inject constructor(
             nextKind[findId] = d.kind
         }
         insertPhoto(id, findId, if (uri != null) photo.copy(uri = uri) else photo, sorted?.originalUri?.takeIf { uri != null })
-        if (review && uri != null) sorted.decision.let { offerReview(id, it.kind, it.crop) }
+        if (review && uri != null) sorted.decision.let { offerReview(id, it.kind, it.crop, sorted.originalUri != null, upright, thing?.code) }
     }
 
     private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null) {

@@ -92,6 +92,8 @@ object PhotoStore {
     fun importSorted(
         context: Context, source: ImageDecoder.Source, photoId: String,
         decide: (Bitmap) -> PhotoSort.Decision, ekitagTitle: String? = null,
+        /** For a card cut flat: degrees to turn it upright ([CardUpright]); null leaves it as cut. */
+        turnCard: ((Bitmap) -> Int)? = null,
     ): Saved? {
         val whole = runCatching { decode(source, LONG_SIDE) }.getOrNull() ?: return null
         val decision = decide(whole)
@@ -103,6 +105,7 @@ object PhotoStore {
         val cut: Bitmap? = when (decision.crop) {
             PhotoSort.Crop.CIRCLE -> runCatching { CoverCrop.crop(whole) }.getOrNull()
             PhotoSort.Crop.CARD -> runCatching { CardTrim.trim(whole).first }.getOrNull()
+                ?.let { t -> if (t === whole || turnCard == null) t else runCatching { CardUpright.turned(t, turnCard(t)) }.getOrDefault(t) }
                 ?.let { t -> if (t === whole) t else runCatching { CardLook.enhance(t) }.getOrNull()?.also { t.recycle() } ?: t }
             PhotoSort.Crop.STAMP -> StampCrop.cut(whole)
             PhotoSort.Crop.PAGE -> StampCrop.cut(whole, page = true)
@@ -222,8 +225,10 @@ object PhotoStore {
     fun importCopy(context: Context, source: Uri, photoId: String, circle: Boolean = false, ekitagTitle: String? = null): String? =
         importCopy(context, ImageDecoder.createSource(context.contentResolver, source), photoId, circle, ekitagTitle)
 
-    fun importSorted(context: Context, source: Uri, photoId: String, decide: (Bitmap) -> PhotoSort.Decision, ekitagTitle: String? = null): Saved? =
-        importSorted(context, ImageDecoder.createSource(context.contentResolver, source), photoId, decide, ekitagTitle)
+    fun importSorted(
+        context: Context, source: Uri, photoId: String, decide: (Bitmap) -> PhotoSort.Decision, ekitagTitle: String? = null,
+        turnCard: ((Bitmap) -> Int)? = null,
+    ): Saved? = importSorted(context, ImageDecoder.createSource(context.contentResolver, source), photoId, decide, ekitagTitle, turnCard)
 
     fun importCopy(context: Context, source: File, photoId: String): String? =
         importCopy(context, ImageDecoder.createSource(source), photoId)

@@ -579,7 +579,7 @@
     <string name="add_new_kind_note">It becomes a category of its own, with its own place in My Book.</string>
     <string name="add_save_photo">Photo</string>
     <string name="scan_reading">Reading the card…</string>
-    <string name="scan_unavailable">The scanner isn\'t available on this phone (it needs Google Play services). Add the photo from the collectible\'s page instead.</string>
+    <string name="scan_unavailable">The camera couldn\'t open. Add the photo from the collectible\'s page instead.</string>
     <string name="scan_no_match">Which card is this?</string>
     <string name="scan_found">Code %1$s</string>
     <string name="scan_unknown_code">Read as %1$s, which isn\'t in Meguri. A digit may have been misread: type the code, or pick the card by hand.</string>

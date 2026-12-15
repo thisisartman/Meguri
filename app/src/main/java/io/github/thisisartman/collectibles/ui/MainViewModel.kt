@@ -185,7 +185,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val id = repo.logFindFromPhoto(row.item.id, uri)
             emit(Logged(id, name, System.currentTimeMillis()))
-            repo.attachFromGallery(context, id, uri, kind)
+            repo.attachFromGallery(context, id, uri, kind, review = true)
         }
     }
 
@@ -516,7 +516,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val findId = repo.logFind(row.item.id, Via.MANUAL)
             emit(Logged(findId, name, System.currentTimeMillis()))
-            repo.attachFromGallery(context.applicationContext, findId, uri, kind, original = original)
+            repo.attachFromGallery(context.applicationContext, findId, uri, kind, original = original, review = true)
             onDone(findId)
         }
     }

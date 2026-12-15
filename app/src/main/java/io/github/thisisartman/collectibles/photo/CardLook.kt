@@ -9,7 +9,7 @@ import io.github.thisisartman.collectibles.data.CardCode
  */
 object CardLook {
     /** Share of the darkest and lightest pixels left out when each colour is stretched, so a glint or a speck doesn't set the range. */
-    private const val TAIL = 0.005
+    private const val TAIL = 0.01
 
     /**
      * Each colour stretched so the card's own darkest and lightest parts reach black and white: a dim, warm or grey

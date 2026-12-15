@@ -119,6 +119,9 @@ private data class Scan(
  * code (15-202-A001), and the card it matches is offered to collect with that photo. Both run on the phone through
  * Play services; no picture leaves it.
  */
+/** The photo Scan works from (once the document scanner's page; now the system camera's photo). */
+private class ScannedPage(val imageUri: Uri)
+
 @Composable
 fun ScanCardHost(vm: MainViewModel, nav: NavHostController, trigger: Int, wide: Wide? = null) {
     val context = LocalContext.current
@@ -154,8 +157,14 @@ fun ScanCardHost(vm: MainViewModel, nav: NavHostController, trigger: Int, wide: 
         text = { Text(stringResource(R.string.scan_not_ready)) },
         confirmButton = { TextButton(onClick = { notReady = false }) { Text(stringResource(android.R.string.ok)) } },
     )
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        val page = GmsDocumentScanningResult.fromActivityResultIntent(r.data)?.pages?.firstOrNull() ?: return@rememberLauncherForActivityResult
+    // The system camera, as every other photo (owner, 2026-12-16: "+ and scan still has the old camera flow"); the card
+    // is found, cut and turned upright from the photo below. Kept across the camera, which may outlive this process
+    var pendingScan by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val shot = pendingScan?.let { Uri.parse(it) } ?: return@rememberLauncherForActivityResult
+        pendingScan = null
+        if (!ok) { io.github.thisisartman.collectibles.photo.CameraCapture.discardIfEmpty(context.contentResolver, shot); return@rememberLauncherForActivityResult }
+        val page = ScannedPage(shot)
         reading = true
         scope.launch {
             val cards = rows.filter { it.item.type == ItemType.MANHOLE_CARD && it.item.code != null }
@@ -298,21 +307,14 @@ fun ScanCardHost(vm: MainViewModel, nav: NavHostController, trigger: Int, wide: 
     // Lives in the app frame, not the + sheet: the sheet closes while the scanner is open, and the result must land
     androidx.compose.runtime.LaunchedEffect(trigger, retake) {
         if (trigger == 0 && retake == 0) return@LaunchedEffect
-        val activity = context.activity() ?: return@LaunchedEffect
-        val options = GmsDocumentScannerOptions.Builder()
-            .setPageLimit(1).setGalleryImportAllowed(true)
-            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-            .build()
-        GmsDocumentScanning.getClient(options).getStartScanIntent(activity)
-            .addOnSuccessListener { launcher.launch(IntentSenderRequest.Builder(it).build()) }
-            // With Play services on the phone, a scanner that won't start is still downloading its module: say so,
-            // rather than that the phone lacks Play services (#139)
-            .addOnFailureListener {
-                val play = com.google.android.gms.common.GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) ==
-                    com.google.android.gms.common.ConnectionResult.SUCCESS
-                if (play) notReady = true else failed = true
-            }
+        val shot = io.github.thisisartman.collectibles.photo.CameraCapture.newPhotoUri(context.contentResolver)
+        if (shot == null) { failed = true; return@LaunchedEffect }
+        pendingScan = shot.toString()
+        runCatching { launcher.launch(shot) }.onFailure {
+            pendingScan = null
+            io.github.thisisartman.collectibles.photo.CameraCapture.discardIfEmpty(context.contentResolver, shot)
+            failed = true
+        }
     }
 
     if (reading) AlertDialog(
