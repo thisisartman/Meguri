@@ -123,7 +123,25 @@ object DataJobText {
         DataJob.MERGE -> R.string.job_done_merge
     }
 
-    /** The counts alone ("97 finds · 142 photos"), the notification's line; null when the run carried none. */
+    /**
+     * The finished notification folded (owner, 2026-12-16): one count, the finds, or the photos for a photo file that
+     * carries no finds. Null when the run carried none.
+     */
+    fun firstCount(res: Resources, r: DataResult): String? {
+        val line = result(r, System.currentTimeMillis())
+        return line.finds?.let { res.getQuantityString(R.plurals.finds, it, it) }
+            ?: line.photos?.let { res.getQuantityString(R.plurals.photos, it, it) }
+    }
+
+    /** A file name cut in the middle to [max] characters, keeping its start and its end (date and extension). */
+    fun middle(name: String, max: Int = 34): String {
+        if (name.length <= max || max < 5) return name
+        val tail = (max - 1) / 2
+        val head = max - 1 - tail
+        return name.take(head) + "…" + name.takeLast(tail)
+    }
+
+    /** The counts alone ("97 finds · 142 photos"), the notification opened out; null when the run carried none. */
     fun countsText(res: Resources, r: DataResult): String? {
         val line = result(r, System.currentTimeMillis())
         return listOfNotNull(

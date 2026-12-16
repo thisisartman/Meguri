@@ -89,12 +89,13 @@ class DataJobs @Inject constructor(
         _results.value = _results.value + (result.job to result)
         // A long run told about in a notification ends in one too, as the person may be in another app by now
         if (wasShown && notifier.canPost(io.github.thisisartman.collectibles.alerts.NotifyCategory.BACKUPS)) {
-            // "Backup restored" over "97 finds · 142 photos"; the file's name only when the notification is opened out
+            // Folded: "Restore finished" over "97 finds". Opened out: every count and the file's name, cut in the middle
             // (owner, 2026-12-16). The notification's own header already shows the time
             val res = context.resources
             val title = DataJobText.doneTitle(result.job, result.ok)
-            val line = if (title == null) DataJobText.resultText(res, result) else DataJobText.countsText(res, result) ?: ""
-            val long = listOfNotNull(line.ifEmpty { null }, result.file?.takeIf { result.ok && it.isNotBlank() }).joinToString("\n")
+            val line = if (title == null) DataJobText.resultText(res, result) else DataJobText.firstCount(res, result) ?: ""
+            val all = if (title == null) line else DataJobText.countsText(res, result) ?: ""
+            val long = listOfNotNull(all.ifEmpty { null }, result.file?.takeIf { result.ok && it.isNotBlank() }?.let { DataJobText.middle(it) }).joinToString("\n")
             NotificationManagerCompat.from(context).notify(
                 NOTIFICATION_ID,
                 base().setContentTitle(context.getString(title ?: titleOf(result.job)))
