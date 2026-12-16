@@ -171,7 +171,8 @@ fun ItemPhotos(
             }
         })
     }
-    var pendingKind by remember { mutableStateOf(PhotoKind.STAMP) }
+    // Kept across the gallery, which may outlive this process (2026-12-16)
+    var pendingKind by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(PhotoKind.STAMP) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) actions.pickPhoto(uri, pendingKind)
     }

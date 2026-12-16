@@ -349,13 +349,15 @@ class CollectionRepository @Inject constructor(
 
 
     /**
-     * The kind the next camera photo for a find gets (#54). Held in memory only: if Android stops the app while the
-     * camera is open, the photo is still attached, as "other", and its kind can be changed on the item page.
+     * The kind the next camera photo for a find gets (#54). Also kept on disk ([askedKinds]) until the photo lands:
+     * Android may stop the app while the camera is open, and the photo still gets the kind asked for (2026-12-16).
      */
     private val nextKind = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val askedKinds by lazy { context.getSharedPreferences("photo_asked_kind", android.content.Context.MODE_PRIVATE) }
 
     fun setNextPhotoKind(findId: String, kind: String) {
         nextKind[findId] = kind
+        askedKinds.edit().putString(findId, kind).apply()
     }
 
     /**
@@ -819,7 +821,7 @@ class CollectionRepository @Inject constructor(
         // Sorted like a gallery pick (2026-11-27): a card photographed for the cover slot goes to the card, uncut
         val thing = dao.itemOfFind(findId)
         val type = thing?.type
-        val asked = nextKind[findId] ?: PhotoKind.OTHER
+        val asked = nextKind[findId] ?: askedKinds.getString(findId, null) ?: PhotoKind.OTHER
         val source = android.net.Uri.parse(photo.uri)
         val camera = hasCameraExif(source)
         val upright = io.github.thisisartman.collectibles.photo.CardUpright()
@@ -838,7 +840,8 @@ class CollectionRepository @Inject constructor(
     }
 
     private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null) {
-        val role = nextKind.remove(findId) ?: PhotoKind.OTHER
+        val role = nextKind.remove(findId) ?: askedKinds.getString(findId, null) ?: PhotoKind.OTHER
+        askedKinds.edit().remove(findId).apply()
         // Undo can remove the find while its photo is still being read and trimmed (a second or more): the photo then
         // has nothing to go on, so it is dropped instead of closing Meguri (review C1, 2026-11-29)
         try {
