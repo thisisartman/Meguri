@@ -14,7 +14,7 @@
     <string name="tour_nearby_title">場所とスタンプ・カード</string>
     <string name="tour_nearby">「場所」は近くの場所を表示します。集めるほどリングが埋まります。</string>
     <string name="tour_place_title">場所のページ</string>
-    <string name="tour_place">チップをタップで集め、長押しでカメラ。住所の横に「経路」があります。</string>
+    <string name="tour_place">チップをタップで集め、長押しでカメラ。</string>
     <string name="tour_hold_title">タイルを長押し（見本）</string>
     <string name="tour_hold">タイルを長押しして、スタンプ・エキタグ・カードまで指をずらして離します。あとで取り消せます。</string>
     <string name="tour_plus_title">追加</string>

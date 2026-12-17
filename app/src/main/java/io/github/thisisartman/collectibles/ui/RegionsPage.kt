@@ -308,7 +308,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                                         mapHere -> R.string.regions_on_phone_plain
                                         else -> R.string.catalogue_state_not
                                     },
-                                ) + ", " + size(map.bytes),
+                                ) + ", " + size(map.bytes) +
+                                    // On mobile data the map starts unticked and says what ticking it costs (RG2, owner 2026-12-15)
+                                    (if (metered && !mapHere) ", " + stringResource(R.string.regions_mobile_data) else ""),
                                 toggle = if (!haveCatalogue) withMap else null, onToggle = { withMap = it }, enabled = !busy,
                             ) {
                                 if (haveCatalogue && !mapHere) Button(
@@ -332,6 +334,8 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                             mine -> cardProgress?.takeIf { it.second > 0 }?.let { (d, t) -> stringResource(R.string.cards_progress, d, t) }
                                 ?: stringResource(R.string.cards_progress, 0, left)
                             left == 0 -> stringResource(R.string.cards_row_all, have)
+                            // Its Download is greyed while another region's pictures come down: say why (#282 RG3)
+                            cardProgress != null -> stringResource(R.string.cards_wait_other)
                             else -> stringResource(R.string.cards_download_sub, have, codes.size)
                         } + (pictureBytes[pref]?.takeIf { it > 0 }?.let { ", " + size(it) } ?: "")
                         RegionPart(stringResource(R.string.cards_download), sub) {

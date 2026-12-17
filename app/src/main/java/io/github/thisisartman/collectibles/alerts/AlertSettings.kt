@@ -19,7 +19,10 @@ data class CategoryDistance(val type: ItemType, val meters: Int, val isDefault: 
  * schema stays at v1 and backups are unchanged; a restore simply starts with no cooldowns.
  */
 @Singleton
-class AlertSettings @Inject constructor(@ApplicationContext private val context: Context) {
+class AlertSettings @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val trips: io.github.thisisartman.collectibles.data.TripStore,
+) {
     private val prefs = context.getSharedPreferences("alerts", Context.MODE_PRIVATE)
 
     var geofenceOn: Boolean
@@ -108,8 +111,15 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
     fun ownRadius(type: ItemType): Int? =
         resolveOwn(if (prefs.contains(KEY_RADIUS_PREFIX + type.name)) prefs.getInt(KEY_RADIUS_PREFIX + type.name, SAME) else null, type)
 
-    /** The alert distance for one category: its own, else the main one. */
-    fun radiusFor(type: ItemType): Int = ownRadius(type) ?: radiusM
+    /** The alert distance for one category: during a planned trip, the trip's; else its own, else the main one. */
+    fun radiusFor(type: ItemType): Int = tripRadius(type) ?: ownRadius(type) ?: radiusM
+
+    /**
+     * Today's trip's "Distance from stops" (owner, 2026-12-15: it "counts for the trip and gets alerts"). Station
+     * stamps and Ekitag keep their own: they alert at the stops themselves, where a distance from a stop means nothing.
+     */
+    fun tripRadius(type: ItemType): Int? =
+        if (type == ItemType.EKI_STAMP || type == ItemType.EKITAG) null else trips.current()?.radiusM?.toInt()
 
     /** null goes back to the main distance. */
     fun setRadiusFor(type: ItemType, meters: Int?) = prefs.edit().apply {

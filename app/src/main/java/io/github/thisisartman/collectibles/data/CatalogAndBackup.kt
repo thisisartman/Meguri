@@ -233,12 +233,16 @@ class CatalogAndBackup @Inject constructor(
         context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(("﻿" + text).toByteArray(Charsets.UTF_8)) }
     }
 
-    suspend fun importCatalogText(text: String): ImportResult {
+    /**
+     * [prune]: a region pack's prefecture and type. A pack update then also takes away what its new file no longer has
+     * (#269 D3); a CSV you load yourself only adds and changes.
+     */
+    suspend fun importCatalogText(text: String, prune: Pair<String, ItemType>? = null): ImportResult {
         val maps = Csv.parseWithHeader(text)
-        return lock.withLock { importRows(maps) }
+        return lock.withLock { importRows(maps, prune) }
     }
 
-    private suspend fun importRows(maps: List<Map<String, String>>): ImportResult {
+    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null): ImportResult {
         var added = 0
         var updated = 0
         var unchanged = 0
@@ -291,6 +295,22 @@ class CatalogAndBackup @Inject constructor(
             if (lines.isNotEmpty()) dao.upsertLines(lines.values.toList())
             if (stations.isNotEmpty()) dao.upsertLineStations(stations)
             stages += "lines ${System.currentTimeMillis() - tLines}"
+            if (prune != null) {
+                val (prefecture, type) = prune
+                // Stale display pictures would keep items that should go, as on Remove (#168)
+                dao.clearMissingCovers()
+                val plan = PackPrune.plan(
+                    dao.untouchedOf(prefecture, type.name).map { it.id to it.catalogKey },
+                    dao.lineStationsOf(prefecture, type.name),
+                    parsed.map { it.catalogKey }.toSet(),
+                    stations.map { it.lineId to it.itemId }.toSet(),
+                    complete = skipped.isEmpty() && parsed.isNotEmpty(),
+                )
+                plan.itemIds.chunked(500).forEach { dao.deleteItemsByIds(it) }
+                plan.lineStations.forEach { dao.deleteLineStation(it.lineId, it.itemId) }
+                if (plan.itemIds.isNotEmpty() || plan.lineStations.isNotEmpty()) dao.deleteEmptyLines()
+                stages += "pruned ${plan.itemIds.size} items, ${plan.lineStations.size} line places"
+            }
         }
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
         return ImportResult(added, updated, lineIds.size, skipped, unchanged)

@@ -192,6 +192,7 @@ class MoreViewModel @Inject constructor(
     val findCount = kotlinx.coroutines.flow.MutableStateFlow(0)
     fun refresh() {
         viewModelScope.launch {
+            // One read of the items serves every count below (#269 P1: it read them three times)
             val all = db.dao().allItems()
             // A place list's entries (#326) are not a region's, even with a prefecture
             catalogue.value = all.filter { it.prefecture != null && !PlaceList.isListKey(it.catalogKey) }
@@ -203,11 +204,10 @@ class MoreViewModel @Inject constructor(
             customNames.value = db.dao().allCollectionTypes().filter { it.parentType == null }.map { it.name }
             findCount.value = db.dao().findTotal()
             // By your own category id, by sub-category id and by built-in type name (Settings > Categories, grouped)
-            val items = db.dao().allItems()
-            customCounts.value = items.mapNotNull { it.customTypeId }.groupingBy { it }.eachCount() +
-                items.mapNotNull { it.subTypeId }.groupingBy { it }.eachCount() +
-                items.filter { it.type != ItemType.CUSTOM }.groupingBy { it.type.name }.eachCount()
-            cardCodesByPrefecture.value = db.dao().allItems()
+            customCounts.value = all.mapNotNull { it.customTypeId }.groupingBy { it }.eachCount() +
+                all.mapNotNull { it.subTypeId }.groupingBy { it }.eachCount() +
+                all.filter { it.type != ItemType.CUSTOM }.groupingBy { it.type.name }.eachCount()
+            cardCodesByPrefecture.value = all
                 .filter { it.type == ItemType.MANHOLE_CARD && it.prefecture != null && it.code != null }
                 .groupBy({ it.prefecture!! }, { it.code!! })
         }

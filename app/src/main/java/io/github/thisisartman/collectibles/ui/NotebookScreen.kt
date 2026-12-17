@@ -149,7 +149,8 @@ fun NotebookMatchScreen(vm: MainViewModel, onBack: () -> Unit, onAddNew: () -> U
         unreadable = false
         val cands = targets.map { io.github.thisisartman.collectibles.data.StationMatch.Candidate(it.item.id, it.item.nameJa, it.item.nameRomaji) }
         val reader = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions.Builder().build())
-        val read = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        // The reader holds native memory until closed (#269 P2), also when the page is left mid-read
+        val read = try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val full = decodePage(context, page, 3000) ?: return@withContext null
             boxes.mapNotNull { b ->
                 val x = (b.left * full.width).toInt(); val y = (b.top * full.height).toInt()
@@ -187,9 +188,7 @@ fun NotebookMatchScreen(vm: MainViewModel, onBack: () -> Unit, onAddNew: () -> U
                 }
                 StampWork(preview(small), preview(cleaned), origFile, cleanFile, text, matches)
             }
-        }
-        // The reader holds native memory until closed (#269 P2: one leaked per page read)
-        runCatching { reader.close() }
+        } } finally { runCatching { reader.close() } }
         if (read == null) { unreadable = true; return@LaunchedEffect }
         NotebookSession.workBoxes = boxes
         NotebookSession.work = read

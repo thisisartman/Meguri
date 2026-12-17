@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.LocationOn
@@ -468,6 +469,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 ThingSheet(
                     open, vm, finds, thingActions(open),
                     onCollect = { collect(open) },
+                    onCollectOn = { day -> confirm(); vm.gotItOn(open, named(open), day); sheetFor = open.item.id },
                     onTake = { thingActions(open).takePhoto(defaultKind(open.item.type)) },
                     onChoose = { choose(open) },
                     tidyPhoto = own?.takeIf { untidied(open.item.type, it) && it.id !in tidy.notNow },
@@ -780,7 +782,7 @@ private fun TidyBubble(boost: Boolean, onCrop: () -> Unit, onBoost: () -> Unit, 
 @Composable
 private fun ThingSheet(
     t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, actions: FindPhotoActions,
-    onCollect: () -> Unit, onTake: () -> Unit, onChoose: () -> Unit,
+    onCollect: () -> Unit, onCollectOn: (Long) -> Unit, onTake: () -> Unit, onChoose: () -> Unit,
     tidyPhoto: Photo?, onTidy: (Photo, EditStart) -> Unit, onNotNow: (String) -> Unit,
     onClose: () -> Unit, onRemoved: () -> Unit,
     lineAsk: LineAsk? = null,
@@ -888,11 +890,20 @@ private fun ThingSheet(
             } else if (!t.collected) {
                 // Found nothing at the place (owner, 2026-11-07): mark it, so it stops being "to get"
                 NoneHereRow(item, t.noneHere, onSet = { tick(); vm.setNoneHere(item.id, it) })
-                Button(onClick = onCollect, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
-                    Icon(painterResource(R.drawable.ic_collect), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.got_it), maxLines = 1)
+                // Collected before today: the calendar beside Collect picks the day (owner, 2026-12-15)
+                var pickCollectDay by remember { mutableStateOf(false) }
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(onClick = onCollect, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(painterResource(R.drawable.ic_collect), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.got_it), maxLines = 1)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalIconButton(onClick = { pickCollectDay = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = stringResource(R.string.collected_on))
+                    }
                 }
+                if (pickCollectDay) DateDialog(null, onClose = { pickCollectDay = false }) { day -> onCollectOn(day) }
             }
             if (t.collected && photos.isEmpty()) {
                 Text(stringResource(R.string.place_photo_q), Modifier.padding(top = 16.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall)
