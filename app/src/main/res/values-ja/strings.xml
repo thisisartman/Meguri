@@ -317,7 +317,7 @@
     <string name="trip_share_head">トリップ：%1$s → %2$s</string>
     <string name="trip_share_lines">路線：%1$s</string>
     <string name="trip_share_off">降りる駅：%1$s</string>
-    <string name="trip_share_collect">路線から2 km以内の未取得：</string>
+    <string name="trip_share_collect">停車駅から%1$s以内の未取得：</string>
     <string name="trip_share_none">路線沿いに未取得はありません。</string>
     <string name="trip_share_directions">経路：%1$s</string>
     <string name="trip_route_until">%1$s → %2$s（%3$sまで）</string>
@@ -510,6 +510,7 @@
     <string name="type_place_plural">スポット</string>
     <string name="cards_download">カードの画像</string>
     <string name="cards_download_sub">%2$d枚中%1$d枚がこの端末に</string>
+    <string name="cards_wait_other">ほかの地域の写真をダウンロード中</string>
     <string name="cards_progress">ダウンロード中 %1$d / %2$d…</string>
     <string name="cards_done_ok">カードの画像：%1$d枚ダウンロードしました。</string>
     <plurals name="cards_not_on_site">
@@ -704,7 +705,7 @@
     <string name="privacy_exact">バックアップ、復元や読み込みの前にMeguriが残す控え、トリップレポートのCSVには、正確な位置と日時が入っています。共有するときはご注意ください。</string>
     <string name="privacy_cards">「ダウンロード」を押したときのカード画像：カード番号</string>
     <string name="privacy_directions">経路はGoogleマップで場所を開きます。トリップに貼った・共有したGoogleマップのリンクは、行き先を調べるために一度開きます</string>
-    <string name="privacy_play">通知のための現在地とカードスキャンは、スマホのGoogle Playサービスを使います</string>
+    <string name="privacy_play">通知のための現在地とカードの読み取りは、スマホのGoogle Playサービスを使います</string>
     <string name="photo_cover_auto">選ぶまでは最初の写真を表示します。</string>
     <string name="photo_cover_keep">カバー写真のままにする</string>
     <string name="check_no_prefecture">都道府県なし</string>
@@ -732,6 +733,7 @@
     <string name="regions_intro">この端末で使用中：%1$s。</string>
     <string name="regions_offline">ダウンロードサーバーに接続できません。接続を確認して、もう一度開いてください。</string>
     <string name="regions_update_all">すべて更新 (%1$s)</string>
+    <string name="regions_mobile_data">モバイルデータを使用</string>
     <string name="regions_with_map">オフライン地図 (%1$s)</string>
     <string name="regions_download">ダウンロード (%1$s)</string>
     <string name="regions_on_phone">ダウンロード済み</string>

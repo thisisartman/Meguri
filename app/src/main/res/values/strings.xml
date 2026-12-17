@@ -318,7 +318,7 @@
     <string name="trip_share_head">Trip: %1$s → %2$s</string>
     <string name="trip_share_lines">Lines: %1$s</string>
     <string name="trip_share_off">Get off at: %1$s</string>
-    <string name="trip_share_collect">To collect within 2 km of the line:</string>
+    <string name="trip_share_collect">To collect within %1$s of the stops:</string>
     <string name="trip_share_none">Nothing left to collect along the line.</string>
     <string name="trip_share_directions">Directions: %1$s</string>
     <string name="trip_route_until">%1$s → %2$s until %3$s</string>
@@ -517,6 +517,7 @@
     <string name="type_place_plural">Spots</string>
     <string name="cards_download">Card Pictures</string>
     <string name="cards_download_sub">%1$d of %2$d on this phone</string>
+    <string name="cards_wait_other">Another region\'s pictures are downloading</string>
     <string name="cards_progress">Downloading %1$d of %2$d…</string>
     <string name="cards_done_ok">Card Pictures: %1$d downloaded.</string>
     <plurals name="cards_not_on_site">
@@ -723,7 +724,7 @@
     <string name="privacy_exact">Backups, the safety copies Meguri keeps before a restore or import, and the Trip Report CSV hold exact positions and times. Share them with care.</string>
     <string name="privacy_cards">Card Pictures, when you tap Download: the card codes</string>
     <string name="privacy_directions">Directions open Google Maps with the place. A Google Maps link pasted or shared into Trip is opened once to see where it leads</string>
-    <string name="privacy_play">Position for alerts and the card scanner run through Google Play services on this phone</string>
+    <string name="privacy_play">Position for alerts and reading cards run through Google Play services on this phone</string>
     <string name="photo_cover_auto">The first photo is shown until you choose one.</string>
     <string name="photo_cover_keep">Keep as cover photo</string>
     <string name="check_no_prefecture">No prefecture</string>
@@ -752,6 +753,7 @@
     <string name="regions_intro">On this phone: %1$s.</string>
     <string name="regions_offline">Can\'t reach the download server. Check your connection and open this page again.</string>
     <string name="regions_update_all">Update all (%1$s)</string>
+    <string name="regions_mobile_data">uses mobile data</string>
     <string name="regions_with_map">Offline map (%1$s)</string>
     <string name="regions_download">Download (%1$s)</string>
     <string name="regions_on_phone">Downloaded</string>

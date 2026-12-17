@@ -108,7 +108,8 @@ class RegionPacks @Inject constructor(
                     check(tmp.renameTo(mapFile(p)) || (mapFile(p).delete() && tmp.renameTo(mapFile(p)))) { "could not keep ${p.file}" }
                 } else {
                     val text = GZIPInputStream(tmp.inputStream()).use { SafeFiles.readCapped(it, MAX_CATALOGUE) }.toString(Charsets.UTF_8)
-                    catalogue.importCatalogText(text)
+                    // An update also takes away what the pack no longer has (#269 D3)
+                    catalogue.importCatalogText(text, p.type?.let { p.prefecture to it })
                     tmp.delete()
                 }
                 prefs.edit().putString(p.id, p.sha256).apply()

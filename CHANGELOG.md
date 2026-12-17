@@ -4,6 +4,16 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### New
+- Station page: an empty tile's menu has "Collected on…", to collect a stamp or Ekitag on an earlier day, as the calendar beside Collect does
+
+### Improved
+- Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
+
+### Fixed
+- Station page: the first-time tip speaks of tiles, as the page shows them
+- About and Privacy no longer name the document scanner: Scan uses the phone's own camera, and only the Japanese text reader runs through Google Play services
+
 ## [0.8.3] - 2026-12-14
 
 ### Highlights

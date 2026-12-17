@@ -19,7 +19,10 @@ data class CategoryDistance(val type: ItemType, val meters: Int, val isDefault: 
  * schema stays at v1 and backups are unchanged; a restore simply starts with no cooldowns.
  */
 @Singleton
-class AlertSettings @Inject constructor(@ApplicationContext private val context: Context) {
+class AlertSettings @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val trips: io.github.thisisartman.collectibles.data.TripStore,
+) {
     private val prefs = context.getSharedPreferences("alerts", Context.MODE_PRIVATE)
 
     var geofenceOn: Boolean
@@ -108,8 +111,14 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
     fun ownRadius(type: ItemType): Int? =
         resolveOwn(if (prefs.contains(KEY_RADIUS_PREFIX + type.name)) prefs.getInt(KEY_RADIUS_PREFIX + type.name, SAME) else null, type)
 
-    /** The alert distance for one category: its own, else the main one. */
-    fun radiusFor(type: ItemType): Int = ownRadius(type) ?: radiusM
+    /** The alert distance for one category: during a started trip, the trip's; else its own, else the main one. */
+    fun radiusFor(type: ItemType): Int = tripRadius(type) ?: ownRadius(type) ?: radiusM
+
+    /**
+     * Today's trip's "Distance from stops" (owner, 2026-12-15: it "counts for the trip and gets alerts"), and only once
+     * the trip is started with Start trip (owner, 2026-12-18); a plan not started yet keeps the usual distances.
+     */
+    fun tripRadius(type: ItemType): Int? = tripRadiusOf(type, tripOn, trips.current()?.radiusM)
 
     /** null goes back to the main distance. */
     fun setRadiusFor(type: ItemType, meters: Int?) = prefs.edit().apply {
@@ -163,6 +172,17 @@ class AlertSettings @Inject constructor(@ApplicationContext private val context:
         val DRIVE_TO = setOf(ItemType.ROADSIDE_STATION, ItemType.MANHOLE_CARD, ItemType.DAM_CARD)
         /** Saved for a category that was set back to the main distance. */
         const val SAME = -1
+
+        /**
+         * The trip's distance for [type], or null for the usual one. Only while a trip runs ([started]: Start trip,
+         * Trip mode on) and today has a plan ([planRadiusM]). Station stamps and Ekitag keep their own: they alert at
+         * the stops themselves, where a distance from a stop means nothing.
+         */
+        fun tripRadiusOf(type: ItemType, started: Boolean, planRadiusM: Double?): Int? = when {
+            type == ItemType.EKI_STAMP || type == ItemType.EKITAG -> null
+            !started -> null
+            else -> planRadiusM?.toInt()
+        }
 
         /** A category's own distance from what is saved: nothing saved means its starting one, if any. */
         fun resolveOwn(saved: Int?, type: ItemType): Int? = when {

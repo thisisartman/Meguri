@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,9 +36,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import io.github.thisisartman.collectibles.R
@@ -146,9 +142,12 @@ fun ScanCardHost(vm: MainViewModel, nav: NavHostController, trigger: Int, wide: 
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching {
                 val recognizer = TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
-                com.google.android.gms.common.moduleinstall.ModuleInstall.getClient(context).installModules(
-                    com.google.android.gms.common.moduleinstall.ModuleInstallRequest.newBuilder().addApi(recognizer).build(),
-                )
+                // Closed once the request is in: the download carries on in Play services (#269 P2, same leak)
+                try {
+                    com.google.android.gms.tasks.Tasks.await(com.google.android.gms.common.moduleinstall.ModuleInstall.getClient(context).installModules(
+                        com.google.android.gms.common.moduleinstall.ModuleInstallRequest.newBuilder().addApi(recognizer).build(),
+                    ))
+                } finally { recognizer.close() }
             }
         }
     }
@@ -231,6 +230,8 @@ fun ScanCardHost(vm: MainViewModel, nav: NavHostController, trigger: Int, wide: 
                     break
                 }
             }
+            // Done reading: the reader holds native memory until closed (#269 P2)
+            runCatching { reader.close() }
             // The reader comes through Play services and downloads on first use: say so instead of "no code" (Poco, 2026-11-08)
             if ((failure as? com.google.mlkit.common.MlKitException)?.errorCode == com.google.mlkit.common.MlKitException.UNAVAILABLE) {
                 vm.log.w("Scan", "The text reader is not ready yet (Play services download)"); reading = false; notReady = true; return@launch

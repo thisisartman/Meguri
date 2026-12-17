@@ -82,7 +82,7 @@ val LIBRARIES = listOf(
     Credit("kotlinx.serialization", R.string.credit_serialization, "Apache 2.0", "https://github.com/Kotlin/kotlinx.serialization", APACHE),
     Credit("MapLibre Native", R.string.credit_maplibre, "BSD-2-Clause", "https://github.com/maplibre/maplibre-native", "https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md"),
     Credit("Google Play services location", R.string.credit_play_location, "Android SDK terms", "https://developers.google.com/android/guides/overview", "https://developer.android.com/studio/terms"),
-    Credit("ML Kit (document scanner, Japanese text)", R.string.credit_mlkit, "ML Kit terms", "https://developers.google.com/ml-kit", "https://developers.google.com/ml-kit/terms"),
+    Credit("ML Kit (Japanese text)", R.string.credit_mlkit, "ML Kit terms", "https://developers.google.com/ml-kit", "https://developers.google.com/ml-kit/terms"),
 )
 
 /**
@@ -109,6 +109,7 @@ fun openLink(context: Context, url: String) {
         runCatching {
             context.getSystemService(android.content.ClipboardManager::class.java)
                 ?.setPrimaryClip(android.content.ClipData.newPlainText("link", url))
+            // Android 13 and later confirms a copy itself (#282 AB2); the link still needs saying why it was copied
             android.widget.Toast.makeText(context, context.getString(io.github.thisisartman.collectibles.R.string.link_copied), android.widget.Toast.LENGTH_LONG).show()
         }
     }
@@ -132,8 +133,9 @@ fun AboutHeader() {
             stringResource(R.string.about_version, version),
             Modifier.clip(MaterialTheme.shapes.small).clickable {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Meguri", version))
-                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
-            }.padding(horizontal = 8.dp, vertical = 4.dp),
+                // Android 13 and later shows its own "Copied" (#282 AB2)
+                if (android.os.Build.VERSION.SDK_INT < 33) Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+            }.heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 14.dp),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

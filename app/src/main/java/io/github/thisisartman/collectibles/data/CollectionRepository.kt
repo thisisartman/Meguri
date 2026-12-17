@@ -349,16 +349,20 @@ class CollectionRepository @Inject constructor(
 
 
     /**
-     * The kind the next camera photo for a find gets (#54). Also kept on disk ([askedKinds]) until the photo lands:
-     * Android may stop the app while the camera is open, and the photo still gets the kind asked for (2026-12-16).
+     * The kind the next camera photo for a find gets (#54). Also kept on disk ([kindPrefs]) until the photo lands:
+     * Android may stop the app while the camera is open, and the photo still gets the kind asked for.
      */
     private val nextKind = java.util.concurrent.ConcurrentHashMap<String, String>()
-    private val askedKinds by lazy { context.getSharedPreferences("photo_asked_kind", android.content.Context.MODE_PRIVATE) }
+
+    /** Kept on disk too: the S23 restarts Meguri while the camera is open, and the kind asked for was lost (2026-12-14 log). */
+    private val kindPrefs = context.getSharedPreferences("photo_next_kind", android.content.Context.MODE_PRIVATE)
 
     fun setNextPhotoKind(findId: String, kind: String) {
         nextKind[findId] = kind
-        askedKinds.edit().putString(findId, kind).apply()
+        kindPrefs.edit().putString(findId, kind).apply()
     }
+
+    private fun savedKind(findId: String): String? = kindPrefs.getString(findId, null)
 
     /**
      * A picture chosen from the gallery (a screenshot of an Ekitag, say) gets only Meguri's own copy (#79), with no
@@ -821,7 +825,7 @@ class CollectionRepository @Inject constructor(
         // Sorted like a gallery pick (2026-11-27): a card photographed for the cover slot goes to the card, uncut
         val thing = dao.itemOfFind(findId)
         val type = thing?.type
-        val asked = nextKind[findId] ?: askedKinds.getString(findId, null) ?: PhotoKind.OTHER
+        val asked = nextKind[findId] ?: savedKind(findId) ?: PhotoKind.OTHER
         val source = android.net.Uri.parse(photo.uri)
         val camera = hasCameraExif(source)
         val upright = io.github.thisisartman.collectibles.photo.CardUpright()
@@ -840,8 +844,8 @@ class CollectionRepository @Inject constructor(
     }
 
     private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null) {
-        val role = nextKind.remove(findId) ?: askedKinds.getString(findId, null) ?: PhotoKind.OTHER
-        askedKinds.edit().remove(findId).apply()
+        val role = nextKind.remove(findId) ?: savedKind(findId) ?: PhotoKind.OTHER
+        kindPrefs.edit().remove(findId).apply()
         // Undo can remove the find while its photo is still being read and trimmed (a second or more): the photo then
         // has nothing to go on, so it is dropped instead of closing Meguri (review C1, 2026-11-29)
         try {
