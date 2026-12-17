@@ -8,14 +8,19 @@ What's coming to Meguri, roughly in order. Each item has an issue where you can 
 
 ## Now: 0.8.4
 
-- **Tablets.** Trip draws its route on the main map beside the plan; Settings pages line up on one edge. ([#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346))
-- **Driving trips, next steps.** Alerts while driving, then planning a road trip both ways with Google Maps. ([#218](https://github.com/thisisartman/Meguri/issues/218), [#7](https://github.com/thisisartman/Meguri/issues/7))
+- **Collectible groups.** Ekitags in their designs, station stamps as tiles, and groups inside a category. ([#364](https://github.com/thisisartman/Meguri/issues/364))
+- **Photos cut by what they show.** A card, stamp, goshuin or cover photo is cut and turned the right way up when you add it; the editor opens only when Meguri is unsure. ([#365](https://github.com/thisisartman/Meguri/issues/365))
 - **Galaxy Z Fold inner screen.** The Nearby list docks beside the map when the Fold is open sideways. ([#333](https://github.com/thisisartman/Meguri/issues/333))
-- **Polish** from the 0.8.0 page review and testing: Back on every page, Rapid check, docs. ([#324](https://github.com/thisisartman/Meguri/issues/324), [#288](https://github.com/thisisartman/Meguri/issues/288), [#185](https://github.com/thisisartman/Meguri/issues/185), [#269](https://github.com/thisisartman/Meguri/issues/269), [#282](https://github.com/thisisartman/Meguri/issues/282), [#268](https://github.com/thisisartman/Meguri/issues/268))
+- **In already:** tablets draw a trip's route on the main map, Settings pages line up on one edge, Meguri asks to collect after two minutes at a station, region updates take away entries a region no longer has, and "Collected on…" is back beside Collect. ([#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346), [#356](https://github.com/thisisartman/Meguri/issues/356), [#361](https://github.com/thisisartman/Meguri/issues/361))
+
+## Then: 0.8.5, polish
+
+One more round of polish before 0.9: notifications, Back on every page, the 0.8.0 page review, Rapid check, and the guide. ([#363](https://github.com/thisisartman/Meguri/issues/363), [#288](https://github.com/thisisartman/Meguri/issues/288), [#324](https://github.com/thisisartman/Meguri/issues/324), [#185](https://github.com/thisisartman/Meguri/issues/185), [#282](https://github.com/thisisartman/Meguri/issues/282), [#269](https://github.com/thisisartman/Meguri/issues/269), [#268](https://github.com/thisisartman/Meguri/issues/268))
 
 ## Next: 0.9
 
 - **Animations.** Smooth movement between states across the app: pins, sheets, Collect and Undo, Settings, the photo editor. ([#183](https://github.com/thisisartman/Meguri/issues/183))
+- **Driving trips, next steps.** Alerts while driving, then planning a road trip both ways with Google Maps. ([#218](https://github.com/thisisartman/Meguri/issues/218), [#7](https://github.com/thisisartman/Meguri/issues/7))
 - **Share a Google Maps link to Meguri** and choose what to do with it: plan a trip, add it as a Place, or add it to a place. ([#313](https://github.com/thisisartman/Meguri/issues/313))
 - **Maps fine-tuning.** What OpenStreetMap and Google Maps are each used for. ([#314](https://github.com/thisisartman/Meguri/issues/314))
 - **Trip on lines the app doesn't carry yet.** ([#322](https://github.com/thisisartman/Meguri/issues/322))
