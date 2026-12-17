@@ -135,11 +135,13 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
     Column(Modifier.fillMaxSize()) {
         // The first place page: the chips, and Cover directions where there is a manhole card (#224)
         val hasCard = place?.things?.any { it.item.type == ItemType.MANHOLE_CARD } == true
+        // A station shows tiles, not chips: an empty tile adds a photo, the arrow beside its name collects
+        val tilesHere = place?.things?.any { it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG } == true
         TipHost(
             TipId.PLACE,
             listOfNotNull(
-                TipLine(Icons.Filled.Add, null, stringResource(R.string.tip_place_tiles)),
-                TipLine(Icons.Filled.Check, null, stringResource(R.string.tip_place_collect)),
+                TipLine(Icons.Filled.Add, null, stringResource(if (tilesHere) R.string.tip_station_tiles else R.string.tip_place_tiles)),
+                TipLine(Icons.Filled.Check, null, stringResource(if (tilesHere) R.string.tip_station_collect else R.string.tip_place_collect)),
                 if (hasCard) TipLine(Icons.Outlined.Directions, stringResource(R.string.item_cover_directions_plain), stringResource(R.string.tip_place_cover)) else null,
             ),
             enabled = place != null,
@@ -219,6 +221,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
         // Tap a chip: collected at once, dated today, and its sheet opens to add a photo or change the day (board 7)
         fun collect(t: ItemRow) { confirm(); vm.gotIt(t, named(t)); sheetFor = t.item.id }
+        // Collected on a day before today (owner, 2026-12-15): from the sheet's calendar, or a station tile's menu
+        fun collectOn(t: ItemRow, day: Long) { confirm(); vm.gotItOn(t, named(t), day); sheetFor = t.item.id }
         // Hold a chip: the camera; still to get, it is collected with the photo (backing out of the camera undoes it)
         // Backing out of the camera keeps it collected, dated today (owner, 2026-12-08), unlike Take photo on a thing
         // still to get elsewhere (S24 finding 7), so the find is not marked new
@@ -376,6 +380,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     },
                     morePlace = placeTile?.takeIf { it.collected },
                     onCollect = { t -> if (t.stationPhoto) actionsFor(PhotoSection(t.row, null)).takePhoto(PhotoKind.PLACE) else collect(t.row) },
+                    // Collected on a past day: the same path as the calendar beside Collect in a thing's sheet
+                    onCollectOn = { t, day -> collectOn(t.row, day) },
                     onNoneHere = { t -> vm.setNoneHere(t.row.item.id, true) },
                     onTellCatalogue = { t ->
                         vm.log.i("Report", "Opened the availability form")
@@ -469,7 +475,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 ThingSheet(
                     open, vm, finds, thingActions(open),
                     onCollect = { collect(open) },
-                    onCollectOn = { day -> confirm(); vm.gotItOn(open, named(open), day); sheetFor = open.item.id },
+                    onCollectOn = { day -> collectOn(open, day) },
                     onTake = { thingActions(open).takePhoto(defaultKind(open.item.type)) },
                     onChoose = { choose(open) },
                     tidyPhoto = own?.takeIf { untidied(open.item.type, it) && it.id !in tidy.notNow },

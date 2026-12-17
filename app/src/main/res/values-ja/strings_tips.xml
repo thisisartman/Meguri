@@ -6,6 +6,8 @@
     <string name="tip_plus_hold">{plus}を長押しすると、すぐにスキャンします。</string>
     <string name="tip_place_tiles">チップをタップで集め、長押しでカメラを開きます。</string>
     <string name="tip_place_collect">集めたチップは金色になります。もう一度タップでそのページを開きます。</string>
+    <string name="tip_station_tiles">空のタイルをタップで写真を追加します。名前の横の矢印から集めます。</string>
+    <string name="tip_station_collect">集めたタイルには写真と日付が出ます。タップでそのページを開きます。</string>
     <string name="tip_place_cover">「マンホール」でカードのマンホール蓋までの経路を開きます。</string>
     <string name="tip_photo_edit">{edit}で切り抜きや回転ができます。</string>
     <string name="tip_book_rings">セットを集めるほどリングが埋まります。</string>

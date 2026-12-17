@@ -79,6 +79,7 @@ fun StationTiles(
     tiles: List<StationTile>,
     onOpen: (StationTile) -> Unit,
     onCollect: (StationTile) -> Unit,
+    onCollectOn: (StationTile, Long) -> Unit,
     onNoneHere: (StationTile) -> Unit,
     onTellCatalogue: (StationTile) -> Unit,
     onAddTag: (() -> Unit)?,
@@ -87,12 +88,14 @@ fun StationTiles(
     morePlace: StationTile?,
 ) {
     var reporting by remember { mutableStateOf<StationTile?>(null) }
+    // Collected before today: the day is picked as with the calendar beside Collect on a place page (owner, 2026-12-18)
+    var pickDay by remember { mutableStateOf<StationTile?>(null) }
     // An empty tile asks how (owner, 2026-12-15): a photo taken already is chosen from the gallery. An Ekitag is a
     // screenshot, so it goes straight to the gallery (owner, 2026-12-08: no camera for it)
     var adding by remember { mutableStateOf<StationTile?>(null) }
     fun add(t: StationTile) { if (!t.stationPhoto && t.row.item.type == io.github.thisisartman.collectibles.data.ItemType.EKITAG) onChoose(t) else adding = t }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        tiles.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onReport = { reporting = t }) }
+        tiles.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onCollectOn = { pickDay = t }, onReport = { reporting = t }) }
         // Another photo of the place: its own tile (owner, 2026-12-15)
         if (morePlace != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
             EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_photo)) { adding = morePlace }) {
@@ -126,6 +129,7 @@ fun StationTiles(
             }
         }
     }
+    pickDay?.let { t -> DateDialog(null, onClose = { pickDay = null }) { day -> onCollectOn(t, day) } }
     // Report availability (owner, 2026-12-15: both): mark it on this phone, or tell the catalogue
     reporting?.let { t ->
         AlertDialog(
@@ -139,7 +143,7 @@ fun StationTiles(
 }
 
 @Composable
-private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (StationTile) -> Unit, onReport: () -> Unit) {
+private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (StationTile) -> Unit, onCollectOn: () -> Unit, onReport: () -> Unit) {
     val size = if (t.collected) BIG else SMALL
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.width(maxOf(size, LABEL)), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -188,6 +192,11 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                 ) else DropdownMenuItem(
                     text = { Text(stringResource(R.string.tile_collect)) }, leadingIcon = { Icon(Icons.Filled.CheckCircle, null) },
                     onClick = { menu = false; onCollect(t) },
+                )
+                // The station photo is a photo, not a collectible: no day to pick for it
+                if (!t.collected && !t.stationPhoto) DropdownMenuItem(
+                    text = { Text(stringResource(R.string.collected_on)) }, leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
+                    onClick = { menu = false; onCollectOn() },
                 )
                 // A station photo is yours to take; there is nothing to report about it
                 if (!t.stationPhoto) DropdownMenuItem(

@@ -51,7 +51,8 @@ Title "<Station>, <Line>", line and design as chips, the date, the note, then ph
   added.
 - Collected tiles are large, with a check and a small date on the picture. Empty tiles are small and light.
 - Tapping a tile opens its page. The arrow under it opens a small menu:
-  - empty: Collect, Report availability;
+  - empty: Collect, "Collected on…" (a date picker, for a stamp or Ekitag collected on an earlier day; the same
+    as the calendar beside Collect in its sheet), Report availability. The station photo tile has no "Collected on…";
   - collected: Details, Report availability.
   - Report availability offers "None here" (marks it on this phone) and "Tell the catalogue" (the GitHub form).
 - The cover swipes through the pictures of the station's collectibles, starting at the cover, and returns to
