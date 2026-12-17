@@ -1,8 +1,27 @@
 # Changelog
 
-All notable changes to Meguri are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each big release opens with the story behind it, then its highlights, then everything in it.
+All notable changes to Meguri are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each pull request adds its own lines under [Unreleased]; at release they become the version's list. The release page tells the story of each version, then lists everything in it.
 
 ## [Unreleased]
+
+### New
+- "Collected on…": a calendar beside Collect picks the day, for something collected before today (#361)
+
+### Improved
+- Region updates take away what the region no longer has: items you never touched and places on lines that left the file (#361)
+- During a trip, alerts use the trip's "Distance from stops", except station stamps and Ekitag, which alert at the stops (#361)
+- The shared trip text says the trip's distance in place of a fixed 2 km (#361)
+- On mobile data, the region's offline map starts unticked and says "uses mobile data" (#361)
+- Catalogue: while one region's card pictures download, the other regions say so under their greyed Download (#361)
+- Settings and My Book do less work: Settings reads the items once for its counts, and My Book sorts once per change (#361)
+- App guide brought up to date for 0.8.1 to 0.8.3, with how to take an Ekitag screenshot and the two-minute question at a station (#362)
+
+### Fixed
+- A photo keeps the kind its square or tile asked for, also when Android restarts Meguri under the camera or the picker (#361)
+- The notebook and Scan close their text readers, also when you leave mid-read (#361)
+- About: no second "Copied" on Android 13 and later (#361)
+- The place page tour no longer mentions an address line (#361)
+- App guide: "Collected on…", region updates, the trip distance and the mobile-data line (this PR)
 
 ## [0.8.3] - 2026-12-14
 

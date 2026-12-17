@@ -731,7 +731,7 @@ private fun ThingSheet(
             }
             val latest = finds.firstOrNull()?.find
             if (t.collected && latest != null) {
-                // Collected today on the tap; the day changes here (owner, 2026-12-08: no separate calendar button)
+                // The day of the latest find changes here; a day before collecting is picked with the calendar beside Collect
                 var pickDay by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
