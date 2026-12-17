@@ -21,7 +21,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - The notebook and Scan close their text readers, also when you leave mid-read (#361)
 - About: no second "Copied" on Android 13 and later (#361)
 - The place page tour no longer mentions an address line (#361)
-- App guide: "Collected on…", region updates, the trip distance and the mobile-data line (this PR)
+- App guide: "Collected on…", region updates, the trip distance and the mobile-data line (#371)
 
 ## [0.8.3] - 2026-12-14
 
