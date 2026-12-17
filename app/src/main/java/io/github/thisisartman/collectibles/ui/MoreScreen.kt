@@ -190,6 +190,7 @@ class MoreViewModel @Inject constructor(
     val findCount = kotlinx.coroutines.flow.MutableStateFlow(0)
     fun refresh() {
         viewModelScope.launch {
+            // One read of the items serves every count below (#269 P1: it read them three times)
             val all = db.dao().allItems()
             // A place list's entries (#326) are not a region's, even with a prefecture
             catalogue.value = all.filter { it.prefecture != null && !PlaceList.isListKey(it.catalogKey) }
@@ -199,8 +200,8 @@ class MoreViewModel @Inject constructor(
                 .mapNotNull { it.customTypeId }.groupingBy { it }.eachCount()
             customNames.value = db.dao().allCollectionTypes().map { it.name }
             findCount.value = db.dao().findTotal()
-            customCounts.value = db.dao().allItems().mapNotNull { it.customTypeId }.groupingBy { it }.eachCount()
-            cardCodesByPrefecture.value = db.dao().allItems()
+            customCounts.value = all.mapNotNull { it.customTypeId }.groupingBy { it }.eachCount()
+            cardCodesByPrefecture.value = all
                 .filter { it.type == ItemType.MANHOLE_CARD && it.prefecture != null && it.code != null }
                 .groupBy({ it.prefecture!! }, { it.code!! })
         }

@@ -61,7 +61,11 @@ internal fun rememberPicture(uri: String, maxPx: Int): Pair<Bitmap?, Boolean> {
         bmp = withContext(Dispatchers.IO) {
             runCatching {
                 // A downloaded card picture is a plain file (#53); everything else goes through PhotoStore
-                if (uri.startsWith("file:")) android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(java.io.File(uri.removePrefix("file:"))))
+                // Decoded at the size asked for, not in full (#269 P5)
+                if (uri.startsWith("file:")) android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(java.io.File(uri.removePrefix("file:")))) { d, info, _ ->
+                    val w = info.size.width; val h = info.size.height; val big = maxOf(w, h)
+                    if (big > maxPx) { val k = maxPx.toFloat() / big; d.setTargetSize((w * k).toInt().coerceAtLeast(1), (h * k).toInt().coerceAtLeast(1)) }
+                }
                 else PhotoStore.thumbnail(context, uri, maxPx)
             }.getOrNull()
         }
