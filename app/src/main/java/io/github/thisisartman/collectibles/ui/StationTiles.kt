@@ -3,6 +3,7 @@ package io.github.thisisartman.collectibles.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -142,13 +143,21 @@ fun StationTiles(
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (StationTile) -> Unit, onCollectOn: () -> Unit, onReport: () -> Unit) {
     val size = if (t.collected) BIG else SMALL
     var menu by remember { mutableStateOf(false) }
+    // Holding the tile opens the same menu as its arrow (owner, 2026-12-18: holding an empty tile did nothing)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val tap = Modifier.combinedClickable(
+        onLongClickLabel = stringResource(R.string.tile_actions),
+        onLongClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu = true },
+        onClick = { onOpen(t) },
+    )
     Column(Modifier.width(maxOf(size, LABEL)), horizontalAlignment = Alignment.CenterHorizontally) {
         if (t.collected) {
-            Box(Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable { onOpen(t) }) {
+            Box(Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).then(tap)) {
                 t.pictureUri?.let { u ->
                     val (bmp, _) = rememberPicture(u, 300)
                     if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = t.label, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -166,7 +175,7 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                     )
                 }
             }
-        } else EmptyBox(size, Modifier.clickable { onOpen(t) }) {
+        } else EmptyBox(size, tap) {
             val tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             if (t.stationPhoto) Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = tint)
             else Icon(androidx.compose.ui.res.painterResource(typeIcon(t.row.item.type)), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))

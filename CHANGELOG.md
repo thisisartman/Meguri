@@ -12,6 +12,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ### Fixed
 - Station page: the first-time tip speaks of tiles, as the page shows them
+- Station page: holding a tile opens its menu, as the arrow under it does; holding an empty tile did nothing
 
 ## [0.8.3] - 2026-12-14
 

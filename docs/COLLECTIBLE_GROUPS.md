@@ -50,7 +50,7 @@ Title "<Station>, <Line>", line and design as chips, the date, the note, then ph
   Station photo, plus a small "+ Ekitag" tile to add another tag of your own. Extra tags show as tiles once
   added.
 - Collected tiles are large, with a check and a small date on the picture. Empty tiles are small and light.
-- Tapping a tile opens its page. The arrow under it opens a small menu:
+- Tapping a tile opens its page. The arrow under it, or holding the tile, opens a small menu:
   - empty: Collect, "Collected on…" (a date picker, for a stamp or Ekitag collected on an earlier day; the same
     as the calendar beside Collect in its sheet), Report availability. The station photo tile has no "Collected on…";
   - collected: Details, Report availability.
