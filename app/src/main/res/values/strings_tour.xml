@@ -14,7 +14,7 @@
     <string name="tour_nearby_title">Places and Collectibles</string>
     <string name="tour_nearby">Places shows each place near you. Its ring fills as you collect there.</string>
     <string name="tour_place_title">A place</string>
-    <string name="tour_place">Tap a chip to collect it, hold it for the camera.</string>
+    <string name="tour_place">Tap to collect, hold for the camera.</string>
     <string name="tour_hold_title">Hold a tile (preview)</string>
     <string name="tour_hold">Hold a tile, then slide to Stamp, Ekitag or Card and let go. You can undo it.</string>
     <string name="tour_plus_title">Add</string>
