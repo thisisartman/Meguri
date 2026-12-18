@@ -14,6 +14,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Station page: the first-time tip speaks of tiles, as the page shows them
 - About and Privacy no longer name the document scanner: Scan uses the phone's own camera, and only the Japanese text reader runs through Google Play services
 - Manhole cards: a card on a white desk, small in the photo, seen at a slant or lying on its side is now found, cut flat and turned upright, from a tile, Add photo or Scan; before, it came in uncut and opened in the editor
+- Station page: holding a tile opens its menu, as the arrow under it does; holding an empty tile did nothing
 
 ## [0.8.3] - 2026-12-14
 
