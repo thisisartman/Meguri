@@ -1369,7 +1369,12 @@ On a line's stamp book the nearest uncollected station shows a solid dark ring i
 
 **Which way is up.** The scanner straightens a card but does not know which way is up. The app reads the page as it came and turned, and then turns the saved picture until the code sits top right (`data/CardCode.kt:11-27`, `ui/ScanCard.kt:153-188`).
 
-**Trimming.** A read card is trimmed to the top card by its deep blue frame inside a thin white border, so cards under it or a box edge are cut away. The card's shape is 63 × 88 mm. A page with a large blue patch is treated as a card even when no code was read, so it is never taken for a manhole cover (`photo/CardTrim.kt:12-23`, `photo/CardTrim.kt:141-145`).
+**Trimming.** A read card is trimmed to the top card by its deep blue frame inside a thin white border, so cards under it or a box edge are cut away. The card's shape is 63 × 88 mm. Meguri looks three ways, in this order (`photo/CardTrim.kt`, `find`):
+1. The card in the middle of the photo, where its white border ends (`findByBorder`): a card in a binder page among its neighbours.
+2. The card anywhere in the photo by its printed area, the part inside the white border (`findByPrint`, since 2026-12-18): a card on a white desk, where the border runs into the desk; a small card, a card seen at a slant, or a card lying on its side. The printed area's four sides are found, the card's shape is checked as seen at a slant, and the white border is added by the card's own proportions. A card lying on its side is cut standing, and then turned upright by where its code reads.
+3. The largest blue patch, for a scanned page (`findByPatch`).
+
+A page with a large blue patch is treated as a card even when no code was read, so it is never taken for a manhole cover. Of the owner's 27 card photos, 24 are cut; the 3 not cut lie on their side in the card box under its lid's glare, and open in the editor.
 
 **Typing a code.** "Type code" accepts the code with or without dashes or spaces, in any case and in full-width digits; it must make two digits, three digits, a letter or digit, and three digits (`data/CardCode.kt:54-62`).
 

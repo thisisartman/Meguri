@@ -15,7 +15,8 @@ import kotlin.math.roundToInt
  * box's edge). Every manhole card has a deep blue frame inside a thin white border, so: mark the blue pixels, take
  * the largest blue patch, its four outer corners, push them out by the white border, and straighten that shape to
  * a card. The border sizes come from the official card picture; the card is 63 by 88 mm. A photo of a card among
- * others (a binder page, 2026-11-28) is found first by the white border of the card in the middle ([findByBorder]).
+ * others (a binder page, 2026-11-28) is found first by the white border of the card in the middle ([findByBorder]);
+ * a card on a white desk, small, at a slant or on its side by its printed area ([findByPrint], 2026-12-18).
  * Pure Kotlin, no library.
  */
 object CardTrim {
@@ -63,16 +64,17 @@ object CardTrim {
      * included, or why not. [argb] is row-major, [w] by [h]. Pure, for tests.
      *
      * First the card at the middle of the picture by its white border ([findByBorder]), which copes with the
-     * neighbouring cards of a binder page; then, for a scanned page, the largest blue patch ([findByPatch]).
+     * neighbouring cards of a binder page; then anywhere in the picture by the outer edge of its print
+     * ([findByPrint]); then, for a scanned page, the largest blue patch ([findByPatch]).
      */
     fun find(argb: IntArray, w: Int, h: Int): Pair<FloatArray?, Result> {
         findByBorder(argb, w, h)?.let { return it to Result.OK }
+        findByPrint(argb, w, h)?.let { return it to Result.OK }
         return findByPatch(argb, w, h)
     }
 
     /** A card frame's outer size, wide for high: 63 by 88 mm less the white border. */
     private val FRAME_ASPECT = (63f / (1 + 2 * SIDE)) / (88f / (1 + 2 * TOP))
-    private const val TILT = 0.3f
 
     /**
      * The card nearest the middle of the picture, found by where its narrow white border starts outside the frame
@@ -183,15 +185,291 @@ object CardTrim {
     }
 
     /**
-     * Lines u = u0 + t * v through the points (u, v) backed by at least [need] of them, at most six, the best
-     * backed first, as (u0, t, support): a small Hough count over tilts up to [TILT], three pixels wide.
+     * The card wherever it lies in the picture, found by its printed area, its white border added by the card's own
+     * proportions. Owner, 2026-12-18: a card on a white desk was never cut. [findByBorder] needs the border's far edge
+     * (white on white has none) and a card that fills a fifth of the picture; [findByPatch] takes the largest blue
+     * patch, a blue cloth beside the card. 10 of the owner's 27 card photos were not cut either: cards in their box,
+     * small, seen at a slant.
+     *
+     * The print (frame, picture and all) is a patch that isn't white, ringed by the white border, whatever lies past
+     * it. Patches are looked at as not white (two shades of white, a dim border and a bright one), and as darker than a
+     * pale card box, each also pulled apart where a thin bridge joins it to its surroundings. Each patch's four sides
+     * are straight lines through its outline, the set of four that covers it best. It counts as a card frame when it
+     * covers the patch closely, has a card's shape seen at a slant ([cardAspect]), is a cool colour just inside most of
+     * its sides and has a brighter border just outside them (a glare may hide one). The biggest, closest fitting one
+     * nearest the middle wins. A card lying on its side comes back with a short side as its top, so it is cut upright or
+     * upside down, which [CardUpright] turns. Null when none: no crop beats a wrong one.
      */
-    private fun lines(us: List<Float>, vs: List<Float>, need: Float, size: Int): List<FloatArray> {
+    fun findByPrint(argb: IntArray, w: Int, h: Int): FloatArray? {
+        val n = w * h
+        if (w < 40 || h < 40) return null
+        val mn = IntArray(n); val spread = IntArray(n); val lum = IntArray(n); val cool = BooleanArray(n)
+        for (i in 0 until n) {
+            val p = argb[i]; val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
+            val lo = min(r, min(g, b)); val hi = max(r, max(g, b))
+            mn[i] = lo; spread[i] = hi - lo; lum[i] = (r + g + b) / 3
+            cool[i] = !(lo > 135 && hi - lo < 50) && b >= r - 8 && hi > 60
+        }
+        val looks = listOf(
+            BooleanArray(n) { !(mn[it] > 135 && spread[it] < 50) },
+            BooleanArray(n) { !(mn[it] > 175 && spread[it] < 50) },
+            BooleanArray(n) { lum[it] < 150 },
+        )
+        val diag = hypot(w.toFloat(), h.toFloat())
+        var best: FloatArray? = null; var bestScore = Float.NEGATIVE_INFINITY
+        for (look in looks) {
+            val filled = StampFind.fillHoles(look, w, h)
+            for (thin in 0..2) {
+                val m = if (thin == 0) look else grow(look, w, h, thin, shrink = true)
+                for (patch in patchesOf(m, w, h, (0.008f * n).toInt())) {
+                    var s = StampFind.fillHoles(patch, w, h)
+                    if (thin > 0) { val g = grow(s, w, h, thin, shrink = false); s = BooleanArray(n) { g[it] && filled[it] } }
+                    val (iou, q) = fit(s, w, h) ?: continue
+                    if (iou < 0.85f) continue
+                    val top = hypot(q[2] - q[0], q[3] - q[1]); val bottom = hypot(q[4] - q[6], q[5] - q[7])
+                    val left = hypot(q[6] - q[0], q[7] - q[1]); val right = hypot(q[4] - q[2], q[5] - q[3])
+                    if (min(top, bottom) < 8f || min(left, right) < 8f) continue
+                    if (min(min(top, bottom) / max(top, bottom), min(left, right) / max(left, right)) < 0.6f) continue
+                    // The camera's lens isn't known: the closest a card's shape comes over a phone's usual ones
+                    var off = Float.MAX_VALUE; var sideways = false
+                    for (lens in LENSES) {
+                        val a = cardAspect(q, w, h, lens) ?: continue
+                        val o = abs((if (a > 1) 1 / a else a) / FRAME_ASPECT - 1)
+                        if (o < off) { off = o; sideways = a > 1 }
+                    }
+                    if (off > 0.16f) continue
+                    val area = polyArea(q) / n
+                    if (area < 0.015f) continue
+                    val cs = coolInside(cool, w, h, q).sorted()
+                    if (cs[1] < 0.6f || cs[0] < 0.25f) continue
+                    // On its side: the right side is the card's top or bottom
+                    val f = if (sideways) floatArrayOf(q[2], q[3], q[4], q[5], q[6], q[7], q[0], q[1]) else q
+                    if (!brighterOutside(lum, w, h, f)) continue
+                    val e = expandAtSlant(f) ?: continue
+                    val inside = (0 until 4).all { k -> e[2 * k] in -0.1f * w..1.1f * w && e[2 * k + 1] in -0.1f * h..1.1f * h }
+                    if (!inside) continue
+                    val mx = (q[0] + q[2] + q[4] + q[6]) / 4; val my = (q[1] + q[3] + q[5] + q[7]) / 4
+                    val score = kotlin.math.sqrt(area) + iou - 2 * off - 0.5f * hypot(mx - w / 2f, my - h / 2f) / diag
+                    if (score > bestScore) { bestScore = score; best = e }
+                }
+            }
+        }
+        return best
+    }
+
+    /** Focal lengths tried for [cardAspect], as a share of the picture's diagonal: wide (23 mm), 2x, 3x, and far away. */
+    private val LENSES = floatArrayOf(0.53f, 0.8f, 1.2f, 1000f)
+
+    /** [m] eroded ([shrink]) or dilated by [k] steps of the four neighbours; past the picture's edge counts as unset. */
+    private fun grow(m: BooleanArray, w: Int, h: Int, k: Int, shrink: Boolean): BooleanArray {
+        var cur = m
+        repeat(k) {
+            val c = cur
+            cur = BooleanArray(w * h) { i ->
+                val x = i % w; val y = i / w
+                val l = x > 0 && c[i - 1]; val r = x < w - 1 && c[i + 1]; val u = y > 0 && c[i - w]; val d = y < h - 1 && c[i + w]
+                if (shrink) c[i] && l && r && u && d else c[i] || l || r || u || d
+            }
+        }
+        return cur
+    }
+
+    /** Each 4-connected patch of [m] of at least [least] pixels, as a mask of its own. */
+    private fun patchesOf(m: BooleanArray, w: Int, h: Int, least: Int): List<BooleanArray> {
+        val label = IntArray(w * h); val queue = IntArray(w * h); var cur = 0
+        val out = ArrayList<BooleanArray>()
+        for (s in 0 until w * h) {
+            if (!m[s] || label[s] != 0) continue
+            cur++; var head = 0; var tail = 0; queue[tail++] = s; label[s] = cur
+            while (head < tail) {
+                val i = queue[head++]; val x = i % w; val y = i / w
+                if (x > 0 && m[i - 1] && label[i - 1] == 0) { label[i - 1] = cur; queue[tail++] = i - 1 }
+                if (x < w - 1 && m[i + 1] && label[i + 1] == 0) { label[i + 1] = cur; queue[tail++] = i + 1 }
+                if (y > 0 && m[i - w] && label[i - w] == 0) { label[i - w] = cur; queue[tail++] = i - w }
+                if (y < h - 1 && m[i + w] && label[i + w] == 0) { label[i + w] = cur; queue[tail++] = i + w }
+            }
+            if (tail >= least) { val p = BooleanArray(w * h); for (k in 0 until tail) p[queue[k]] = true; out.add(p) }
+        }
+        return out
+    }
+
+    /**
+     * The four sides of patch [s]: straight lines through its outline on each side (a Hough count), and of every set
+     * of four the one whose shape covers the patch best, as (overlap, corners); null when a side has no line.
+     */
+    private fun fit(s: BooleanArray, w: Int, h: Int): Pair<Float, FloatArray>? {
+        var x0 = w; var y0 = h; var x1 = -1; var y1 = -1
+        for (i in s.indices) if (s[i]) { val x = i % w; val y = i / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+        if (x1 < 0) return null
+        x1++; y1++
+        val cx = (x0 + x1) / 2f; val cy = (y0 + y1) / 2f
+        val dirs = arrayOf(intArrayOf(1, 0), intArrayOf(-1, 0), intArrayOf(0, 1), intArrayOf(0, -1))
+        val cands = ArrayList<List<FloatArray>>(4)
+        for ((dx, dy) in dirs.map { it[0] to it[1] }) {
+            val us = ArrayList<Float>(); val vs = ArrayList<Float>()
+            for (y in y0 until y1) for (x in x0 until x1) {
+                if (!s[y * w + x]) continue
+                val nx = x + dx; val ny = y + dy
+                if (nx in 0 until w && ny in 0 until h && s[ny * w + nx]) continue
+                // The outline pixel's outer edge, half a pixel out
+                if (dx != 0) { us.add(x + 0.5f + 0.5f * dx); vs.add(y + 0.5f - cy) } else { us.add(y + 0.5f + 0.5f * dy); vs.add(x + 0.5f - cx) }
+            }
+            val span = if (dx != 0) y1 - y0 else x1 - x0
+            val c = lines(us, vs, 0.3f * span, max(w, h), keep = 4, tilts = 22)
+            if (c.isEmpty()) return null
+            cands.add(c)
+        }
+        // Every second pixel each way: the overlap is the same to a point or two
+        var sN = 0
+        for (y in y0 until y1 step 2) for (x in x0 until x1 step 2) if (s[y * w + x]) sN++
+        var bestIou = -1f; var bestQ: FloatArray? = null
+        val q = FloatArray(8)
+        for (l in cands[1]) for (r in cands[0]) for (t in cands[3]) for (b in cands[2]) {
+            if (!meet(l, t, cx, cy, q, 0) || !meet(r, t, cx, cy, q, 2) || !meet(r, b, cx, cy, q, 4) || !meet(l, b, cx, cy, q, 6)) continue
+            if (polyArea(q) < 16f) continue
+            var inQ = 0; var inter = 0
+            for (y in y0 until y1 step 2) for (x in x0 until x1 step 2) {
+                if (!inQuad(q, x + 0.5f, y + 0.5f)) continue
+                inQ++; if (s[y * w + x]) inter++
+            }
+            // The quad's part past the patch's box counts too
+            val outside = max(0f, polyArea(q) / 4f - inQ)
+            val iou = inter / (inQ + outside + sN - inter)
+            if (iou > bestIou) { bestIou = iou; bestQ = q.copyOf() }
+        }
+        return bestQ?.let { bestIou to it }
+    }
+
+    private fun inQuad(q: FloatArray, px: Float, py: Float): Boolean {
+        for (e in 0 until 4) {
+            val ax = q[2 * e]; val ay = q[2 * e + 1]; val bx = q[2 * ((e + 1) % 4)]; val by = q[2 * ((e + 1) % 4) + 1]
+            if ((bx - ax) * (py - ay) - (by - ay) * (px - ax) < 0f) return false
+        }
+        return true
+    }
+
+    private fun polyArea(q: FloatArray): Float {
+        var a = 0f
+        for (i in 0 until 4) { val j = (i + 1) % 4; a += q[2 * i] * q[2 * j + 1] - q[2 * j] * q[2 * i + 1] }
+        return abs(a) / 2
+    }
+
+    /**
+     * Width over height of the rectangle that quad [q] (top left, top right, bottom right, bottom left) shows, seen at a
+     * slant by a lens of focal length [lens] times the picture's diagonal, centred on the picture (Zhang and He's
+     * whiteboard method). Null for a quad no rectangle makes.
+     */
+    internal fun cardAspect(q: FloatArray, w: Int, h: Int, lens: Float): Float? {
+        val cx = w / 2.0; val cy = h / 2.0
+        fun pt(k: Int) = doubleArrayOf(q[2 * k] - cx, q[2 * k + 1] - cy, 1.0)
+        val m1 = pt(0); val m2 = pt(1); val m4 = pt(2); val m3 = pt(3)
+        fun cross(a: DoubleArray, b: DoubleArray) = doubleArrayOf(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+        fun dot(a: DoubleArray, b: DoubleArray) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+        val c14 = cross(m1, m4)
+        val d2 = dot(cross(m2, m4), m3); val d3 = dot(cross(m3, m4), m2)
+        if (abs(d2) < 1e-9 || abs(d3) < 1e-9) return null
+        val k2 = dot(c14, m3) / d2; val k3 = dot(c14, m2) / d3
+        val n2 = DoubleArray(3) { k2 * m2[it] - m1[it] }; val n3 = DoubleArray(3) { k3 * m3[it] - m1[it] }
+        val f = lens * hypot(w.toDouble(), h.toDouble())
+        val num = (n2[0] * n2[0] + n2[1] * n2[1]) / (f * f) + n2[2] * n2[2]
+        val den = (n3[0] * n3[0] + n3[1] * n3[1]) / (f * f) + n3[2] * n3[2]
+        if (den <= 0.0 || num <= 0.0) return null
+        return kotlin.math.sqrt(num / den).toFloat()
+    }
+
+    /** Share of points two pixels inside each side of [q] (top, right, bottom, left) with a cool pixel beside them. */
+    private fun coolInside(cool: BooleanArray, w: Int, h: Int, q: FloatArray): FloatArray {
+        val mx = (q[0] + q[2] + q[4] + q[6]) / 4; val my = (q[1] + q[3] + q[5] + q[7]) / 4
+        return FloatArray(4) { e ->
+            val ax = q[2 * e]; val ay = q[2 * e + 1]; val bx = q[2 * ((e + 1) % 4)]; val by = q[2 * ((e + 1) % 4) + 1]
+            var hits = 0; val count = 30
+            for (k in 0 until count) {
+                val f = 0.1f + 0.8f * k / (count - 1)
+                val px = ax + (bx - ax) * f; val py = ay + (by - ay) * f
+                val vx = mx - px; val vy = my - py; val vl = hypot(vx, vy).coerceAtLeast(1e-3f)
+                val x = (px + 2 * vx / vl).roundToInt(); val y = (py + 2 * vy / vl).roundToInt()
+                var hit = false
+                for (oy in -1..1) for (ox in -1..1) { val xx = x + ox; val yy = y + oy; if (xx in 0 until w && yy in 0 until h && cool[yy * w + xx]) hit = true }
+                if (hit) hits++
+            }
+            hits.toFloat() / count
+        }
+    }
+
+    /** Whether just outside frame [q] is clearly brighter than just inside along most of three sides and some of the fourth (a glare may hide one). */
+    private fun brighterOutside(lum: IntArray, w: Int, h: Int, q: FloatArray): Boolean {
+        val mx = (q[0] + q[2] + q[4] + q[6]) / 4; val my = (q[1] + q[3] + q[5] + q[7]) / 4
+        val share = FloatArray(4)
+        for (e in 0 until 4) {
+            val ax = q[2 * e]; val ay = q[2 * e + 1]; val bx = q[2 * ((e + 1) % 4)]; val by = q[2 * ((e + 1) % 4) + 1]
+            var nx = by - ay; var ny = ax - bx
+            val nl = hypot(nx, ny); if (nl <= 0f) return false
+            nx /= nl; ny /= nl
+            if (((ax + bx) / 2 - mx) * nx + ((ay + by) / 2 - my) * ny < 0) { nx = -nx; ny = -ny }
+            var hits = 0; val count = 30
+            for (k in 0 until count) {
+                val f = 0.1f + 0.8f * k / (count - 1)
+                val px = ax + (bx - ax) * f; val py = ay + (by - ay) * f
+                val ix = (px - 2 * nx).roundToInt(); val iy = (py - 2 * ny).roundToInt()
+                val ox = (px + 2 * nx).roundToInt(); val oy = (py + 2 * ny).roundToInt()
+                if (ix !in 0 until w || iy !in 0 until h || ox !in 0 until w || oy !in 0 until h) continue
+                val inside = lum[iy * w + ix]; val outside = lum[oy * w + ox]
+                if (outside - inside > 30 && outside > 120) hits++
+            }
+            share[e] = hits.toFloat() / count
+        }
+        share.sort()
+        return share[1] >= 0.5f && share[0] >= 0.2f
+    }
+
+    /**
+     * The homography taking the unit square's corners (0,0), (1,0), (1,1), (0,1) to quad [q], as its first eight
+     * entries (the ninth is 1); null when [q] is degenerate. Pure, for tests too.
+     */
+    internal fun homography(q: FloatArray): DoubleArray? {
+        val src = doubleArrayOf(0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0)
+        val a = Array(8) { DoubleArray(9) }
+        for (k in 0 until 4) {
+            val x = src[2 * k]; val y = src[2 * k + 1]; val u = q[2 * k].toDouble(); val v = q[2 * k + 1].toDouble()
+            a[2 * k] = doubleArrayOf(x, y, 1.0, 0.0, 0.0, 0.0, -u * x, -u * y, u)
+            a[2 * k + 1] = doubleArrayOf(0.0, 0.0, 0.0, x, y, 1.0, -v * x, -v * y, v)
+        }
+        for (c in 0 until 8) {
+            val p = (c until 8).maxByOrNull { abs(a[it][c]) }!!
+            if (abs(a[p][c]) < 1e-12) return null
+            val t = a[c]; a[c] = a[p]; a[p] = t
+            for (r in 0 until 8) if (r != c) {
+                val f = a[r][c] / a[c][c]
+                for (k in c until 9) a[r][k] -= f * a[c][k]
+            }
+        }
+        return DoubleArray(8) { a[it][8] / a[it][it] }
+    }
+
+    /** Like [expand], with the border laid out on the card itself, so a card seen at a slant gets its far border right. */
+    fun expandAtSlant(q: FloatArray): FloatArray? {
+        val m = homography(q) ?: return null
+        val out = FloatArray(8)
+        val pts = doubleArrayOf(-SIDE.toDouble(), -TOP.toDouble(), 1.0 + SIDE, -TOP.toDouble(), 1.0 + SIDE, 1.0 + TOP, -SIDE.toDouble(), 1.0 + TOP)
+        for (k in 0 until 4) {
+            val x = pts[2 * k]; val y = pts[2 * k + 1]
+            val d = m[6] * x + m[7] * y + 1
+            if (abs(d) < 1e-9) return null
+            out[2 * k] = ((m[0] * x + m[1] * y + m[2]) / d).toFloat(); out[2 * k + 1] = ((m[3] * x + m[4] * y + m[5]) / d).toFloat()
+        }
+        return out
+    }
+
+    /**
+     * Lines u = u0 + t * v through the points (u, v) backed by at least [need] of them, at most [keep], the best
+     * backed first, as (u0, t, support): a small Hough count over tilts up to [tilts] steps of 0.02, three pixels wide.
+     */
+    private fun lines(us: List<Float>, vs: List<Float>, need: Float, size: Int, keep: Int = 6, tilts: Int = 15): List<FloatArray> {
         if (us.isEmpty()) return emptyList()
-        val pad = (size * TILT).toInt() + 4; val bins = size + 2 * pad
+        val pad = (size * tilts * 0.02f).toInt() + 4; val bins = size + 2 * pad
         val best = HashMap<Int, FloatArray>()
         val hist = IntArray(bins)
-        for (ti in -15..15) {
+        for (ti in -tilts..tilts) {
             val t = ti * 0.02f
             java.util.Arrays.fill(hist, 0)
             for (k in us.indices) {
@@ -209,7 +487,7 @@ object CardTrim {
         val kept = ArrayList<FloatArray>()
         for (c in best.values.sortedByDescending { it[2] }) {
             if (kept.all { abs(it[0] - c[0]) > 4f }) kept.add(c)
-            if (kept.size == 6) break
+            if (kept.size == keep) break
         }
         return kept
     }

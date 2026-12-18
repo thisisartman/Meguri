@@ -80,6 +80,44 @@ class CardTrimTest {
         assertNear(200f, q[4], 4f, "right"); assertNear(264f, q[5], 4f, "bottom")
     }
 
+    // Owner, 2026-12-18: a card on a white desk, a blue cloth beside it, was never cut. The border's white runs on into
+    // the desk, and the largest blue patch was the cloth
+    @Test fun findsACardOnAWhiteDeskBesideABlueCloth() {
+        val c = Canvas(240, 320, rgb(238, 238, 236))
+        c.rect(0, 200, 240, 320, rgb(30, 60, 150))   // the cloth, bigger and bluer than the card's frame
+        card(c, 70, 40, 100, 140)                   // a card filling a fifth of the picture
+        c.rect(10, 20, 50, 90, rgb(90, 90, 90))     // a notebook's corner
+        val (q, why) = CardTrim.find(c.px, c.w, c.h)
+        assertEquals(CardTrim.Result.OK, why)
+        assertNear(70f, q!![0], 3f, "left"); assertNear(40f, q[1], 3f, "top")
+        assertNear(170f, q[4], 3f, "right"); assertNear(180f, q[5], 3f, "bottom")
+    }
+
+    @Test fun findsASmallCardOffTheMiddle() {
+        val c = Canvas(240, 320, desk)
+        card(c, 20, 170, 60, 84)
+        val (q, why) = CardTrim.find(c.px, c.w, c.h)
+        assertEquals(CardTrim.Result.OK, why)
+        assertNear(20f, q!![0], 3f, "left"); assertNear(170f, q[1], 3f, "top")
+        assertNear(80f, q[4], 3f, "right"); assertNear(254f, q[5], 3f, "bottom")
+    }
+
+    // A card lying on its side comes back with a short side on top, so it is cut standing (upright or upside down)
+    @Test fun aCardOnItsSideIsCutStanding() {
+        val src = Canvas(100, 140, 0)
+        card(src, 0, 0, 100, 140)
+        val c = Canvas(320, 240, rgb(238, 238, 236))
+        // The card turned a quarter clockwise, its top left at (110, 60)
+        for (y in 0 until 140) for (x in 0 until 100) c.px[(60 + x) * c.w + (110 + 139 - y)] = src.px[y * 100 + x]
+        val (q, why) = CardTrim.find(c.px, c.w, c.h)
+        assertEquals(CardTrim.Result.OK, why)
+        val top = kotlin.math.hypot(q!![2] - q[0], q[3] - q[1]); val left = kotlin.math.hypot(q[6] - q[0], q[7] - q[1])
+        assert(top < left) { "top $top, left $left" }
+        val xs = listOf(q[0], q[2], q[4], q[6]); val ys = listOf(q[1], q[3], q[5], q[7])
+        assertNear(110f, xs.min(), 3f, "left"); assertNear(250f, xs.max(), 3f, "right")
+        assertNear(60f, ys.min(), 3f, "top"); assertNear(160f, ys.max(), 3f, "bottom")
+    }
+
     @Test fun noBlueFrameIsLeftAlone() {
         val c = Canvas(200, 280, desk)
         c.rect(30, 30, 170, 250, white)
