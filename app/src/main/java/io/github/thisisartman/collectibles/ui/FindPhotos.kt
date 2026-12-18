@@ -158,7 +158,8 @@ fun ItemPhotos(
     fullscreen?.let { u ->
         // The edit icon only for one of this item's own photos in the app (not a gallery address before it is copied)
         val p = photos.firstOrNull { it.contentUri == u }?.takeIf { edit != null && io.github.thisisartman.collectibles.photo.PhotoStore.isApp(it.contentUri) }
-        FullscreenPhoto(u, onClose = { fullscreen = null }, onEdit = p?.let { ph -> { cropping = ph } })
+        val boosted = photos.firstOrNull { it.contentUri == u }?.let { io.github.thisisartman.collectibles.photo.BoostMark.on(type, it) } == true
+        FullscreenPhoto(u, onClose = { fullscreen = null }, onEdit = p?.let { ph -> { cropping = ph } }, boosted = boosted)
     }
     cropping?.let { p ->
         // Filter (#295) only where the app cleans a stamp on the way in: never a card or a goshuin page
@@ -201,11 +202,11 @@ fun ItemPhotos(
         val (byKind, rest) = groupExtras(type, kinds, extra)
         slots.forEach { (kind, p) ->
             val label = stringResource(kindLabel(type, kind))
-            if (p != null) PhotoSquare(p, if (p.id == coverId) label + " ★" else label) { editing = p }
+            if (p != null) PhotoSquare(p, if (p.id == coverId) label + " ★" else label, type) { editing = p }
             else EmptySquare(label) { adding = kind }
-            byKind[kind].orEmpty().forEach { e -> PhotoSquare(e, label + if (e.id == coverId) " ★" else "") { editing = e } }
+            byKind[kind].orEmpty().forEach { e -> PhotoSquare(e, label + if (e.id == coverId) " ★" else "", type) { editing = e } }
         }
-        rest.forEach { p -> PhotoSquare(p, photoLabel(type, p.role) + if (p.id == coverId) " ★" else "") { editing = p } }
+        rest.forEach { p -> PhotoSquare(p, photoLabel(type, p.role) + if (p.id == coverId) " ★" else "", type) { editing = p } }
         // Once there is an Other photo, the add square says "Another photo" so two squares don't share a name
         EmptySquare(stringResource(if (extra.any { isOther(it.role) }) R.string.photo_another else R.string.photo_kind_other)) { adding = PhotoKind.OTHER }
     }
@@ -254,6 +255,7 @@ fun ItemPhotos(
                         p.contentUri,
                         // Edit straight from here (owner, 2026-11-28); only for a photo the app has its own copy of
                         onEdit = if (edit != null && io.github.thisisartman.collectibles.photo.PhotoStore.isApp(p.contentUri)) ({ cropping = p }) else null,
+                        boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(type, p),
                         onFullscreen = { fullscreen = p.contentUri },
                     )
                     KindChips(type, kind) { kind = it }
@@ -369,13 +371,18 @@ fun PhotoKindMenu(type: ItemType, expanded: Boolean, onDismiss: () -> Unit, onPi
 }
 
 @Composable
-private fun PhotoSquare(p: Photo, label: String, onClick: () -> Unit) {
+private fun PhotoSquare(p: Photo, label: String, type: ItemType, onClick: () -> Unit) {
     val SLOT = LocalSlot.current
+    // Boost image on: a small mark in the corner, read out with the square (owner, 2026-12-18)
+    val boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(type, p)
     Column(
         Modifier.width(SLOT).tapShape(onClick = onClick).spoken(stringResource(R.string.a11y_photo_kind, label)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PhotoThumb(p.contentUri, SLOT, fallback = { MissingPhoto(SLOT) })
+        Box(Modifier.size(SLOT)) {
+            PhotoThumb(p.contentUri, SLOT, fallback = { MissingPhoto(SLOT) })
+            if (boosted) BoostBadge(Modifier.align(Alignment.BottomEnd).padding(4.dp), 18.dp)
+        }
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }

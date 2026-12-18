@@ -81,8 +81,14 @@ class MainViewModel @Inject constructor(
     val work: SettingsWork,
 ) : ViewModel() {
 
-    // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08)
-    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() } } }
+    // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08); photos tidied, then the
+    // photos already in the book cut as new ones are, off the main thread (owner, 2026-12-18)
+    init {
+        viewModelScope.launch {
+            runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() }
+            runCatching { repo.recutPhotos("${io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME} (${io.github.thisisartman.collectibles.BuildConfig.VERSION_CODE})") }
+        }
+    }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
     val rowsOrNull: StateFlow<List<ItemRow>?> = repo.itemRows().stateIn(viewModelScope, SharingStarted.Eagerly, null)

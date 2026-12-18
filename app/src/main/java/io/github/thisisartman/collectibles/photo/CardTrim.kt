@@ -658,17 +658,26 @@ object CardTrim {
     fun trim(page: Bitmap): Pair<Bitmap?, Result> {
         val (src, why) = corners(page)
         if (src == null) return null to why
+        return trim(page, src)?.let { it to Result.OK } ?: (null to Result.ODD_SHAPE)
+    }
+
+    /**
+     * [page] cut to the card at [src] (its corners as [corners] gave them) and straightened, or null when they make no
+     * shape: the card is not looked for again (2026-12-18: the look took up to 400 ms and ran twice on every photo).
+     */
+    fun trim(page: Bitmap, src: FloatArray): Bitmap? {
+        if (src.size != 8) return null
         val cardH = ((hypot(src[6] - src[0], src[7] - src[1]) + hypot(src[4] - src[2], src[5] - src[3])) / 2)
             .roundToInt().coerceIn(400, PhotoStore.LONG_SIDE)
         val cardW = (cardH * CARD_ASPECT).roundToInt()
         val dst = floatArrayOf(0f, 0f, cardW.toFloat(), 0f, cardW.toFloat(), cardH.toFloat(), 0f, cardH.toFloat())
         val m = Matrix()
-        if (!m.setPolyToPoly(src, 0, dst, 0, 4)) return null to Result.ODD_SHAPE
+        if (!m.setPolyToPoly(src, 0, dst, 0, 4)) return null
         val out = Bitmap.createBitmap(cardW, cardH, Bitmap.Config.ARGB_8888)
         Canvas(out).apply {
             drawColor(android.graphics.Color.WHITE)
             drawBitmap(page, m, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         }
-        return out to Result.OK
+        return out
     }
 }

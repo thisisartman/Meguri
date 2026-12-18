@@ -6,9 +6,12 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ### New
 - Station page: an empty tile's menu has "Collected on…", to collect a stamp or Ekitag on an earlier day, as the calendar beside Collect does
+- Photos already in Meguri are cut the way new ones are, once after the update and after a restore, in the background: cards found, cut flat, turned upright and made clear; stamps cut to their shape and boosted; goshuin cut to their page; covers cut to their circle. Only when Meguri is sure, never a photo you edited by hand, and the photo as it was stays as its original, so Reset in the editor brings it back
+- A small mark in the corner of a photo shows when Boost image is on: on the photo squares, the station page's tiles, the photo dialog and the full-screen view
 
 ### Improved
 - Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
+- Adding a card photo is quicker: Meguri looks for the card once, not twice
 
 ### Fixed
 - Station page: the first-time tip speaks of tiles, as the page shows them

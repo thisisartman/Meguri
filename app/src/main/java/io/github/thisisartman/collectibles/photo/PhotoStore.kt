@@ -97,14 +97,29 @@ object PhotoStore {
     ): Saved? {
         val whole = runCatching { decode(source, LONG_SIDE) }.getOrNull() ?: return null
         val decision = decide(whole)
+        val cutDone = cut(whole, decision, turnCard)
+        // The original, before the cut: what the edit screen starts from (#208). Written first, as write() recycles it
+        val original = cutDone?.let { write(context, PhotoNames.original(photoId), whole) }
+        val bmp = cutDone ?: whole
+        return Saved(write(context, appUri(photoId), bmp), decision, original)
+    }
+
+    /**
+     * [whole] cut as [decision] says, as a new bitmap ([whole] is left as it is), or null when it is kept whole. The
+     * one cut for every photo: one coming in ([importSorted]) and one already in the book ([recut]).
+     */
+    fun cut(whole: Bitmap, decision: PhotoSort.Decision, turnCard: ((Bitmap) -> Int)?): Bitmap? {
         // A manhole cover is kept as the cover itself, cut out as a circle (owner, 2026-11-08); no clear circle, the whole photo.
-        // A card is trimmed to the card (2026-11-27); no whole card found, the whole photo.
+        // A card is trimmed to the card (2026-11-27); no whole card found, the whole photo. Where the card was found
+        // when the photo was sorted, it is cut there, not looked for again (2026-12-18).
         // A stamp photo is cut to its stamp by its shape, a goshuin to its page (#221); unsure, the whole photo.
         // An Ekitag screenshot becomes its stamp, cut out plain on white (owner, 2026-12-08: no title on it any more);
         // no stamp found, the screenshot.
         val cut: Bitmap? = when (decision.crop) {
             PhotoSort.Crop.CIRCLE -> runCatching { CoverCrop.crop(whole) }.getOrNull()
-            PhotoSort.Crop.CARD -> runCatching { CardTrim.trim(whole).first }.getOrNull()
+            PhotoSort.Crop.CARD -> runCatching {
+                decision.cardCorners?.let { CardTrim.trim(whole, it.toFloatArray()) } ?: CardTrim.trim(whole).first
+            }.getOrNull()
                 ?.let { t -> if (t === whole || turnCard == null) t else runCatching { CardUpright.turned(t, turnCard(t)) }.getOrDefault(t) }
                 ?.let { t -> if (t === whole) t else runCatching { CardLook.enhance(t) }.getOrNull()?.also { t.recycle() } ?: t }
             PhotoSort.Crop.STAMP -> StampCrop.cut(whole)
@@ -112,11 +127,25 @@ object PhotoStore {
             PhotoSort.Crop.EKITAG -> runCatching { EkitagArt.crop(whole) }.getOrNull()
             PhotoSort.Crop.NONE -> null
         }
-        val cutDone = cut?.takeIf { it !== whole }
-        // The original, before the cut: what the edit screen starts from (#208). Written first, as write() recycles it
-        val original = cutDone?.let { write(context, PhotoNames.original(photoId), whole) }
-        val bmp = cutDone ?: whole
-        return Saved(write(context, appUri(photoId), bmp), decision, original)
+        return cut?.takeIf { it !== whole }
+    }
+
+    /**
+     * A photo already in the book cut as one coming in is ([cut]; [PhotoRecut]): the picture at [sourceUri] (its kept
+     * original, or the photo as it is) sorted by [decide] (null: leave it), cut, and written under a new name only when
+     * [keep] says the cut is sure. Its new content_uri, or null when it is left as it is.
+     */
+    fun recut(
+        context: Context, sourceUri: String, photoId: String, decide: (Bitmap) -> PhotoSort.Decision?,
+        turnCard: ((Bitmap) -> Int)?, keep: (PhotoSort.Decision) -> Boolean, now: Long = System.currentTimeMillis(),
+    ): String? {
+        val whole = load(context, sourceUri, LONG_SIDE) ?: return null
+        val decision = runCatching { decide(whole) }.getOrNull()
+        val out = decision?.let { runCatching { cut(whole, it, turnCard) }.getOrNull() }
+        whole.recycle()
+        if (out == null || decision == null) return null
+        if (!keep(decision)) { out.recycle(); return null }
+        return write(context, PhotoNames.auto(photoId, now), out)
     }
 
     /** Writes [bmp] as WebP to the app file of [uri] (an `app:` address), through a temporary file; recycles [bmp]. */
@@ -232,6 +261,15 @@ object PhotoStore {
 
     fun importCopy(context: Context, source: File, photoId: String): String? =
         importCopy(context, ImageDecoder.createSource(source), photoId)
+
+    /**
+     * A restored photo's copy from the backup's file, upright and resized as on the way in, under [name]
+     * ([PhotoNames.restored]: an edit keeps its edit's name). Its content_uri, or null.
+     */
+    fun restoreCopy(context: Context, source: File, name: String): String? {
+        val bmp = runCatching { decode(ImageDecoder.createSource(source), LONG_SIDE) }.getOrNull() ?: return null
+        return write(context, name, bmp)
+    }
 
     /** Deletes the app copy, if the photo has one. */
     fun delete(context: Context, uri: String) {

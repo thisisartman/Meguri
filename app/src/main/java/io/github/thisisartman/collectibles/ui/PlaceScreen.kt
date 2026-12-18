@@ -357,6 +357,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                             out += StationTile(
                                 ph.id, t, if (i == 0) name else photoLabels[ph.id] ?: name, detail.takeIf { i == 0 },
                                 ph.contentUri, ph.takenAt ?: t.lastAt, true, needsLine = needs && i == 0,
+                                boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph),
                             )
                         }
                     }
@@ -834,7 +835,10 @@ private fun ThingSheet(
             )
             val ownPhoto = if (picture == null || !io.github.thisisartman.collectibles.photo.PhotoStore.isApp(picture)) null
             else photos.firstOrNull { it.contentUri == picture }
-            if (big && picture != null) FullscreenPhoto(picture, onClose = { big = false }, onEdit = ownPhoto?.let { p -> { big = false; onTidy(p, EditStart.NONE) } })
+            if (big && picture != null) FullscreenPhoto(
+                picture, onClose = { big = false }, onEdit = ownPhoto?.let { p -> { big = false; onTidy(p, EditStart.NONE) } },
+                boosted = ownPhoto?.let { io.github.thisisartman.collectibles.photo.BoostMark.on(item.type, it) } == true,
+            )
             Spacer(Modifier.width(12.dp))
             // A station's stamp or Ekitag is named after the station, which the page already says: its sheet leads with
             // what it is, "Station stamp", and the station under it (owner, 2026-12-09)

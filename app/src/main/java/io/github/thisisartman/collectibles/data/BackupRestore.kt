@@ -214,9 +214,11 @@ class BackupRestore @Inject constructor(
             // Every photo already has its picture: nothing left to find, so a later start mustn't relink them
             if (rows.photos.isNotEmpty() && placed == rows.photos.size) prefs.edit().putBoolean(KEY_RELINK, false).commit()
             log.i("Restore", "Restore done in ${System.currentTimeMillis() - t0} ms: $placed photos put back from the backup")
-            // The restored book is tidied on the next start (owner, 2026-12-16)
-            context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
-                .edit().remove(io.github.thisisartman.collectibles.photo.PhotoTidy.DONE).apply()
+            // The restored book is tidied on the next start (owner, 2026-12-16), and its photos cut as new ones are (2026-12-18)
+            val passes = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE).edit()
+            passes.remove(io.github.thisisartman.collectibles.photo.PhotoTidy.DONE)
+            io.github.thisisartman.collectibles.photo.PhotoRecut.forget.forEach { passes.remove(it) }
+            passes.apply()
             RestoreResult(rows.items.size, rows.finds.size, rows.photos.size, safety, rows.photos.isNotEmpty() && relink == null)
         } catch (e: Exception) {
             // Logged as an error by the screen that started it
@@ -368,7 +370,9 @@ class BackupRestore @Inject constructor(
             val file = File(dir, p.id).takeIf { it.isFile }
             if (samePicture(p)) ok++
             else if (file != null) {
-                val uri = runCatching { store.importCopy(context, file, p.id) }.getOrNull()
+                // An edit keeps its edit's name, so it is still known as edited by hand (2026-12-18, PhotoRecut)
+                val name = io.github.thisisartman.collectibles.photo.PhotoNames.restored(p.contentUri, p.id)
+                val uri = runCatching { store.restoreCopy(context, file, name) }.getOrNull()
                 if (uri != null) { dao.setPhotoUri(p.id, uri); ok++ }
             }
             val o = p.originalUri
@@ -460,7 +464,9 @@ class BackupRestore @Inject constructor(
             // On a new phone the same address can be someone else's picture: keep it only if it is this photo
             if (samePicture(p)) { ok++; return@forEachIndexed }
             val file = File(dir, p.id).takeIf { it.isFile } ?: return@forEachIndexed
-            val uri = runCatching { io.github.thisisartman.collectibles.photo.PhotoStore.importCopy(context, file, p.id) }.getOrNull()
+            // An edit keeps its edit's name, so it is still known as edited by hand (2026-12-18, PhotoRecut)
+            val name = io.github.thisisartman.collectibles.photo.PhotoNames.restored(p.contentUri, p.id)
+            val uri = runCatching { io.github.thisisartman.collectibles.photo.PhotoStore.restoreCopy(context, file, name) }.getOrNull()
             if (uri != null) { dao.setPhotoUri(p.id, uri); ok++ }
         }
         onPhoto(all.size, all.size)

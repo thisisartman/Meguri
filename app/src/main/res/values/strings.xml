@@ -499,6 +499,7 @@
     <string name="photo_edit_free">Free</string>
     <string name="photo_edit_corner_handle">Corner: drag to move</string>
     <string name="photo_edit_filter">Boost image</string>
+    <string name="photo_boost_on">Boost image on</string>
     <string name="photo_edit_title">Edit Photo</string>
     <string name="photo_edit_frame">Crop frame</string>
     <string name="photo_edit_move_left">Move left</string>

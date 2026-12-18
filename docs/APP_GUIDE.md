@@ -623,6 +623,7 @@ Saving marks the item as edited. From then on a catalogue load leaves the whole 
 Two views of one picture, used on the place page, in the photo dialog and in the scan result (`ui/PhotoViewer.kt`).
 - **Card size.** The whole photo on black, up to 420 dp tall, read at 1200 px. A spinner while loading; a grey picture icon if it cannot be read. Tap the photo or "View full screen" (icon, bottom right) for full screen.
 - **Full screen.** The photo on black over the whole screen, at the stored copy's full size (3000 px on the long side). Pinch to zoom from 1 to 6 times; drag to look around while zoomed; double-tap to zoom to 2.5 times, or back. "Close" (icon) at the top right, or Back, closes it.
+- **Boost image mark** (since 2026-12-18; `BoostBadge` in `ui/PhotoViewer.kt`, `BoostMark` in `photo/PhotoRecut.kt`). A photo with "Boost image" on shows a small round mark (a half-filled circle) in a corner: top left on the card-size and full-screen views, bottom right on the photo squares and on the station page's tiles. A screen reader says "Boost image on". The mark follows the editor's switch: on for a stamp Meguri cut and cleaned, or a photo saved with "Boost image" on; never on a card, a goshuin page or an Ekitag picture unless you turned it on.
 
 #### Photo editor
 
@@ -1336,6 +1337,12 @@ A dialog on phones, a sheet on tablets; not a page (`ui/WhatsNew.kt`).
 - A photo of kind "Manhole cover" is cut out as a circle (section 3.6). With no clear circle, the whole photo is kept.
 - A gallery picture of kind "Ekitag screenshot" becomes a titled stamp picture (section 3.6). With no stamp found, the screenshot is kept.
 
+**Photos already in the book** (since 2026-12-18; `recutPhotos` in `data/CollectionRepository.kt`, the rules in `photo/PhotoRecut.kt`). Once after each update, and again at the first start after a restore, Meguri cuts the photos already in it the way it cuts a new one, with the same code (`PhotoStore.cut`): a card is found, cut flat, turned upright and made clear; a stamp is cut to its shape and boosted; a goshuin is cut to its page (not boosted, as on the way in); a cover is cut to its circle; an Ekitag screenshot is cut to its stamp. It runs in the background after the photo tidy, one photo at a time.
+- Only when Meguri is sure, as for a new photo: a card only when its code reads and is this card's; a stamp, a page or a cover only when its shape is found. Otherwise the photo stays as it is.
+- Never a photo you edited by hand: one saved in the editor (its crop, frame, turn or "Boost image" kept), or with an edit's file name from before edits were kept. A restore keeps an edit's file name, so it is still known after a restore.
+- Never a photo that may be a cut already: a notebook page's stamp, or one added between the day Meguri began cutting its kind and the day it began keeping originals (2026-11-28). A photo kept as "Other" or "Place" stays whole; the photo tidy files "Other" photos first.
+- The photo as it was is kept as its original (or the original kept already is used), so "Reset" in the editor brings it back. A cut photo gets a file name of its own (`<id>-a<time>.webp`) and is never cut twice; a photo left as it is is noted, so a pass stopped part-way carries on at the next start.
+
 **If a copy fails.** The photo points at the gallery picture instead. At each start the app copies such photos into its own folder until none are left (`photo/PhotoCopier.kt:116-151`).
 
 **Removing.** "Remove photo" deletes the photo and Meguri's copy. Removing a find deletes its photo rows; their copies are deleted at the next start, once they are more than 10 minutes old and nothing points at them (`photo/PhotoCopier.kt:141-147`). Camera originals in the gallery are never deleted by the app.
@@ -1373,6 +1380,8 @@ On a line's stamp book the nearest uncollected station shows a solid dark ring i
 1. The card in the middle of the photo, where its white border ends (`findByBorder`): a card in a binder page among its neighbours.
 2. The card anywhere in the photo by its printed area, the part inside the white border (`findByPrint`, since 2026-12-18): a card on a white desk, where the border runs into the desk; a small card, a card seen at a slant, or a card lying on its side. The printed area's four sides are found, the card's shape is checked as seen at a slant, and the white border is added by the card's own proportions. A card lying on its side is cut standing, and then turned upright by where its code reads.
 3. The largest blue patch, for a scanned page (`findByPatch`).
+
+Meguri looks for the card once per photo (up to about 0.4 s on a laptop): the corners found when the photo is sorted go with it, and the cut uses them (since 2026-12-18; before, it looked twice).
 
 A page with a large blue patch is treated as a card even when no code was read, so it is never taken for a manhole cover. Of the owner's 27 card photos, 24 are cut; the 3 not cut lie on their side in the card box under its lid's glare, and open in the editor.
 
@@ -1514,9 +1523,9 @@ App settings (alerts, theme, language, weekly backup) are not in backups.
 2. An older backup is opened as its own database, so it is brought up to date the way the app is.
 3. A safety copy of the current data, with photos, is saved to Downloads as `meguri-pre-restore-YYYYMMDD-HHMMSS.zip`. If it cannot be saved, nothing is replaced (`data/BackupRestore.kt:252-276`). With no data on the phone there is nothing to protect and no copy is made.
 4. Everything is replaced in one transaction, so a failure leaves the old data.
-5. Pictures carried in the backup are put back as Meguri's copies, for every photo whose picture this phone cannot open.
+5. Pictures carried in the backup are put back as Meguri's copies, for every photo whose picture this phone cannot open. A photo edited by hand keeps its edit's file name, so Meguri still knows it as edited (section 3.2).
 6. Any photo still without a picture is searched for in the gallery (relinking), if the app may see all photos. A picture matches by its gallery id and name, else name, folder and size, else date taken and size; two equal matches count as none, so a photo is marked missing rather than showing the wrong picture (`data/PhotoMatcher.kt:12-31`). Without full access, "Find my photos again" shows on Backup and data until it is done; a restart part-way through carries on at the next start.
-7. The app restarts from its first page.
+7. The app restarts from its first page. At that start the photos are tidied and cut as new ones are (section 3.2).
 
 **Weekly backup** (`data/AutoBackup.kt`).
 - Turning it on keeps access to the chosen folder or file (or saves the server), makes one backup at once, and schedules one every 7 days (first after 7 days). Backups to a server wait for a network connection (#268, `data/AutoBackup.kt:117-120`).

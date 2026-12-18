@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
@@ -43,6 +44,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -80,7 +84,7 @@ internal fun rememberPicture(uri: String, maxPx: Int): Pair<Bitmap?, Boolean> {
  * sits beside the fullscreen one and opens the edit screen straight away (owner, 2026-11-28).
  */
 @Composable
-fun LargePhoto(uri: String, modifier: Modifier = Modifier, onEdit: (() -> Unit)? = null, onFullscreen: () -> Unit) {
+fun LargePhoto(uri: String, modifier: Modifier = Modifier, onEdit: (() -> Unit)? = null, boosted: Boolean = false, onFullscreen: () -> Unit) {
     val (bmp, done) = rememberPicture(uri, 1200)
     // No black behind the picture: the titled Ekitag square has rounded, see-through corners, which showed black
     // (owner, 2026-12-07, trial board 6B)
@@ -94,6 +98,7 @@ fun LargePhoto(uri: String, modifier: Modifier = Modifier, onEdit: (() -> Unit)?
             done -> Icon(painterResource(R.drawable.ic_image), contentDescription = null, tint = Color.Gray)
             else -> CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.dp)
         }
+        if (bmp != null && boosted) BoostBadge(Modifier.align(Alignment.TopStart).padding(8.dp), 24.dp)
         if (bmp != null) androidx.compose.foundation.layout.Row(
             Modifier.align(Alignment.BottomEnd).padding(8.dp),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
@@ -113,7 +118,7 @@ fun LargePhoto(uri: String, modifier: Modifier = Modifier, onEdit: (() -> Unit)?
  * [onEdit], a crop icon beside Close opens the edit screen (#208).
  */
 @Composable
-fun FullscreenPhoto(uri: String, onClose: () -> Unit, onEdit: (() -> Unit)? = null) {
+fun FullscreenPhoto(uri: String, onClose: () -> Unit, onEdit: (() -> Unit)? = null, boosted: Boolean = false) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // The stored copy whole, so zooming into card text stays sharp
         val (bmp, done) = rememberPicture(uri, PhotoStore.LONG_SIDE)
@@ -137,6 +142,7 @@ fun FullscreenPhoto(uri: String, onClose: () -> Unit, onEdit: (() -> Unit)? = nu
                 done -> Icon(painterResource(R.drawable.ic_image), contentDescription = null, tint = Color.Gray)
                 else -> CircularProgressIndicator(color = Color.White)
             }
+            if (bmp != null && boosted) BoostBadge(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp), 28.dp, onDark = true)
             androidx.compose.foundation.layout.Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
                 val colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.5f), contentColor = Color.White)
                 // The first photo opened: what Edit does (#224)
@@ -150,5 +156,26 @@ fun FullscreenPhoto(uri: String, onClose: () -> Unit, onEdit: (() -> Unit)? = nu
                 }
             }
         }
+    }
+}
+
+/**
+ * The small Boost image mark in a corner of a photo with Boost image on (owner, 2026-12-18: "when boost applied, need
+ * indicator"; [io.github.thisisartman.collectibles.photo.BoostMark]), drawn as a tile's Collected check is: a round
+ * badge on the surface colour with the mark in the primary colour; on the full-screen view's black, as its buttons are.
+ */
+@Composable
+fun BoostBadge(modifier: Modifier = Modifier, size: Dp = 20.dp, onDark: Boolean = false) {
+    val label = stringResource(R.string.photo_boost_on)
+    Box(
+        modifier.size(size)
+            .background(if (onDark) Color.Black.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface, CircleShape)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Outlined.Contrast, contentDescription = null,
+            tint = if (onDark) Color.White else MaterialTheme.colorScheme.primary, modifier = Modifier.size(size * 0.7f),
+        )
     }
 }

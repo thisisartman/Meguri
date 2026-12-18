@@ -413,12 +413,14 @@ class CollectionRepository @Inject constructor(
         type: ItemType?, kind: String, bmp: android.graphics.Bitmap, name: String?, path: String?, camera: Boolean, cutStamps: Boolean,
     ): io.github.thisisartman.collectibles.photo.PhotoSort.Decision {
         val sort = io.github.thisisartman.collectibles.photo.PhotoSort
-        val card = if (sort.checksCard(type, kind)) runCatching { io.github.thisisartman.collectibles.photo.CardTrim.detect(bmp) }.getOrNull() else null
+        // The card is looked for once; its corners go with the decision, so the cut doesn't look again (2026-12-18)
+        val found = if (sort.checksCard(type, kind)) runCatching { io.github.thisisartman.collectibles.photo.CardTrim.corners(bmp) }.getOrNull() else null
         val shot = sort.isScreenshot(name, path, bmp.width, bmp.height, camera)
         // A stamp item's photo given no kind: a clear stamp on paper makes it the stamp (#221)
         val stamp = cutStamps && !shot && sort.checksStamp(type, kind) &&
             io.github.thisisartman.collectibles.photo.StampCrop.plan(bmp) != null
-        return sort.decide(type, kind, io.github.thisisartman.collectibles.photo.PhotoSort.Facts(card, shot, stamp), cutStamps)
+        val d = sort.decide(type, kind, io.github.thisisartman.collectibles.photo.PhotoSort.Facts(found?.second, shot, stamp), cutStamps)
+        return if (d.crop == io.github.thisisartman.collectibles.photo.PhotoSort.Crop.CARD) d.copy(cardCorners = found?.first?.toList()) else d
     }
 
     /** Whether the picture says which camera took it (EXIF make or model); a screenshot doesn't. */
@@ -763,6 +765,79 @@ class CollectionRepository @Inject constructor(
     }
 
     /**
+     * Once after each update and again after a restore (owner, 2026-12-18): photos already in the book cut as a photo
+     * coming in is now, through the import's own cut ([io.github.thisisartman.collectibles.photo.PhotoRecut]). One
+     * photo at a time, off the main thread; a photo edited by hand is never touched, and one the app isn't sure of
+     * stays as it is. [version] is the app's version. What was done, for the log; null when it had run already.
+     */
+    suspend fun recutPhotos(version: String): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val recut = io.github.thisisartman.collectibles.photo.PhotoRecut
+        val prefs = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, android.content.Context.MODE_PRIVATE)
+        if (!recut.due(prefs.getString(recut.RAN, null), version)) return@withContext null
+        // Photos left by a pass on this version that stopped halfway are not looked at again; a new version looks again
+        if (prefs.getString(recut.LOOKED_FOR, null) != version) prefs.edit().putString(recut.LOOKED_FOR, version).remove(recut.LOOKED).commit()
+        val looked = prefs.getStringSet(recut.LOOKED, null).orEmpty().toMutableSet()
+        val items = dao.allItems().associateBy { it.id }
+        val finds = dao.allFinds().associateBy { it.id }
+        val t0 = System.currentTimeMillis()
+        var cut = 0; var left = 0
+        for (p in dao.allPhotos()) {
+            if (p.id in looked) continue
+            val item = finds[p.acquisitionId]?.let { items[it.itemId] } ?: continue
+            if (recutSource(p, item.type) == null) continue
+            if (recutPhoto(p.id, item)) cut++
+            else {
+                left++
+                looked += p.id
+                prefs.edit().putStringSet(recut.LOOKED, looked.toSet()).apply()
+            }
+            kotlinx.coroutines.yield()
+        }
+        prefs.edit().putString(recut.RAN, version).apply()
+        "cut $cut, left $left in ${System.currentTimeMillis() - t0} ms".also { log.i("Photo", "Photos already in the book: $it") }
+    }
+
+    private fun recutSource(p: Photo, type: ItemType): io.github.thisisartman.collectibles.photo.PhotoRecut.Source? {
+        val store = io.github.thisisartman.collectibles.photo.PhotoStore
+        return io.github.thisisartman.collectibles.photo.PhotoRecut.source(
+            p, type, p.originalUri?.let { store.exists(context, it) } == true, store.exists(context, p.contentUri),
+        )
+    }
+
+    /**
+     * One photo of [item] cut by [recutPhotos], as it is now (an edit saved meanwhile is left alone), under the backup
+     * lock as an edit is; its original kept first. Whether it was cut.
+     */
+    private suspend fun recutPhoto(photoId: String, item: Item): Boolean = backup.lock.withLock {
+        val store = io.github.thisisartman.collectibles.photo.PhotoStore
+        val recut = io.github.thisisartman.collectibles.photo.PhotoRecut
+        val p = dao.photo(photoId) ?: return@withLock false
+        val s = recutSource(p, item.type) ?: return@withLock false
+        val upright = io.github.thisisartman.collectibles.photo.CardUpright()
+        var decision: io.github.thisisartman.collectibles.photo.PhotoSort.Decision? = null
+        val uri = store.recut(
+            context, s.uri, p.id,
+            // As on the way in, the photo's kind given: the app's own copy, so no screenshot by its shape
+            decide = { bmp ->
+                sort(item.type, p.role, bmp, p.displayName, p.relativePath, camera = true, cutStamps = true)
+                    .takeIf { recut.fits(p.role, it) }.also { decision = it }
+            },
+            turnCard = upright::turn,
+            keep = { d -> io.github.thisisartman.collectibles.photo.PhotoSort.sure(d.crop, true, upright.code, item.code) },
+        )
+        if (uri == null) {
+            log.d("Photo", "Photos already in the book: ${p.id} (${p.role}) left, ${decision?.crop ?: "no cut"}" + (upright.code?.let { ", card reads $it" } ?: ""))
+            return@withLock false
+        }
+        s.keepFirst?.let { dao.setPhotoOriginal(p.id, it) }
+        dao.setPhotoUri(p.id, uri)
+        val after = recut.applied(p, s, uri)
+        if (p.contentUri != uri && p.contentUri != after.originalUri) store.delete(context, p.contentUri)
+        log.i("Photo", "Photos already in the book: ${p.id} (${p.role}) cut ${decision?.crop}, original kept now ${s.keepFirst != null}")
+        true
+    }
+
+    /**
      * Once (owner, 2026-12-08): every Ekitag picture made again as the stamp at 80% on a pale wash of its ink
      * ([io.github.thisisartman.collectibles.photo.EkitagArt.crop]), from its kept screenshot, or from the picture as it
      * is when none was kept (that picture then stays as its original). Pictures edited by hand are left alone. The
@@ -807,8 +882,7 @@ class CollectionRepository @Inject constructor(
     ) {
         if (crop == io.github.thisisartman.collectibles.photo.PhotoSort.Crop.EKITAG) return
         if (kind != PhotoKind.STAMP && kind != PhotoKind.GOSHUIN && kind != PhotoKind.MANHOLE) return
-        val sure = cut && (crop != io.github.thisisartman.collectibles.photo.PhotoSort.Crop.CARD ||
-            upright?.code?.let { c -> itemCode == null || c == itemCode } == true)
+        val sure = io.github.thisisartman.collectibles.photo.PhotoSort.sure(crop, cut, upright?.code, itemCode)
         log.i("Photo", "Added $photoId as $kind, cut $crop: ${if (sure) "kept as cut" else "opened to check"}" + (upright?.let { ", card reads ${it.code ?: "nothing"}" } ?: ""))
         if (!sure) review.value = photoId
     }

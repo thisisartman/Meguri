@@ -492,6 +492,7 @@
     <string name="photo_edit_free">自由</string>
     <string name="photo_edit_corner_handle">四隅：ドラッグして移動</string>
     <string name="photo_edit_filter">画像を補正</string>
+    <string name="photo_boost_on">画像を補正済み</string>
     <string name="photo_edit_title">写真を編集</string>
     <string name="photo_edit_frame">切り抜き枠</string>
     <string name="photo_edit_move_left">左へ移動</string>
