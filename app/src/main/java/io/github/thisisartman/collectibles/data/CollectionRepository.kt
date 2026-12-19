@@ -773,9 +773,11 @@ class CollectionRepository @Inject constructor(
     suspend fun recutPhotos(version: String): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val recut = io.github.thisisartman.collectibles.photo.PhotoRecut
         val prefs = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, android.content.Context.MODE_PRIVATE)
-        if (!recut.due(prefs.getString(recut.RAN, null), version)) return@withContext null
-        // Photos left by a pass on this version that stopped halfway are not looked at again; a new version looks again
-        if (prefs.getString(recut.LOOKED_FOR, null) != version) prefs.edit().putString(recut.LOOKED_FOR, version).remove(recut.LOOKED).commit()
+        // Once per version of the app and of the card finder, so a new finder looks again at photos it left
+        val key = recut.key(version)
+        if (!recut.due(prefs.getString(recut.RAN, null), key)) return@withContext null
+        // Photos left by a pass for this key that stopped halfway are not looked at again; a new key looks again
+        if (prefs.getString(recut.LOOKED_FOR, null) != key) prefs.edit().putString(recut.LOOKED_FOR, key).remove(recut.LOOKED).commit()
         val looked = prefs.getStringSet(recut.LOOKED, null).orEmpty().toMutableSet()
         val items = dao.allItems().associateBy { it.id }
         val finds = dao.allFinds().associateBy { it.id }
@@ -793,7 +795,7 @@ class CollectionRepository @Inject constructor(
             }
             kotlinx.coroutines.yield()
         }
-        prefs.edit().putString(recut.RAN, version).apply()
+        prefs.edit().putString(recut.RAN, key).apply()
         "cut $cut, left $left in ${System.currentTimeMillis() - t0} ms".also { log.i("Photo", "Photos already in the book: $it") }
     }
 

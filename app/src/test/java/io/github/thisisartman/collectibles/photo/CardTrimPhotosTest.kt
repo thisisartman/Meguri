@@ -114,7 +114,8 @@ class CardTrimPhotosTest {
                 q == null -> ""
                 CardTrim.findByBorder(argb(small), sw, sh) != null -> "border"
                 CardTrim.findByPrint(argb(small), sw, sh) != null -> "print"
-                else -> "patch"
+                CardTrim.findByPatch(argb(small), sw, sh).first != null -> "patch"
+                else -> "slant"
             }
             val name = f.nameWithoutExtension.replace(Regex("^[0-9]+_(?=[0-9]{8}_)"), "")
             // A short side on top, by the card's shape on the card itself (at a slant the near side looks longer)

@@ -89,10 +89,26 @@ class PhotoRecutTest {
     }
 
     @Test fun thePassRunsOncePerVersion() {
-        assertTrue(PhotoRecut.due(null, "0.8.4 (23)"))
-        assertFalse(PhotoRecut.due("0.8.4 (23)", "0.8.4 (23)"))
-        assertTrue(PhotoRecut.due("0.8.3 (22)", "0.8.4 (23)"))
+        val v = PhotoRecut.key("0.8.4 (23)")
+        assertTrue(PhotoRecut.due(null, v))
+        assertFalse(PhotoRecut.due(v, PhotoRecut.key("0.8.4 (23)")))
+        assertTrue(PhotoRecut.due(PhotoRecut.key("0.8.3 (22)"), v))
         assertTrue(PhotoRecut.RAN in PhotoRecut.forget && PhotoRecut.LOOKED in PhotoRecut.forget)
+    }
+
+    // Owner, 2026-12-20: dev builds all carry one version name, so a new card finder never looked again at the photos
+    // the pass had left (the Sado-shi cards under the box lid's glare)
+    @Test fun aNewCardFinderLooksAgainOnTheSameVersion() {
+        val dev = "0.8.3-devrelease (23)"
+        assertTrue(PhotoRecut.due(PhotoRecut.key(dev, PhotoRecut.FINDER - 1), PhotoRecut.key(dev)))
+        // A key stored before the finder had a version of its own counts as an older one
+        assertTrue(PhotoRecut.due(dev, PhotoRecut.key(dev)))
+        assertFalse(PhotoRecut.due(PhotoRecut.key(dev), PhotoRecut.key(dev)))
+        // A photo the pass cut is not cut again by the new pass
+        val p = photo("c", role = PhotoKind.STAMP)
+        val s = src(p, originalExists = false, contentExists = true, ItemType.MANHOLE_CARD)!!
+        val cut = PhotoRecut.applied(p, s, PhotoNames.auto("c", 1))
+        assertNull(src(cut, originalExists = true, contentExists = true, ItemType.MANHOLE_CARD))
     }
 
     // (c) The original is kept, and the edit screen brings it back

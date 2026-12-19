@@ -16,7 +16,8 @@ import kotlin.math.roundToInt
  * the largest blue patch, its four outer corners, push them out by the white border, and straighten that shape to
  * a card. The border sizes come from the official card picture; the card is 63 by 88 mm. A photo of a card among
  * others (a binder page, 2026-11-28) is found first by the white border of the card in the middle ([findByBorder]);
- * a card on a white desk, small, at a slant or on its side by its printed area ([findByPrint], 2026-12-18).
+ * a card on a white desk, small, at a slant or on its side by its printed area ([findByPrint], 2026-12-18); a card on
+ * its side in its box under the lid's glare by the edges of its print ([findBySlant], 2026-12-20).
  * Pure Kotlin, no library.
  */
 object CardTrim {
@@ -65,12 +66,48 @@ object CardTrim {
      *
      * First the card at the middle of the picture by its white border ([findByBorder]), which copes with the
      * neighbouring cards of a binder page; then anywhere in the picture by the outer edge of its print
-     * ([findByPrint]); then, for a scanned page, the largest blue patch ([findByPatch]).
+     * ([findByPrint]); then, for a scanned page, the largest blue patch ([findByPatch]); last, a card seen steeply or
+     * under a glare by the straight edges of its print ([findBySlant]).
      */
     fun find(argb: IntArray, w: Int, h: Int): Pair<FloatArray?, Result> {
         findByBorder(argb, w, h)?.let { return it to Result.OK }
         findByPrint(argb, w, h)?.let { return it to Result.OK }
-        return findByPatch(argb, w, h)
+        val patch = findByPatch(argb, w, h)
+        if (patch.first != null) return patch
+        return findBySlant(argb, w, h)?.let { it to Result.OK } ?: patch
+    }
+
+    /**
+     * Every pixel where a short white run starts just past a cool pixel, by which way the run goes out from the frame:
+     * right, left, down and up, each as x,y pairs.
+     */
+    private fun borderPoints(white: BooleanArray, cool: BooleanArray, w: Int, h: Int): Array<FloatArray> {
+        val maxRun = 0.09f * max(w, h)
+        val dirs = arrayOf(intArrayOf(1, 0), intArrayOf(-1, 0), intArrayOf(0, 1), intArrayOf(0, -1))
+        fun at(m: BooleanArray, x: Int, y: Int) = x in 0 until w && y in 0 until h && m[y * w + x]
+        val run = IntArray(w * h)
+        return Array(4) { s ->
+            val dx = dirs[s][0]; val dy = dirs[s][1]
+            // White run length from each pixel going outward
+            if (dx != 0) for (y in 0 until h) {
+                var acc = 0
+                val xs = if (dx > 0) (w - 1 downTo 0) else (0 until w)
+                for (x in xs) { val i = y * w + x; acc = if (white[i]) acc + 1 else 0; run[i] = acc }
+            } else for (x in 0 until w) {
+                var acc = 0
+                val ys = if (dy > 0) (h - 1 downTo 0) else (0 until h)
+                for (y in ys) { val i = y * w + x; acc = if (white[i]) acc + 1 else 0; run[i] = acc }
+            }
+            val pts = ArrayList<Float>()
+            for (y in 0 until h) for (x in 0 until w) {
+                val i = y * w + x
+                if (!white[i] || run[i] < 2 || run[i] > maxRun) continue
+                if (!at(cool, x - dx, y - dy)) continue
+                if (!at(cool, x - 2 * dx, y - 2 * dy) && !at(cool, x - 3 * dx, y - 3 * dy)) continue
+                pts.add(x.toFloat()); pts.add(y.toFloat())
+            }
+            pts.toFloatArray()
+        }
     }
 
     /** A card frame's outer size, wide for high: 63 by 88 mm less the white border. */
@@ -100,34 +137,10 @@ object CardTrim {
             lum[i] = (r + g + b) / 3
         }
         val cx = w / 2f; val cy = h / 2f
-        val maxRun = 0.09f * max(w, h)
-        // dx, dy: the way out from the frame to the border, for the right, left, bottom and top sides
-        val dirs = arrayOf(intArrayOf(1, 0), intArrayOf(-1, 0), intArrayOf(0, 1), intArrayOf(0, -1))
         val cands = arrayOfNulls<List<FloatArray>>(4)
-        val points = arrayOfNulls<FloatArray>(4)
-        fun at(m: BooleanArray, x: Int, y: Int) = x in 0 until w && y in 0 until h && m[y * w + x]
-        val run = IntArray(n)
+        val points = borderPoints(white, cool, w, h)
         for (s in 0 until 4) {
-            val dx = dirs[s][0]; val dy = dirs[s][1]
-            // White run length from each pixel going outward
-            if (dx != 0) for (y in 0 until h) {
-                var acc = 0
-                val xs = if (dx > 0) (w - 1 downTo 0) else (0 until w)
-                for (x in xs) { val i = y * w + x; acc = if (white[i]) acc + 1 else 0; run[i] = acc }
-            } else for (x in 0 until w) {
-                var acc = 0
-                val ys = if (dy > 0) (h - 1 downTo 0) else (0 until h)
-                for (y in ys) { val i = y * w + x; acc = if (white[i]) acc + 1 else 0; run[i] = acc }
-            }
-            val pts = ArrayList<Float>()
-            for (y in 0 until h) for (x in 0 until w) {
-                val i = y * w + x
-                if (!white[i] || run[i] < 2 || run[i] > maxRun) continue
-                if (!at(cool, x - dx, y - dy)) continue
-                if (!at(cool, x - 2 * dx, y - 2 * dy) && !at(cool, x - 3 * dx, y - 3 * dy)) continue
-                pts.add(x.toFloat()); pts.add(y.toFloat())
-            }
-            points[s] = pts.toFloatArray()
+            val pts = points[s]
             val vertical = s < 2
             val mid = if (vertical) cx else cy
             val us = ArrayList<Float>(); val vs = ArrayList<Float>()
@@ -160,8 +173,8 @@ object CardTrim {
             if (area < 0.2f) continue
             // Edge points along each side: top, right, bottom, left
             val cov = floatArrayOf(
-                coverage(points[3]!!, q, 0, 1), coverage(points[0]!!, q, 1, 2),
-                coverage(points[2]!!, q, 2, 3), coverage(points[1]!!, q, 3, 0),
+                coverage(points[3], q, 0, 1), coverage(points[0], q, 1, 2),
+                coverage(points[2], q, 2, 3), coverage(points[1], q, 3, 0),
             )
             val least = cov.min()
             if (least < 0.2f) continue
@@ -230,16 +243,11 @@ object CardTrim {
                     val left = hypot(q[6] - q[0], q[7] - q[1]); val right = hypot(q[4] - q[2], q[5] - q[3])
                     if (min(top, bottom) < 8f || min(left, right) < 8f) continue
                     if (min(min(top, bottom) / max(top, bottom), min(left, right) / max(left, right)) < 0.6f) continue
-                    // The camera's lens isn't known: the closest a card's shape comes over a phone's usual ones
-                    var off = Float.MAX_VALUE; var sideways = false
-                    for (lens in LENSES) {
-                        val a = cardAspect(q, w, h, lens) ?: continue
-                        val o = abs((if (a > 1) 1 / a else a) / FRAME_ASPECT - 1)
-                        if (o < off) { off = o; sideways = a > 1 }
-                    }
-                    if (off > 0.16f) continue
+                    val (off, sideways) = stance(argb, w, h, q) ?: continue
                     val area = polyArea(q) / n
                     if (area < 0.015f) continue
+                    // A ring of ink round bare paper is a stamp (owner's ferry stamp was cut as a card)
+                    if (solid(look, w, h, q) < 0.5f) continue
                     val cs = coolInside(cool, w, h, q).sorted()
                     if (cs[1] < 0.6f || cs[0] < 0.25f) continue
                     // On its side: the right side is the card's top or bottom
@@ -257,8 +265,173 @@ object CardTrim {
         return best
     }
 
+    /**
+     * A card seen steeply, on its side or under a glare, found by where its white border starts outside the print, as
+     * [findByBorder] does, but with the print's own shape at a slant. Owner, 2026-12-20: cards lying on their side in
+     * the translucent box, under the lid's glare, were never cut. [findByBorder] wants an upright card seen nearly
+     * square on and its border bright all round; [findByPrint] a print with an outline of its own, but the glare whites
+     * out part of the picture and the print runs into the box through the gaps in the border.
+     *
+     * Each side's straight lines are fitted through its edge points (steep ones too); a glare hides part of a side and
+     * the line still follows the rest. A set of four counts when it has a card's shape seen at a slant ([stance]),
+     * edge points along every side, more of them along most, a cool colour just inside, a brighter border just outside
+     * (a glare may hide one side) and a print that isn't mostly bare paper (a stamp's ring). The best backed one wins,
+     * and only when no other, quite different, set comes close: no crop beats a wrong one.
+     */
+    fun findBySlant(argb: IntArray, w: Int, h: Int): FloatArray? {
+        val n = w * h
+        if (w < 40 || h < 40) return null
+        val white = BooleanArray(n); val cool = BooleanArray(n); val lum = IntArray(n)
+        for (i in 0 until n) {
+            val p = argb[i]; val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
+            val mn = min(r, min(g, b)); val mx = max(r, max(g, b))
+            white[i] = mn > 135 && mx - mn < 50
+            cool[i] = !white[i] && b >= r - 8 && mx > 60
+            lum[i] = (r + g + b) / 3
+        }
+        val notWhite = BooleanArray(n) { !white[it] }
+        val cx = w / 2f; val cy = h / 2f
+        val border = borderPoints(white, cool, w, h)
+        // Where the frame's blue ends against something clearly brighter: the far side's border, seen edge on, is too
+        // thin to show a white run of its own (photo 005733)
+        val blue = BooleanArray(n) { deepBlue(argb[it]) }
+        val dirs = arrayOf(intArrayOf(1, 0), intArrayOf(-1, 0), intArrayOf(0, 1), intArrayOf(0, -1))
+        val points = Array(4) { s ->
+            val dx = dirs[s][0]; val dy = dirs[s][1]
+            val pts = ArrayList<Float>(); border[s].forEach { pts.add(it) }
+            for (y in 2 until h - 2) for (x in 2 until w - 2) {
+                val i = y * w + x; val o1 = i + dy * w + dx; val o2 = i + 2 * (dy * w + dx)
+                if (blue[i] && !blue[o1] && !blue[o2] && lum[o2] - lum[i] > 40) { pts.add(x + dx.toFloat()); pts.add(y + dy.toFloat()) }
+            }
+            pts.toFloatArray()
+        }
+        val cands = arrayOfNulls<List<FloatArray>>(4)
+        for (s in 0 until 4) {
+            val pts = points[s]; val vertical = s < 2
+            val us = ArrayList<Float>(); val vs = ArrayList<Float>()
+            for (k in 0 until pts.size / 2) {
+                val x = pts[2 * k]; val y = pts[2 * k + 1]
+                val u = if (vertical) x else y
+                if ((s == 0 || s == 2) && u <= (if (vertical) cx else cy)) continue
+                if ((s == 1 || s == 3) && u >= (if (vertical) cx else cy)) continue
+                us.add(u); vs.add(if (vertical) y - cy else x - cx)
+            }
+            val c = lines(us, vs, 0.1f * (if (vertical) h else w), max(w, h), keep = 6, tilts = 50)
+            if (c.isEmpty()) return null
+            cands[s] = c
+        }
+        val found = ArrayList<Pair<FloatArray, Float>>()
+        val q = FloatArray(8)
+        for (l in cands[1]!!) for (r in cands[0]!!) for (t in cands[3]!!) for (b in cands[2]!!) {
+            if (!meet(l, t, cx, cy, q, 0) || !meet(r, t, cx, cy, q, 2) || !meet(r, b, cx, cy, q, 4) || !meet(l, b, cx, cy, q, 6)) continue
+            if ((0 until 4).any { k -> q[2 * k] !in -0.05f * w..1.05f * w || q[2 * k + 1] !in -0.05f * h..1.05f * h }) continue
+            val top = hypot(q[2] - q[0], q[3] - q[1]); val bottom = hypot(q[4] - q[6], q[5] - q[7])
+            val left = hypot(q[6] - q[0], q[7] - q[1]); val right = hypot(q[4] - q[2], q[5] - q[3])
+            if (min(top, bottom) < 16f || min(left, right) < 16f) continue
+            if (min(min(top, bottom) / max(top, bottom), min(left, right) / max(left, right)) < 0.55f) continue
+            if (!inQuad(q, (q[0] + q[4]) / 2, (q[1] + q[5]) / 2)) continue
+            val area = polyArea(q) / n
+            if (area < 0.08f) continue
+            val cov = floatArrayOf(
+                coverage(points[3], q, 0, 1), coverage(points[0], q, 1, 2),
+                coverage(points[2], q, 2, 3), coverage(points[1], q, 3, 0),
+            ).sorted()
+            if (cov[0] < 0.2f || cov[1] < 0.3f) continue
+            val (off, sideways) = stance(argb, w, h, q) ?: continue
+            // The banners along both short sides, though a glare may pale one (a stamp's box has none)
+            val bs = bands(argb, w, h, q) ?: continue
+            val b1 = if (sideways) bs[1] else bs[0]; val b2 = if (sideways) bs[3] else bs[2]
+            if (min(b1, b2) < 0.2f || b1 + b2 < 0.6f) continue
+            val cs = coolInside(cool, w, h, q).sorted()
+            if (cs[1] < 0.6f || cs[0] < 0.25f) continue
+            val f = if (sideways) floatArrayOf(q[2], q[3], q[4], q[5], q[6], q[7], q[0], q[1]) else q.copyOf()
+            if (!brighterOutside(lum, w, h, f)) continue
+            val sol = solid(notWhite, w, h, q)
+            if (sol < 0.5f) continue
+            // The banners end at the short sides: little blue just past them (a banner's line of white words is not its
+            // edge; a lid's rim may cross a long side)
+            val bo = blueOutside(blue, w, h, q)
+            if ((if (sideways) max(bo[1], bo[3]) else max(bo[0], bo[2])) > 0.2f) continue
+            found.add(f to cov[0] + cov.average().toFloat() + kotlin.math.sqrt(area) - 2 * off)
+        }
+        if (found.isEmpty()) return null
+        found.sortByDescending { it.second }
+        val (best, score) = found[0]
+        val diag = hypot(w.toFloat(), h.toFloat())
+        // A quite different set nearly as well backed: unsure
+        for ((other, s) in found) {
+            if (s < score - 0.08f) break
+            val apart = (0 until 4).maxOf { k -> hypot(other[2 * k] - best[2 * k], other[2 * k + 1] - best[2 * k + 1]) }
+            if (apart > 0.06f * diag) return null
+        }
+        val e = expandAtSlant(best) ?: return null
+        return if ((0 until 4).all { k -> e[2 * k] in -0.1f * w..1.1f * w && e[2 * k + 1] in -0.1f * h..1.1f * h }) e else null
+    }
+
     /** Focal lengths tried for [cardAspect], as a share of the picture's diagonal: wide (23 mm), 2x, 3x, and far away. */
     private val LENSES = floatArrayOf(0.53f, 0.8f, 1.2f, 1000f)
+
+    /** A card's frame or banner blue, from steel blue to a navy in shade (27,33,57); not a bluish grey. */
+    private fun deepBlue(p: Int): Boolean {
+        val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
+        return b - r >= 25 && 2 * b >= 3 * r && b >= g - 10
+    }
+
+    /**
+     * Share of deep blue points in a strip just inside each side of frame [q] (top, right, bottom, left), laid out on
+     * the card itself, or null for a quad no rectangle makes. A manhole card's wide banners (city name, coordinates)
+     * run along its short sides, its long sides have a thin line (owner's 24 cut cards: always so).
+     */
+    internal fun bands(argb: IntArray, w: Int, h: Int, q: FloatArray): FloatArray? {
+        val m = homography(q) ?: return null
+        val out = FloatArray(4)
+        for (side in 0 until 4) {
+            var hits = 0; var seen = 0
+            for (i in 0 until 12) for (j in 0 until 3) {
+                val t = 0.15 + 0.7 * i / 11; val d = 0.03 + 0.035 * j
+                val x = when (side) { 0, 2 -> t; 1 -> 1 - d; else -> d }
+                val y = when (side) { 1, 3 -> t; 0 -> d; else -> 1 - d }
+                val den = m[6] * x + m[7] * y + 1
+                if (abs(den) < 1e-9) continue
+                val px = ((m[0] * x + m[1] * y + m[2]) / den).roundToInt(); val py = ((m[3] * x + m[4] * y + m[5]) / den).roundToInt()
+                if (px !in 0 until w || py !in 0 until h) continue
+                seen++; if (deepBlue(argb[py * w + px])) hits++
+            }
+            out[side] = if (seen == 0) 0f else hits.toFloat() / seen
+        }
+        return out
+    }
+
+    /**
+     * How frame [q] stands, as (how far off a card's shape, on its side), or null when it isn't a card's shape. The
+     * camera's lens isn't known, so the closest over a phone's usual ones; a card seen steeply can pass both upright
+     * and on its side (owner, 2026-12-20: a card on its side in its box was cut upright and squashed), so the side its
+     * banners run along says which, when they tell.
+     */
+    private fun stance(argb: IntArray, w: Int, h: Int, q: FloatArray, limit: Float = 0.16f): Pair<Float, Boolean>? {
+        var up = Float.MAX_VALUE; var side = Float.MAX_VALUE
+        for (lens in LENSES) {
+            val a = cardAspect(q, w, h, lens) ?: continue
+            up = min(up, abs(a / FRAME_ASPECT - 1)); side = min(side, abs(1 / a / FRAME_ASPECT - 1))
+        }
+        val b = bands(argb, w, h, q) ?: return null
+        val lr = b[1] + b[3] - b[0] - b[2]
+        val sideways = if (abs(lr) > 0.3f) lr > 0 else side < up
+        val off = if (sideways) side else up
+        return if (off <= limit) off to sideways else null
+    }
+
+    /** Share of points inside quad [q] set in mask [m]: a card's print is nearly solid, a stamp's ring is bare paper inside. */
+    private fun solid(m: BooleanArray, w: Int, h: Int, q: FloatArray): Float {
+        var x0 = w; var y0 = h; var x1 = 0; var y1 = 0
+        for (k in 0 until 4) { x0 = min(x0, q[2 * k].toInt()); x1 = max(x1, q[2 * k].toInt()); y0 = min(y0, q[2 * k + 1].toInt()); y1 = max(y1, q[2 * k + 1].toInt()) }
+        var inQ = 0; var set = 0
+        for (y in max(0, y0)..min(h - 1, y1)) for (x in max(0, x0)..min(w - 1, x1)) {
+            if (!inQuad(q, x + 0.5f, y + 0.5f)) continue
+            inQ++; if (m[y * w + x]) set++
+        }
+        return if (inQ == 0) 0f else set.toFloat() / inQ
+    }
 
     /** [m] eroded ([shrink]) or dilated by [k] steps of the four neighbours; past the picture's edge counts as unset. */
     private fun grow(m: BooleanArray, w: Int, h: Int, k: Int, shrink: Boolean): BooleanArray {
@@ -315,7 +488,7 @@ object CardTrim {
                 if (dx != 0) { us.add(x + 0.5f + 0.5f * dx); vs.add(y + 0.5f - cy) } else { us.add(y + 0.5f + 0.5f * dy); vs.add(x + 0.5f - cx) }
             }
             val span = if (dx != 0) y1 - y0 else x1 - x0
-            val c = lines(us, vs, 0.3f * span, max(w, h), keep = 4, tilts = 22)
+            val c = lines(us, vs, 0.3f * span, max(w, h), keep = 4, tilts = 50)
             if (c.isEmpty()) return null
             cands.add(c)
         }
@@ -375,6 +548,24 @@ object CardTrim {
         val den = (n3[0] * n3[0] + n3[1] * n3[1]) / (f * f) + n3[2] * n3[2]
         if (den <= 0.0 || num <= 0.0) return null
         return kotlin.math.sqrt(num / den).toFloat()
+    }
+
+    /** Share of points four pixels outside each side of [q] (top, right, bottom, left) that are frame blue ([blue]). */
+    private fun blueOutside(blue: BooleanArray, w: Int, h: Int, q: FloatArray): FloatArray {
+        val mx = (q[0] + q[2] + q[4] + q[6]) / 4; val my = (q[1] + q[3] + q[5] + q[7]) / 4
+        return FloatArray(4) { e ->
+            val ax = q[2 * e]; val ay = q[2 * e + 1]; val bx = q[2 * ((e + 1) % 4)]; val by = q[2 * ((e + 1) % 4) + 1]
+            var hits = 0; var seen = 0
+            for (k in 0 until 30) {
+                val f = 0.1f + 0.8f * k / 29
+                val px = ax + (bx - ax) * f; val py = ay + (by - ay) * f
+                val vx = px - mx; val vy = py - my; val vl = hypot(vx, vy).coerceAtLeast(1e-3f)
+                val x = (px + 4 * vx / vl).roundToInt(); val y = (py + 4 * vy / vl).roundToInt()
+                if (x !in 0 until w || y !in 0 until h) continue
+                seen++; if (blue[y * w + x]) hits++
+            }
+            if (seen == 0) 0f else hits.toFloat() / seen
+        }
     }
 
     /** Share of points two pixels inside each side of [q] (top, right, bottom, left) with a cool pixel beside them. */
@@ -581,6 +772,12 @@ object CardTrim {
         // Blue along all four sides, or it isn't a whole frame (a band and a side of another card, say)
         val sides = edgesBlue({ x, y -> x in 0 until w && y in 0 until h && label[y * w + x] == best }, q)
         if (sides.any { it < 0.6f }) return null to Result.ODD_SHAPE
+        // Mostly bare paper inside: a stamp's ring, not a card's frame round its picture
+        val paper = BooleanArray(w * h) {
+            val p = argb[it]; val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
+            min(r, min(g, b)) > 135 && max(r, max(g, b)) - min(r, min(g, b)) < 50
+        }
+        if (solid(paper, w, h, q) > 0.5f) return null to Result.ODD_SHAPE
         val e = expand(q)
         // A border a little past the scanner's page is filled white, like the card's own border
         val slackX = 0.06f * w; val slackY = 0.06f * h

@@ -31,8 +31,18 @@ object PhotoRecut {
     /** The kinds the app cuts on the way in. Place and Other photos stay whole ([PhotoTidy] files Other photos first). */
     private val KINDS = setOf(PhotoKind.STAMP, PhotoKind.GOSHUIN, PhotoKind.MANHOLE, PhotoKind.EKITAG)
 
-    /** Whether the pass is due: not yet finished on this version of the app ([version]). */
-    fun due(ran: String?, version: String): Boolean = ran != version
+    /**
+     * The card finder's own version ([CardTrim]): raise it with every change to how cards are found, so the pass looks
+     * again at the photos it left (owner, 2026-12-20: dev builds all carry one version name, and the Sado-shi cards a
+     * new finder cuts were never looked at again). A photo the pass cut has a name of its own and is not cut twice.
+     */
+    const val FINDER = 2
+
+    /** What the pass is run for: the app's version ([version]) and the card finder's ([FINDER]). */
+    fun key(version: String, finder: Int = FINDER): String = "$version f$finder"
+
+    /** Whether the pass is due: not yet finished for this [key]. */
+    fun due(ran: String?, key: String): Boolean = ran != key
 
     /**
      * Whether the photo was edited by hand: saved in the edit screen (its last edit is kept, Boost image was set, or

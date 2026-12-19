@@ -118,6 +118,88 @@ class CardTrimTest {
         assertNear(60f, ys.min(), 3f, "top"); assertNear(160f, ys.max(), 3f, "bottom")
     }
 
+    /** The card picture [src] drawn onto [c] with its corners (top left, top right, bottom right, bottom left) at [q], as a camera sees it at a slant. */
+    private fun place(c: Canvas, src: Canvas, q: FloatArray) {
+        val m = CardTrim.homography(q)!!
+        val k = 4
+        for (j in 0 until src.h * k) for (i in 0 until src.w * k) {
+            val x = (i + 0.5) / (src.w * k); val y = (j + 0.5) / (src.h * k)
+            val d = m[6] * x + m[7] * y + 1
+            val u = ((m[0] * x + m[1] * y + m[2]) / d).toInt(); val v = ((m[3] * x + m[4] * y + m[5]) / d).toInt()
+            if (u in 0 until c.w && v in 0 until c.h) c.px[v * c.w + u] = src.px[(j / k) * src.w + i / k]
+        }
+    }
+
+    /** Every corner of [q] within [tol] pixels of [expected]'s, or of [expected] turned 180 degrees (a card cut upside down). */
+    private fun assertCorners(expected: FloatArray, q: FloatArray?, tol: Float) {
+        assertNotNull(q)
+        fun worst(e: FloatArray) = (0 until 4).maxOf { k -> kotlin.math.hypot(q!![2 * k] - e[2 * k], q[2 * k + 1] - e[2 * k + 1]) }
+        val turned = FloatArray(8) { expected[(it + 4) % 8] }
+        val off = minOf(worst(expected), worst(turned))
+        assert(off <= tol) { "corners off by $off: ${q!!.joinToString(" ") { "%.0f".format(it) }}" }
+    }
+
+    private fun straightCard(): Canvas = Canvas(100, 140, 0).also { card(it, 0, 0, 100, 140) }
+
+    // Owner, 2026-12-20: a card on its side in its box, seen from low down, was never cut (photo 004417). Its near side
+    // slants 36 degrees, past the steepest line the print's outline was fitted with, so a wrong side was taken
+    @Test fun aCardOnItsSideSeenSteeplyIsCutWhole() {
+        val c = Canvas(320, 240, rgb(212, 196, 163))
+        c.rect(10, 35, 320, 215, paleBlue)                                    // the box
+        val card = floatArrayOf(238f, 69f, 310f, 165f, 32f, 167f, 27f, 51f)   // its top on the right, the far side short
+        place(c, Canvas(100, 140, white), FloatArray(8) { card[it] + if (it % 2 == 1) 7f else 0f }) // the cards under it
+        place(c, straightCard(), card)
+        val (q, why) = CardTrim.find(c.px, c.w, c.h)
+        assertEquals(CardTrim.Result.OK, why)
+        assertCorners(card, q, 10f)
+    }
+
+    // The same card seen that steeply fits a card standing up just as well by its outline alone: it was cut with its
+    // long side on top and squashed. The banners along its short sides tell which way it lies
+    @Test fun aCardOnItsSideIsToldByItsBanners() {
+        val c = Canvas(320, 240, rgb(238, 238, 236))
+        val card = floatArrayOf(238f, 69f, 310f, 165f, 32f, 167f, 27f, 51f)
+        place(c, straightCard(), card)
+        val q = CardTrim.findByPrint(c.px, c.w, c.h)
+        assertNotNull(q)
+        val top = kotlin.math.hypot(q!![2] - q[0], q[3] - q[1]); val left = kotlin.math.hypot(q[6] - q[0], q[7] - q[1])
+        assert(top < left) { "top $top, left $left: cut with a long side on top" }
+    }
+
+    // Owner, 2026-12-20: Sado cards on their side in the translucent box, the lid's glare whiting out part of the
+    // picture and the border (photos 005723, 005733). The print ran into the box where the glare broke its border
+    @Test fun aCardInItsBoxUnderAGlareIsCut() {
+        val c = Canvas(320, 240, rgb(180, 170, 160))
+        c.rect(50, 30, 320, 225, paleBlue)                                     // the box
+        c.rect(50, 30, 320, 34, rgb(70, 140, 190)); c.rect(50, 221, 320, 225, rgb(70, 140, 190)) // its rims
+        val card = floatArrayOf(295f, 45f, 310f, 185f, 36f, 195f, 83f, 71f)
+        place(c, Canvas(100, 140, white), FloatArray(8) { card[it] + if (it % 2 == 1) 8f else 0f })
+        place(c, straightCard(), card)
+        // The lid's rim across the card's far border, joining the print to the box
+        for (x in 40 until 170) {
+            val y0 = (71 + (x - 83) * (45 - 71) / (295f - 83)).toInt()
+            for (y in y0 + 1..y0 + 7) if (y in 0 until c.h) c.px[y * c.w + x] = rgb(70, 140, 190)
+        }
+        // The glare: over the picture's lower left, the frame and the border, out onto the box
+        for (y in 0 until c.h) for (x in 0 until c.w) {
+            val dx = (x - 105) / 55f; val dy = (y - 160) / 32f
+            if (dx * dx + dy * dy < 1f) c.px[y * c.w + x] = rgb(246, 246, 244)
+        }
+        val (q, why) = CardTrim.find(c.px, c.w, c.h)
+        assertEquals(CardTrim.Result.OK, why)
+        assertCorners(card, q, 12f)
+    }
+
+    // Owner's ferry stamp (2026-11-27): a blue ring the shape of a card round bare paper was cut as a card
+    @Test fun aStampsRingIsNotACard() {
+        val paper = rgb(236, 234, 226); val ink = rgb(45, 80, 165)
+        val c = Canvas(240, 320, paper)
+        c.rect(50, 70, 190, 270, ink); c.rect(56, 76, 184, 264, paper)       // the ring, 0.70 wide for its height
+        c.rect(80, 110, 160, 118, ink); c.rect(70, 160, 170, 190, ink); c.rect(90, 220, 150, 228, ink) // its words and picture
+        val (q, why) = CardTrim.find(c.px, c.w, c.h)
+        assertNull(q); assert(why != CardTrim.Result.OK) { "was $why" }
+    }
+
     @Test fun noBlueFrameIsLeftAlone() {
         val c = Canvas(200, 280, desk)
         c.rect(30, 30, 170, 250, white)
