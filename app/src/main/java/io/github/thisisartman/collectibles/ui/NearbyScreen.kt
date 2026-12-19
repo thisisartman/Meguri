@@ -234,10 +234,7 @@ fun NearbyScreen(
     val matchKinds = remember(matches) { matches.map { it.first.item.type }.distinct().sortedBy { it.ordinal } }
     val shown = remember(inTab, matches, kind, searchKind, byName, here, ja, query) {
         if (query.isNotBlank()) {
-            // Best match first, then nearest
-            matches.filter { searchKind == null || it.first.item.type == searchKind }
-                .sortedWith(compareByDescending<Pair<ItemRow, Int>> { it.second }.thenBy { vm.distanceTo(it.first) ?: Double.MAX_VALUE })
-                .map { it.first }
+            searchList(rows, query, searchKind) { vm.distanceTo(it) }
         } else {
             val k = inTab.filter { kind == null || it.item.type == kind }
             // Places where you found nothing go last
@@ -939,7 +936,7 @@ fun NearbyScreen(
                     androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = if (atBottom) 480.dp else 320.dp), reverseLayout = atBottom) {
                         // Each row: type icon, the name with the typed part in bold, the Japanese name and prefecture,
                         // the state; distance with an arrow on the right (map-app study, 2026-11-07)
-                        items(shown.take(8), key = { "s-" + it.item.id }) { r ->
+                        items(shown, key = { "s-" + it.item.id }) { r ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 60.dp)
                                     .tapShape { focus.clearFocus(); listOpen = false; if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) }

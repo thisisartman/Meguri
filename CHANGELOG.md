@@ -18,6 +18,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - About and Privacy no longer name the document scanner: Scan uses the phone's own camera, and only the Japanese text reader runs through Google Play services
 - Manhole cards: a card on a white desk, small in the photo, seen at a slant or lying on its side is now found, cut flat and turned upright, from a tile, Add photo or Scan; before, it came in uncut and opened in the editor
 - Station page: holding a tile opens its menu, as the arrow under it does; holding an empty tile did nothing
+- Nearby search lists every match under the search bar, best first and then nearest, and the list scrolls; before, it stopped at the 8 nearest, so "Tokyo 23" searched from Niigata left out Tokyo 23-ku A001 and most of its series
 
 ## [0.8.3] - 2026-12-14
 
