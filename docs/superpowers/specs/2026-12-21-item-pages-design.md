@@ -97,10 +97,16 @@ This replaces today's GitHub issue form in the browser.
 - Packs: optional columns for building spot and detail pairs; older packs still load.
 - Backup and restore carry the new fields; CSV export and import gain columns (docs/CSV_FORMAT.md).
 
+## Owner's answers after the builder check (2026-12-21)
+
+- **New kinds**: mountain and area cards (such as the Hakkaisan Ropeway card) become a built-in card kind with a front and a back. Ferry stamps become a built-in stamp kind ("ferry stamps exist"). Both need the enum, a migration, icons, colours, both locales, and their place in My Book groups.
+- **Backs for every card**: every card category, built-in or the person's own, can hold a back ("all should be able to"). The Back photo slot is on every card kind, not only dam and area cards.
+- **Where in the building**: starts empty and is filled by the person (Edit Details) and later by availability reports; finding a data source for it is part of this work too (owner: "yes to both"). The builder researches sources (station and operator pages, the stamp sites the catalogue already uses) and adds the pack column plus whatever the sources support, reporting what coverage they give.
+
 ## Calls made after the builder check (proposals; the owner can override)
 
 - **Detail labels**: manhole cards and dam cards use a fixed set of label keys (translated in both locales). Backs of any other card store each line as read: the printed label as raw text and its value, shown as printed, with no translation. The `item_detail` table therefore holds either a key or a raw label.
-- **Dam cards**: every dam card gets a Back photo slot. The catalogue holds no dam technical details (tools/trip-catalog/data/niigata-dams.json only records gaps), so all of them come from reading the back.
+- **Dam cards**: like every card, every dam card gets a Back photo slot. The catalogue holds no dam technical details (tools/trip-catalog/data/niigata-dams.json only records gaps), so all of them come from reading the back.
 - **Reporting**: the same in-app form and ready email replace all three GitHub forms on item pages: Availability, Correction ("Suggest a correction") and Add a place, and the station tile's "tell the catalogue" link. Each form has its own short list of issue types. No browser path is left on item pages.
 - **Station pages** (from collectible groups): the station page stays as built; tapping its stamp tile opens the stamp family page, as the tile does today. Inline blocks can be tried in the mockup round if the owner wants.
 
