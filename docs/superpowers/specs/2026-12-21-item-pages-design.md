@@ -97,6 +97,13 @@ This replaces today's GitHub issue form in the browser.
 - Packs: optional columns for building spot and detail pairs; older packs still load.
 - Backup and restore carry the new fields; CSV export and import gain columns (docs/CSV_FORMAT.md).
 
+## Calls made after the builder check (proposals; the owner can override)
+
+- **Detail labels**: manhole cards and dam cards use a fixed set of label keys (translated in both locales). Backs of any other card store each line as read: the printed label as raw text and its value, shown as printed, with no translation. The `item_detail` table therefore holds either a key or a raw label.
+- **Dam cards**: every dam card gets a Back photo slot. The catalogue holds no dam technical details (tools/trip-catalog/data/niigata-dams.json only records gaps), so all of them come from reading the back.
+- **Reporting**: the same in-app form and ready email replace all three GitHub forms on item pages: Availability, Correction ("Suggest a correction") and Add a place, and the station tile's "tell the catalogue" link. Each form has its own short list of issue types. No browser path is left on item pages.
+- **Station pages** (from collectible groups): the station page stays as built; tapping its stamp tile opens the stamp family page, as the tile does today. Inline blocks can be tried in the mockup round if the owner wants.
+
 ## Left to the builder
 
 - Exact block styling within Meguri's existing components; tablet arrangement of the blocks.
