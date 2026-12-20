@@ -1,6 +1,6 @@
 # Item pages: two families built from shared blocks
 
-Design, 2026-12-21. Status: approved by the owner on 2026-12-21 ("this is good for me"). Mockups are deferred by the owner ("no mockups rn"); the points under "Open for the mockup round" are settled when mockups are made, before the matching blocks are built.
+Design, 2026-12-21. Status: approved by the owner on 2026-12-21 ("this is good for me"). Target: 0.8.5, before 0.9 (owner: "8.5 before 9"). Mockups are deferred by the owner ("no mockups rn"); the points under "Open for the mockup round" are settled when mockups are made, before the matching blocks are built.
 
 ## Why
 
