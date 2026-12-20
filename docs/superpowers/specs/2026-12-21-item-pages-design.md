@@ -1,0 +1,111 @@
+# Item pages: two families built from shared blocks
+
+Design, 2026-12-21. Status: written, waiting for the owner's approval. Mockups come next, in the project's Lunacy file and on the test phone.
+
+## Why
+
+Every collectible in Meguri opens the same page today: a header photo, the place sheet, photo squares, "Collected on…", directions and finds. Only the photo slots differ by kind. The owner's verdict: stamps, manhole cards, dam cards and station pages "are not the same at all", so one layout for everything doesn't work.
+
+People open these pages for two different reasons, in the owner's words:
+
+- **A stamp page** (station, dam, museum, roadside station): "I'm usually there to see where I can get the stamp. I need information about where exactly in this building it might be, how long it's open, etc."
+- **A card page** (manhole cards, dam cards, cards from places like the Hakkaisan Ropeway): "I want information about it. All of the technical details that are available on the card, once I scan it, need to be available inside that page as well."
+
+## Goals
+
+1. A stamp page answers, in this order: where exactly the stamp is inside the building; whether it is open now, with hours and closed days; a way to call the place to confirm it is open; how to get there.
+2. A card page, before the card is collected, answers where and when to get it (as a stamp page does). Once collected, it leads with the card itself: its front and back, and every detail printed on it.
+3. Everything Meguri reads off a scanned card is kept and shown on the card's page: for manhole cards the code, series, edition and the cover's coordinates; for dam, mountain and other area cards the technical details from the back.
+4. Cards with a meaningful back (dam, mountain and area cards) hold both sides on one item.
+5. Every page has "Report availability": a short form inside the app that ends in a ready email with a fixed format, so the person only presses send.
+
+## Non-goals
+
+- Crowd stock reports, sync or anything needing a server.
+- Changing how collecting itself works (finds, "Collected on…", photo slots, auto-cut). The pages show them; this work does not change them.
+- Trip, Timeline, Nearby and region downloads. They are separate items on the rework list.
+- Growing the catalogue (series 30, more prefectures). Separate item.
+
+## Anti-goals (a failure even if it works)
+
+- Eight near-copies of one page, one per kind, that drift apart.
+- A card page that looks like a filled-in form. The card and its details should read like the card, not a database row.
+- A report that still lands as free text the receiver has to decode.
+- Hiding the hours or the call button below photos on a page you open to go somewhere.
+
+## Constraints
+
+- Offline first: everything shown must come from the phone (region packs and the person's own data). No lookups at view time.
+- Both locales (English, Japanese) for every label. Wording follows Meguri's locked wording rules: plain, short, the app's own words.
+- Phones and tablets (the tablet layout puts the sheet beside the map).
+- The work builds on top of the two branches in flight: collectible groups (station tiles, Ekitag designs, groups) and auto-crop (cut card photos, card reading). It starts after both merge.
+- Existing data stays valid: a database migration adds fields, nothing is dropped.
+
+## Approaches considered
+
+- **A. Two page families built from shared blocks.** A stamp family and a card family, each arranging the same small set of blocks in its own order; the card family reorders once collected. Chosen by the owner (2026-12-21).
+- **B. One page with sections shown or hidden by kind.** Cheapest (today's page plus additions), but keeps "the same layout for everything", which the owner rejected.
+- **C. A separate page for every kind.** Most tailored, but eight or more near-duplicates to keep in step.
+
+## The design (owner's decisions are marked; the rest are proposals for the mockups)
+
+### Families
+
+- **Stamp family**: station stamp, dam stamp, museum stamp, roadside station, goshuin, Spot/Place kinds, and custom categories that are stamps (owner: stamp pages are about getting the stamp).
+- **Card family**: manhole card, dam card, and other cards (area and mountain cards, custom categories that are cards).
+- A custom category takes the family of its group (stamps or cards); the "Digital" group (Ekitag) uses the stamp family without the open-now block, since there is nothing to get in person.
+- Station pages from collectible groups (one page per station with tiles for its stamp, Ekitags and station photo) stay the station's page; their stamp tile opens the stamp family's blocks.
+
+### Blocks
+
+Each block hides itself when it has nothing to show.
+
+1. **Where in the building**: one or two short lines ("At the ticket office beside the north exit", "Dam information centre, ground floor"). New field per item. Filled from region packs where the source has it; editable by the person ("Edit Details" already exists).
+2. **Open now and call** (owner: confirming by calling must be easy): "Open now, until 17:00" or "Closed today, opens Thu 9:00", the hours and closed days under it, and a Call button with the number shown, side by side. Uses the existing hours reader, which must be widened first: today it gives up on any text with words it doesn't know (15-100-A001's 「営業日は施設に確認」 shows nothing). When the hours can't be read, show the raw text and keep the Call button.
+3. **Getting there**: address, Directions, and for card hand-out places the place name. Distance stays as today.
+4. **The card**: front photo large; for two-sided cards the back beside or under it (tap to swap or open full screen). Before collection, the catalogue's card picture if a region's card pictures are downloaded, else the kind's icon.
+5. **Card details**: a list of label and value pairs. Manhole cards: code, series, edition (lot), cover coordinates (with "Show the cover" on the map), release date. Dam and area cards: the back's details (for dams: river, type, height, crest length, capacity, completion year and so on, as printed). Each value says where it came from only when it matters: catalogue, or "read from your card".
+6. **Your photos and finds**: today's photo squares, "Collected on…", finds list.
+7. **Report availability** (owner): see below.
+
+### Order
+
+- **Stamp family**: Where in the building, Open now and call, Getting there, Your photos and finds, Report availability.
+- **Card family, not collected** (owner: yes, it switches): The card (catalogue picture), Open now and call (for the hand-out place), Where in the building, Getting there, Card details (catalogue only), Report availability.
+- **Card family, collected** (owner: yes): The card (your photo, both sides), Card details (read and catalogue), Your photos and finds, then the hand-out place blocks folded under one heading, Report availability.
+
+### Card details: where they come from
+
+- **Catalogue** (region packs): code, series, release date, place; cover coordinates where the pack has them.
+- **Read from the card**: when a card photo is added (scan, tile, gallery), the auto-crop work already finds, cuts and reads the card. Extend the reading to the printed fields: code (already read), coordinates (printed as 37°54'49.2"N 139°03'42.8"E on the front), series and lot marks; for two-sided cards, the back's lines as label and value pairs.
+- Proposal (owner to confirm in the mockup round): read values are stored on the item and shown; where they differ from the catalogue, the read value is shown with the catalogue value under it, and nothing in the catalogue is overwritten.
+- A card photo marked as the back goes in a new "Back" photo slot for card kinds.
+
+### Report availability (owner)
+
+1. "Report availability" on the page opens a short form inside Meguri.
+2. Pick what's wrong: out of stock or hand-out ended; closed when it should be open; the hours are wrong; moved or not at this spot; something else.
+3. When: now (default) or a time or date range ("until 10 Jan").
+4. An optional short note.
+5. Send opens the email app with a fixed subject and body: subject "Availability: <code or name> <place>, <issue>"; body with the issue, when, the note, the item's name, code, place and address, the app version, and the date. It goes to the address "Send feedback" uses.
+
+This replaces today's GitHub issue form in the browser.
+
+### Data changes
+
+- Item: `building_spot` (text), card detail pairs (a new table `item_detail`: item, label key, value, source catalogue or card, read at), back photo role for card kinds.
+- Packs: optional columns for building spot and detail pairs; older packs still load.
+- Backup and restore carry the new fields; CSV export and import gain columns (docs/CSV_FORMAT.md).
+
+## Left to the builder
+
+- Exact block styling within Meguri's existing components; tablet arrangement of the blocks.
+- The label keys for detail pairs and their translations.
+- How the hours reader is widened, as long as 15-100-A001-style texts are read or fall back to raw text plus Call.
+- How back-side reading is done on the phone (ML Kit text recognition is already in the app for Japanese).
+
+## Open for the mockup round
+
+- Whether read values that differ from the catalogue show both (proposal above) or replace.
+- What "Where in the building" says when there is no data (hide the block, or "Not known yet, add it").
+- The look of the card block for cards without a back.
