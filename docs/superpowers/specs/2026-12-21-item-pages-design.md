@@ -103,6 +103,20 @@ This replaces today's GitHub issue form in the browser.
 - **Backs for every card**: every card category, built-in or the person's own, can hold a back ("all should be able to"). The Back photo slot is on every card kind, not only dam and area cards.
 - **Where in the building**: starts empty and is filled by the person (Edit Details) and later by availability reports; finding a data source for it is part of this work too (owner: "yes to both"). The builder researches sources (station and operator pages, the stamp sites the catalogue already uses) and adds the pack column plus whatever the sources support, reporting what coverage they give.
 
+## Taken from Manhole GO (owner picked, 2026-12-21)
+
+From the review in the project's Research folder (Manhole GO 1.14.1), the owner chose these for the item pages:
+
+- **Suspended or finished as a status**: a tag on the page ("Hand-out suspended since 7 Nov", "Hand-out ended") from a status field with a date, replacing today's Japanese note. Usable later by map filters.
+- **The cover in Card details**: the cover's photo when known, its coordinates, "Show the cover" on the map, and a "Seen on site" mark for covers the person has found. Uses the existing `cover_lat`/`cover_lng`; adds a cover photo source and the seen mark.
+- **Mapcode in Getting there**: a short code for car navigation beside Directions, worked out on the phone from the place's position.
+- **Report reasons matched**: the availability form's issue list follows Manhole GO's set in Meguri's wording: out of stock or hand-out ended; the hours are wrong; not handed out at this place; the map position is wrong; something else.
+- **Official information, folded**: the hand-out text exactly as published, kept under one heading, for when the summary is not enough.
+- **Series and edition at the top**: a series badge and the release date next to the card's name (Manhole GO shows "第1弾").
+- **Nearby cards at the bottom**: other cards close to this one, measured from this card's own place, not from the phone.
+
+Not taken: the month calendar of open days, copy and share, crowd stock reports, sync, the rating prompt.
+
 ## Calls made after the builder check (proposals; the owner can override)
 
 - **Detail labels**: manhole cards and dam cards use a fixed set of label keys (translated in both locales). Backs of any other card store each line as read: the printed label as raw text and its value, shown as printed, with no translation. The `item_detail` table therefore holds either a key or a raw label.
