@@ -1,6 +1,6 @@
 # Item pages: two families built from shared blocks
 
-Design, 2026-12-21. Status: written, waiting for the owner's approval. Mockups come next, in the project's Lunacy file and on the test phone.
+Design, 2026-12-21. Status: approved by the owner on 2026-12-21 ("this is good for me"). Mockups are deferred by the owner ("no mockups rn"); the points under "Open for the mockup round" are settled when mockups are made, before the matching blocks are built.
 
 ## Why
 
@@ -115,7 +115,9 @@ From the review in the project's Research folder (Manhole GO 1.14.1), the owner 
 - **Series and edition at the top**: a series badge and the release date next to the card's name (Manhole GO shows "第1弾").
 - **Nearby cards at the bottom**: other cards close to this one, measured from this card's own place, not from the phone.
 
-Not taken: the month calendar of open days, copy and share, crowd stock reports, sync, the rating prompt.
+Not taken: the month calendar of open days, copying text, crowd stock reports, sync, the rating prompt.
+
+- **Share as a picture** (owner: "share as in the digital image shared as collected wouldn't be bad"): a collected item's page has a Share button that makes a picture of the person's photo with the item's name, code, place and the day collected, and opens Android's share sheet. This is the item-page entry point for issue #212 ("Share a find as an image, with templates", 0.9); a single plain template is enough here, and #212's templates replace it later.
 
 ## Calls made after the builder check (proposals; the owner can override)
 
