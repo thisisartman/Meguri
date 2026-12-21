@@ -15,8 +15,8 @@ People open these pages for two different reasons, in the owner's words:
 
 1. A stamp page answers, in this order: where exactly the stamp is inside the building; whether it is open now, with hours and closed days; a way to call the place to confirm it is open; how to get there.
 2. A card page, before the card is collected, answers where and when to get it (as a stamp page does). Once collected, it leads with the card itself: its front and back, and every detail printed on it.
-3. Everything Meguri reads off a scanned card is kept and shown on the card's page: for manhole cards the code, series, edition and the cover's coordinates; for dam, mountain and other area cards the technical details from the back.
-4. Cards with a meaningful back (dam, mountain and area cards) hold both sides on one item.
+3. Everything Meguri reads off a scanned card is kept and shown on the card's page: for manhole cards the code, series, edition and the cover's coordinates; for dam, mountain and other place cards the technical details from the back.
+4. Cards with a meaningful back (dam, place cards (mountain, ropeway and similar cards)) hold both sides on one item.
 5. Every page has "Report availability": a short form inside the app that ends in a ready email with a fixed format, so the person only presses send.
 
 ## Non-goals
@@ -52,7 +52,7 @@ People open these pages for two different reasons, in the owner's words:
 ### Families
 
 - **Stamp family**: station stamp, dam stamp, museum stamp, roadside station, goshuin, Spot/Place kinds, and custom categories that are stamps (owner: stamp pages are about getting the stamp).
-- **Card family**: manhole card, dam card, and other cards (area and mountain cards, custom categories that are cards).
+- **Card family**: manhole card, dam card, and other cards (place cards, custom categories that are cards).
 - A custom category takes the family of its group (stamps or cards); the "Digital" group (Ekitag) uses the stamp family without the open-now block, since there is nothing to get in person.
 - Station pages from collectible groups (one page per station with tiles for its stamp, Ekitags and station photo) stay the station's page; their stamp tile opens the stamp family's blocks.
 
@@ -64,7 +64,7 @@ Each block hides itself when it has nothing to show.
 2. **Open now and call** (owner: confirming by calling must be easy): "Open now, until 17:00" or "Closed today, opens Thu 9:00", the hours and closed days under it, and a Call button with the number shown, side by side. Uses the existing hours reader, which must be widened first: today it gives up on any text with words it doesn't know (15-100-A001's 「営業日は施設に確認」 shows nothing). When the hours can't be read, show the raw text and keep the Call button.
 3. **Getting there**: address, Directions, and for card hand-out places the place name. Distance stays as today.
 4. **The card**: front photo large; for two-sided cards the back beside or under it (tap to swap or open full screen). Before collection, the catalogue's card picture if a region's card pictures are downloaded, else the kind's icon.
-5. **Card details**: a list of label and value pairs. Manhole cards: code, series, edition (lot), cover coordinates (with "Show the cover" on the map), release date. Dam and area cards: the back's details (for dams: river, type, height, crest length, capacity, completion year and so on, as printed). Each value says where it came from only when it matters: catalogue, or "read from your card".
+5. **Card details**: a list of label and value pairs. Manhole cards: code, series, edition (lot), cover coordinates (with "Show the cover" on the map), release date. Dam and place cards: the back's details (for dams: river, type, height, crest length, capacity, completion year and so on, as printed). Each value says where it came from only when it matters: catalogue, or "read from your card".
 6. **Your photos and finds**: today's photo squares, "Collected on…", finds list.
 7. **Report availability** (owner): see below.
 
@@ -99,8 +99,8 @@ This replaces today's GitHub issue form in the browser.
 
 ## Owner's answers after the builder check (2026-12-21)
 
-- **New kinds**: mountain and area cards (such as the Hakkaisan Ropeway card) become a built-in card kind with a front and a back. Ferry stamps become a built-in stamp kind ("ferry stamps exist"). Both need the enum, a migration, icons, colours, both locales, and their place in My Book groups.
-- **Backs for every card**: every card category, built-in or the person's own, can hold a back ("all should be able to"). The Back photo slot is on every card kind, not only dam and area cards.
+- **New kinds**: place cards (mountain, ropeway and similar cards) (such as the Hakkaisan Ropeway card) become a built-in card kind with a front and a back. Ferry stamps become a built-in stamp kind ("ferry stamps exist"). Both need the enum, a migration, icons, colours, both locales, and their place in My Book groups.
+- **Backs for every card**: every card category, built-in or the person's own, can hold a back ("all should be able to"). The Back photo slot is on every card kind, not only dam and place cards.
 - **Where in the building**: starts empty and is filled by the person (Edit Details) and later by availability reports; finding a data source for it is part of this work too (owner: "yes to both"). The builder researches sources (station and operator pages, the stamp sites the catalogue already uses) and adds the pack column plus whatever the sources support, reporting what coverage they give.
 
 ## Taken from Manhole GO (owner picked, 2026-12-21)
@@ -118,6 +118,11 @@ From the review in the project's Research folder (Manhole GO 1.14.1), the owner 
 Not taken: the month calendar of open days, copying text, crowd stock reports, sync, the rating prompt.
 
 - **Share as a picture** (owner: "share as in the digital image shared as collected wouldn't be bad"): a collected item's page has a Share button that makes a picture of the person's photo with the item's name, code, place and the day collected, and opens Android's share sheet. This is the item-page entry point for issue #212 ("Share a find as an image, with templates", 0.9); a single plain template is enough here, and #212's templates replace it later.
+
+## Owner's later decisions (2026-12-22)
+
+- **Name**: the new card kind is "Place card" for now (`PLACE_CARD`), or the cards' official or common name if one exists.
+- **Build method**: one agent per task with a reviewer after each; mockups first.
 
 ## Calls made after the builder check (proposals; the owner can override)
 

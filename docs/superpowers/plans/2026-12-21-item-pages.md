@@ -45,39 +45,39 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 - Modify: `data/CollectibleGroups.kt` (`CollectibleGroups.of(type)`)
 - Modify: `ui/FindPhotos.kt:74` (`photoKinds`)
 - Modify: every exhaustive `when` over `ItemType` that the compiler flags. Known: `alerts/AlertNotifier.kt`, `alerts/AlertSettings.kt`, `data/PhotoBundle.kt`, `data/StampRoute.kt`, `ui/AlertsSection.kt`, `ui/BookKinds.kt`, `ui/BookScreen.kt`, `ui/CollectionCheck.kt`, `ui/CollectionDeck.kt`, `ui/CustomTypes.kt`, `ui/Format.kt`, `ui/ItemEdit.kt`, `ui/MainViewModel.kt`, `ui/MapScreen.kt`, `ui/Marks.kt`, `ui/NewItemScreen.kt`, `ui/NotebookScreen.kt`, `ui/Places.kt`, `ui/QuickCollect.kt`, `ui/Theme.kt`, `ui/ThingDetails.kt` (`placeLabel`), `ui/TripReportScreen.kt`
-- Create: `app/src/main/res/drawable/ic_type_area_card.xml`, `app/src/main/res/drawable/ic_type_ferry.xml` (from `tools/icons`, same style as `ic_type_dam`)
+- Create: `app/src/main/res/drawable/ic_type_place_card.xml`, `app/src/main/res/drawable/ic_type_ferry.xml` (from `tools/icons`, same style as `ic_type_dam`)
 - Modify: both `strings.xml` (kind names, Back slot name)
 - Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemKindsTest.kt` (create), `app/src/test/java/io/github/thisisartman/collectibles/ui/PlacePhotoSlotsTest.kt` (extend)
 
 **Interfaces:**
-- Produces: `ItemType.AREA_CARD`, `ItemType.FERRY_STAMP` (appended at the end, stored by name, so no SQL); `PhotoKind.BACK = "back"`; `fun photoKinds(type: ItemType, group: CollectibleGroup? = CollectibleGroups.of(type)): List<String>`; `fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean` in `data/CollectibleGroups.kt` (true when the effective group is CARDS).
+- Produces: `ItemType.PLACE_CARD`, `ItemType.FERRY_STAMP` (appended at the end, stored by name, so no SQL); `PhotoKind.BACK = "back"`; `fun photoKinds(type: ItemType, group: CollectibleGroup? = CollectibleGroups.of(type)): List<String>`; `fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean` in `data/CollectibleGroups.kt` (true when the effective group is CARDS).
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
 @Test fun newKindsSitInTheirGroups() {
-    assertEquals(CollectibleGroup.CARDS, CollectibleGroups.of(ItemType.AREA_CARD))
+    assertEquals(CollectibleGroup.CARDS, CollectibleGroups.of(ItemType.PLACE_CARD))
     assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.of(ItemType.FERRY_STAMP))
-    assertEquals(ItemType.entries.size - 2, ItemType.entries.indexOf(ItemType.AREA_CARD)) // appended, older names keep their place
+    assertEquals(ItemType.entries.size - 2, ItemType.entries.indexOf(ItemType.PLACE_CARD)) // appended, older names keep their place
 }
 @Test fun everyCardKindHasABackSlot() {
-    listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.AREA_CARD).forEach { assertTrue(PhotoKind.BACK in photoKinds(it)) }
+    listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD).forEach { assertTrue(PhotoKind.BACK in photoKinds(it)) }
     assertTrue(PhotoKind.BACK in photoKinds(ItemType.CUSTOM, CollectibleGroup.CARDS))   // a category of your own in Cards
     assertFalse(PhotoKind.BACK in photoKinds(ItemType.CUSTOM, CollectibleGroup.STAMPS))
     assertFalse(PhotoKind.BACK in photoKinds(ItemType.FERRY_STAMP))
-    assertEquals(PhotoKind.STAMP, photoKinds(ItemType.AREA_CARD).first())               // the front stays first
+    assertEquals(PhotoKind.STAMP, photoKinds(ItemType.PLACE_CARD).first())               // the front stays first
 }
 @Test fun aBackIsNeverTheDisplayPicture() {
-    assertTrue(AutoCover.makesCover(ItemType.AREA_CARD, PhotoKind.STAMP))
-    assertFalse(AutoCover.makesCover(ItemType.AREA_CARD, PhotoKind.BACK))
+    assertTrue(AutoCover.makesCover(ItemType.PLACE_CARD, PhotoKind.STAMP))
+    assertFalse(AutoCover.makesCover(ItemType.PLACE_CARD, PhotoKind.BACK))
     assertTrue(AutoCover.makesCover(ItemType.FERRY_STAMP, PhotoKind.STAMP))
 }
 ```
 
-- [ ] **Step 2: RUN TESTS `*ItemKindsTest*`** — expected FAIL (unresolved `AREA_CARD`).
-- [ ] **Step 3: Add the kinds, `PhotoKind.BACK`, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (AREA_CARD behaves as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). Call sites of `photoKinds` that know the item's category pass `CollectibleGroups.of(customType)` for CUSTOM items. Add colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales. The Back square shows on the item page through the existing `ItemPhotos` slots.
+- [ ] **Step 2: RUN TESTS `*ItemKindsTest*`** — expected FAIL (unresolved `PLACE_CARD`).
+- [ ] **Step 3: Add the kinds, `PhotoKind.BACK`, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (PLACE_CARD behaves as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). Call sites of `photoKinds` that know the item's category pass `CollectibleGroups.of(customType)` for CUSTOM items. Add colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales. The Back square shows on the item page through the existing `ItemPhotos` slots.
 - [ ] **Step 4: RUN TESTS `*ItemKindsTest* *PlacePhotoSlotsTest* *BookKindsTest* *BookGroupsTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Area cards and ferry stamps as kinds; a Back photo on every card"`
+- [ ] **Step 5: Commit** — `git commit -m "Place cards and ferry stamps as kinds; a Back photo on every card"`
 
 ### Task 1.2: Schema v12: item fields and the `item_detail` table
 
@@ -287,7 +287,7 @@ Issue: "Item pages: a stamp page and a card page".
 @Test fun familiesByKindAndGroup() {
     listOf(ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.GOSHUIN, ItemType.PLACE, ItemType.FERRY_STAMP, ItemType.EKITAG)
         .forEach { assertEquals(it.name, STAMP, family(it, CollectibleGroups.of(it))) }
-    listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.AREA_CARD).forEach { assertEquals(CARD, family(it, CollectibleGroups.of(it))) }
+    listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD).forEach { assertEquals(CARD, family(it, CollectibleGroups.of(it))) }
     assertEquals(CARD, family(ItemType.CUSTOM, CollectibleGroup.CARDS)); assertEquals(STAMP, family(ItemType.CUSTOM, CollectibleGroup.OWN))
 }
 ```
@@ -357,10 +357,10 @@ Issue: "Keep and show what Meguri reads off a card, front and back".
     assertEquals(listOf("river", "dam_type", "height_m", "crest_length_m"), f.map { it.labelKey })
 }
 @Test fun otherBacksKeepTheLabelAsPrinted() {
-    val f = CardFields.back("標高　1,778m\n山頂駅：八海山ロープウェー", ItemType.AREA_CARD)
+    val f = CardFields.back("標高　1,778m\n山頂駅：八海山ロープウェー", ItemType.PLACE_CARD)
     assertEquals(listOf("標高", "山頂駅"), f.map { it.rawLabel }); assertTrue(f.all { it.labelKey == null })
 }
-@Test fun noiseGivesNothing() { assertTrue(CardFields.back("", ItemType.DAM_CARD).isEmpty()); assertTrue(CardFields.back("@@ ~~ ||", ItemType.AREA_CARD).isEmpty()) }
+@Test fun noiseGivesNothing() { assertTrue(CardFields.back("", ItemType.DAM_CARD).isEmpty()); assertTrue(CardFields.back("@@ ~~ ||", ItemType.PLACE_CARD).isEmpty()) }
 ```
 
 - [ ] **Step 2: RUN TESTS `*CardFieldsTest*`** — expected FAIL.
