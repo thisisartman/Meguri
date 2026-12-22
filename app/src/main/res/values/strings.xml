@@ -515,7 +515,6 @@
     <string name="photo_edit_auto_none">Couldn\'t find a card, stamp or cover to crop.</string>
     <string name="photo_edit_circle">Circle</string>
     <string name="photo_edit_square">Square</string>
-    <string name="photo_edit_oval">Oval</string>
     <string name="photo_edit_free">Free</string>
     <string name="photo_edit_corner_handle">Corner: drag to move</string>
     <string name="photo_edit_filter">Boost image</string>

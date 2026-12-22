@@ -19,7 +19,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Manhole covers photographed at a slant come out as circles: Meguri finds the cover's oval rim and stretches it back to round before cutting
 - Oval stamps, such as the Matsudai Furusato Kaikan roadside station stamp, are cut as ovals. An oval on white paper stays an oval; on anything else it is a round thing seen at a slant and is made round
 - A stamp page photographed at a slant, with all its edges in view, is flattened by its edges first, so a round stamp on it comes out round
-- Photo editor: an "Oval" frame beside Circle and Square. Place its corners so the oval sits on the rim: a cover comes out as a circle, a stamp keeps its oval
+- Photo editor: three buttons, Circle, Square and Free. Free puts handles on the shape you chose: on Square it moves each corner, on Circle it stretches the circle into an oval. Place the oval on the rim: a cover comes out as a circle, a stamp keeps its oval. A rare many-sided stamp is fitted inside a circle
 
 ### Improved
 - Catalogue: a region on the phone from an earlier version reads "Update available" with an Update button and its size, and the top button reads "Update all" when only updates are left; before, every region said "On this phone" under "Download all"
@@ -37,8 +37,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - My Book: the Unclassified finds row and the new totals show straight after a catalogue update or a restore, not only after opening the app again
 - Search on Nearby: the first search after opening the app lists Places too; the place list is made in the background at start. Ekitag rows show their line, as stamp rows do
 - Catalogue: a downloaded region reads "On this phone", with "No offline map" on a line of its own when it has no map; it read "Downloaded, no map". The size at the top counts the cards and stamps too, so it changes after an update instead of staying at 20 kB
-- Photo editor: an oval stamp on a card, such as Matsudai's, opens on the Oval frame where it was cut, not on the card in Free
-- Photo editor: a round or oval stamp saved in Free by an earlier version opens in Oval on the corners you saved
+- Photo editor: an oval stamp on a card, such as Matsudai's, opens in Circle with Free where it was cut, not on the card
+- Photo editor: a round or oval stamp saved in Free by an earlier version opens in Circle with Free on the corners you saved. An edit saved with the Oval button of a test build opens the same way
 - Search on Nearby: Ekitag rows show their line ("Iiyama Line"), also for Ekitags that came with the catalogue
 - Search on Nearby: typing no longer stalls or loses letters. The search runs in the background a moment after you type
 - Add photos: a roadside station's stamp (道の駅 on it, also misread, or a national road's number) is matched only against roadside stations, never a railway station; a name is offered only when a good part of it was read, never twice, and a stamp with nothing that fits says "No name found"

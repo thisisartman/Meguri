@@ -7,6 +7,9 @@ package io.github.thisisartman.collectibles.photo
  * an earlier version ([EditMemory.legacy]) in Free opens in Oval when it is round or oval: cut so ([cut]), or found so
  * in its kept original ([roundStamp], only asked when needed). Oval keeps the same four corners, so the oval sits
  * inside the box the person saved. An edit saved from this version on opens as saved, Free included. Pure, for tests.
+ *
+ * Since 0.8.4 the editor has no Oval button: "OVAL" is Circle with Free ([EditFrame.named]), its corners and so its
+ * ellipse kept.
  */
 object EditReopen {
     fun frame(memory: EditMemory, stamp: Boolean, cut: CutShape.Shape, roundStamp: () -> Boolean): String {

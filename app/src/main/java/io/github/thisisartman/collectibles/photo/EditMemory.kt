@@ -9,7 +9,7 @@ package io.github.thisisartman.collectibles.photo
  * turned picture (so any preview size reads them), `-` for no corners. Pure, for tests.
  *
  * Version 1 lines were saved before round 8 (2026-12-22), when an oval stamp could open in Free and be saved so
- * without the person choosing Free: [legacy] marks them, so [EditReopen] can open such a stamp in Oval again.
+ * without the person choosing Free: [legacy] marks them, so [EditReopen] can open such a stamp as Circle with Free again.
  */
 data class EditMemory(
     val turns: Int, val degrees: Float, val frame: String, val crop: EditRect, val quad: List<Float>?, val legacy: Boolean = false,

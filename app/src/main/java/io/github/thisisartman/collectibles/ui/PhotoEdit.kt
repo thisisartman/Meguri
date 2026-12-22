@@ -84,6 +84,7 @@ import io.github.thisisartman.collectibles.data.PhotoKind
 import io.github.thisisartman.collectibles.photo.CardTrim
 import io.github.thisisartman.collectibles.photo.CoverCrop
 import io.github.thisisartman.collectibles.photo.EditFilter
+import io.github.thisisartman.collectibles.photo.EditFrame
 import io.github.thisisartman.collectibles.photo.EditGeometry
 import io.github.thisisartman.collectibles.photo.EditMemory
 import io.github.thisisartman.collectibles.photo.EditOriginal
@@ -107,18 +108,19 @@ import kotlin.math.roundToInt
 private const val PREVIEW_PX = 1600
 
 /**
- * The edit frame: a circle or a square fixed in the middle with the photo moving under it, or Free, four corners
- * with sides between them (#294; Corners merged into Free, owner 2026-12-01). Oval (2026-12-22) has Free's corners
- * with the oval that touches their sides drawn inside: an oval stamp is cut to it, and a cover seen at a slant is
- * straightened by it, its corners warped to a square so the oval comes out a circle.
+ * The edit frame ([EditFrame]; owner, 2026-12-22, for 0.8.4): Circle or Square, fixed in the middle with the photo
+ * moving under it, and Free, which puts four corners with sides between them on the shape chosen (#294). Square with
+ * Free ([EditFrame.FREE]) is the four corners alone. Circle with Free ([EditFrame.OVAL]) has the oval that touches
+ * their sides drawn inside: an oval stamp is cut to it, and a cover seen at a slant is straightened by it, its
+ * corners warped to a square so the oval comes out a circle.
  */
-private enum class Frame { CIRCLE, SQUARE, OVAL, FREE }
+private typealias Frame = EditFrame
 
-/** Frames worked with four corners: Free, and Oval inside them. */
-private val Frame.cornered get() = this == Frame.FREE || this == Frame.OVAL
+/** Frames worked with four corners: Free on, with either shape. */
+private val Frame.cornered get() = free
 
 /**
- * A stamp plan as the editor opens it: an oval in Oval, on the photo even when its page was flattened first (round 6 on
+ * A stamp plan as the editor opens it: an oval in Circle with Free, on the photo even when its page was flattened first (round 6 on
  * the phone: the Matsudai oval stamp on its card opened in Free on the card); a flattened page in Free on the page's
  * corners; else its circle or square.
  */
@@ -127,13 +129,13 @@ private fun stampCut(p: StampShape.Plan, w: Float, h: Float, whole: EditRect): A
     val e = p.ellipse
     val ovalOnPage = if (e != null && page != null) EditQuad.aroundEllipseOnPage(e.of(p.pageAspect, 1f), p.pageAspect, 1f, page) else null
     return when {
-        ovalOnPage != null -> AutoCut(Frame.OVAL, quad = EditQuad.clamp(ovalOnPage, w, h))
-        e != null && page == null -> AutoCut(Frame.OVAL, quad = EditQuad.clamp(EditQuad.aroundEllipse(e.of(w, h)), w, h))
-        page != null -> AutoCut(Frame.FREE, quad = EditQuad.clamp(page, w, h))
+        ovalOnPage != null -> AutoCut(Frame.forStamp(p.shape, oval = true, page = true), quad = EditQuad.clamp(ovalOnPage, w, h))
+        e != null && page == null -> AutoCut(Frame.forStamp(p.shape, oval = true, page = false), quad = EditQuad.clamp(EditQuad.aroundEllipse(e.of(w, h)), w, h))
+        page != null -> AutoCut(Frame.forStamp(p.shape, oval = false, page = true), quad = EditQuad.clamp(page, w, h))
         else -> {
             val q = p.square
             AutoCut(
-                if (p.shape == StampShape.Shape.ROUND) Frame.CIRCLE else Frame.SQUARE,
+                Frame.forStamp(p.shape, oval = false, page = false),
                 EditGeometry.toShape(EditRect(q.left * w, q.top * h, q.right * w, q.bottom * h), whole, 32f),
             )
         }
@@ -141,17 +143,17 @@ private fun stampCut(p: StampShape.Plan, w: Float, h: Float, whole: EditRect): A
 }
 
 /**
- * A cover as the editor opens it: one seen at a slant in Oval on the corners around its rim, else its circle. A cover
- * too unclear to cut by that still looks oval opens in Oval on its traced rim, for the corners to be set by hand.
+ * A cover as the editor opens it: one seen at a slant in Circle with Free on the corners around its rim, else its circle. A cover
+ * too unclear to cut by that still looks oval opens in Circle with Free on its traced rim, for the corners to be set by hand.
  */
 private fun coverCut(full: Bitmap): AutoCut? {
     val w = full.width.toFloat(); val h = full.height.toFloat()
     val e = runCatching { CoverCrop.findRim(full) }.getOrNull()
         ?: runCatching { CoverCrop.traceRim(full) }.getOrNull()?.takeIf { it.ratio < CoverCrop.SLANT }
         ?: return null
-    if (e.ratio < CoverCrop.SLANT) return AutoCut(Frame.OVAL, quad = EditQuad.clamp(EditQuad.aroundEllipse(e.scaled(1.03f)), w, h))
+    if (e.ratio < CoverCrop.SLANT) return AutoCut(Frame.forCover(slanted = true), quad = EditQuad.clamp(EditQuad.aroundEllipse(e.scaled(1.03f)), w, h))
     val r = e.a * 1.03f
-    return AutoCut(Frame.CIRCLE, EditGeometry.square(EditGeometry.clamp(EditRect(e.cx - r, e.cy - r, e.cx + r, e.cy + r), EditRect.of(w, h), 32f)))
+    return AutoCut(Frame.forCover(slanted = false), EditGeometry.square(EditGeometry.clamp(EditRect(e.cx - r, e.cy - r, e.cx + r, e.cy + r), EditRect.of(w, h), 32f)))
 }
 
 /**
@@ -168,7 +170,11 @@ private class AutoCut(val frame: Frame, val crop: EditRect? = null, val quad: Fl
             fun cover(): AutoCut? = coverCut(full)
             fun stamp(): AutoCut? = runCatching { StampCrop.plan(full) ?: StampCrop.plan(full, page = true) }.getOrNull()?.let { p -> stampCut(p, w, h, whole) }
             fun card(): AutoCut? = runCatching { CardTrim.corners(full).first }.getOrNull()
-                ?.let { EditQuad.clamp(it, w, h) }?.takeIf { EditQuad.isConvex(it) }?.let { AutoCut(Frame.FREE, quad = it) }
+                ?.let { EditQuad.clamp(it, w, h) }?.takeIf { EditQuad.isConvex(it) }?.let { q ->
+                    // On its corners in Square with Free; in Square only when they make an upright square
+                    val f = Frame.forCorners(q)
+                    AutoCut(f, crop = if (f == Frame.SQUARE) EditQuad.asRect(q)?.let { EditGeometry.square(it) } else null, quad = q)
+                }
             return when {
                 // By what the photo is (owner, 2026-12-16): a card's photo is found as a card first
                 card && role != PhotoKind.MANHOLE && role != PhotoKind.PLACE -> card() ?: cover()
@@ -180,10 +186,10 @@ private class AutoCut(val frame: Frame, val crop: EditRect? = null, val quad: Fl
     }
 }
 
-/** A frame in saved state by name, so a name no longer known (the old CORNERS) comes back as Free. */
+/** A frame in saved state by name, so a name no longer known (the old CORNERS) comes back as Square with Free. */
 private val FRAME_SAVER = androidx.compose.runtime.saveable.Saver<Frame, String>(
     save = { it.name },
-    restore = { name -> Frame.entries.firstOrNull { it.name == name } ?: Frame.FREE },
+    restore = { name -> Frame.named(name) },
 )
 
 /**
@@ -251,11 +257,11 @@ private fun frameSide(w: Float, h: Float) = min(w, h) * 0.86f
 
 /**
  * Edit a photo (#208; owner, 2026-11-28: "some cards are not properly cropped"): a crop box with corners and edges
- * to drag, rotate a quarter turn, straighten up to 15 degrees, Reset. Three frames (owner, 2026-11-28, 11-30 and
- * 12-01): Circle and Square, where the frame stays fixed in the middle and the photo moves under it: drag to move,
+ * to drag, rotate a quarter turn, straighten up to 15 degrees, Reset. Three buttons (owner, 2026-11-28, 11-30, 12-01
+ * and 12-22): Circle and Square, where the frame stays fixed in the middle and the photo moves under it: drag to move,
  * pinch to zoom, never past the photo's edge; a screen reader gets move and zoom actions; and Free (#294, Corners
- * merged in), four corners each dragged on its own, a side dragged moving its two corners together, the inside
- * moving the whole frame. While the corners make an upright rectangle Free saves a plain crop and can be
+ * merged in), on either shape, four corners each dragged on its own, a side dragged moving its two corners together,
+ * the inside moving the whole frame; on Circle the oval touching their sides is the cut. While the corners make an upright rectangle Free saves a plain crop and can be
  * straightened; once a corner is moved off it, Straighten is off and Save warps the shape to a rectangle
  * ([EditQuad.asRect]). Free starts on the card the app found in a kept original ([CardTrim.corners]), else the whole
  * photo. A photo the app cut as a circle or a square (a cover, a stamp, a goshuin page) opens in that frame, placed
@@ -345,7 +351,7 @@ fun PhotoEditScreen(
                     val stampy = photo.role == PhotoKind.STAMP || photo.role == PhotoKind.GOSHUIN
                     if (cover && wasCircle) {
                         // A cover opens as a circle, placed on the cover found in the original; one seen at a slant
-                        // opens in Oval on the corners around its rim (2026-12-22)
+                        // opens in Circle with Free on the corners around its rim (2026-12-22)
                         val c = coverCut(b)
                         start = c?.crop ?: EditGeometry.square(whole)
                         openFrame = c?.frame ?: Frame.CIRCLE
@@ -363,6 +369,12 @@ fun PhotoEditScreen(
                         } else if (wasCircle) {
                             start = EditGeometry.toShape(whole, whole, 32f); openFrame = Frame.CIRCLE
                         }
+                        // Cut as an oval but found only as a circle: Circle with Free, its corners on the circle's box
+                        val cut = shape ?: io.github.thisisartman.collectibles.photo.CutShape.Shape.NONE
+                        if (Frame.forCut(cut) == Frame.OVAL && openFrame == Frame.CIRCLE) {
+                            openFrame = Frame.OVAL
+                            openQuad = start?.let { EditQuad.fromRect(it) }
+                        }
                     }
                 }
                 // Free starts from the card the app finds in a kept original (where it cut the card from), else the
@@ -378,7 +390,8 @@ fun PhotoEditScreen(
                 val filterOn = EditFilter.startsOn(cleanable, photo.cleaned, orig != null && (wasCircle || wasSquare))
                 // The last saved edit, made on this original: open there, so a second Save keeps the first (2026-12-02)
                 val memory = if (b != null && orig != null) EditMemory.decode(photo.lastEdit) else null
-                // A round or oval stamp saved in Free by an earlier version opens in Oval on its saved corners (round 7)
+                // A round or oval stamp saved in Free by an earlier version opens as Circle with Free on its saved
+                // corners (round 7); a saved Oval opens so too (0.8.4)
                 val memoryFrame = memory?.let { m ->
                     EditReopen.frame(m, photo.role == PhotoKind.STAMP && !card, shape ?: io.github.thisisartman.collectibles.photo.CutShape.Shape.NONE) {
                         b?.let { bm -> runCatching { StampCrop.plan(bm) }.getOrNull()?.let { EditReopen.isRound(it.shape, it.ellipse != null) } } == true
@@ -395,7 +408,7 @@ fun PhotoEditScreen(
                         if (memory != null && b != null) {
                             val (tw, th) = EditGeometry.turnedSize(b.width.toFloat(), b.height.toFloat(), memory.turns)
                             turns = memory.turns; degrees = memory.degrees
-                            frame = runCatching { Frame.valueOf(memoryFrame ?: memory.frame) }.getOrDefault(Frame.FREE)
+                            frame = Frame.named(memoryFrame ?: memory.frame)
                             crop = EditGeometry.fromShares(memory.crop, tw, th)
                             quad = memory.quad?.let { EditQuad.fromShares(it, tw, th) } ?: EditQuad.fromRect(crop)
                         }
@@ -509,6 +522,10 @@ fun PhotoEditScreen(
             frame = f
         }
 
+        // The three buttons (0.8.4): Circle or Square keeps Free as it is; Free keeps the shape
+        fun pickShape(round: Boolean) = pick(frame.withShape(round))
+        fun toggleFree() = pick(frame.withFree(!frame.free))
+
         fun straighten(v: Float) {
             // Steps of a tenth of a degree; the box shrinks only as much as the turned picture needs
             degrees = (v * 10).roundToInt() / 10f
@@ -566,11 +583,12 @@ fun PhotoEditScreen(
                 else -> CircularProgressIndicator(color = Color.White)
             }
         }
+        // Circle, Square and Free (owner, 2026-12-22): which is on, and what a tap does
+        data class FrameButton(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: Int, val on: Boolean, val tap: () -> Unit)
         val frames = listOf(
-            Triple(Frame.CIRCLE, Icons.Outlined.Circle, R.string.photo_edit_circle),
-            Triple(Frame.SQUARE, Icons.Outlined.CropSquare, R.string.photo_edit_square),
-            Triple(Frame.OVAL, OvalIcon, R.string.photo_edit_oval),
-            Triple(Frame.FREE, Icons.Outlined.CropFree, R.string.photo_edit_free),
+            FrameButton(Icons.Outlined.Circle, R.string.photo_edit_circle, frame.round) { pickShape(true) },
+            FrameButton(Icons.Outlined.CropSquare, R.string.photo_edit_square, !frame.round) { pickShape(false) },
+            FrameButton(Icons.Outlined.CropFree, R.string.photo_edit_free, frame.free) { toggleFree() },
         )
         val lost = loaded && b != null && EditOriginal.fullPhotoLost(fromOriginal, photo.role, photo.createdAt)
 
@@ -599,7 +617,7 @@ fun PhotoEditScreen(
                     )
                 }
                 EditIsland(Modifier.align(Alignment.BottomStart)) {
-                    for ((f, icon, label) in frames) IslandToggle(icon, stringResource(label), frame == f, enabled) { pick(f) }
+                    for (fb in frames) IslandToggle(fb.icon, stringResource(fb.label), fb.on, enabled) { fb.tap() }
                 }
                 EditIsland(Modifier.align(Alignment.BottomEnd)) {
                     run {
@@ -646,14 +664,14 @@ fun PhotoEditScreen(
                 IconButton(onClick = { rotate() }, enabled = enabled, colors = toolColors) {
                     Icon(Icons.Outlined.Rotate90DegreesCw, contentDescription = stringResource(R.string.photo_edit_rotate))
                 }
-                // The frame: Circle, Square or Free; one is always on
+                // The frame: Circle or Square, one always on, and Free on either
                 val frameColors = IconButtonDefaults.iconToggleButtonColors(contentColor = Color.Gray, checkedContentColor = MaterialTheme.colorScheme.primary)
-                for ((f, icon, label) in frames) IconToggleButton(
-                    checked = frame == f,
-                    onCheckedChange = { pick(f) },
+                for (fb in frames) IconToggleButton(
+                    checked = fb.on,
+                    onCheckedChange = { fb.tap() },
                     enabled = enabled,
                     colors = frameColors,
-                ) { Icon(icon, contentDescription = stringResource(label)) }
+                ) { Icon(fb.icon, contentDescription = stringResource(fb.label)) }
                 IconButton(onClick = { auto() }, enabled = enabled, colors = toolColors) {
                     if (autoBusy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
                     else Icon(Icons.Outlined.AutoFixHigh, contentDescription = stringResource(R.string.photo_edit_auto))
@@ -878,18 +896,6 @@ private fun FreeCanvas(bmp: Bitmap, turns: Int, degrees: Float, quad: FloatArray
             drawCircle(Color.White, mr, c, style = Stroke(2.dp.toPx()))
         }
     }
-}
-
-/** The Oval frame's icon: an outlined oval, wider than tall, as Circle's is a circle. */
-private val OvalIcon: androidx.compose.ui.graphics.vector.ImageVector by lazy {
-    androidx.compose.ui.graphics.vector.ImageVector.Builder("Oval", 24.dp, 24.dp, 24f, 24f).apply {
-        addPath(
-            androidx.compose.ui.graphics.vector.PathParser().parsePathString(
-                "M12,5C6.48,5 2,8.13 2,12s4.48,7 10,7 10,-3.13 10,-7 -4.48,-7 -10,-7zM12,17c-4.41,0 -8,-2.24 -8,-5s3.59,-5 8,-5 8,2.24 8,5 -3.59,5 -8,5z"
-            ).toNodes(),
-            fill = androidx.compose.ui.graphics.SolidColor(Color.Black),
-        )
-    }.build()
 }
 
 /** Free's sides in corner order: the side from corner k to the next is SIDES[k]. */

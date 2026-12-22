@@ -635,13 +635,15 @@ Leaving (Back, "Cancel", Close; `:225`):
 - **"Rotate"**
   - Does: a quarter turn clockwise. The crop and the Free corners turn with the picture; Straighten is kept (`:340`, phone `:497`, tablet `:462`).
   - Reacts to: disabled while loading or saving.
-- **"Circle" / "Square" / "Free"**
-  - Does: switches the frame (`:354`).
-    - Free starts from the current box's four corners.
-    - Circle or Square becomes the square around Free's corners.
-  - Also: the starting frame follows how the photo was cut. A cover opens as Circle; a stamp or goshuin opens as Circle or Square.
+- **"Circle" / "Square" / "Free"** (0.8.4; `photo/EditFrame.kt`)
+  - Does: Circle or Square picks the shape, one always on; Free turns handles on or off for that shape and keeps it.
+    - Free on starts from the current box's four corners. On Circle the oval touching the corners is the cut; on Square the corners are.
+    - Circle or Square with Free on swaps shape on the same corners.
+    - Free off makes the circle or square around the corners.
+  - Also: the starting frame follows how the photo was cut. A cover opens as Circle, or Circle with Free at a slant; a stamp or goshuin opens as Circle, Square, or Circle with Free for an oval; a card as Square with Free.
+  - Also: an edit saved in the old "Oval" frame reopens as Circle with Free, its corners kept.
 - **"Reset"**
-  - Does: turn and straighten go to 0, the crop to the whole photo, and the corners to the found card or the whole photo. The frame becomes Free (`:331`).
+  - Does: turn and straighten go to 0, the crop to the whole photo, and the corners to the found card or the whole photo. The frame becomes Square with Free (`:331`).
   - Reacts to: "Boost image" is left as it is.
 - **"Straighten"** slider (readout such as "+1.5°")
   - Does: tilts up to ±15° in steps of 0.1° (`:367`).
