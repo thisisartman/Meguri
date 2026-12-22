@@ -130,6 +130,9 @@ private fun Narrow(content: @Composable () -> Unit) {
 fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     val vm: MainViewModel = hiltViewModel()
     val nav = rememberNavController()
+    // Nearby's search Places, made in the background at start (round 6 on the phone: the first search had none)
+    val placeContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.startPlaceIndex(placeContext) }
     // Every page change, in the detailed log: the route and its id, line, section or key
     androidx.compose.runtime.DisposableEffect(nav) {
         val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, dest, args ->

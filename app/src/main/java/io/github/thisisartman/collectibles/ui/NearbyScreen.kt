@@ -229,13 +229,10 @@ fun NearbyScreen(
     // picked moves the map there and the tiles follow it, nearest to it first, until it is cleared. Worked out off the
     // main thread, and only while a search or a picked place needs it
     var lookKey by rememberSaveable { mutableStateOf<String?>(null) }
-    val needPlaces = searching || lookKey != null
-    val placeIndex by androidx.compose.runtime.produceState(emptyList<PlaceHit>(), rows, needPlaces) {
-        // Every municipality and prefecture in Japan from the app's own lists too, not only where the catalogue has items
-        if (needPlaces) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            PlaceSearch.index(rows, io.github.thisisartman.collectibles.data.Municipalities.all(ctx), runCatching { PrefectureAsset.all(ctx) }.getOrDefault(emptyList()))
-        }
-    }
+    // Made at start in the background, so the first search has its Places too (round 6 on the phone); a search shown
+    // before it arrives is worked out again when it does
+    LaunchedEffect(Unit) { vm.startPlaceIndex(ctx) }
+    val placeIndex by vm.placeIndex.collectAsStateWithLifecycle()
     val lookingAt = lookKey?.let { k -> placeIndex.firstOrNull { it.key == k } }
     var goTo by remember { mutableStateOf<MapGoTo?>(null) }
     // Each increase moves the map back to you (My location; leaving a picked place)

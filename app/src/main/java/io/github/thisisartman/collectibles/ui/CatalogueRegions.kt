@@ -41,6 +41,16 @@ internal object CatalogueRegions {
             wanted && installed[p.id] != p.sha256
         }
 
+    /**
+     * What the page's header says is on this phone (round 6 on the phone: it stayed at 20 kB after updates, since a
+     * catalogue pack's file goes once imported and only the index and maps were counted): every installed pack at its
+     * size in [index], and the card pictures. Without an index, the files in the packs folder ([filesOnPhone]).
+     */
+    fun onPhoneBytes(index: PackIndex?, installed: Map<String, String>, filesOnPhone: Long, pictures: Long): Long {
+        val packs = index?.packs ?: return filesOnPhone + pictures
+        return packs.filter { it.id in installed }.sumOf { it.bytes } + pictures
+    }
+
     /** The row's state from what is on the phone, before the queue is taken into account (the sort uses this). */
     fun baseState(packs: List<Pack>, installed: Map<String, String>, local: Boolean): RegionState {
         val have = packs.filter { it.id in installed }

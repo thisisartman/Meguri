@@ -754,9 +754,7 @@
     <string name="regions_mobile_data">モバイルデータを使用</string>
     <string name="regions_with_map">オフライン地図 (%1$s)</string>
     <string name="regions_download">ダウンロード (%1$s)</string>
-    <string name="regions_on_phone">ダウンロード済み</string>
-    <string name="regions_on_phone_no_map">ダウンロード済み（地図なし）</string>
-    <string name="regions_on_phone_plain">ダウンロード済み</string>
+    <string name="regions_on_phone_plain">この端末にあり</string>
     <plurals name="regions_partial">
         <item quantity="other">一部のみこの端末にあり：%d件が未取得</item>
     </plurals>

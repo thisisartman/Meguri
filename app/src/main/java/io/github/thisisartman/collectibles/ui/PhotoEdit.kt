@@ -116,13 +116,19 @@ private enum class Frame { CIRCLE, SQUARE, OVAL, FREE }
 /** Frames worked with four corners: Free, and Oval inside them. */
 private val Frame.cornered get() = this == Frame.FREE || this == Frame.OVAL
 
-/** A stamp plan as the editor opens it: an oval in Oval, a flattened page in Free on the page's corners, else its circle or square. */
+/**
+ * A stamp plan as the editor opens it: an oval in Oval, on the photo even when its page was flattened first (round 6 on
+ * the phone: the Matsudai oval stamp on its card opened in Free on the card); a flattened page in Free on the page's
+ * corners; else its circle or square.
+ */
 private fun stampCut(p: StampShape.Plan, w: Float, h: Float, whole: EditRect): AutoCut {
-    val page = p.page
+    val page = p.page?.let { pg -> FloatArray(EditQuad.SIZE) { i -> pg[i] * if (i % 2 == 0) w else h } }
     val e = p.ellipse
+    val ovalOnPage = if (e != null && page != null) EditQuad.aroundEllipseOnPage(e.of(p.pageAspect, 1f), p.pageAspect, 1f, page) else null
     return when {
-        page != null -> AutoCut(Frame.FREE, quad = EditQuad.clamp(FloatArray(EditQuad.SIZE) { i -> page[i] * if (i % 2 == 0) w else h }, w, h))
-        e != null -> AutoCut(Frame.OVAL, quad = EditQuad.clamp(EditQuad.aroundEllipse(e.of(w, h)), w, h))
+        ovalOnPage != null -> AutoCut(Frame.OVAL, quad = EditQuad.clamp(ovalOnPage, w, h))
+        e != null && page == null -> AutoCut(Frame.OVAL, quad = EditQuad.clamp(EditQuad.aroundEllipse(e.of(w, h)), w, h))
+        page != null -> AutoCut(Frame.FREE, quad = EditQuad.clamp(page, w, h))
         else -> {
             val q = p.square
             AutoCut(
@@ -323,8 +329,12 @@ fun PhotoEditScreen(
                 val b = (orig ?: photo.contentUri).let { PhotoStore.load(context, it, PREVIEW_PX) }
                 // How the app cut it: a circle leaves the corners clear; a square stamp or page is square
                 val shown = PhotoStore.load(context, photo.contentUri, 64)
-                val wasCircle = shown?.let { s -> s.hasAlpha() && android.graphics.Color.alpha(s.getPixel(0, 0)) == 0 } == true
-                val wasSquare = !wasCircle && shown != null && kotlin.math.abs(shown.width - shown.height) <= 1
+                val shape = shown?.let { s ->
+                    io.github.thisisartman.collectibles.photo.CutShape.of(s.width, s.height) { x, y -> if (s.hasAlpha()) android.graphics.Color.alpha(s.getPixel(x, y)) else 255 }
+                }
+                // An oval cut is clear outside its outline as a circle is (round 6 on the phone)
+                val wasCircle = shape == io.github.thisisartman.collectibles.photo.CutShape.Shape.CIRCLE || shape == io.github.thisisartman.collectibles.photo.CutShape.Shape.OVAL
+                val wasSquare = shape == io.github.thisisartman.collectibles.photo.CutShape.Shape.SQUARE
                 shown?.recycle()
                 var start = b?.let { EditRect.of(it.width.toFloat(), it.height.toFloat()) }
                 var openFrame = Frame.FREE
@@ -341,9 +351,11 @@ fun PhotoEditScreen(
                         openQuad = c?.quad
                     } else if (stampy && (wasCircle || wasSquare)) {
                         // A stamp or goshuin page opens in the shape it was cut to, where the cut put it (#221)
-                        val plan = StampCrop.plan(b) ?: StampCrop.plan(b, page = true)
-                        if (plan != null) {
-                            val c = stampCut(plan, b.width.toFloat(), b.height.toFloat(), whole)
+                        // A stamp is found as the photo was cut (StampCrop.cut); a goshuin as its page
+                        val plan = StampCrop.plan(b) ?: if (photo.role == PhotoKind.GOSHUIN || wasSquare) StampCrop.plan(b, page = true) else null
+                        val c = plan?.let { stampCut(it, b.width.toFloat(), b.height.toFloat(), whole) }
+                        // Cut round or oval, it never opens on a page's corners in Free: its circle at least
+                        if (c != null && !(wasCircle && c.frame == Frame.FREE)) {
                             c.crop?.let { start = it }
                             openFrame = c.frame
                             openQuad = c.quad

@@ -33,6 +33,16 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
 
 ### Fixed
+- Trip: typing in the From or To station search no longer freezes the app. The search runs in the background a moment after you type and lists the first 200 stations
+- My Book: the Unclassified finds row and the new totals show straight after a catalogue update or a restore, not only after opening the app again
+- Search on Nearby: the first search after opening the app lists Places too; the place list is made in the background at start. Ekitag rows show their line, as stamp rows do
+- Catalogue: a downloaded region reads "On this phone", with "No offline map" on a line of its own when it has no map; it read "Downloaded, no map". The size at the top counts the cards and stamps too, so it changes after an update instead of staying at 20 kB
+- Photo editor: an oval stamp on a card, such as Matsudai's, opens on the Oval frame where it was cut, not on the card in Free
+- Add photos: a card in the photo, also one lying on its side in its box, is cut flat and turned upright before its code is read, and its thumbnail shows the card that way
+- Add photos: a stamp whose name runs round its edge is cut to its shape and read again, turned in steps and with its edge unrolled flat; a stamp's name found in what was read is offered (Kurosu Ten, Matsudai)
+- Add photos: a photo that looks like a manhole cover stays "Manhole cover" when you pick the card; it became "Card". The Type follows the picked item only when the photo's kind is not known
+- Add photos: "Not an Ekitag screenshot" no longer shows on ordinary photos, only on one you marked as an Ekitag
+- Unclassified finds: the link question names your spot, then the catalogue station in Japanese and English once each ("Link “Tokamachi Station” to 十日町駅 (Tokamachi Station)?"); it said the English name twice
 - Add photos: an Ekitag read as 十日町駅 is only ever Tokamachi; it was offered as Muikamachi Station, a close match. A loose match goes under Check these, never Ready
 - Add photos: a weak read such as "ミい駅" is no longer ticked as a new spot. Any read name becomes a spot only on your tap, and a name a kana slip away from a station on the phone (まつたい for まつだい) is offered as that station
 - Search on Nearby: tapping a place such as Tokamachi moves the map; while the keyboard was closing the move could find no room and did nothing

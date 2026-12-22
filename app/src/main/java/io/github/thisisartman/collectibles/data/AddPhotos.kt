@@ -48,6 +48,8 @@ object AddPhotos {
         val region: String? = null,
         /** A name read off a photo that is not a screenshot (a stamp's station or roadside station), shown as read. */
         val stampRead: String? = null,
+        /** The card in the photo cut and turned upright, for the review's thumbnail (round 6 on the phone). */
+        val preview: String? = null,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         val section: Section get() = when {
@@ -153,13 +155,25 @@ object AddPhotos {
             r.exact.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
             r.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
         }
-        val problemNow = if (stampRead != null && cands.isNotEmpty()) Problem.UNSURE else problem
+        // A name read in pieces round a stamp's edge (round 6 on the phone: Kurosu Ten, Matsudai): a stamp's name on the
+        // phone found inside what was read, the longest first; offered, never ticked
+        val within = if (!screenshot && match == null && cands.isEmpty()) ReadName.within(text, known, STAMP_TYPES).take(3) else emptyList()
+        within.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+        val problemNow = if ((stampRead != null || within.isNotEmpty()) && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
         // A screenshot is an Ekitag even when the suggester fell back to its station-stamp rule (trial 0.8.2)
         val kind = if (screenshot) PhotoKind.EKITAG else suggestion?.kind ?: PhotoKind.OTHER
         return P(photo.uri, photo, screenshot, read, tag, cands, pick, kind, tag ?: photo.takenAt, problemNow,
             placeKind = if (read != null) "STATION" else null, stampRead = stampRead)
     }
+
+    /**
+     * What the photo looks like, from its read (round 6 on the phone): one that looks like a manhole cover is a cover
+     * from the start, so picking a card for it keeps it the card's cover ([kindFor]) instead of making it the card; a
+     * card found in it shows cut and upright ([preview]).
+     */
+    fun withLook(p: P, cover: Boolean, preview: String?): P =
+        p.copy(kind = if (cover && !p.screenshot && p.kind == PhotoKind.OTHER) PhotoKind.MANHOLE else p.kind, preview = preview ?: p.preview)
 
     /**
      * The photo's type once an item of [type] is picked for it (owner, 2026-12-22: a stamp photo put on Michi-no-Eki
@@ -184,6 +198,12 @@ object AddPhotos {
         ItemType.PLACE -> listOf(PhotoKind.PLACE)
         else -> listOf(PhotoKind.STAMP, PhotoKind.PLACE)
     }
+
+    /**
+     * The problem a photo's row says (round 6 on the phone: "Not an Ekitag screenshot" showed on ordinary photos): not
+     * being a screenshot only matters for a photo the person marked an Ekitag; everything else as found.
+     */
+    fun shownProblem(p: P): Problem? = p.problem?.takeIf { it != Problem.NOT_EKITAG || p.kind == PhotoKind.EKITAG }
 
     /** Whether a photo's date is the time it was taken (not a tag's printed day or a day picked by hand): a timed find. */
     fun timed(p: P): Boolean = p.tagDate == null && p.date != null && p.date == p.photo.takenAt

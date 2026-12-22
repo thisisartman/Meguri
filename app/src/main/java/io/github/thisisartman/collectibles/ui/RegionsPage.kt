@@ -128,7 +128,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
     var confirmAllCards by remember { mutableStateOf(false) }
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
     val pictureBytes = remember(pictures, cardCodes) { cardCodes.mapValues { (_, codes) -> CardPictures.sizeBytes(context, codes) } }
-    val onPhoneBytes = remember(installed, pictures) { vm.packs.bytesOnPhone() + CardPictures.sizeBytes(context) }
+    val onPhoneBytes = remember(installed, pictures, index) {
+        CatalogueRegions.onPhoneBytes(index, installed, vm.packs.bytesOnPhone(), CardPictures.sizeBytes(context))
+    }
 
     val idx = index
     val all = (idx?.prefectures.orEmpty() + local.keys.filter { idx?.prefectures?.contains(it) != true })
@@ -237,6 +239,11 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                             RegionState.NOT_DOWNLOADED, RegionState.WAITING -> MaterialTheme.colorScheme.onSurfaceVariant
                             else -> MaterialTheme.colorScheme.onSurface
                         },
+                    )
+                    // The map is a line of its own, not the row's state (round 6 on the phone: "Downloaded, no map")
+                    if (state == RegionState.DOWNLOADED_NO_MAP) Text(
+                        stringResource(R.string.catalogue_no_map),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     // A region with an update says so on its row, with what the update downloads (owner, 2026-12-22)
                     if (state == RegionState.UPDATE_AVAILABLE && idx != null) {
@@ -463,8 +470,8 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
 /** The state line under a region's name. */
 @Composable
 private fun stateText(state: RegionState, packs: List<Pack>, installed: Map<String, String>, fraction: Float?): String = when (state) {
-    RegionState.DOWNLOADED -> stringResource(R.string.regions_on_phone)
-    RegionState.DOWNLOADED_NO_MAP -> stringResource(R.string.regions_on_phone_no_map)
+    // The same words as a region on the phone from before downloads (owner's screenshot, round 6: "On this phone")
+    RegionState.DOWNLOADED, RegionState.DOWNLOADED_NO_MAP -> stringResource(R.string.catalogue_state_on_phone)
     RegionState.UPDATE_AVAILABLE -> stringResource(R.string.catalogue_state_update)
     RegionState.PARTIAL -> packs.count { !it.isMap && it.core && it.id !in installed }.let { pluralStringResource(R.plurals.regions_partial, it, it) }
     RegionState.NOT_DOWNLOADED -> stringResource(R.string.catalogue_state_not)

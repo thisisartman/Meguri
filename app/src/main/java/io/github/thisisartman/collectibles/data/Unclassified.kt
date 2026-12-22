@@ -6,6 +6,15 @@ package io.github.thisisartman.collectibles.data
  * apart), then one row per station whose old finds need a line for each photo. Pure, for tests.
  */
 object Unclassified {
+    /**
+     * The catalogue station a link offer names (round 6 on the phone: "Link 'X' to Y?" said the English name twice):
+     * its Japanese name, then its English one in brackets, each once; only the Japanese when there is no other.
+     */
+    fun stationNames(ja: String, en: String?): String {
+        val other = en?.trim()?.takeIf { it.isNotEmpty() && !it.equals(ja.trim(), ignoreCase = true) }
+        return if (other == null) ja.trim() else "${ja.trim()} ($other)"
+    }
+
     sealed interface Entry {
         val key: String
         data class Link(val link: StationRepair.Link) : Entry {

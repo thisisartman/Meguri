@@ -362,6 +362,8 @@ class CatalogAndBackup @Inject constructor(
         // New stations: their other operators' Ekitags from the app's own catalogue on the next start (ensureStationOperators)
         if (added > 0) context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
             .edit().remove(StationRepair.OPERATORS).apply()
+        // The station passes and Unclassified finds follow straight away, not at the next start (round 6 on the phone)
+        if (added > 0 || updated > 0 || prune != null) CatalogueChanges.changed()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
         return ImportResult(added, updated, lineIds.size, skipped, unchanged)
     }

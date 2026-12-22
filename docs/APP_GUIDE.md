@@ -1166,7 +1166,7 @@ Nothing on this page can be tapped.
 One list of regions (#321). It replaces the three rows "Regions", "Installed catalogues" and "Card pictures": a region's cards and stamps, its offline map and its card pictures are parts of the one region.
 
 **Top of the page**
-- "On this phone: %1$s." The space the region downloads and the card pictures take.
+- "On this phone: %1$s." The space the region downloads and the card pictures take: every installed download at its size in the download list, and the card pictures. Since 0.8.4 round 7 it counts the cards and stamps too (a catalogue file goes once it is read in, so before it counted only the maps and said 20 kB after any update).
 - "More options" (icon, three dots), with "Load catalogue (CSV)" (Android's file picker, then a snackbar, section 3.16; a prefecture the file brings gets its row straight away) and, when any card pictures are on the phone, "Remove all card pictures". That asks "Remove all card pictures?", "The card pictures on this phone are removed. You can download them again later." and removes every picture, also those of cards no longer in any region.
 - "Download all (%1$s)" (filled) when a region in the list is not fully downloaded, and "Update all (%1$s)" when a region has a newer file on the server (outlined beside Download all, filled when only updates are left). Since 0.8.4 round 6 a region on the phone with no record of its download (it came with an earlier version or with the app) counts as an update, not a download: the owner's round 5 phone said "Download all (131 kB)" while every region said "On this phone"; it now says "Update all (131 kB)" and each such row "Update available". Both add regions to the download queue (below). Download all covers the cards and stamps and, off mobile data, the offline map of each region not here yet; on a metered network the maps are left out (RG2). It never includes card pictures, which stay a download you ask for per region. A region that is already queued is not counted in the size or queued again.
 - "%1$s didn't finish downloading. Nothing you collected was touched; try again." (red) after a failed download.
@@ -1174,8 +1174,7 @@ One list of regions (#321). It replaces the three rows "Regions", "Installed cat
 
 **The list.** Regions with something on this phone first, then the rest; within each group the order of the download list (north to south). A region keeps its place while it downloads. Each region is a row:
 - Its name, its counts (such as "Manhole cards 48, Dam cards 32"), and its state:
-  - "Downloaded": cards and stamps, and the map when the region has one.
-  - "Downloaded, no map".
+  - "On this phone": cards and stamps, and the map when the region has one. One without its offline map adds "No offline map" on a line of its own (0.8.4 round 7; it used to say "Downloaded, no map").
   - "Update available" (in the accent colour).
   - "Part of it is on this phone: %d download(s) missing" (red), after a download that stopped part way (#134).
   - "Not downloaded".
@@ -1192,11 +1191,11 @@ One list of regions (#321). It replaces the three rows "Regions", "Installed cat
   - Not here yet: "Not downloaded" and its size, joined by a comma (or "Update available" and its size, with the button "Update (%1$s)", for a prefecture that came with the app, with "Its cards and stamps come with the app. Downloading keeps your finds and adds updates and the map."). Button "Download (%1$s)", the size including the map when it is ticked (`ui/RegionsPage.kt:274-292`).
   - Part way: "Download the rest (%1$s)".
   - A newer file: "Update available" and its size, button "Update (%1$s)".
-  - Downloaded: "Downloaded" and its size.
+  - Downloaded: "On this phone" and its size.
   - "Remove" when downloaded. It asks "Remove %1$s?" (`ui/RegionsPage.kt:359-376`, wording changed in 0.8.3). Before the usual text, the dialog says in bold how many uncollected places go, "%d place you haven't collected goes from your totals." / "%d places you haven't collected go from your totals." (left out when there are none), and for a region that came with the app, "This region came with the app. Download it again any time to bring them back." Then "The map and anything you haven't collected, edited or marked go. Your finds, photos and edits stay.", with "Remove" and "Cancel". The count is of the region's items you have not collected, edited or marked, in the categories its downloads brought (`removeImpact`, `ui/MoreScreen.kt:142-146`). The card pictures of the cards that go are removed with them; those of cards you kept stay.
 - "Offline map", when the region has one:
   - Before the region's first download: a tick box, the whole row tappable, ticked unless the phone is on mobile data (RG2). It decides whether "Download" in Cards and stamps brings the map too.
-  - After it: "Not downloaded" with "Download (%1$s)", or "Downloaded" with "Remove", or "Update available" with "Update (%1$s)", each state followed by the map's size. Remove asks "Remove the offline map of %1$s?", "Its cards and stamps stay. Without the offline map, the map loads online for that area. You can download it again later." Only the map goes.
+  - After it: "Not downloaded" with "Download (%1$s)", or "On this phone" with "Remove", or "Update available" with "Update (%1$s)", each state followed by the map's size. Remove asks "Remove the offline map of %1$s?", "Its cards and stamps stay. Without the offline map, the map loads online for that area. You can download it again later." Only the map goes.
 - "Card Pictures", when the region has manhole cards on the phone: "%1$d of %2$d on this phone" or "All %1$d on this phone", and their size; "Downloading %1$d of %2$d…" while this region's pictures download.
   - "Download" asks first (#300): "Download card pictures?", the region, the number to fetch and "about" their size, then "From the card site, Eki kara Manhole, one at a time. They stay on this phone for your own use and never go into backups. Pictures © GKP and each city." Buttons "Cancel" and "Download". One picture download runs at a time, for whichever region, so the other regions' Download waits until it ends.
   - "Remove" asks "Remove the card pictures of %1$s?", "The card pictures on this phone are removed. You can download them again later." Only that region's pictures go.

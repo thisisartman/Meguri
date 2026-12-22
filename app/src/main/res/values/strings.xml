@@ -777,9 +777,7 @@
     <string name="regions_mobile_data">uses mobile data</string>
     <string name="regions_with_map">Offline map (%1$s)</string>
     <string name="regions_download">Download (%1$s)</string>
-    <string name="regions_on_phone">Downloaded</string>
-    <string name="regions_on_phone_no_map">Downloaded, no map</string>
-    <string name="regions_on_phone_plain">Downloaded</string>
+    <string name="regions_on_phone_plain">On this phone</string>
     <plurals name="regions_partial">
         <item quantity="one">Part of it is on this phone: %d download is missing</item>
         <item quantity="other">Part of it is on this phone: %d downloads are missing</item>

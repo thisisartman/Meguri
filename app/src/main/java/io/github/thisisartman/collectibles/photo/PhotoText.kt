@@ -22,12 +22,28 @@ import kotlin.math.min
  * stamp may only read cleaned.
  */
 class PhotoText private constructor(private val reader: TextRecognizer) : AutoCloseable {
-    /** What a photo says, and its size as read; empty text when it can't be opened or read. */
-    data class Read(val text: String, val width: Int, val height: Int)
+    /**
+     * What a photo says, and its size as read; empty text when it can't be opened or read. From a [read] with
+     * `deep`: [cover] when it looks like a manhole cover (a clear circle, no card, no stamp on paper), and [preview]
+     * a picture of the card in it, cut and turned upright, when one was found (a file in the app's cache).
+     */
+    data class Read(val text: String, val width: Int, val height: Int, val cover: Boolean = false, val preview: String? = null)
 
-    suspend fun read(context: Context, uri: Uri): Read = withContext(Dispatchers.Default) {
+    /**
+     * [deep] (Add photos, round 6 on the phone): also a card in the photo cut and turned upright, then read (a card
+     * lying on its side in its box was never read); whether it is a manhole cover; and a stamp with no name read yet
+     * cut by its shape and read turned in steps and unrolled round its edge ([stampText]).
+     */
+    suspend fun read(context: Context, uri: Uri, deep: Boolean = false): Read = withContext(Dispatchers.Default) {
         val bmp = decode(context, uri, LONG_SIDE) ?: return@withContext Read("", 0, 0)
         val plain = text(bmp)
+        // The card cut flat and upright, as Add photos saves it: its code reads there when it doesn't on the photo
+        val card = if (deep) runCatching { uprightCard(bmp) }.getOrNull() else null
+        val cardText = card?.let { text(it) }.orEmpty()
+        val preview = card?.let { c -> runCatching { writePreview(context, uri, c) }.getOrNull().also { c.recycle() } }
+        val cover = deep && card == null && runCatching {
+            !CardTrim.looksLikeCard(bmp) && CoverCrop.find(bmp) != null && StampCrop.plan(bmp) == null
+        }.getOrDefault(false)
         val s = min(1f, CLEAN_SIDE.toFloat() / max(bmp.width, bmp.height))
         val small = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt().coerceAtLeast(1), (bmp.height * s).toInt().coerceAtLeast(1), true) else bmp
         val px = IntArray(small.width * small.height).also { small.getPixels(it, 0, small.width, 0, 0, small.width, small.height) }
@@ -36,7 +52,7 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         // A stamp's name runs round its edge (owner, 2026-12-22: 十日町駅 on a round stamp, 道の駅まつだいふるさと会館 on an
         // oval read as nothing): with no name read, the cleaned photo is read turned a quarter, a half and three
         // quarters, so each part of the ring is read the right way up once
-        val turned = if (namesSomething(plain + "\n" + more)) emptyList() else (cleaned ?: small).let { src ->
+        val turned = if (namesSomething(plain + "\n" + more + "\n" + cardText)) emptyList() else (cleaned ?: small).let { src ->
             listOf(90f, 180f, 270f).mapNotNull { deg ->
                 runCatching {
                     val m = android.graphics.Matrix().apply { postRotate(deg) }
@@ -45,7 +61,10 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
                 }.getOrNull()
             }
         }
-        Read((listOf(plain, more) + turned).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height).also {
+        val sofar = (listOf(plain, more, cardText) + turned).filter { it.isNotBlank() }
+        // A stamp whose name is still not read: cut by its shape and read on its own (round 6 on the phone)
+        val stamp = if (deep && card == null && !cover && !namesSomething(sofar.joinToString("\n"))) runCatching { stampText(bmp) }.getOrDefault(emptyList()) else emptyList()
+        Read((sofar + stamp).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height, cover, preview).also {
             if (small !== bmp) small.recycle()
             cleaned?.recycle()
             bmp.recycle()
@@ -54,8 +73,76 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
 
     /** Whether the text already holds a name to go on: a station, a roadside station or a card code. */
     private fun namesSomething(t: String): Boolean =
-        io.github.thisisartman.collectibles.data.StationMatch.tokens(t).isNotEmpty() || "道の駅" in t ||
+        // A roadside station's name, not 道の駅 alone (round 6 on the phone: Matsudai's large name was never read)
+        io.github.thisisartman.collectibles.data.StationMatch.tokens(t).isNotEmpty() || ROADSIDE.containsMatchIn(t.replace(GAPS, "")) ||
             io.github.thisisartman.collectibles.data.CardCode.findAll(t).isNotEmpty()
+
+    /** The card in [bmp] cut flat ([CardTrim]) and turned upright ([CardUpright]), or null when no whole card is found. */
+    private fun uprightCard(bmp: Bitmap): Bitmap? {
+        val (corners, why) = CardTrim.corners(bmp)
+        if (corners == null || why != CardTrim.Result.OK) return null
+        val cut = CardTrim.trim(bmp, corners) ?: return null
+        return CardUpright.turned(cut, CardUpright().turn(cut))
+    }
+
+    /** [card] written small to the app's cache for the review's thumbnail; its file address. */
+    private fun writePreview(context: Context, uri: Uri, card: Bitmap): String? {
+        val dir = java.io.File(context.cacheDir, "addphotos").apply { mkdirs() }
+        val f = java.io.File(dir, "card-" + Integer.toHexString(uri.toString().hashCode()) + ".jpg")
+        val s = min(1f, 512f / max(card.width, card.height))
+        val small = if (s < 1f) Bitmap.createScaledBitmap(card, max(1, (card.width * s).toInt()), max(1, (card.height * s).toInt()), true) else card
+        f.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        if (small !== card) small.recycle()
+        return Uri.fromFile(f).toString()
+    }
+
+    /**
+     * A stamp's name read off the stamp itself (round 6 on the phone: Kurosu Ten's and Matsudai's names, round their
+     * edge, were not read): the stamp cut by its shape ([StampCrop.cut]) on white, read turned every 30 degrees until a
+     * name is read, then for a round or oval stamp its edge unrolled both ways ([RingUnwrap.strips]). The texts read.
+     */
+    private fun stampText(bmp: Bitmap): List<String> {
+        StampCrop.plan(bmp) ?: return emptyList()
+        val cut = StampCrop.cut(bmp) ?: return emptyList()
+        val w = cut.width; val h = cut.height
+        val raw = IntArray(w * h).also { cut.getPixels(it, 0, w, 0, 0, w, h) }
+        cut.recycle()
+        val shape = CutShape.of(w, h) { x, y -> (raw[y * w + x] ushr 24) and 0xFF }
+        // On white: the reader sees a clear pixel as black
+        val px = IntArray(raw.size) { i ->
+            val c = raw[i]; val a = (c ushr 24) and 0xFF
+            fun mix(ch: Int) = (((c shr ch) and 0xFF) * a + 255 * (255 - a)) / 255
+            (0xFF shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
+        }
+        val flat = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+        val out = mutableListOf<String>()
+        try {
+            for (deg in 0 until 360 step 30) {
+                val t = if (deg == 0) text(flat) else runCatching {
+                    val m = android.graphics.Matrix().apply { postRotate(deg.toFloat()) }
+                    val r = Bitmap.createBitmap(flat, 0, 0, w, h, m, true)
+                    val c = Bitmap.createBitmap(r.width, r.height, Bitmap.Config.ARGB_8888)
+                    android.graphics.Canvas(c).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(r, 0f, 0f, null) }
+                    r.recycle()
+                    text(c).also { c.recycle() }
+                }.getOrDefault("")
+                if (t.isNotBlank()) out += t
+                if (namesSomething(out.joinToString("\n"))) return out
+            }
+            if (shape == CutShape.Shape.CIRCLE || shape == CutShape.Shape.OVAL) {
+                val o = RingUnwrap.outline(w, h) { x, y -> (raw[y * w + x] ushr 24) and 0xFF } ?: return out
+                for (s in RingUnwrap.strips(px, w, h, o[0], o[1], o[2], o[3])) {
+                    val b = Bitmap.createBitmap(s.px, s.w, s.h, Bitmap.Config.ARGB_8888)
+                    val t = text(b)
+                    b.recycle()
+                    if (t.isNotBlank()) out += t
+                }
+            }
+        } finally {
+            flat.recycle()
+        }
+        return out
+    }
 
     private fun text(bmp: Bitmap): String = runCatching { Tasks.await(reader.process(InputImage.fromBitmap(bmp, 0))).text }.getOrDefault("")
 
@@ -63,6 +150,8 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
 
     companion object {
         private const val LONG_SIDE = 2000
+        private val ROADSIDE = Regex("道の駅[\\u4E00-\\u9FFF\\u3040-\\u30FFー々ヶ]{2,}")
+        private val GAPS = Regex("[\\s\\u3000]+")
         private const val CLEAN_SIDE = 1200
 
         /** The reader, once Play services has it (asked for and waited on, at most a while); off the main thread. */

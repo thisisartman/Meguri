@@ -283,7 +283,7 @@ private fun Thumb(p: AddPhotos.P, size: Int, flag: Boolean = false, onClick: (()
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
-            PhotoThumb(p.uri, size.dp, fallback = { Icon(Icons.Filled.Image, null, Modifier.size((size / 2).dp), tint = Color.Gray) })
+            PhotoThumb(p.preview ?: p.uri, size.dp, fallback = { Icon(Icons.Filled.Image, null, Modifier.size((size / 2).dp), tint = Color.Gray) })
         }
         if (flag) Box(
             Modifier.align(Alignment.TopEnd).padding(2.dp).size(20.dp).clip(CircleShape).background(ORANGE),
@@ -354,7 +354,7 @@ private fun noteFor(g: AddPhotos.Group, ja: Boolean): String {
 }
 
 @Composable
-private fun problemText(p: AddPhotos.P): String? = when (p.problem) {
+private fun problemText(p: AddPhotos.P): String? = when (AddPhotos.shownProblem(p)) {
     AddPhotos.Problem.NOT_EKITAG -> stringResource(R.string.addp_why_not_ekitag)
     AddPhotos.Problem.NO_MATCH -> stringResource(R.string.addp_why_no_match)
     AddPhotos.Problem.NO_TEXT -> stringResource(R.string.addp_why_no_text)

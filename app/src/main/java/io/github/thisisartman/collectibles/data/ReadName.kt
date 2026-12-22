@@ -79,6 +79,24 @@ object ReadName {
     /** Kana slips allowed: one for a short name, two from five characters. */
     private fun allowed(len: Int) = if (len >= 5) 2 else 1
 
+    /** A roadside station's names start so; what tells them apart is what follows. */
+    private const val ROADSIDE = "道の駅"
+
+    /**
+     * The names on the phone of [types] found inside [text] (round 6 on the phone: a stamp's name read in pieces round
+     * its edge, among other words, matched nothing as a whole): each name without 駅, 道の駅 and notes, three characters
+     * or more, folded as [fold] does, inside the text folded the same way with its spaces and line breaks dropped.
+     * Longest names first.
+     */
+    fun within(text: String, known: List<PhotoSuggest.Known>, types: Set<ItemType>): List<PhotoSuggest.Known> {
+        val flat = fold(text.replace(Regex("[\\s\\u3000]+"), ""))
+        if (flat.length < 3) return emptyList()
+        return known.asSequence().filter { it.type in types && it.nameJa.isNotBlank() }.mapNotNull { k ->
+            val key = fold(core(k.nameJa).removePrefix(ROADSIDE))
+            if (key.length >= 3 && flat.contains(key)) k to key.length else null
+        }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.id }.toList()
+    }
+
     /** The station names on the phone that [read] is, exactly or a kana slip away. */
     fun match(read: String, known: List<PhotoSuggest.Known>, types: Set<ItemType> = STATION_TYPES): Result {
         val raw = core(read)

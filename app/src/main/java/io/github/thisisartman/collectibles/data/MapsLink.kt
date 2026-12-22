@@ -167,9 +167,14 @@ object MapsLink {
      */
     fun stationKey(name: String): String {
         val first = name.substringBefore(',').substringBefore('、').trim()
-        val n = Normalizer.normalize(first, Normalizer.Form.NFKD).replace(Regex("\\p{Mn}+"), "").lowercase()
-        return n.replace(Regex("""\b(station|sta\.?|eki)\b"""), "").replace("駅", "")
+        val n = Normalizer.normalize(first, Normalizer.Form.NFKD).replace(MARKS, "").lowercase()
+        return n.replace(STATION_WORD, "").replace("駅", "")
             .replace("ou", "o").replace("oo", "o").replace("uu", "u")
-            .replace(Regex("""[\s\-‐‑–—・'’]"""), "")
+            .replace(GAPS, "")
     }
+
+    // Made once (round 6 on the phone: one made per call froze Trip's station picker for minutes)
+    private val MARKS = Regex("\\p{Mn}+")
+    private val STATION_WORD = Regex("""\b(station|sta\.?|eki)\b""")
+    private val GAPS = Regex("""[\s\-‐‑–—・'’]""")
 }

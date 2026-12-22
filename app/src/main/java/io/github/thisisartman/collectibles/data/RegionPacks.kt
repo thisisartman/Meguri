@@ -144,6 +144,7 @@ class RegionPacks @Inject constructor(
         }
         _installed.value = readInstalled()
         io.github.thisisartman.collectibles.ui.OfflineMap.changed()
+        CatalogueChanges.changed()
         log.i("Packs", "Removed $prefecture: $removed items")
         removed
     }

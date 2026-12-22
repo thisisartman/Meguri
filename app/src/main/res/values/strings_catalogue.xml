@@ -20,4 +20,5 @@
     <string name="catalogue_cards_remove_title">Remove the card pictures of %1$s?</string>
     <string name="catalogue_remove_all_cards">Remove all card pictures</string>
     <string name="cards_remove_title">Remove all card pictures?</string>
+    <string name="catalogue_no_map">No offline map</string>
 </resources>

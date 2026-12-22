@@ -485,9 +485,9 @@ class CollectionRepository @Inject constructor(
         val reads = mutableListOf<PhotoSuggest.Read>()
         io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { reader ->
             uris.forEachIndexed { i, uri ->
-                val read = reader.read(context, uri)
+                val read = reader.read(context, uri, deep = true)
                 // The Ekitag app's own screen is a screenshot whatever its file is called (owner, 2026-12-22)
-                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text))
+                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text), read.cover, read.preview)
                 onRead(i + 1)
             }
         }

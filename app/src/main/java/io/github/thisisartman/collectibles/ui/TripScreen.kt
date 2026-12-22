@@ -755,19 +755,20 @@ private fun ClosedWarning(item: io.github.thisisartman.collectibles.data.Item) {
 @Composable
 private fun StationPicker(stations: List<ItemRow>, here: Pair<Double, Double>?, ja: Boolean, onDismiss: () -> Unit, onRegions: (() -> Unit)?, onPick: (String) -> Unit) {
     var q by remember { mutableStateOf("") }
-    val shown = remember(stations, q, here) {
-        val k = io.github.thisisartman.collectibles.data.MapsLink.stationKey(q)
-        stations.filter { r ->
-            q.isBlank() || listOfNotNull(r.item.nameJa, r.item.nameRomaji).any { n ->
-                io.github.thisisartman.collectibles.data.MapsLink.stationKey(n).contains(k) || n.contains(q.trim(), ignoreCase = true)
+    // Off the main thread (round 6 on the phone: one letter froze the app): each station's keys once per list, then
+    // each search a moment after the last letter, the list before it staying on screen meanwhile
+    val search = io.github.thisisartman.collectibles.data.StationSearch
+    val entries by androidx.compose.runtime.produceState<List<io.github.thisisartman.collectibles.data.StationSearch.Entry<ItemRow>>?>(null, stations, ja) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            search.entries(stations, { r -> listOfNotNull(r.item.nameJa, r.item.nameRomaji) }, { it.item.displayName(ja) }) { r ->
+                r.item.lat?.let { la -> r.item.lng?.let { la to it } }
             }
-        }.sortedWith(compareBy<ItemRow> { r ->
-            // "niigata" puts Niigata Station before Niigata Daigaku-mae: exact names first, then names that start so
-            val keys = listOfNotNull(r.item.nameJa, r.item.nameRomaji).map { io.github.thisisartman.collectibles.data.MapsLink.stationKey(it) }
-            when { q.isBlank() -> 0; keys.any { it == k } -> 0; keys.any { it.startsWith(k) } -> 1; else -> 2 }
-        }.thenBy { r ->
-            if (here != null && r.item.lat != null && r.item.lng != null) distanceM(here.first, here.second, r.item.lat, r.item.lng) else 0.0
-        }.thenBy { it.item.displayName(ja) })
+        }
+    }
+    val shown by androidx.compose.runtime.produceState(emptyList<ItemRow>(), entries, q, here) {
+        val e = entries ?: return@produceState
+        if (q.isNotBlank()) kotlinx.coroutines.delay(120)
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { search.rank(e, q, here, ::distanceM) }
     }
     AlertDialog(
         onDismissRequest = onDismiss,

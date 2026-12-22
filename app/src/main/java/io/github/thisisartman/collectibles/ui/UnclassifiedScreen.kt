@@ -92,7 +92,8 @@ fun UnclassifiedScreen(vm: MainViewModel, onBack: (() -> Unit)?, inSheet: Boolea
                         val user = items[e.link.userItemId]
                         val cat = items[e.link.catalogItemId]
                         if (user != null && cat != null) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                            Text(stringResource(R.string.repair_link_title, user.displayName(ja), cat.displayName(ja)), style = MaterialTheme.typography.titleSmall)
+                            // The person's own name for it, then the catalogue station's Japanese and English names once each (round 6)
+                            Text(stringResource(R.string.repair_link_title, user.displayName(ja), Unclassified.stationNames(cat.nameJa, cat.nameRomaji)), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(R.string.repair_link_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = { vm.answerLink(e.link, false) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.repair_link_no)) }
