@@ -30,7 +30,42 @@ data class PlaceHit(
 data class MapGo(val lat: Double, val lng: Double, val south: Double, val west: Double, val north: Double, val east: Double, val zoom: Double?)
 
 /** A [MapGo] asked for once: a new [tick] moves the map again, also to the same place. */
-data class MapGoTo(val tick: Int, val go: MapGo)
+data class MapGoTo(val tick: Int, val go: MapGo) {
+    companion object {
+        private val ticks = java.util.concurrent.atomic.AtomicInteger()
+
+        /**
+         * A move with a tick never used before in this run of the app. Counting from the page's last move started at 1
+         * again whenever Nearby was made afresh, and a map that outlived it (a tablet's one map) had done tick 1, so the
+         * move was skipped.
+         */
+        fun next(go: MapGo) = MapGoTo(ticks.incrementAndGet(), go)
+    }
+}
+
+/**
+ * Fitting the map to a place (round 5, 2026-12-22: tapping "Tokamachi" in search did nothing). The fit's padding is
+ * what the search bar, the sheet and the keyboard cover; while the keyboard was still closing it was taller than the
+ * map, and MapLibre drops a fit with no room left. Pure, for tests.
+ */
+object MapFit {
+    /**
+     * [left], [top], [right], [bottom] shrunk in proportion so at least [keep] of the map's [width] and [height] stays
+     * free to fit into. Unchanged when they leave that much, or the map has no size yet.
+     */
+    fun clamp(width: Int, height: Int, left: Int, top: Int, right: Int, bottom: Int, keep: Float = 0.3f): IntArray {
+        var l = left; var t = top; var r = right; var b = bottom
+        if (height > 0) {
+            val room = (height * (1 - keep)).toInt()
+            if (t + b > room) { val k = room.toFloat() / (t + b); t = (t * k).toInt(); b = (b * k).toInt() }
+        }
+        if (width > 0) {
+            val room = (width * (1 - keep)).toInt()
+            if (l + r > room) { val k = room.toFloat() / (l + r); l = (l * k).toInt(); r = (r * k).toInt() }
+        }
+        return intArrayOf(l, t, r, b)
+    }
+}
 
 /**
  * Place rows in Nearby's search (owner, 2026-12-22: "when I search for a place in the search, I want a location item too
@@ -47,19 +82,51 @@ object PlaceSearch {
 
     private val STATION_TYPES = setOf(ItemType.EKI_STAMP, ItemType.EKITAG)
 
-    fun index(rows: List<ItemRow>): List<PlaceHit> {
+    /**
+     * [municipalities]: every city, town, village and Tokyo ward in Japan ([Municipalities], owner 2026-12-22: "our list
+     * of available and searchable locations needs to be widened"), so a place with nothing collectible is found too;
+     * [prefectureShapes]: every prefecture, with its outline. Either merges with the catalogue's place of the same name.
+     */
+    fun index(
+        rows: List<ItemRow>,
+        municipalities: List<io.github.thisisartman.collectibles.data.Municipalities.Town> = emptyList(),
+        prefectureShapes: List<io.github.thisisartman.collectibles.data.Prefecture> = emptyList(),
+    ): List<PlaceHit> {
         val placed = rows.filter { it.item.lat != null && it.item.lng != null }
         val towns = townNames(rows)
-        val prefectures = placed.filter { !it.item.prefecture.isNullOrBlank() }.groupBy { it.item.prefecture!! }.map { (pref, list) ->
+        val fromItems = placed.filter { !it.item.prefecture.isNullOrBlank() }.groupBy { it.item.prefecture!! }.map { (pref, list) ->
             hit(PlaceLevel.PREFECTURE, "pref:$pref", pref, prefectureTitle(pref), null, list, also = listOfNotNull(prefectureName(pref, false)))
         }
-        val cities = placed.filter { !it.item.municipality.isNullOrBlank() }
+        val have = fromItems.map { it.key }.toSet()
+        val prefectures = fromItems + prefectureShapes.mapNotNull { s ->
+            val ring = s.mainRing().takeIf { it.size >= 3 } ?: return@mapNotNull null
+            if ("pref:${s.ja}" in have) return@mapNotNull null
+            PlaceHit(
+                PlaceLevel.PREFECTURE, "pref:${s.ja}", s.ja, prefectureTitle(s.ja), null,
+                ring.minOf { it.second }, ring.minOf { it.first }, ring.maxOf { it.second }, ring.maxOf { it.first }, 0,
+                also = listOfNotNull(prefectureName(s.ja, false), s.en.takeIf { it.isNotBlank() }),
+            )
+        }
+        val catalogueCities = placed.filter { !it.item.municipality.isNullOrBlank() }
             .groupBy { it.item.prefecture.orEmpty() to it.item.municipality!!.trim() }
             .map { (k, list) ->
                 val (pref, town) = k
                 val romaji = towns[town]
                 hit(PlaceLevel.CITY, "city:$pref:$town", town, romaji?.let { cityEnglish(town, it) }, pref.ifEmpty { null }, list, also = listOfNotNull(romaji))
             }
+        // The country's list: its box is the town's own boundary; a town the catalogue has keeps its count and names
+        val byKey = catalogueCities.associateBy { it.key }
+        val fromList = municipalities.map { t ->
+            val key = "city:${t.prefecture}:${t.nameJa}"
+            val en = t.nameEn?.let { n -> if (n.contains(' ') || n.contains('-')) englishTown(n) ?: n else cityEnglish(t.nameJa, n) ?: n }
+            val listed = PlaceHit(
+                PlaceLevel.CITY, key, t.nameJa, en, t.prefecture, t.south, t.west, t.north, t.east, 0,
+                also = listOfNotNull(t.nameEn),
+            )
+            byKey[key]?.let { c -> listed.copy(nameEn = c.nameEn ?: en, items = c.items, also = (c.also + listed.also).distinct()) } ?: listed
+        }
+        val listedKeys = fromList.map { it.key }.toSet()
+        val cities = fromList + catalogueCities.filter { it.key !in listedKeys }
         // A station's stamps (one per operator) and its Ekitag are one place, by name in its prefecture
         val stations = placed.filter { it.item.type in STATION_TYPES }
             .groupBy { it.item.prefecture.orEmpty() to it.item.nameJa.trim() }

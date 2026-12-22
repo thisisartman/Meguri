@@ -107,12 +107,16 @@ fun FromYourPhotosCard(onPick: () -> Unit) {
  * what it is, its type or its date, or to skip it.
  */
 @Composable
-fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Unit, onBook: () -> Unit) {
+fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Unit, onBook: () -> Unit, onCatalogue: (() -> Unit)? = null) {
     val ja = isJapanese()
     val context = LocalContext.current
     val state by vm.addPhotos.collectAsStateWithLifecycle()
     val rows by vm.rows.collectAsStateWithLifecycle()
     val byId = remember(rows) { rows.associateBy { it.item.id } }
+    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
+    val allLines by vm.lines.collectAsStateWithLifecycle()
+    // A station's stamps and Ekitags told apart by their line (owner, 2026-12-22)
+    val lineOf = remember(rows, lineStations, allLines, ja) { StationLineLabel.labels(rows, lineStations, allLines, ja) }
     var unticked by remember { mutableStateOf(setOf<String>()) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var custom by remember { mutableStateOf<String?>(null) }
@@ -174,7 +178,9 @@ fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Un
                     if (!tipCounted) { tipCounted = true; prefs.edit().putInt("addp_tip", prefs.getInt("addp_tip", 0) + 1).apply() }
                     InfoBubble(stringResource(R.string.addp_tip)) { tip = false }
                 }
-                check.forEach { g -> GroupCard(g, false, byId, ja, onPhoto = { sheet = it }, onCustom = { custom = it }) { sheet = g.shots.first().uri } }
+                check.forEach { g ->
+                    GroupCard(g, false, byId, ja, onPhoto = { sheet = it }, onCustom = { custom = it }, onRegion = onCatalogue, regionUpdate = st.regionUpdate) { sheet = g.shots.first().uri }
+                }
             }
             if (ready.isNotEmpty()) {
                 Section(stringResource(R.string.addp_ready), stringResource(R.string.addp_ready_sub))
@@ -225,7 +231,7 @@ fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Un
         val p = photos?.firstOrNull { it.uri == uri }
         if (p == null) sheet = null
         else androidx.compose.runtime.key(uri) {
-            OnePhotoSheet(p, rows, ja,
+            OnePhotoSheet(p, rows, ja, lineOf,
                 onClose = { sheet = null },
                 onDone = { np ->
                     val was = p.section
@@ -352,14 +358,30 @@ private fun problemText(p: AddPhotos.P): String? = when (p.problem) {
     AddPhotos.Problem.NOT_EKITAG -> stringResource(R.string.addp_why_not_ekitag)
     AddPhotos.Problem.NO_MATCH -> stringResource(R.string.addp_why_no_match)
     AddPhotos.Problem.NO_TEXT -> stringResource(R.string.addp_why_no_text)
-    AddPhotos.Problem.UNSURE -> stringResource(R.string.addp_why_unsure)
+    AddPhotos.Problem.UNSURE -> nearText(p) ?: if (p.cands.firstOrNull()?.why == AddPhotos.Why.CLOSE) stringResource(R.string.addp_why_close) else stringResource(R.string.addp_why_unsure)
+    AddPhotos.Problem.NOT_ON_PHONE -> stringResource(R.string.addp_why_not_on_phone)
+    AddPhotos.Problem.WEAK -> stringResource(R.string.addp_why_weak)
     null -> null
+}
+
+/** Why a photo without a name is offered its place: "Taken 30 m from Tokamachi Station" (owner, 2026-12-22). */
+@Composable
+private fun nearText(p: AddPhotos.P): String? {
+    val n = p.near ?: return null
+    val ja = isJapanese()
+    val place = p.cands.firstOrNull { it.itemId == n.itemId }?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: return null
+    return when {
+        n.metres != null -> stringResource(R.string.addp_why_near, n.metres, place)
+        n.minutes != null -> stringResource(R.string.addp_why_near_time, n.minutes, n.other.orEmpty())
+        else -> null
+    }
 }
 
 @Composable
 private fun GroupCard(
     g: AddPhotos.Group, on: Boolean, byId: Map<String, ItemRow>, ja: Boolean,
-    onPhoto: (String) -> Unit, onCustom: ((String) -> Unit)? = null, onTick: () -> Unit,
+    onPhoto: (String) -> Unit, onCustom: ((String) -> Unit)? = null,
+    onRegion: (() -> Unit)? = null, regionUpdate: Map<String, Boolean> = emptyMap(), onTick: () -> Unit,
 ) {
     val first = g.shots.first()
     val isCheck = g.section == AddPhotos.Section.CHECK
@@ -372,13 +394,21 @@ private fun GroupCard(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    c?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: first.read ?: stringResource(R.string.addp_no_name),
+                    c?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: first.read ?: first.stampRead ?: stringResource(R.string.addp_no_name),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(noteFor(g, ja), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (g.section == AddPhotos.Section.OWN) Explain(stringResource(R.string.addp_custom_line), GREEN)
                 if (c?.itemId != null && byId[c.itemId]?.collected == true) Explain(stringResource(R.string.addp_already), GREEN)
                 if (isCheck) problemText(first)?.let { Explain(it, ORANGE) }
+                // A name read clearly, in a region not on the phone or out of date: that region's download (owner, 2026-12-22)
+                val region = first.region
+                if (isCheck && first.problem == AddPhotos.Problem.NOT_ON_PHONE && region != null && onRegion != null) {
+                    val label = prefectureName(region, ja)
+                    TextButton(onClick = onRegion, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                        Text(stringResource(if (regionUpdate[region] == true) R.string.addp_region_update else R.string.addp_region_download, label))
+                    }
+                }
                 if (isCheck && first.screenshot && onCustom != null) {
                     TextButton(onClick = { onCustom(first.uri) }, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
                 }
@@ -453,7 +483,7 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OnePhotoSheet(
-    p: AddPhotos.P, rows: List<ItemRow>, ja: Boolean, onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit,
+    p: AddPhotos.P, rows: List<ItemRow>, ja: Boolean, lineOf: Map<String, String>, onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit,
     onSkip: () -> Unit, onCustom: () -> Unit,
 ) {
     var dateOpen by remember { mutableStateOf(false) }
@@ -462,6 +492,20 @@ private fun OnePhotoSheet(
     var pick by remember { mutableStateOf(p.pick) }
     var kind by remember { mutableStateOf(p.kind) }
     var query by remember { mutableStateOf("") }
+    // The Type follows the item picked until the person picks a Type (owner, 2026-12-22)
+    var kindChosen by remember { mutableStateOf(false) }
+    val typeOf = { i: Int? -> i?.let { cands.getOrNull(it)?.itemId }?.let { id -> rows.firstOrNull { it.item.id == id }?.item?.type } }
+    var lastPick by remember { mutableStateOf(p.pick) }
+    androidx.compose.runtime.LaunchedEffect(pick) {
+        if (pick == lastPick) return@LaunchedEffect
+        lastPick = pick
+        typeOf(pick)?.let { t -> kind = AddPhotos.kindFor(t, kind, kindChosen, p.screenshot) }
+    }
+    val pickedType = typeOf(pick)
+    // The Types the picked item has squares for, named as its page names them; with none picked, the usual four
+    val kindChips: List<Pair<String, String>> = if (pickedType != null) {
+        (photoKinds(pickedType) + PhotoKind.OTHER).distinct().map { it to stringResource(kindLabel(pickedType, it)) }
+    } else KINDS.map { (k, label) -> k to stringResource(label) }
     // Back or a tap outside asks before dropping a change (owner, 2026-12-07, trial board 4B), as New collectible does
     var askDiscard by remember { mutableStateOf(false) }
     val changed = date != p.date || pick != p.pick || kind != p.kind || cands != p.cands
@@ -480,7 +524,7 @@ private fun OnePhotoSheet(
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(p.read ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
+                        Text(p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
                             color = if (p.read == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                         // The same day the card shows: the tag's date, else the photo's own (trial 0.8.2)
                         Text(p.date?.let { addpDay(it, ja) } ?: stringResource(R.string.addp_date_none), style = MaterialTheme.typography.titleMedium,
@@ -503,6 +547,7 @@ private fun OnePhotoSheet(
                                 AddPhotos.Why.READ -> stringResource(R.string.addp_read_from)
                                 AddPhotos.Why.PICKED -> stringResource(R.string.addp_why_picked)
                                 AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_add_custom)
+                                AddPhotos.Why.NEAR -> nearText(p) ?: stringResource(R.string.addp_why_close)
                             }
                             Explain(if (m.inList) why else stringResource(R.string.addp_custom_suffix, why))
                         }
@@ -523,7 +568,7 @@ private fun OnePhotoSheet(
                         }.heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column {
                                 Text(if (ja) r.item.nameJa else r.item.nameRomaji ?: r.item.nameJa)
-                                Explain(stringResource(r.item.type.pluralLabel()))
+                                Explain(listOfNotNull(stringResource(r.item.type.pluralLabel()), lineOf[r.item.id]).joinToString(sep()))
                             }
                         }
                     }
@@ -533,7 +578,7 @@ private fun OnePhotoSheet(
                 Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
                 Explain(stringResource(R.string.addp_type_sub))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KINDS.forEach { (k, label) -> FilterChip(kind == k, { kind = k }, { Text(stringResource(label)) }) }
+                    kindChips.forEach { (k, label) -> FilterChip(kind == k, { kind = k; kindChosen = true }, { Text(label) }) }
                 }
                 Spacer(Modifier.height(12.dp))
                 CollectedRow(date, ja) { dateOpen = true }

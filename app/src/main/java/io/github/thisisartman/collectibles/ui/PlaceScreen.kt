@@ -132,6 +132,16 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
     // Grouped as on Nearby, from the same list, so the page shows the same place and the same count
     val place = remember(rows, id, openArg, sheetFor, known) { Places.placeOf(rows, listOfNotNull(sheetFor, openArg, id) + known) }
     LaunchedEffect(place) { place?.let { p -> known = p.things.map { it.item.id } } }
+    // Opened for one thing of a shared place (a Timeline or Trip report row, a search result): that thing's own card
+    // opens over the page, once (owner, 2026-12-22: the Matsudai roadside station, Tokamachi's card A001 and Matsudai
+    // Station's stamp all opened the same station page)
+    var focused by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(place, openArg) {
+        val p = place ?: return@LaunchedEffect
+        if (focused) return@LaunchedEffect
+        focused = true
+        Places.focusOnOpen(p, openArg)?.let { sheetFor = it }
+    }
     Column(Modifier.fillMaxSize()) {
         // The first place page: the chips, and Cover directions where there is a manhole card (#224)
         val hasCard = place?.things?.any { it.item.type == ItemType.MANHOLE_CARD } == true

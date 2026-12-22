@@ -696,7 +696,7 @@
     <string name="credit_ekikara">マンホールカードの一覧と画像。画像 © GKP・各自治体</string>
     <string name="credit_mlit_dams">ダムカードの一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">道の駅の一覧。出典：国土交通省ウェブサイト</string>
-    <string name="credit_wikidata">一部のダムの位置</string>
+    <string name="credit_wikidata">一部のダムの位置、場所検索の市区町村一覧</string>
     <string name="credit_gsi">神社・寺院の地図記号。出典：国土地理院</string>
     <string name="credit_noto">地図の文字</string>
     <string name="credit_mplus">エキタグ画像の駅名</string>
@@ -1008,4 +1008,18 @@
     <string name="trip_stop_chip">寄る</string>
     <string name="trip_if_stop">寄れば</string>
     <string name="trip_link_replaced">リンクでトリップを置き換えました</string>
+    <!-- マイブックの未分類の記録（2026-12-22） -->
+    <string name="book_unclassified">未分類の記録</string>
+    <string name="unclassified_text">それぞれ選んでください。選ぶまで何も変わりません。</string>
+    <plurals name="unclassified_lines">
+        <item quantity="other">写真%d枚の路線を選ぶ</item>
+    </plurals>
+    <string name="unclassified_done">すべて分類しました。</string>
+    <!-- 写真から追加（2026-12-22） -->
+    <string name="addp_why_not_on_phone">この端末にはまだありません</string>
+    <string name="addp_why_weak">読み取りが不確か、名前を確認</string>
+    <string name="addp_region_download">%1$sをダウンロード</string>
+    <string name="addp_region_update">%1$sを更新</string>
+    <string name="addp_why_near">%2$sから%1$d mで撮影</string>
+    <string name="addp_why_near_time">%2$sの写真と%1$d分差で撮影</string>
 </resources>

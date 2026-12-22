@@ -25,3 +25,6 @@ keystore.properties
 
 # Logs
 *.log
+
+# Overpass and Wikidata answers kept between runs of tools/places
+tools/places/cache/

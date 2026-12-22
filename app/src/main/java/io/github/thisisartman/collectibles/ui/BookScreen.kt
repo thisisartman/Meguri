@@ -1,6 +1,7 @@
 package io.github.thisisartman.collectibles.ui
 
 import androidx.compose.material.icons.outlined.DonutLarge
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.border
@@ -122,6 +123,7 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
                         is BookPage.Group -> GroupScreen(vm, page.kind, page.group, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Line -> LineScreen(vm, page.id, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Timeline -> TimelineScreen(vm, nav, onBack = onBack, inSheet = true, open = open)
+                        is BookPage.Unclassified -> UnclassifiedScreen(vm, onBack = onBack, inSheet = true)
                         is BookPage.Item -> PlaceScreen(vm, page.id, page.id, onBack = onBack ?: {}, inSheet = true)
                     }
                 }
@@ -235,6 +237,18 @@ private fun BookHome(
                         stringResource(R.string.timeline_title), { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_history), contentDescription = null) },
                         selected = chosen == BookPage.Timeline,
                     ) { if (onOpen != null) onOpen(BookPage.Timeline) else nav.openBookPage(BookPage.Timeline) }
+                    // Unclassified finds (owner, 2026-12-22): finds waiting for a line or a link, a quiet row with its
+                    // count in place of questions at start; gone when there are none
+                    val unclassified by vm.unclassifiedCount.collectAsStateWithLifecycle()
+                    if (unclassified > 0) androidx.compose.material3.ListItem(
+                        headlineContent = { Text(stringResource(R.string.book_unclassified)) },
+                        leadingContent = { Icon(androidx.compose.material.icons.Icons.Outlined.Inbox, contentDescription = null) },
+                        trailingContent = { Text(unclassified.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) },
+                        colors = if (chosen == BookPage.Unclassified) androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                        else androidx.compose.material3.ListItemDefaults.colors(),
+                        modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp))
+                            .clickable { if (onOpen != null) onOpen(BookPage.Unclassified) else nav.openBookPage(BookPage.Unclassified) },
+                    )
                 }
             }
             // The long list is only for marking what you already have

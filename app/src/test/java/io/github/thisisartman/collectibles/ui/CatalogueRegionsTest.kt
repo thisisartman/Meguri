@@ -31,8 +31,9 @@ class CatalogueRegionsTest {
     @Test fun `row state from what is on the phone`() {
         val niigata = index.of("新潟県")
         assertEquals(RegionState.NOT_DOWNLOADED, CatalogueRegions.baseState(niigata, emptyMap(), local = false))
-        // Cards and stamps from before region downloads, or from a file: on the phone, not downloaded
-        assertEquals(RegionState.ON_PHONE, CatalogueRegions.baseState(niigata, emptyMap(), local = true))
+        // Cards and stamps from before region downloads, or the app's own copy, with a pack on the server: no record of
+        // the version here, so it reads Update available (owner, 2026-12-22), not On this phone
+        assertEquals(RegionState.UPDATE_AVAILABLE, CatalogueRegions.baseState(niigata, emptyMap(), local = true))
         assertEquals(RegionState.DOWNLOADED_NO_MAP, CatalogueRegions.baseState(niigata, have(p("JP-15/MANHOLE_CARD")), local = true))
         assertEquals(RegionState.DOWNLOADED, CatalogueRegions.baseState(niigata, have(p("JP-15/MANHOLE_CARD"), p("JP-15/map")), local = true))
         // A region without a map is simply downloaded (#162)
@@ -121,10 +122,27 @@ class CatalogueRegionsTest {
         assertEquals(listOf(RegionJob("新潟県", false)), CatalogueRegions.downloadAll(index, inst, emptySet(), metered = true))
         // Gunma has no map, so none is asked for
         assertEquals(listOf(RegionJob("群馬県", false)), CatalogueRegions.downloadAll(index, have(p("JP-15/MANHOLE_CARD"), p("JP-13/MANHOLE_CARD")), emptySet(), metered = false))
-        // A prefecture from before region downloads counts as not downloaded
-        assertTrue(RegionJob("新潟県", true) in CatalogueRegions.downloadAll(index, emptyMap(), setOf("新潟県"), metered = false))
         assertEquals(listOf(RegionJob("東京都", false)), CatalogueRegions.updateAll(index, inst))
         assertEquals(1_000L, CatalogueRegions.bytes(CatalogueRegions.updateAll(index, inst), index, inst))
+    }
+
+    @Test fun `regions on the phone without a download are updates, so the top button reads Update all`() {
+        // The owner's round 5 phone: every region on the phone from before, none recorded as downloaded. It said
+        // "Download all (131 kB)" while each row said On this phone
+        val local = setOf("新潟県", "群馬県", "東京都")
+        assertEquals(emptyList<RegionJob>(), CatalogueRegions.downloadAll(index, emptyMap(), local, metered = false))
+        val up = CatalogueRegions.updateAll(index, emptyMap(), local)
+        assertEquals(listOf("新潟県", "群馬県", "東京都"), up.map { it.prefecture })
+        // Cards and stamps only: the main packs, not the map or the optional pack
+        assertEquals(3_000L, CatalogueRegions.bytes(up, index, emptyMap()))
+        assertEquals(1_000L, CatalogueRegions.updateBytes("新潟県", index, emptyMap(), local))
+        // A row whose pack matches the server has no update
+        val same = have(p("JP-10/EKI_STAMP"))
+        assertEquals(RegionState.DOWNLOADED, CatalogueRegions.baseState(index.of("群馬県"), same, local = true))
+        assertEquals(0L, CatalogueRegions.updateBytes("群馬県", index, same, local))
+        // One with a different checksum is an update; one not on the phone is a download
+        assertEquals(RegionState.UPDATE_AVAILABLE, CatalogueRegions.baseState(index.of("群馬県"), mapOf("JP-10/EKI_STAMP" to "old"), local = true))
+        assertEquals(listOf(RegionJob("新潟県", true)), CatalogueRegions.downloadAll(index, same, setOf("群馬県"), metered = false).take(1))
     }
 
     private fun strings(path: String): Map<String, String> =

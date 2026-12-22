@@ -97,6 +97,17 @@ object Places {
 
     fun placeOf(rows: List<ItemRow>, id: String): Place? = placeOf(rows, listOf(id))
 
+    /**
+     * The thing whose own card opens when [p]'s page is opened for [openArg]: that thing when it is at the place and
+     * the page's title is not already it (the place's [Place.anchor]), else none. Three finds at one spot (a station,
+     * the roadside station around it, a card handed out there) each open their own.
+     */
+    fun focusOnOpen(p: Place, openArg: String?): String? {
+        val id = openArg ?: return null
+        if (p.things.none { it.item.id == id }) return null
+        return if (p.anchor.item.id == id) null else id
+    }
+
     /** Each thing's place mates by id, itself included ([group]): where a photo already at the place is looked for (#296). */
     fun mates(rows: List<ItemRow>): Map<String, List<String>> =
         group(rows).flatMap { p -> p.things.map { it.item.id }.let { ids -> ids.map { it to ids } } }.toMap()

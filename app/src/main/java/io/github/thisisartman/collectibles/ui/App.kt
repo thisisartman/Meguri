@@ -184,8 +184,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     LaunchedEffect(hasCatalogue) { if (hasCatalogue == true && WhatsNew.shouldShow(appContext)) whatsNew = true }
     // Tablets (#151, option B): in a sheet where Nearby's sits instead (below, over the page)
     if (whatsNew && rememberWideLayout() == null) WhatsNewDialog(onDismiss = { WhatsNew.markSeen(appContext); whatsNew = false }, onMore = { WhatsNew.markSeen(appContext); whatsNew = false; MoreStart.changelog(); nav.openMore() })
-    // The station repair's questions (2026-12-22), after What's new
-    if (!whatsNew && hasCatalogue == true) StationRepairPrompts(vm)
+    // The station repair's questions wait on My book's Unclassified finds (owner, 2026-12-22): nothing pops up at start
     var bookMarking by remember { mutableStateOf(false) }
     // No tip over What's new or the + card (#315)
     androidx.compose.runtime.SideEffect { TipGate.whatsNew = whatsNew; TipGate.plusCard = showLog }
@@ -516,7 +515,9 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                                 onBook = {
                                     if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack()
                                     nav.navigate(WideRoutes.BOOK) { launchSingleTop = true }
-                                })
+                                },
+                                // A region a read name is in: Catalogue, where its download shows its size first
+                                onCatalogue = { MoreStart.regions(); nav.openMore() })
                         }
                     }
                     // "Not in Meguri? Add it" on a notebook stamp (finding 33): the new item becomes that stamp's choice,
@@ -544,6 +545,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         else Page { TripReportScreen(vm, day, onBack = { nav.popBackStack() }) }
                     }
                     composable(WideRoutes.TIMELINE) { Sheet(vm, nav, WideRoutes.TIMELINE) { TimelineScreen(vm, nav, onBack = { nav.popBackStack() }) } }
+                    composable(WideRoutes.UNCLASSIFIED) { Sheet(vm, nav, WideRoutes.UNCLASSIFIED) { UnclassifiedScreen(vm, onBack = { nav.popBackStack() }) } }
                     composable(WideRoutes.TRIP_CHECK) {
                         // The route's things as today's plan has them (Already went, #46 and owner item 9)
                         val tripPlan by vm.tripPlan.collectAsStateWithLifecycle()

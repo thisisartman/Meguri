@@ -71,10 +71,12 @@ class AddPhotosTest {
         assertEquals(p.tagDate, p.date)
     }
 
-    @Test fun unknownStationOnAScreenshotIsACustomSpot() {
+    // Owner, 2026-12-22: a spot of your own is only ever made on the person's tap; a name not on the phone is checked
+    @Test fun unknownStationOnAScreenshotIsOfferedAsASpotNotTicked() {
         val p = shot("c", "京王よみうりランド駅 2026.07.12")
-        assertEquals(AddPhotos.Section.OWN, p.section)
-        assertEquals("京王よみうりランド駅", p.chosen!!.nameJa)
+        assertEquals(AddPhotos.Section.CHECK, p.section)
+        assertEquals(AddPhotos.Problem.NOT_ON_PHONE, p.problem)
+        assertTrue(p.cands.any { it.itemId == null && it.nameJa == "京王よみうりランド駅" })
         assertEquals("STATION", p.placeKind)
     }
 
@@ -101,7 +103,7 @@ class AddPhotosTest {
             shot("d", "", screenshot = false).copy(skipped = true),
         )
         val g = AddPhotos.groups(ps)
-        assertEquals(listOf(AddPhotos.Section.READY, AddPhotos.Section.OWN), g.map { it.section })
+        assertEquals(listOf(AddPhotos.Section.READY, AddPhotos.Section.CHECK), g.map { it.section })
         assertEquals(2, g[0].shots.size)
         assertTrue(AddPhotos.dates(g[0]) is AddPhotos.Dates.Same)
     }

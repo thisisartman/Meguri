@@ -80,6 +80,8 @@ class MainViewModel @Inject constructor(
     val log: io.github.thisisartman.collectibles.debug.FileLog,
     /** Long work started from Settings or the onboarding; the app frame shows its messages. */
     val work: SettingsWork,
+    /** Region packs: Add photos says whether a region with a name read is a download or an update. */
+    private val packs: io.github.thisisartman.collectibles.data.RegionPacks,
 ) : ViewModel() {
 
     // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08); photos tidied, then the
@@ -87,6 +89,9 @@ class MainViewModel @Inject constructor(
     // Before init: the repair below sets it
     private val _repair = MutableStateFlow<CollectionRepository.RepairQuestions?>(null)
     val repair: StateFlow<CollectionRepository.RepairQuestions?> = _repair.asStateFlow()
+    /** How many rows Unclassified finds on My book has; its row is hidden at 0 (owner, 2026-12-22). */
+    val unclassifiedCount: StateFlow<Int> = _repair.map { q -> q?.let { io.github.thisisartman.collectibles.data.Unclassified.entries(it.links, it.regroups).size } ?: 0 }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     init {
         viewModelScope.launch {
@@ -109,12 +114,10 @@ class MainViewModel @Inject constructor(
     }
 
     fun answerLink(link: io.github.thisisartman.collectibles.data.StationRepair.Link, yes: Boolean) {
-        _repair.value = null
         viewModelScope.launch { runCatching { repo.answerLink(link, yes) }; refreshRepair() }
     }
 
     fun answerLines(regroups: List<io.github.thisisartman.collectibles.data.StationRepair.Regroup>, assign: Map<String, String>?) {
-        _repair.value = null
         viewModelScope.launch { runCatching { repo.answerRegroup(regroups, assign) }; refreshRepair() }
     }
 
@@ -677,7 +680,11 @@ class MainViewModel @Inject constructor(
 
     // ---- Add photos (owner, 2026-12-06): many photos read, checked in a review, then added ----
     /** The review's photos: null [shots] while they are read, [read] of [total] done. */
-    data class AddPhotosState(val total: Int, val read: Int = 0, val shots: List<io.github.thisisartman.collectibles.data.AddPhotos.P>? = null)
+    /** [regionUpdate]: for each region a name read is in (not on the phone yet), true when it is an update, false a download. */
+    data class AddPhotosState(
+        val total: Int, val read: Int = 0, val shots: List<io.github.thisisartman.collectibles.data.AddPhotos.P>? = null,
+        val regionUpdate: Map<String, Boolean> = emptyMap(),
+    )
     data class AddPhotosResult(val inList: Int, val custom: Int, val photos: Int)
     private val _addPhotos = MutableStateFlow<AddPhotosState?>(null)
     val addPhotos: StateFlow<AddPhotosState?> = _addPhotos.asStateFlow()
@@ -698,15 +705,39 @@ class MainViewModel @Inject constructor(
             runCatching {
                 repo.readAndSuggest(list, known, onRead = { n -> _addPhotos.value = _addPhotos.value?.copy(read = n) }, onReads = { reads = it }) { i, _, s -> found[i] = s }
             }.onFailure { log.w("AddPhotos", "Could not read the photos: $it") }
-            val shots = list.mapIndexed { i, uri ->
+            val built = list.mapIndexed { i, uri ->
                 val photo = runCatching { repo.readShared(uri) }.getOrNull()?.copy(uri = uri.toString())
                     ?: io.github.thisisartman.collectibles.data.SharedPhoto(uri.toString())
                 val r = reads.getOrNull(i)
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known)
             }
+            // Photos without a name: the place they were taken at, from their position or the batch's other photos
+            // (owner, 2026-12-22); worked out on the phone, positions go nowhere
+            val items = rowsOrNull.value.orEmpty().map { it.item }
+            var shots = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    io.github.thisisartman.collectibles.data.AddPhotos.placeByPosition(built, io.github.thisisartman.collectibles.data.AddPhotos.spots(items))
+                }
+            }.getOrDefault(built)
+            // A clear station name not on the phone: which region has it, to download or update
+            var regionUpdate = emptyMap<String, Boolean>()
+            if (shots.any { it.problem == io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE }) runCatching {
+                val stations = repo.bundledStationPrefectures()
+                val towns = repo.towns().map { it.nameJa to it.prefecture }
+                shots = shots.map { p ->
+                    if (p.problem != io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE || p.read == null) p
+                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations, towns))
+                }
+                val index = packs.cachedIndex()
+                val installed = packs.installed.value
+                val local = items.mapNotNull { it.prefecture }.toSet()
+                regionUpdate = shots.mapNotNull { it.region }.distinct().associateWith { pref ->
+                    index != null && CatalogueRegions.baseState(index.of(pref), installed, pref in local) == RegionState.UPDATE_AVAILABLE
+                }
+            }.onFailure { log.w("AddPhotos", "Could not place a read name: $it") }
             log.i("AddPhotos", "Read ${list.size} photos in ${System.currentTimeMillis() - t0} ms: " +
                 shots.groupingBy { it.section }.eachCount().entries.joinToString { "${it.key} ${it.value}" })
-            if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots)
+            if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate)
         }
     }
 

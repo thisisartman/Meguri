@@ -5,6 +5,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ## [Unreleased]
 
 ### New
+- My Book: "Unclassified finds", a row with a count while finds wait for a choice. Its page lists each station whose old finds need a line (tap one for the "Which line is each?" choice) and each spot of your own that matches a catalogue station, with Link and Keep apart on the row. Nothing pops up at start any more, and the row goes once the list is empty
+- Search on Nearby finds every city, town, village and Tokyo ward in Japan and every prefecture, offline, also those with nothing to collect yet: "Tokamachi", "Setagaya", 檜原村. From the app's own list of about 1,700 places (Wikidata)
 - My Book: Your Categories shows four groups, Stamps, Cards, Digital and Your own, each with a ring, what you collected of the catalogue ("9 of 375") and how many categories. A group opens its own page with its categories, empty ones too, and Add category for that group. Spots are in Your own, its first row, not a tile of their own
 - Search on Nearby: places come first. Prefectures, cities and stations from the catalogue on your phone, in English or Japanese, each with a pin. Tap one and the map moves there, and the tiles follow it; no connection needed
 - Eight more manhole cards: seven from series 30 (Nagaoka, Sanjo and Sado in Niigata, Minato and Machida in Tokyo, Chichibu and Kasukabe in Saitama) and the UR card in Tokyo. Minato's card is handed out from 26 December 2026 and Kasukabe's from 17 January 2027
@@ -20,14 +22,25 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Photo editor: an "Oval" frame beside Circle and Square. Place its corners so the oval sits on the rim: a cover comes out as a circle, a stamp keeps its oval
 
 ### Improved
+- Catalogue: a region on the phone from an earlier version reads "Update available" with an Update button and its size, and the top button reads "Update all" when only updates are left; before, every region said "On this phone" under "Download all"
+- Add photos: a photo without a name, such as a stamp photo or a manhole cover, is offered the place it was taken at, from its own position or the batch's other photos ("Taken 30 m from Tokamachi Station"), under Check these. Positions stay on the phone
+- Add photos: a station name that is not on the phone says "Not on this phone yet", with the region's download or update when Meguri knows the region
 - Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
 - Adding a card photo is quicker: Meguri looks for the card once, not twice
 - A station on lines of different operators has a stamp for each operator and an Ekitag for each line, each its own tile on the station page with its line: Tokamachi has JR East's stamp and Ekitag for the Iiyama Line and Hokuetsu Express's for the Hokuhoku Line. Stamps you already collected stay collected, on the main operator's stamp
-- Once after the update, and after a restore, finds made before are put right: a catch-up dated from its photo takes the photo's time; a station you added yourself that the catalogue has is offered for linking ("Link “Tokamachi Station” to 十日町駅?"); a find holding stamps or Ekitags from two visits becomes a find per visit; an Ekitag screenshot on a station stamp moves to the station's Ekitag at its own time. Where a station has several lines, Meguri asks once which line each photo is
+- Once after the update, and after a restore, finds made before are put right: a catch-up dated from its photo takes the photo's time; a station you added yourself that the catalogue has is offered for linking ("Link “Tokamachi Station” to 十日町駅?"); a find holding stamps or Ekitags from two visits becomes a find per visit; an Ekitag screenshot on a station stamp moves to the station's Ekitag at its own time. Where a station has several lines, which line each photo is waits in My Book's Unclassified finds
 - Photos already in Meguri are looked at again with the new cover and stamp cuts, once after the update; photos you edited by hand stay as they are
 - A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
 
 ### Fixed
+- Add photos: an Ekitag read as 十日町駅 is only ever Tokamachi; it was offered as Muikamachi Station, a close match. A loose match goes under Check these, never Ready
+- Add photos: a weak read such as "ミい駅" is no longer ticked as a new spot. Any read name becomes a spot only on your tap, and a name a kana slip away from a station on the phone (まつたい for まつだい) is offered as that station
+- Search on Nearby: tapping a place such as Tokamachi moves the map; while the keyboard was closing the move could find no room and did nothing
+- Timeline: each find opens its own item. The Matsudai roadside station, Tokamachi's card A001 and Matsudai Station's stamp, all at one spot, each opened the station page; now the roadside station and the card open their own card over it
+- Add photos: an Ekitag screenshot is filed as the station's Ekitag, also when its file does not look like a screenshot (the "スタンプ獲得" screen); it was added as a second station stamp
+- Add photos: picking an item for a photo sets its Type to that item's own square (a roadside station's stamp, a station stamp, a card, a goshuin) unless you chose a Type; it stayed "Other" and landed uncut. The Type choices are those the picked item has
+- Add photos: a stamp photo's station or roadside station name is read and shown, also from a name round the stamp's edge (the photo is read turned too), and offered against the names on the phone; a roadside station's stamp finds its roadside station
+- Add photos and Search on Nearby: a station's stamps and Ekitags of different lines show their line, so Tokamachi's two of each read apart
 - Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
 - The Tokyo Metropolitan Government Building card (13-100-P101) is in series 29, not 28
 - Timeline, Trip report and My book give the same count for a day. Trip report left out catch-ups and finds dated from a photo; now it counts every find of the day and lists catch-ups under "Caught up", and its photos are those of the finds it counts

@@ -33,12 +33,29 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val px = IntArray(small.width * small.height).also { small.getPixels(it, 0, small.width, 0, 0, small.width, small.height) }
         val cleaned = runCatching { Bitmap.createBitmap(StampFind.cleanForReading(px, small.width, small.height), small.width, small.height, Bitmap.Config.ARGB_8888) }.getOrNull()
         val more = cleaned?.let { text(it) }.orEmpty()
-        Read(listOf(plain, more).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height).also {
+        // A stamp's name runs round its edge (owner, 2026-12-22: 十日町駅 on a round stamp, 道の駅まつだいふるさと会館 on an
+        // oval read as nothing): with no name read, the cleaned photo is read turned a quarter, a half and three
+        // quarters, so each part of the ring is read the right way up once
+        val turned = if (namesSomething(plain + "\n" + more)) emptyList() else (cleaned ?: small).let { src ->
+            listOf(90f, 180f, 270f).mapNotNull { deg ->
+                runCatching {
+                    val m = android.graphics.Matrix().apply { postRotate(deg) }
+                    val r = Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
+                    text(r).also { r.recycle() }
+                }.getOrNull()
+            }
+        }
+        Read((listOf(plain, more) + turned).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height).also {
             if (small !== bmp) small.recycle()
             cleaned?.recycle()
             bmp.recycle()
         }
     }
+
+    /** Whether the text already holds a name to go on: a station, a roadside station or a card code. */
+    private fun namesSomething(t: String): Boolean =
+        io.github.thisisartman.collectibles.data.StationMatch.tokens(t).isNotEmpty() || "道の駅" in t ||
+            io.github.thisisartman.collectibles.data.CardCode.findAll(t).isNotEmpty()
 
     private fun text(bmp: Bitmap): String = runCatching { Tasks.await(reader.process(InputImage.fromBitmap(bmp, 0))).text }.getOrDefault("")
 

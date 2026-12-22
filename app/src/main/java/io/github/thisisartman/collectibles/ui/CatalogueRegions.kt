@@ -44,7 +44,13 @@ internal object CatalogueRegions {
     /** The row's state from what is on the phone, before the queue is taken into account (the sort uses this). */
     fun baseState(packs: List<Pack>, installed: Map<String, String>, local: Boolean): RegionState {
         val have = packs.filter { it.id in installed }
-        if (have.isEmpty()) return if (local) RegionState.ON_PHONE else RegionState.NOT_DOWNLOADED
+        // On the phone from before region downloads (or the app's own copy), with a pack on the server: nothing records
+        // which version is here, so the server's counts as newer (owner, 2026-12-22: "Should say updates available")
+        if (have.isEmpty()) return when {
+            !local -> RegionState.NOT_DOWNLOADED
+            packs.any { !it.isMap && it.core } -> RegionState.UPDATE_AVAILABLE
+            else -> RegionState.ON_PHONE
+        }
         if (packs.any { !it.isMap && it.core && it.id !in installed }) return RegionState.PARTIAL
         if (have.any { installed[it.id] != it.sha256 }) return RegionState.UPDATE_AVAILABLE
         val map = packs.firstOrNull { it.isMap }
@@ -75,16 +81,26 @@ internal object CatalogueRegions {
     fun downloadAll(index: PackIndex, installed: Map<String, String>, local: Set<String>, metered: Boolean): List<RegionJob> =
         index.prefectures.mapNotNull { pref ->
             when (baseState(index.of(pref), installed, pref in local)) {
-                RegionState.NOT_DOWNLOADED, RegionState.ON_PHONE -> RegionJob(pref, withMap = !metered && index.of(pref).any { it.isMap })
+                RegionState.NOT_DOWNLOADED -> RegionJob(pref, withMap = !metered && index.of(pref).any { it.isMap })
                 RegionState.PARTIAL -> RegionJob(pref, withMap = false)
                 else -> null
             }
         }
 
-    /** Update all: one job for each region with a newer file on the server. */
-    fun updateAll(index: PackIndex, installed: Map<String, String>): List<RegionJob> =
-        index.prefectures.filter { pref -> index.of(pref).any { p -> installed[p.id]?.let { it != p.sha256 } == true } }
-            .map { RegionJob(it, withMap = false) }
+    /**
+     * Update all: one job for each region with a newer file on the server, and for each region on the phone ([local])
+     * with no record of its version, whose cards and stamps then come from the server.
+     */
+    fun updateAll(index: PackIndex, installed: Map<String, String>, local: Set<String> = emptySet()): List<RegionJob> =
+        index.prefectures.filter { pref ->
+            val packs = index.of(pref)
+            packs.any { p -> installed[p.id]?.let { it != p.sha256 } == true } ||
+                (pref in local && packs.none { it.id in installed } && packs.any { !it.isMap && it.core })
+        }.map { RegionJob(it, withMap = false) }
+
+    /** What a region's own Update button downloads, in bytes; 0 when it has nothing to update. */
+    fun updateBytes(prefecture: String, index: PackIndex, installed: Map<String, String>, local: Set<String>): Long =
+        updateAll(index, installed, local).filter { it.prefecture == prefecture }.let { bytes(it, index, installed) }
 
     /** Bytes [jobs] download. */
     fun bytes(jobs: List<RegionJob>, index: PackIndex, installed: Map<String, String>): Long =

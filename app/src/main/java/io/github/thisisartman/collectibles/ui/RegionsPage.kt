@@ -159,16 +159,23 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
         }
         if (idx != null) {
             val getAll = CatalogueRegions.downloadAll(idx, installed, local.keys, metered).filter { it.prefecture !in queued }
-            val updateAll = CatalogueRegions.updateAll(idx, installed).filter { it.prefecture !in queued }
+            val updateAll = CatalogueRegions.updateAll(idx, installed, local.keys).filter { it.prefecture !in queued }
             if (getAll.isNotEmpty() || updateAll.isNotEmpty()) Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (getAll.isNotEmpty()) Button(
                     onClick = { vm.downloads.add(getAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.catalogue_download_all, size(CatalogueRegions.bytes(getAll, idx, installed))), textAlign = TextAlign.Center) }
-                if (updateAll.isNotEmpty()) OutlinedButton(
+                val updateLabel: @Composable () -> Unit = {
+                    Text(stringResource(R.string.regions_update_all, size(CatalogueRegions.bytes(updateAll, idx, installed))), textAlign = TextAlign.Center)
+                }
+                // Only updates left: Update all is the main button (owner, 2026-12-22)
+                if (updateAll.isNotEmpty() && getAll.isEmpty()) Button(
                     onClick = { vm.downloads.add(updateAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.regions_update_all, size(CatalogueRegions.bytes(updateAll, idx, installed))), textAlign = TextAlign.Center) }
+                ) { updateLabel() }
+                else if (updateAll.isNotEmpty()) OutlinedButton(
+                    onClick = { vm.downloads.add(updateAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) { updateLabel() }
             }
         }
         error?.let { pref ->
@@ -231,6 +238,14 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                             else -> MaterialTheme.colorScheme.onSurface
                         },
                     )
+                    // A region with an update says so on its row, with what the update downloads (owner, 2026-12-22)
+                    if (state == RegionState.UPDATE_AVAILABLE && idx != null) {
+                        val upBytes = CatalogueRegions.updateBytes(pref, idx, installed, local.keys)
+                        if (upBytes > 0) Button(
+                            onClick = { vm.downloads.add(listOf(RegionJob(pref, withMap = false))) },
+                            modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
+                        ) { Text(stringResource(R.string.catalogue_update, size(upBytes))) }
+                    }
                 }
                 // What it takes on this phone; for one not here yet, what it downloads (cards and stamps, and the map)
                 val bytes = if (CatalogueRegions.onPhone(baseState)) packs.filter { it.id in installed }.sumOf { it.bytes } + (pictureBytes[pref] ?: 0L)
@@ -273,7 +288,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                         RegionPart(
                             stringResource(R.string.catalogue_part_cards),
                             when {
-                                !haveCatalogue -> stringResource(if (pref in local) R.string.catalogue_state_on_phone else R.string.catalogue_state_not) + ", " + size(core.sumOf { it.bytes })
+                                !haveCatalogue -> stringResource(if (pref in local && core.isNotEmpty()) R.string.catalogue_state_update else R.string.catalogue_state_not) + ", " + size(core.sumOf { it.bytes })
                                 missing.isNotEmpty() -> pluralStringResource(R.plurals.regions_partial, missing.size, missing.size)
                                 catUpdates.isNotEmpty() -> stringResource(R.string.catalogue_state_update) + ", " + size(catUpdates.sumOf { it.bytes })
                                 else -> stringResource(R.string.regions_on_phone_plain) + ", " + size(catalogue.filter { it.id in installed }.sumOf { it.bytes })
@@ -283,7 +298,10 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                             when {
                                 !haveCatalogue -> Button(
                                     onClick = { vm.downloadPrefecture(pref, withMap) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
-                                ) { Text(stringResource(R.string.regions_download, size(core.sumOf { it.bytes } + if (withMap && map != null) map.bytes else 0))) }
+                                ) {
+                                    val total = size(core.sumOf { it.bytes } + if (withMap && map != null) map.bytes else 0)
+                                    Text(stringResource(if (pref in local) R.string.catalogue_update else R.string.regions_download, total))
+                                }
                                 missing.isNotEmpty() -> Button(
                                     onClick = { vm.downloadPrefecture(pref, withMap = false) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
                                 ) { Text(stringResource(R.string.regions_download_rest, size(missing.sumOf { it.bytes }))) }

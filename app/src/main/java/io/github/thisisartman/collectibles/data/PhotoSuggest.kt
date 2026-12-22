@@ -51,6 +51,15 @@ object PhotoSuggest {
     /** One photo as read: its text, and whether it is a screenshot. */
     data class Read(val text: String, val screenshot: Boolean)
 
+    private val EKITAG_SCREEN = Regex("スタンプ獲得|スタンプを獲得|エキタグ|ekitag", RegexOption.IGNORE_CASE)
+
+    /**
+     * Whether the text is the Ekitag app's own screen ("スタンプ獲得" over the station's name): an Ekitag screenshot even
+     * when the file does not look like a screenshot (owner, 2026-12-22: the まつだい駅 Ekitag was filed as a second
+     * station stamp, its file having lost the screenshot's name on the way).
+     */
+    fun looksLikeEkitag(text: String): Boolean = EKITAG_SCREEN.containsMatchIn(fold(text).replace("\n", ""))
+
     private val DATE = Regex("令和|平成|[0-9０-９一二三四五六七八九十元]+\\s*[年月日]")
     private val SHRINE = Regex("神社|寺|宮")
     private val OTHER = Regex("記念|館")
@@ -93,6 +102,9 @@ object PhotoSuggest {
         if ("奉拝" in t && DATE.containsMatchIn(t)) return named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)
         if (screenshot) station(t, ItemType.EKITAG, Rule.EKITAG, PhotoKind.EKITAG, known, region)?.let { return it }
         if (STRONG_OTHER.containsMatchIn(t)) return named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)
+        // A roadside station's stamp names it, 道の駅 and all (owner, 2026-12-22: 道の駅まつだいふるさと会館 read as nothing);
+        // its 駅 is not a station's
+        if ("道の駅" in t) roadside(t, known)?.let { return it }
         station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
         if (SHRINE.containsMatchIn(t)) named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)?.let { return it }
         if (OTHER.containsMatchIn(t)) named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)?.let { return it }
@@ -160,6 +172,21 @@ object PhotoSuggest {
     private fun lineIn(note: String, flat: String): Boolean {
         val line = note.removePrefix("都営").removePrefix("東京メトロ").removePrefix("JR")
         return note in flat || (line.length >= 2 && line in flat)
+    }
+
+    /** The roadside station whose name, with or without 道の駅, the text holds; the longest such name. */
+    private fun roadside(t: String, known: List<Known>): Suggestion? {
+        val flat = t.replace("\n", "")
+        val hit = known.filter { it.type == ItemType.ROADSIDE_STATION }.mapNotNull { k ->
+            val n = core(k.nameJa)
+            val bare = n.removePrefix("道の駅").trim()
+            when {
+                n.length >= 2 && n in flat -> k to n.length
+                bare.length >= 3 && bare in flat -> k to bare.length
+                else -> null
+            }
+        }.maxByOrNull { it.second }?.first ?: return null
+        return Suggestion(Rule.OTHER_STAMP, ItemType.ROADSIDE_STATION, Target.Existing(hit.id), PhotoKind.STAMP)
     }
 
     private fun named(rule: Rule, type: ItemType, t: String, known: List<Known>): Suggestion? {

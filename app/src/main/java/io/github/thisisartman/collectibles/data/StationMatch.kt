@@ -32,7 +32,9 @@ object StationMatch {
      * Characters the text reader mixes up on worn stamps, folded the same way on both sides (calibration on the owner's
      * notebook, 2026-11-09: 柏崎 read as 格埼, 浦佐 as 蒲佐), plus old and new forms of the same character.
      */
-    private val LOOKALIKE = mapOf('埼' to '崎', '﨑' to '崎', '嵜' to '崎', '格' to '柏', '蒲' to '浦', '澤' to '沢', '濱' to '浜', '邊' to '辺', '邉' to '辺', '髙' to '高')
+    private val LOOKALIKE = mapOf('埼' to '崎', '﨑' to '崎', '嵜' to '崎', '格' to '柏', '蒲' to '浦', '澤' to '沢', '濱' to '浜', '邊' to '辺', '邉' to '辺', '髙' to '高',
+        // An Ekitag screenshot's 大宮 read as 大官 (trial 0.8.2)
+        '官' to '宮')
 
     internal fun foldJa(s: String) = Normalizer.normalize(s, Normalizer.Form.NFKC).removeSuffix("駅").replace("ヶ", "ケ").replace("ヵ", "ケ")
         .map { LOOKALIKE[it] ?: it }.joinToString("")

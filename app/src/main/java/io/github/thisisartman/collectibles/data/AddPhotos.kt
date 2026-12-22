@@ -16,14 +16,24 @@ import java.util.Calendar
  */
 object AddPhotos {
     /** NAME: the item's name is in the photo's text. CLOSE: the suggester matched it loosely (a few letters off). */
-    enum class Why { NAME, CLOSE, ALSO_HAS, READ, PICKED, CUSTOM }
+    enum class Why { NAME, CLOSE, ALSO_HAS, READ, PICKED, CUSTOM, NEAR }
 
     /** One answer to "What is it?": an item on the phone ([itemId]), or a custom spot to make (itemId null). */
     data class Cand(val itemId: String?, val nameJa: String, val nameRomaji: String?, val why: Why, val part: String? = null) {
         val inList: Boolean get() = itemId != null
     }
 
-    enum class Problem { NOT_EKITAG, NO_MATCH, NO_TEXT, UNSURE }
+    /**
+     * NOT_ON_PHONE: a clear station name nothing on the phone has (a region to download or update, [P.region], when
+     * known). WEAK: a read too odd to trust (one letter, mixed kana), shown as read.
+     */
+    enum class Problem { NOT_EKITAG, NO_MATCH, NO_TEXT, UNSURE, NOT_ON_PHONE, WEAK }
+
+    /**
+     * Why a photo without a name is offered a place: taken [metres] from it, or [minutes] from another photo of the
+     * batch that went there ([other], that photo's place name).
+     */
+    data class Near(val itemId: String, val metres: Int?, val minutes: Int? = null, val other: String? = null)
 
     enum class Section { CHECK, READY, OWN, SKIPPED }
 
@@ -32,6 +42,12 @@ object AddPhotos {
         val uri: String, val photo: SharedPhoto, val screenshot: Boolean, val read: String?, val tagDate: Long?,
         val cands: List<Cand>, val pick: Int?, val kind: String, val date: Long?, val problem: Problem?,
         val skipped: Boolean = false, val placeKind: String? = null,
+        /** For a photo without a name: the place it was taken by ([placeByPosition]). */
+        val near: Near? = null,
+        /** For [Problem.NOT_ON_PHONE]: the prefecture whose catalogue has the name read, when known. */
+        val region: String? = null,
+        /** A name read off a photo that is not a screenshot (a stamp's station or roadside station), shown as read. */
+        val stampRead: String? = null,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         val section: Section get() = when {
@@ -64,49 +80,194 @@ object AddPhotos {
         }.getOrNull()
     }
 
+    private val STATION_RULES = setOf(PhotoSuggest.Rule.EKITAG, PhotoSuggest.Rule.STATION)
+    private val STAMP_TYPES = setOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP)
+    private val ROADSIDE = Regex("道の駅[\u4E00-\u9FFF\u3040-\u30FFー々ヶ0-9０-９]{2,16}")
+
+    /** The name on a stamp photo: a roadside station's ("道の駅まつだいふるさと会館"), else the first station's ("十日町駅"). */
+    fun stampName(text: String): String? {
+        val flat = PhotoSuggest.fold(text).replace(Regex("[ \t\u3000]+"), "")
+        ROADSIDE.find(flat.replace("\n", ""))?.let { return it.value }
+        // Line by line: run together, the line above (JR東日本) reads as part of the name
+        return flat.lines().flatMap { StationMatch.tokens(it) }.firstOrNull { tok -> tok.any { it.code >= 0x3000 } && tok.length >= 2 }?.let { it + "駅" }
+    }
+
     /** One photo as first shown, from its text and the suggestion ([PhotoSuggest.suggestAll]) for it. */
     fun build(photo: SharedPhoto, text: String, screenshot: Boolean, suggestion: PhotoSuggest.Suggestion?, known: List<PhotoSuggest.Known>): P {
-        val existing = (suggestion?.target as? PhotoSuggest.Target.Existing)?.id
-        val match = known.firstOrNull { it.id == existing }
+        val suggested = (suggestion?.target as? PhotoSuggest.Target.Existing)?.id
+        val firstMatch = known.firstOrNull { it.id == suggested }
         // The matched item's name printed on the photo: an exact match, and the name to show as read. Otherwise the
         // first 駅 name read, which can be a sign in the picture (trial 0.8.2: みどりの窓口前駅 on an Omiya tag)
         val folded = PhotoSuggest.fold(text).replace(Regex("[ \\t\\u3000]+"), "")
-        val exact = match != null && match.nameJa.isNotBlank() && folded.contains(PhotoSuggest.fold(match.nameJa))
-        val read = if (exact && screenshot && match!!.nameJa.endsWith("駅")) match.nameJa else readName(text, screenshot)
+        val exact = firstMatch != null && firstMatch.nameJa.isNotBlank() && folded.contains(PhotoSuggest.fold(firstMatch.nameJa))
+        // A worn stamp's look-alike letters (格埼 for 柏崎) still count as the name printed on it
+        val exactish = exact || (firstMatch != null && ReadName.core(firstMatch.nameJa).length >= 2 &&
+            StationMatch.foldJa(folded).contains(StationMatch.foldJa(ReadName.core(firstMatch.nameJa))))
+        val readOff = readName(text, screenshot)
+        val read = if (exact && screenshot && firstMatch!!.nameJa.endsWith("駅")) firstMatch.nameJa else readOff
+        val weak = read != null && ReadName.weak(read)
+        // A station name read clearly off a screenshot is that station and no other (owner, 2026-12-22: 十日町駅 was
+        // offered as Muikamachi Station, a close match): a loose match to another name is dropped
+        val dropped = screenshot && read != null && !weak && firstMatch != null && !exactish && (suggestion == null || suggestion.rule in STATION_RULES)
+        val match = if (dropped) null else firstMatch
+        val existing = match?.id
         val core = read?.removeSuffix("駅")
+        // The read against every name on the phone: exactly, or a kana slip away (まつたい for まつだい)
+        val byRead = if (read != null && match == null) ReadName.match(read, known) else ReadName.Result(emptyList(), emptyList())
+        val named = byRead.exact.firstOrNull()
         val cands = mutableListOf<Cand>()
         match?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, if (exact) Why.NAME else Why.CLOSE) }
+        named?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+        byRead.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
+        val top = match ?: named
         val also = if (core == null || core.length < 2) emptyList()
         // Not the matched item again under another type (trial 0.8.2: Yahiko's Ekitag and station stamp both listed as
         // "Yahiko Station"); the Type chips decide which square the photo fills
-        else known.filter { it.id != existing && it.type in STATION_TYPES && PhotoSuggest.fold(it.nameJa).contains(core) &&
-            (match == null || PhotoSuggest.fold(it.nameJa) != PhotoSuggest.fold(match.nameJa)) }
+        else known.filter { k -> k.id != top?.id && k.type in STATION_TYPES && PhotoSuggest.fold(k.nameJa).contains(core) &&
+            (top == null || PhotoSuggest.fold(k.nameJa) != PhotoSuggest.fold(top.nameJa)) && cands.none { it.itemId == k.id } }
             .distinctBy { it.nameJa }.take(3)
         also.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.ALSO_HAS, core) }
-        // A read name nothing on the phone has: a custom spot, picked only when nothing in the list is close
-        if (read != null && existing == null && also.none { PhotoSuggest.fold(it.nameJa) == read }) cands += Cand(null, read, null, Why.READ)
+        // A read name nothing on the phone has: a spot of your own, only ever on the person's tap (owner, 2026-12-22:
+        // ミい駅, a misread of まつだい駅, was ticked as a new spot)
+        if (read != null && top == null && also.none { PhotoSuggest.fold(it.nameJa) == read }) cands += Cand(null, read, null, Why.READ)
         val pick = when {
-            existing != null -> 0
-            // A one-letter name ("宮駅", 大宮駅 misread) is too likely a misread to tick as a new spot (trial 0.8.2)
-            read != null && also.isEmpty() && (core?.length ?: 0) >= 2 -> cands.indexOfFirst { it.itemId == null }.takeIf { it >= 0 }
+            // A loose station match is offered, not ticked: only the name printed on it is sure
+            match != null -> if (exactish || suggestion?.rule !in STATION_RULES) 0 else null
+            named != null && !weak && also.isEmpty() -> 0
             else -> null
         }
         val problem = when {
             pick != null -> null
-            also.isNotEmpty() -> Problem.UNSURE
+            match != null || byRead.near.isNotEmpty() || named != null || also.isNotEmpty() -> Problem.UNSURE
+            read != null && weak -> Problem.WEAK
+            read != null -> Problem.NOT_ON_PHONE
             !screenshot -> Problem.NOT_EKITAG
             text.isBlank() -> Problem.NO_TEXT
             else -> Problem.NO_MATCH
         }
+        // A stamp photo the suggester could not place: the name read off it (owner, 2026-12-22: clear paper stamps said
+        // "No name found"), offered against the names on the phone, exactly or a kana slip away; never ticked
+        val stampRead = if (!screenshot && match == null && cands.isEmpty()) stampName(text) else null
+        if (stampRead != null) {
+            val r = ReadName.match(stampRead, known, STAMP_TYPES)
+            r.exact.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+            r.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
+        }
+        val problemNow = if (stampRead != null && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
         // A screenshot is an Ekitag even when the suggester fell back to its station-stamp rule (trial 0.8.2)
         val kind = if (screenshot) PhotoKind.EKITAG else suggestion?.kind ?: PhotoKind.OTHER
-        return P(photo.uri, photo, screenshot, read, tag, cands, pick, kind, tag ?: photo.takenAt, problem,
-            placeKind = if (read != null) "STATION" else null)
+        return P(photo.uri, photo, screenshot, read, tag, cands, pick, kind, tag ?: photo.takenAt, problemNow,
+            placeKind = if (read != null) "STATION" else null, stampRead = stampRead)
+    }
+
+    /**
+     * The photo's type once an item of [type] is picked for it (owner, 2026-12-22: a stamp photo put on Michi-no-Eki
+     * Kurosu Ten Tokamachi stayed "Other" and landed uncut in the page's Other square): the item's own square, its
+     * stamp, card or goshuin; an Ekitag screenshot on a station stays an Ekitag; your own Spot, the place. [current]
+     * stays when the person chose it ([chosen]).
+     */
+    fun kindFor(type: ItemType, current: String, chosen: Boolean, screenshot: Boolean): String = when {
+        chosen -> current
+        screenshot && (type == ItemType.EKI_STAMP || type == ItemType.EKITAG) -> PhotoKind.EKITAG
+        type == ItemType.EKITAG -> PhotoKind.EKITAG
+        type == ItemType.PLACE -> PhotoKind.PLACE
+        else -> PhotoKind.STAMP
     }
 
     /** Whether a photo's date is the time it was taken (not a tag's printed day or a day picked by hand): a timed find. */
     fun timed(p: P): Boolean = p.tagDate == null && p.date != null && p.date == p.photo.takenAt
+
+    /** A place on the phone and where it is, for photos without a name; [coverLat]/[coverLng] a manhole card's cover. */
+    data class Spot(
+        val id: String, val type: ItemType, val nameJa: String, val nameRomaji: String?,
+        val lat: Double?, val lng: Double?, val coverLat: Double? = null, val coverLng: Double? = null,
+    )
+
+    /** How far from a place a photo may be taken to be offered it. */
+    const val NEAR_M = 300.0
+    /** Places this close together are one spot (a station's stamps and the card handed out there). */
+    const val SAME_SPOT_M = 50.0
+    /** A photo taken this close in time to another of the batch counts as taken where that one was. */
+    const val SAME_TIME_MIN = 15
+
+    // In the order offered: stamps first, then cards (a photo without a name is a stamp or a cover, owner 2026-12-22)
+    private val NEAR_TYPES = listOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.MANHOLE_CARD, ItemType.DAM_CARD)
+
+    fun spots(items: List<Item>): List<Spot> = items.filter { it.type in NEAR_TYPES }
+        .map { Spot(it.id, it.type, it.nameJa, it.nameRomaji, it.lat, it.lng, it.coverLat, it.coverLng) }
+
+    private fun dist(aLat: Double, aLng: Double, bLat: Double, bLng: Double) = io.github.thisisartman.collectibles.location.distanceM(aLat, aLng, bLat, bLng)
+
+    /**
+     * The places by [lat]/[lng] when one spot is clearly nearest: within [NEAR_M], and anything else at least twice as
+     * far (and 50 m farther). A card counts from its cover or where it is handed out, whichever is nearer. Its places
+     * (a station's stamps, a card there), best first, and how far the nearest is; null when no spot is clear.
+     */
+    fun nearest(lat: Double, lng: Double, spots: List<Spot>): Pair<List<Spot>, Int>? {
+        val hits = spots.filter { it.type in NEAR_TYPES }.mapNotNull { s ->
+            val points = listOfNotNull(
+                if (s.lat != null && s.lng != null) s.lat to s.lng else null,
+                if (s.coverLat != null && s.coverLng != null) s.coverLat to s.coverLng else null,
+            )
+            points.map { p -> Triple(s, dist(lat, lng, p.first, p.second), p) }.minByOrNull { it.second }
+        }.filter { it.second <= NEAR_M }.sortedBy { it.second }
+        val first = hits.firstOrNull() ?: return null
+        val (here, others) = hits.partition { dist(it.third.first, it.third.second, first.third.first, first.third.second) <= SAME_SPOT_M }
+        val runner = others.firstOrNull()?.second
+        if (runner != null && runner < maxOf(2 * first.second, first.second + SAME_SPOT_M)) return null
+        val ordered = here.distinctBy { it.first.id }.sortedBy { NEAR_TYPES.indexOf(it.first.type) }
+        // How far the place offered first is, not the nearest point of the spot
+        return ordered.map { it.first } to Math.round(ordered.first().second).toInt()
+    }
+
+    /**
+     * Photos without a name (stamp photos, manhole covers) offered the place they were taken at, from their own
+     * position, or else from another photo of the batch taken within [SAME_TIME_MIN] minutes whose place is known
+     * (owner, 2026-12-22). Offered under Check these, never ticked. Positions stay on the phone.
+     */
+    fun placeByPosition(ps: List<P>, spots: List<Spot>): List<P> {
+        val byId = spots.associateBy { it.id }
+        // Where each placed photo of the batch was: its own position, else its place's
+        val anchors = ps.filter { !it.skipped && it.chosen?.itemId != null && it.photo.takenAt != null }.mapNotNull { a ->
+            val pos = a.photo.lat?.let { la -> a.photo.lng?.let { la to it } }
+                ?: byId[a.chosen!!.itemId]?.let { s -> s.lat?.let { la -> s.lng?.let { la to it } } }
+                ?: return@mapNotNull null
+            Triple(a, pos, a.chosen!!)
+        }
+        return ps.map { p ->
+            if (p.skipped || p.chosen != null || p.read != null || p.cands.isNotEmpty()) return@map p
+            val own = p.photo.lat?.let { la -> p.photo.lng?.let { la to it } }
+            if (own != null) {
+                val (found, m) = nearest(own.first, own.second, spots) ?: return@map p
+                return@map offer(p, found, Near(found.first().id, m))
+            }
+            val t = p.photo.takenAt ?: return@map p
+            val a = anchors.filter { it.first.uri != p.uri }.minByOrNull { kotlin.math.abs(it.first.photo.takenAt!! - t) } ?: return@map p
+            val min = (kotlin.math.abs(a.first.photo.takenAt!! - t) / 60_000L).toInt()
+            if (min > SAME_TIME_MIN) return@map p
+            val (found, _) = nearest(a.second.first, a.second.second, spots) ?: return@map p
+            offer(p, found, Near(found.first().id, null, min, a.third.nameJa))
+        }
+    }
+
+    private fun offer(p: P, found: List<Spot>, near: Near): P {
+        val cands = found.take(3).map { Cand(it.id, it.nameJa, it.nameRomaji, Why.NEAR) }
+        return p.copy(cands = cands, pick = null, near = near, problem = Problem.UNSURE)
+    }
+
+    /**
+     * The prefecture whose catalogue has [read], for "Not on this phone yet": from station names known on the phone
+     * without their region ([stations]: name to prefecture), else a city, town or village of that name ([towns]:
+     * name and prefecture; 十日町駅 from 十日町市) when only one prefecture has it.
+     */
+    fun regionFor(read: String, stations: Map<String, String>, towns: List<Pair<String, String>>): String? {
+        val core = ReadName.core(read)
+        if (core.length < 2) return null
+        stations[StationMatch.foldJa(core)]?.let { return it }
+        val prefs = towns.filter { (name, _) -> name.length > 1 && name.dropLast(1) == core && name.last() in "市町村区" }.map { it.second }.distinct()
+        return prefs.singleOrNull()
+    }
 
     /** The photos not skipped, in cards: one per item or custom spot, one per photo still to check; order as picked. */
     fun groups(ps: List<P>): List<Group> =

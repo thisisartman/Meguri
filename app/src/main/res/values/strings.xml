@@ -718,7 +718,7 @@
     <string name="credit_ekikara">Manhole card list and card pictures. Pictures © GKP and each city</string>
     <string name="credit_mlit_dams">Dam card list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">Roadside station list. 出典：国土交通省ウェブサイト</string>
-    <string name="credit_wikidata">Positions of some dams</string>
+    <string name="credit_wikidata">Positions of some dams, and the list of cities, towns and villages for place search</string>
     <string name="credit_gsi">Shrine and temple map symbols. 出典：国土地理院</string>
     <string name="credit_noto">Map labels</string>
     <string name="credit_mplus">Names on Ekitag pictures</string>
@@ -1035,4 +1035,19 @@
     <string name="trip_stop_chip">Stop</string>
     <string name="trip_if_stop">if you stop</string>
     <string name="trip_link_replaced">The link replaced the trip</string>
+    <!-- Unclassified finds on My Book (owner, 2026-12-22): the station repair's questions as a quiet list -->
+    <string name="book_unclassified">Unclassified finds</string>
+    <string name="unclassified_text">Choose for each one. Nothing changes until you do.</string>
+    <plurals name="unclassified_lines">
+        <item quantity="one">Pick the line for %d photo</item>
+        <item quantity="other">Pick the line for %d photos</item>
+    </plurals>
+    <string name="unclassified_done">All sorted.</string>
+    <!-- Add photos (owner, 2026-12-22) -->
+    <string name="addp_why_not_on_phone">Not on this phone yet</string>
+    <string name="addp_why_weak">Unclear read, check the name</string>
+    <string name="addp_region_download">Download %1$s</string>
+    <string name="addp_region_update">Update %1$s</string>
+    <string name="addp_why_near">Taken %1$d m from %2$s</string>
+    <string name="addp_why_near_time">Taken %1$d min from your %2$s photo</string>
 </resources>

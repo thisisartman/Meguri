@@ -231,7 +231,10 @@ fun NearbyScreen(
     var lookKey by rememberSaveable { mutableStateOf<String?>(null) }
     val needPlaces = searching || lookKey != null
     val placeIndex by androidx.compose.runtime.produceState(emptyList<PlaceHit>(), rows, needPlaces) {
-        if (needPlaces) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { PlaceSearch.index(rows) }
+        // Every municipality and prefecture in Japan from the app's own lists too, not only where the catalogue has items
+        if (needPlaces) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            PlaceSearch.index(rows, io.github.thisisartman.collectibles.data.Municipalities.all(ctx), runCatching { PrefectureAsset.all(ctx) }.getOrDefault(emptyList()))
+        }
     }
     val lookingAt = lookKey?.let { k -> placeIndex.firstOrNull { it.key == k } }
     var goTo by remember { mutableStateOf<MapGoTo?>(null) }
@@ -262,6 +265,10 @@ fun NearbyScreen(
         }
     }
     // Places first in the list, a few at most; not while one category is picked, which narrows to collectibles
+    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
+    val searchLines = remember(shown, lineStations, ja) {
+        if (query.isBlank()) emptyMap() else StationLineLabel.labels(shown, lineStations, vm.lines.value, ja)
+    }
     val placeHits = remember(placeIndex, query, searchKind) { if (searchKind != null) emptyList() else PlaceSearch.search(placeIndex, query) }
     // Places or Collectibles (#192, owner approved round 3, 2026-11-26), remembered between opens; a search lists
     // things, as before, whichever view is on
@@ -897,6 +904,7 @@ fun NearbyScreen(
             sideLeft = wide != null && WideLayout.sheetOnLeft(hand),
             focusOn = placeAt,
             goTo = goTo,
+            onLog = { vm.log.i("Map", it) },
             padMoves = wide?.oneHanded == true,
             route = route,
         )
@@ -972,7 +980,8 @@ fun NearbyScreen(
                         focus.clearFocus(); listOpen = false; picked = null
                         query = ""; lookKey = p.key
                         val ring = if (p.kind == PlaceLevel.PREFECTURE) prefectures.firstOrNull { it.ja == p.nameJa }?.mainRing().orEmpty() else emptyList()
-                        goTo = MapGoTo((goTo?.tick ?: 0) + 1, PlaceSearch.target(p, ring))
+                        goTo = MapGoTo.next(PlaceSearch.target(p, ring))
+                        vm.log.i("Search", "Place picked: ${p.kind} ${p.key}, move ${goTo?.tick}")
                     }
                     val sections = placeHits.isNotEmpty()
                     androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = if (atBottom) 480.dp else 320.dp), reverseLayout = atBottom) {
@@ -1003,6 +1012,8 @@ fun NearbyScreen(
                                         Text(
                                             listOfNotNull(
                                                 r.item.code?.takeIf { r.item.type == ItemType.MANHOLE_CARD },
+                                                // A station's stamps and Ekitags told apart by their line (owner, 2026-12-22)
+                                                searchLines[r.item.id],
                                                 r.item.nameJa.takeIf { !ja && it != r.item.displayName(ja) },
                                                 r.item.prefecture?.let { prefectureName(it, ja) },
                                             ).joinToString(sep()),
@@ -1150,6 +1161,7 @@ fun NearbyScreen(
                     sideInset = wideSide, sideLeft = WideLayout.sheetOnLeft(hand),
                     focusOn = placeAt,
                     goTo = goTo,
+                    onLog = { vm.log.i("Map", it) },
                     padMoves = wide.oneHanded,
                     route = route,
                 ),

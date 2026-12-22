@@ -486,7 +486,8 @@ class CollectionRepository @Inject constructor(
         io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { reader ->
             uris.forEachIndexed { i, uri ->
                 val read = reader.read(context, uri)
-                reads += PhotoSuggest.Read(read.text, read.width > 0 && isScreenshot(uri, read.width, read.height))
+                // The Ekitag app's own screen is a screenshot whatever its file is called (owner, 2026-12-22)
+                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text))
                 onRead(i + 1)
             }
         }
@@ -498,6 +499,12 @@ class CollectionRepository @Inject constructor(
         log.i("Share", "Read the text on ${uris.size} photos in ${now() - t0} ms: ${rules.size} suggested (" +
             rules.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ${it.value}" } + ")")
     }
+
+    /** Stations in the app's own catalogue by name, with their prefecture ([CatalogAndBackup.bundledStationPrefectures]). */
+    suspend fun bundledStationPrefectures(): Map<String, String> = backup.bundledStationPrefectures()
+
+    /** Every municipality in Japan, from the app's own list ([Municipalities]). */
+    suspend fun towns(): List<Municipalities.Town> = kotlinx.coroutines.withContext(Dispatchers.IO) { Municipalities.all(context) }
 
     /** Every item on the phone, as the suggestion rules see them (#206). */
     suspend fun suggestKnown(): List<PhotoSuggest.Known> = PhotoSuggest.known(dao.allItems())
