@@ -82,7 +82,8 @@ def add_lines(cols, rows, data):
         # Renumber the rows already there first, so new rows find their neighbours
         seqs = {s["name_ja"]: str(s["seq"]) for s in line["stations"]}
         for r in rows:
-            if r["line_id"] == lid and r["line_seq"] != seqs[r["name_ja"]]:
+            # Rows of the line outside Niigata (the Hokuriku Shinkansen's Tokyo and Saitama stations) are left alone
+            if r["line_id"] == lid and r["name_ja"] in seqs and r["line_seq"] != seqs[r["name_ja"]]:
                 r["line_seq"] = seqs[r["name_ja"]]
                 renumbered += 1
         for s in line["stations"]:
