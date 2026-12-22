@@ -117,13 +117,6 @@ interface CollectionDao {
     @Query("SELECT * FROM acquisition WHERE acquired_at >= :from AND acquired_at < :to ORDER BY acquired_at")
     fun observeFindsBetween(from: Long, to: Long): Flow<List<FindWithPhotos>>
 
-    /**
-     * When each dated find was made, newest first: the days a report can be made for. Catching up (Collection check,
-     * notebook pages, photo files: BULK) is not a trip (#277).
-     */
-    @Query("SELECT acquired_at FROM acquisition WHERE acquired_at IS NOT NULL AND via != 'BULK' ORDER BY acquired_at DESC")
-    fun observeFindTimes(): Flow<List<Long>>
-
     @Query("SELECT COUNT(*) FROM acquisition WHERE item_id = :itemId")
     suspend fun findCount(itemId: String): Int
 
@@ -341,6 +334,24 @@ interface CollectionDao {
 
     @Query("UPDATE acquisition SET acquired_at = :at WHERE id = :id")
     suspend fun setFindDate(id: String, at: Long)
+
+    /** A find given its real time ([StationRepair]): the time and how it was made. */
+    @Query("UPDATE acquisition SET acquired_at = :at, via = :via WHERE id = :id")
+    suspend fun setFindTime(id: String, at: Long, via: String)
+
+    /** A find moved to another item (a stamp of another operator, an Ekitag, the catalogue's station). */
+    @Query("UPDATE acquisition SET item_id = :itemId WHERE id = :id")
+    suspend fun setFindItem(id: String, itemId: String)
+
+    @Query("SELECT * FROM acquisition WHERE id = :id")
+    suspend fun find(id: String): Acquisition?
+
+    @Query("SELECT * FROM photo WHERE acquisition_id = :findId")
+    suspend fun photosOfFind(findId: String): List<Photo>
+
+    /** When every find was made, catch-ups too: the one count Timeline, Trip report and My book share ([TripReport.days]). */
+    @Query("SELECT acquired_at FROM acquisition WHERE acquired_at IS NOT NULL ORDER BY acquired_at DESC")
+    fun observeAllFindTimes(): Flow<List<Long>>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertFinds(finds: List<Acquisition>)

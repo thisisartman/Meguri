@@ -105,6 +105,9 @@ object AddPhotos {
             placeKind = if (read != null) "STATION" else null)
     }
 
+    /** Whether a photo's date is the time it was taken (not a tag's printed day or a day picked by hand): a timed find. */
+    fun timed(p: P): Boolean = p.tagDate == null && p.date != null && p.date == p.photo.takenAt
+
     /** The photos not skipped, in cards: one per item or custom spot, one per photo still to check; order as picked. */
     fun groups(ps: List<P>): List<Group> =
         ps.filter { !it.skipped }.groupBy { it.section to it.key }.map { (k, v) -> Group(k.second, k.first, v) }

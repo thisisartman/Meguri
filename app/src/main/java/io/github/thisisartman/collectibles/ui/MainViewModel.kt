@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -83,11 +84,34 @@ class MainViewModel @Inject constructor(
 
     // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08); photos tidied, then the
     // photos already in the book cut as new ones are, off the main thread (owner, 2026-12-18)
+    // Before init: the repair below sets it
+    private val _repair = MutableStateFlow<CollectionRepository.RepairQuestions?>(null)
+    val repair: StateFlow<CollectionRepository.RepairQuestions?> = _repair.asStateFlow()
+
     init {
         viewModelScope.launch {
             runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() }
+            // Finds from before stations had a stamp per operator (2026-12-22): what is sure now, the rest asked
+            runCatching { repo.repairStations() }.onFailure { log.w("Repair", "Station repair failed: $it") }
+            refreshRepair()
             runCatching { repo.recutPhotos("${io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME} (${io.github.thisisartman.collectibles.BuildConfig.VERSION_CODE})") }
         }
+    }
+
+    // ---- The station repair's questions (2026-12-22): a link to the catalogue's station, or which line each photo is ----
+
+    private suspend fun refreshRepair() {
+        _repair.value = runCatching { repo.repairQuestions() }.getOrNull()?.takeIf { it.links.isNotEmpty() || it.regroups.isNotEmpty() }
+    }
+
+    fun answerLink(link: io.github.thisisartman.collectibles.data.StationRepair.Link, yes: Boolean) {
+        _repair.value = null
+        viewModelScope.launch { runCatching { repo.answerLink(link, yes) }; refreshRepair() }
+    }
+
+    fun answerLines(regroups: List<io.github.thisisartman.collectibles.data.StationRepair.Regroup>, assign: Map<String, String>?) {
+        _repair.value = null
+        viewModelScope.launch { runCatching { repo.answerRegroup(regroups, assign) }; refreshRepair() }
     }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
@@ -237,8 +261,13 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val itemId = ontoId ?: repo.addOwnTag(station, null, null, null)
             val latest = repo.latestFindId(itemId)
-            if (latest != null) repo.attachFromGallery(context, latest, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
-            else {
+            if (latest != null) {
+                // The same tag again on another day, or hours later, is a find of its own at the screenshot's time
+                val taken = repo.readShared(uri).takenAt
+                val find = repo.findOf(itemId, taken, timed = taken != null, kind = io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+                if (find != latest) emit(Logged(find, label, System.currentTimeMillis()))
+                repo.attachFromGallery(context, find, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            } else {
                 val id = repo.logFindFromPhoto(itemId, uri)
                 emit(Logged(id, label, System.currentTimeMillis()))
                 repo.attachFromGallery(context, id, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
@@ -403,7 +432,9 @@ class MainViewModel @Inject constructor(
     // Route trips (#46, #60, #62): today's plan, and reading a Google Maps link
     val trip: StateFlow<SavedTrip?> = trips.trip
 
-    val railGraph: StateFlow<RailGraph> = lineStations.map { RailGraph.from(it) }
+    // Another operator's stamp counts as its station's stop, so trains change where operators meet (2026-12-22)
+    private val stationOf = rows.map { r -> RailGraph.stationsOf(r.map { it.item }) }.distinctUntilChanged()
+    val railGraph: StateFlow<RailGraph> = combine(lineStations, stationOf) { ls, s -> RailGraph.from(ls, s) }
         .flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, RailGraph(emptyMap()))
 
     /**
@@ -420,7 +451,7 @@ class MainViewModel @Inject constructor(
             }
         }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    // Trip report (#61): the days with dated finds, and one day's finds
+    // Trip report (#61): the days with finds, catch-ups too, and one day's finds; Timeline and My book count from these
     val findTimes: StateFlow<List<Long>> = repo.findTimes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     fun findsBetween(from: Long, to: Long) = repo.findsBetween(from, to)
 
@@ -678,7 +709,8 @@ class MainViewModel @Inject constructor(
                     .also { id -> first.placeKind?.let { repo.setPlaceKind(id, it) } }
             }
             if (c.itemId == null) custom++ else inList++
-            for (s in g.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos")) photos++
+            // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day
+            for (s in g.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = null

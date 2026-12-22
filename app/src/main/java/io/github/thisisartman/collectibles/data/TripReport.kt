@@ -8,7 +8,8 @@ data class ReportRow(val find: Acquisition, val item: Item, val collection: Stri
 
 /**
  * The trip report (#61): a day's finds, as the owner defined a trip (one day). An image for stories (portrait 9:16)
- * and a CSV; no PDF (owner, 2026-11-07). Every find has a date (#194), so everything collected that day is on it.
+ * and a CSV; no PDF (owner, 2026-11-07). Every find has a date (#194), so everything collected that day is on it,
+ * catch-ups too (owner, 2026-12-22: Timeline, Trip report and My book give one count).
  */
 object TripReport {
     /** Local midnight of the day [ms] falls on. */
@@ -21,9 +22,26 @@ object TripReport {
         timeInMillis = start; add(Calendar.DAY_OF_MONTH, 1)
     }.timeInMillis
 
-    /** Days with finds, newest first, with how many finds each. */
+    /**
+     * Days with finds, newest first, with how many finds each. The one count (owner, 2026-12-22: Timeline, Trip report
+     * and My book agree): give it every find's time, catch-ups too, and each find counts once.
+     */
     fun days(times: List<Long>, tz: TimeZone = TimeZone.getDefault()): List<Pair<Long, Int>> =
         times.groupingBy { dayStart(it, tz) }.eachCount().toList().sortedByDescending { it.first }
+
+    /** How many finds were made on the day starting [day], by the same count as [days]. */
+    fun countOn(times: List<Long>, day: Long, tz: TimeZone = TimeZone.getDefault()): Int =
+        days(times, tz).firstOrNull { it.first == day }?.second ?: 0
+
+    /**
+     * A day's report lines (2026-12-22): every find with a time, in order, and the catch-ups (no time: Collection check,
+     * a notebook page with no date) counted together under "Caught up" instead of left out.
+     */
+    data class Lines(val timed: List<ReportRow>, val caughtUp: Int) {
+        val total: Int get() = timed.size + caughtUp
+    }
+
+    fun lines(rows: List<ReportRow>): Lines = Lines(rows.filter { hasTime(it.find) }, rows.count { !hasTime(it.find) })
 
     /**
      * The day the report shows: [picked] while it still has finds, else the newest of [days] (#279). A Timeline day

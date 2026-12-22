@@ -330,6 +330,17 @@
     <string name="trip_report_share_image">Share image</string>
     <string name="trip_report_share_csv">Share CSV</string>
     <string name="trip_report_more">+%1$d more</string>
+    <!-- Finds of the day with no time (Collection check, a notebook page with no date), counted on one line -->
+    <string name="trip_report_caught_up">Caught up: %1$d</string>
+    <!-- Station repair (2026-12-22): a station you added yourself that the catalogue has -->
+    <string name="repair_link_title">Link “%1$s” to %2$s?</string>
+    <string name="repair_link_text">Its finds and photos move to the catalogue’s station.</string>
+    <string name="repair_link_yes">Link</string>
+    <string name="repair_link_no">Keep apart</string>
+    <!-- Station repair: photos of a station with several lines that were saved as one find -->
+    <string name="repair_lines_title">Which line is each?</string>
+    <string name="repair_lines_text">These photos were saved as one find. Pick the line of each photo: each becomes its own find, at the time of its photo.</string>
+    <string name="repair_lines_leave">Leave as is</string>
     <string name="trip_report_kind">%1$s ×%2$d</string>
     <string name="trip_report_day">%1$s, %2$s</string>
     <string name="trip_report_footer">Meguri</string>

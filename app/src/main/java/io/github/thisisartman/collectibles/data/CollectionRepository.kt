@@ -35,7 +35,8 @@ class CollectionRepository @Inject constructor(
     suspend fun itemRowOnce(id: String): ItemRow? = dao.itemRowOnce(id)
     fun finds(itemId: String): Flow<List<FindWithPhotos>> = dao.observeFinds(itemId)
     fun findsBetween(from: Long, to: Long): Flow<List<FindWithPhotos>> = dao.observeFindsBetween(from, to)
-    fun findTimes(): Flow<List<Long>> = dao.observeFindTimes()
+    /** Every find's time, catch-ups too: the one count Timeline, Trip report and My book share ([TripReport.days]). */
+    fun findTimes(): Flow<List<Long>> = dao.observeAllFindTimes()
     fun lines(): Flow<List<Line>> = dao.observeLines()
     fun line(id: String): Flow<Line?> = dao.observeLine(id)
     fun lineStations(): Flow<List<LineStation>> = dao.observeLineStations()
@@ -522,10 +523,17 @@ class CollectionRepository @Inject constructor(
         // done reported, added or already there; all of it off the main thread
         mates: Map<String, List<String>>? = null, onPhoto: () -> Unit = {},
     ): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
-        val findId = dao.latestFindId(itemId) ?: newId().also { f ->
+        // The latest find, unless these were taken on another day or are a second stamp or tag (FindChoice); then a
+        // find of its own, at the time the newest was taken (#280) and where they were taken
+        val at = ShareGrouping.findTime(photos, now())
+        val timed = photos.any { it.takenAt != null }
+        val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
+        val type = latest?.let { dao.item(itemId)?.type }
+        val joins = latest != null && FindChoice.joins(latest, dao.photosOfFind(latest.id), at.takeIf { timed }, timed, type, kind)
+        val findId = if (joins) latest!!.id else newId().also { f ->
             dao.insertFind(
                 Acquisition(
-                    id = f, itemId = itemId, acquiredAt = ShareGrouping.findTime(photos, now()),
+                    id = f, itemId = itemId, acquiredAt = at,
                     lat = centre?.first, lng = centre?.second, via = Via.MANUAL, createdAt = now(),
                 ),
             )
@@ -568,18 +576,29 @@ class CollectionRepository @Inject constructor(
      */
     suspend fun addOldPhoto(
         itemId: String, picture: android.net.Uri, acquiredAt: Long?, kind: String,
-        name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false,
+        name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
     ): Boolean {
-        val findId = findOf(itemId, acquiredAt)
+        val findId = findOf(itemId, acquiredAt, timed, kind)
         val ok = attachFromGallery(context, findId, picture, kind, name, size, cutStamps)
         log.i(tag, "Old $kind photo for item $itemId (photo copied: $ok)")
         return ok
     }
 
-    /** The item's latest find, or a new one on [acquiredAt] (a day at noon), or now (#194): an old photo's find. */
-    suspend fun findOf(itemId: String, acquiredAt: Long?): String = dao.latestFindId(itemId) ?: newId().also { f ->
-        // A day without a time (a date given is stored at noon): BULK, like "Already went", so no time shows
-        dao.insertFind(Acquisition(id = f, itemId = itemId, acquiredAt = acquiredAt ?: now(), via = Via.BULK, createdAt = now()))
+    /**
+     * The find an old photo goes on ([FindChoice.joins]): the item's latest find, or a find of its own on another day
+     * or for a second stamp or tag. [timed]: [acquiredAt] is when the photo was taken, so the find keeps that time and
+     * is not a catch-up (owner, 2026-12-22: "The date was in the photo metadata"). Otherwise [acquiredAt] is a day at
+     * noon, or null for now: a day without a time (BULK), like "Already went", so no time shows.
+     */
+    suspend fun findOf(itemId: String, acquiredAt: Long?, timed: Boolean = false, kind: String? = null): String {
+        val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
+        val type = if (kind != null && latest != null) dao.item(itemId)?.type else null
+        val photos = if (type != null && latest != null) dao.photosOfFind(latest.id) else emptyList()
+        if (latest != null && FindChoice.joins(latest, photos, acquiredAt, timed, type, kind ?: PhotoKind.OTHER)) return latest.id
+        val f = FindChoice.newFind(newId(), itemId, acquiredAt, timed, now())
+        dao.insertFind(f)
+        log.i("Log", "Find ${f.id} for item $itemId from an old photo (${if (f.via == Via.BULK) "day only" else "with its time"}${if (latest != null) ", a find of its own" else ""})")
+        return f.id
     }
 
     /**
@@ -701,7 +720,7 @@ class CollectionRepository @Inject constructor(
         }
         for (p in rest) {
             val station = itemOf(p) ?: continue
-            val find = finds[p.acquisitionId] ?: continue
+            if (finds[p.acquisitionId] == null) continue
             if (hash(p)?.let { it in droppedFiles } == true) {
                 removePhoto(p.id); dropped++
                 log.i("Photo", "Tidy: Ekitag screenshot ${p.id} on the ${station.id} stamp is the same file as one dropped, dropped")
@@ -713,12 +732,9 @@ class CollectionRepository @Inject constructor(
                 removePhoto(p.id); dropped++
                 continue
             }
-            val tagId = addOwnTag(station, null, null, null)
-            val tagFind = find.copy(id = newId(), itemId = tagId, createdAt = now())
-            db.withTransaction { dao.insertFind(tagFind); dao.movePhoto(p.id, tagFind.id) }
-            dao.item(tagId)?.let { tag -> if (t != null) tags += tag to t }
+            // Not a copy: the station repair moves it to the station's Ekitag at its own time (2026-12-22, [repairStations])
             moved++
-            log.i("Photo", "Tidy: Ekitag screenshot ${p.id} moved off the ${station.id} stamp to a tag of its own, $tagId")
+            log.d("Photo", "Tidy: Ekitag screenshot ${p.id} on the ${station.id} stamp is left for the station repair")
         }
         // Photos kept as Other, filed by what they show and cut as they would be on the way in
         for (p in photos.filter { it.role == PhotoKind.OTHER && !it.missing }) {
@@ -761,7 +777,112 @@ class CollectionRepository @Inject constructor(
             log.i("Photo", "Tidy: Other photo ${p.id} on ${item.id} filed as ${plan.first} and cut")
         }
         prefs.edit().putBoolean(tidy.DONE, true).apply()
-        "dropped $dropped, moved $moved, sorted $sorted".also { log.i("Photo", "Tidy: $it") }
+        "dropped $dropped, left for the station repair $moved, sorted $sorted".also { log.i("Photo", "Tidy: $it") }
+    }
+
+    // ---- Stations with several lines (owner, 2026-12-22): finds made before, repaired ([StationRepair]) ----
+
+    private val passPrefs get() = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, android.content.Context.MODE_PRIVATE)
+
+    suspend fun repairData(): StationRepair.Data = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        StationRepair.Data(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLineStations())
+    }
+
+    fun repairDeclined(): Set<String> = passPrefs.getStringSet(StationRepair.DECLINED, null).orEmpty().toSet()
+    fun repairDone(): Set<String> = passPrefs.getStringSet(StationRepair.DONE_FINDS, null).orEmpty().toSet()
+    private fun remember(key: String, id: String) {
+        val now = passPrefs.getStringSet(key, null).orEmpty().toSet() + id
+        passPrefs.edit().putStringSet(key, now).apply()
+    }
+
+    /** [changes] written in one transaction, each logged with what it replaced, so it can be put back by hand. */
+    private suspend fun applyRepair(changes: List<StationRepair.Change>, why: String) {
+        if (changes.isEmpty()) return
+        backup.lock.withLock {
+            db.withTransaction {
+                for (c in changes) {
+                    when (c) {
+                        is StationRepair.Change.FindTime -> dao.find(c.findId)?.let { f ->
+                            log.i("Repair", "$why: find ${f.id} time ${f.acquiredAt} ${f.via} -> ${c.at} ${c.via}")
+                            dao.setFindTime(f.id, c.at, c.via.name)
+                        }
+                        is StationRepair.Change.FindItem -> dao.find(c.findId)?.let { f ->
+                            log.i("Repair", "$why: find ${f.id} item ${f.itemId} -> ${c.itemId}")
+                            dao.setFindItem(f.id, c.itemId)
+                        }
+                        is StationRepair.Change.NewFind -> { log.i("Repair", "$why: new find ${c.find.id} on ${c.find.itemId} at ${c.find.acquiredAt} ${c.find.via}"); dao.insertFind(c.find) }
+                        is StationRepair.Change.PhotoTo -> dao.photo(c.photoId)?.let { p ->
+                            log.i("Repair", "$why: photo ${p.id} find ${p.acquisitionId} -> ${c.findId}")
+                            dao.movePhoto(p.id, c.findId)
+                        }
+                        is StationRepair.Change.NewItem -> { log.i("Repair", "$why: new Ekitag of your own ${c.item.id} at ${c.item.nameJa}"); dao.insertItem(c.item) }
+                        is StationRepair.Change.DropItem -> dao.item(c.itemId)?.let { i ->
+                            log.i("Repair", "$why: your item ${i.id} (${i.type}, ${i.nameJa}, ${i.nameRomaji}, notes ${i.notes}) removed, its finds moved")
+                            if (dao.findCount(i.id) == 0) dao.deleteItem(i.id)
+                        }
+                        is StationRepair.Change.Cover -> dao.item(c.itemId)?.let { i -> dao.setCover(i.id, c.photoId, now()) }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Once after the update and again after a restore: catch-ups timed from a photo get their time, and finds split
+     * where it is sure (a second visit on one line, an Ekitag screenshot on a stamp where the station has one tag).
+     * What needs the person (links, which line) waits for [repairQuestions]. What was done, for the log; null when it
+     * had run already.
+     */
+    suspend fun repairStations(force: Boolean = false): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (!force && passPrefs.getBoolean(StationRepair.RAN, false)) return@withContext null
+        var d = repairData()
+        val retimes = StationRepair.retimes(d)
+        applyRepair(retimes.flatMap { StationRepair.changes(it) }, "Re-timed from its photo")
+        d = repairData()
+        val split = autoRegroups(d)
+        passPrefs.edit().putBoolean(StationRepair.RAN, true).apply()
+        "re-timed ${retimes.size}, split or moved $split".also { log.i("Repair", "Stations: $it") }
+    }
+
+    private suspend fun autoRegroups(d: StationRepair.Data, only: Set<String>? = null): Int {
+        val waiting = StationRepair.links(d, repairDeclined()).map { it.userItemId }.toSet()
+        var n = 0
+        for (r in StationRepair.regroups(d, repairDone(), waiting)) {
+            if (only != null && r.findId !in only) continue
+            val auto = r.auto ?: continue
+            applyRepair(StationRepair.changes(repairData(), r, auto, now(), ::newId), "Split")
+            n++
+        }
+        return n
+    }
+
+    /** What the repair asks: the next link offer, else the finds of one station whose photos need a line. */
+    data class RepairQuestions(val links: List<StationRepair.Link>, val regroups: List<StationRepair.Regroup>, val data: StationRepair.Data)
+
+    suspend fun repairQuestions(): RepairQuestions = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val d = repairData()
+        val links = StationRepair.links(d, repairDeclined())
+        RepairQuestions(links, StationRepair.regroups(d, repairDone(), links.map { it.userItemId }.toSet()).filter { it.ask }, d)
+    }
+
+    /** A link answered: Link moves the finds to the catalogue's station (and splits what is sure); Keep apart is kept. */
+    suspend fun answerLink(link: StationRepair.Link, yes: Boolean) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (!yes) { remember(StationRepair.DECLINED, link.userItemId); log.i("Repair", "Link ${link.userItemId} to ${link.catalogItemId}: kept apart"); return@withContext }
+        val d = repairData()
+        val moved = d.finds.filter { it.itemId == link.userItemId }.map { it.id }.toSet()
+        applyRepair(StationRepair.changes(d, link), "Linked")
+        autoRegroups(repairData(), moved)
+    }
+
+    /** Which line each photo is, answered ([assign]: photo id to item id); null leaves the finds as they are. */
+    suspend fun answerRegroup(regroups: List<StationRepair.Regroup>, assign: Map<String, String>?) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        for (r in regroups) {
+            if (assign != null) {
+                val mine = r.entries.associate { e -> e.photo.id to (assign[e.photo.id] ?: e.preset ?: StationRepair.NEW_TAG) }
+                applyRepair(StationRepair.changes(repairData(), r, mine, now(), ::newId), "Split by line")
+            } else log.i("Repair", "Find ${r.findId}: left as it is")
+            remember(StationRepair.DONE_FINDS, r.findId)
+        }
     }
 
     /**
