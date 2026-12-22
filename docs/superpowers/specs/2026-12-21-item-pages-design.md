@@ -150,6 +150,8 @@ Info tab:
 - Manhole cards: the lot/series details may stay as a list, one after the other, in a better order; the series and its icons matter most; draw from Manhole GO here.
 - Stations: no per-line sections ("stamps 2, 1 per line; Ekitags 2, 1 per line" is pointless). Info shows the lines together as labels side by side (or drop-downs), each leading to its line page or similar. The collectibles show as one grid of everything available, using the count marks above.
 
+Photo editor (not item pages; owner, same evening): an ellipse is an editable circle, so "Free" could become a switch that turns on edit handles for the current shape, not a shape of its own. Pick Circle, then Free: it stays a circle and its handles stretch it into an ellipse. Square already works that way (Free on a square gives a free four-corner shape). Owner was unsure ("maybe a better way, perhaps").
+
 ## Calls made after the builder check (proposals; the owner can override)
 
 - **Detail labels**: manhole cards and dam cards use a fixed set of label keys (translated in both locales). Backs of any other card store each line as read: the printed label as raw text and its value, shown as printed, with no translation. The `item_detail` table therefore holds either a key or a raw label.
