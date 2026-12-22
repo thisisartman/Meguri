@@ -962,6 +962,9 @@
     <plurals name="addp_kn_stamp"><item quantity="one">%d station stamp</item><item quantity="other">%d station stamps</item></plurals>
     <plurals name="addp_kn_goshuin"><item quantity="one">%d goshuin</item><item quantity="other">%d goshuin</item></plurals>
     <plurals name="addp_kn_other"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
+    <plurals name="addp_kn_stamp_any"><item quantity="one">%d stamp</item><item quantity="other">%d stamps</item></plurals>
+    <plurals name="addp_kn_card"><item quantity="one">%d card</item><item quantity="other">%d cards</item></plurals>
+    <plurals name="addp_kn_cover"><item quantity="one">%d manhole cover</item><item quantity="other">%d manhole covers</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">Tap to collect, hold for the camera</string>
     <string name="place_collected_on">Collected %1$s</string>

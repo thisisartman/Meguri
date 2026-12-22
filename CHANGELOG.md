@@ -38,6 +38,12 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Search on Nearby: the first search after opening the app lists Places too; the place list is made in the background at start. Ekitag rows show their line, as stamp rows do
 - Catalogue: a downloaded region reads "On this phone", with "No offline map" on a line of its own when it has no map; it read "Downloaded, no map". The size at the top counts the cards and stamps too, so it changes after an update instead of staying at 20 kB
 - Photo editor: an oval stamp on a card, such as Matsudai's, opens on the Oval frame where it was cut, not on the card in Free
+- Photo editor: a round or oval stamp saved in Free by an earlier version opens in Oval on the corners you saved
+- Search on Nearby: Ekitag rows show their line ("Iiyama Line"), also for Ekitags that came with the catalogue
+- Search on Nearby: typing no longer stalls or loses letters. The search runs in the background a moment after you type
+- Add photos: a roadside station's stamp (道の駅 on it, also misread, or a national road's number) is matched only against roadside stations, never a railway station; a name is offered only when a good part of it was read, never twice, and a stamp with nothing that fits says "No name found"
+- Add photos: a card photo starts on Card, and its row counts it as a card, not a station stamp
+- Add photos: photos added to something you already collected keep the picture it shows, and photos taken at another time that day are a find of their own at that time; photos taken within half an hour of a find still join it
 - Add photos: a card in the photo, also one lying on its side in its box, is cut flat and turned upright before its code is read, and its thumbnail shows the card that way
 - Add photos: a stamp whose name runs round its edge is cut to its shape and read again, turned in steps and with its edge unrolled flat; a stamp's name found in what was read is offered (Kurosu Ten, Matsudai)
 - Add photos: a photo that looks like a manhole cover stays "Manhole cover" when you pick the card; it became "Card". The Type follows the picked item only when the photo's kind is not known

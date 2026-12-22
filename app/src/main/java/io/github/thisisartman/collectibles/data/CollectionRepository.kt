@@ -373,6 +373,8 @@ class CollectionRepository @Inject constructor(
         context: android.content.Context, findId: String, picked: android.net.Uri, kind: String,
         name: String? = null, size: Long? = null, cutStamps: Boolean = true, original: android.net.Uri? = null,
         review: Boolean = false,
+        /** Photos added to something already collected keep the picture it shows ([AutoCover.sets]). */
+        keepCover: Boolean = false,
     ): Boolean =
         kotlinx.coroutines.withContext(Dispatchers.IO) {
             // A file from a photo file (#188) has no picker details: its own name and size are kept, to spot it again
@@ -404,7 +406,7 @@ class CollectionRepository @Inject constructor(
             // A scanned card comes in already trimmed: its untrimmed page is the original (#208), in place of any the import kept
             val kept = original?.let { io.github.thisisartman.collectibles.photo.PhotoStore.importOriginal(context, it, id) } ?: sorted.originalUri
             if (original != null) log.d("Photo", "Scan original kept: ${kept != null}")
-            insertPhoto(id, findId, info.copy(uri = uri), kept)
+            insertPhoto(id, findId, info.copy(uri = uri), kept, keepCover)
             if (review) offerReview(id, d.kind, d.crop, sorted.originalUri != null || original != null, upright, item?.code)
             true
         }
@@ -553,7 +555,7 @@ class CollectionRepository @Inject constructor(
             val uri = android.net.Uri.parse(p.uri)
             val info = pickedInfo(uri)
             if (SamePhoto.isIn(info.displayName, info.sizeBytes, here)) { already++; onPhoto(); continue }
-            if (attachFromGallery(context, findId, uri, kind, original = originals[p.uri])) copied++
+            if (attachFromGallery(context, findId, uri, kind, original = originals[p.uri], keepCover = true)) copied++
             onPhoto()
         }
         log.i("Share", "Added $copied of ${photos.size} shared photos to item $itemId ($already already at the place)")
@@ -586,8 +588,10 @@ class CollectionRepository @Inject constructor(
         name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
     ): Boolean {
         val findId = findOf(itemId, acquiredAt, timed, kind)
-        val ok = attachFromGallery(context, findId, picture, kind, name, size, cutStamps)
-        log.i(tag, "Old $kind photo for item $itemId (photo copied: $ok)")
+        val ok = attachFromGallery(context, findId, picture, kind, name, size, cutStamps, keepCover = true)
+        // Named as the review names it: a card's Card photo is a card, not a stamp (round 7 on the phone)
+        val word = AddPhotos.count(kind, dao.item(itemId)?.type).name.lowercase().replace('_', ' ')
+        log.i(tag, "Old $word photo for item $itemId (photo copied: $ok)")
         return ok
     }
 
@@ -1051,7 +1055,7 @@ class CollectionRepository @Inject constructor(
         if (review && uri != null) sorted.decision.let { offerReview(id, it.kind, it.crop, sorted.originalUri != null, upright, thing?.code) }
     }
 
-    private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null) {
+    private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null, keepCover: Boolean = false) {
         val role = nextKind.remove(findId) ?: savedKind(findId) ?: PhotoKind.OTHER
         kindPrefs.edit().remove(findId).apply()
         // Undo can remove the find while its photo is still being read and trimmed (a second or more): the photo then
@@ -1071,18 +1075,19 @@ class CollectionRepository @Inject constructor(
         }
         log.i("Photo", "Attached ${photo.displayName} to find $findId")
         if (role == PhotoKind.PLACE) nudge.placePhotoAdded(findId)
-        autoCover(id, findId)
+        autoCover(id, findId, keepCover)
     }
 
     /**
      * The first photo of an item's main kind becomes its display picture when it has none (owner, 2026-11-08):
      * a manhole card's cover, a station's Ekitag screenshot, a goshuin itself.
      */
-    private suspend fun autoCover(photoId: String, findId: String) {
+    private suspend fun autoCover(photoId: String, findId: String, keepCover: Boolean = false) {
         val item = dao.itemOfFind(findId) ?: return
         if (item.coverPhotoId != null) return
         val role = dao.photo(photoId)?.role ?: return
-        if (AutoCover.makesCover(item.type, role)) {
+        val others = if (keepCover) dao.photosOfItem(item.id).filter { it.id != photoId && !it.missing }.map { it.role } else emptyList()
+        if (AutoCover.sets(item.type, role, others, keepCover)) {
             dao.setCover(item.id, photoId, now())
             log.i("Photo", "Photo $photoId is now the display picture of ${item.id}")
         }

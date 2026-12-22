@@ -87,6 +87,7 @@ import io.github.thisisartman.collectibles.photo.EditFilter
 import io.github.thisisartman.collectibles.photo.EditGeometry
 import io.github.thisisartman.collectibles.photo.EditMemory
 import io.github.thisisartman.collectibles.photo.EditOriginal
+import io.github.thisisartman.collectibles.photo.EditReopen
 import io.github.thisisartman.collectibles.photo.EditQuad
 import io.github.thisisartman.collectibles.photo.EditRect
 import io.github.thisisartman.collectibles.photo.Handle
@@ -377,6 +378,12 @@ fun PhotoEditScreen(
                 val filterOn = EditFilter.startsOn(cleanable, photo.cleaned, orig != null && (wasCircle || wasSquare))
                 // The last saved edit, made on this original: open there, so a second Save keeps the first (2026-12-02)
                 val memory = if (b != null && orig != null) EditMemory.decode(photo.lastEdit) else null
+                // A round or oval stamp saved in Free by an earlier version opens in Oval on its saved corners (round 7)
+                val memoryFrame = memory?.let { m ->
+                    EditReopen.frame(m, photo.role == PhotoKind.STAMP && !card, shape ?: io.github.thisisartman.collectibles.photo.CutShape.Shape.NONE) {
+                        b?.let { bm -> runCatching { StampCrop.plan(bm) }.getOrNull()?.let { EditReopen.isRound(it.shape, it.ellipse != null) } } == true
+                    }
+                }
                 withContext(Dispatchers.Main) {
                     bmp = b
                     autoQuad = found
@@ -388,7 +395,7 @@ fun PhotoEditScreen(
                         if (memory != null && b != null) {
                             val (tw, th) = EditGeometry.turnedSize(b.width.toFloat(), b.height.toFloat(), memory.turns)
                             turns = memory.turns; degrees = memory.degrees
-                            frame = runCatching { Frame.valueOf(memory.frame) }.getOrDefault(Frame.FREE)
+                            frame = runCatching { Frame.valueOf(memoryFrame ?: memory.frame) }.getOrDefault(Frame.FREE)
                             crop = EditGeometry.fromShares(memory.crop, tw, th)
                             quad = memory.quad?.let { EditQuad.fromShares(it, tw, th) } ?: EditQuad.fromRect(crop)
                         }

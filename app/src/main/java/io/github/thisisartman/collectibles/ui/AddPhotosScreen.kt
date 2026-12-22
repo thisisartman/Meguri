@@ -329,20 +329,24 @@ private fun Section(title: String, explain: String, color: Color = MaterialTheme
 internal fun addpDay(ms: Long, ja: Boolean): String =
     SimpleDateFormat(if (ja) "yyyy年M月d日" else "d MMM yyyy", if (ja) Locale.JAPANESE else Locale.ENGLISH).format(Date(ms))
 
+/** "1 card", "2 station stamps": by the photos' type and the item picked ([AddPhotos.count]). */
 @Composable
-private fun kindCount(kind: String, n: Int): String = pluralStringResource(
-    when (kind) {
-        PhotoKind.EKITAG -> R.plurals.addp_kn_ekitag
-        PhotoKind.STAMP -> R.plurals.addp_kn_stamp
-        PhotoKind.GOSHUIN -> R.plurals.addp_kn_goshuin
-        else -> R.plurals.addp_kn_other
+private fun kindCount(kind: String, type: io.github.thisisartman.collectibles.data.ItemType?, n: Int): String = pluralStringResource(
+    when (AddPhotos.count(kind, type)) {
+        AddPhotos.Count.EKITAG -> R.plurals.addp_kn_ekitag
+        AddPhotos.Count.STATION_STAMP -> R.plurals.addp_kn_stamp
+        AddPhotos.Count.STAMP -> R.plurals.addp_kn_stamp_any
+        AddPhotos.Count.CARD -> R.plurals.addp_kn_card
+        AddPhotos.Count.COVER -> R.plurals.addp_kn_cover
+        AddPhotos.Count.GOSHUIN -> R.plurals.addp_kn_goshuin
+        AddPhotos.Count.PHOTO -> R.plurals.addp_kn_other
     }, n, n,
 )
 
 /** The grey line under a card's name: type and count, then the date or dates. */
 @Composable
-private fun noteFor(g: AddPhotos.Group, ja: Boolean): String {
-    val t = kindCount(g.shots.first().kind, g.shots.size)
+private fun noteFor(g: AddPhotos.Group, ja: Boolean, type: io.github.thisisartman.collectibles.data.ItemType?): String {
+    val t = kindCount(g.shots.first().kind, type, g.shots.size)
     return when (val d = AddPhotos.dates(g)) {
         AddPhotos.Dates.None -> stringResource(R.string.addp_l_undated, t)
         is AddPhotos.Dates.One -> stringResource(R.string.addp_l_collected, t, addpDay(d.day, ja))
@@ -397,7 +401,7 @@ private fun GroupCard(
                     c?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: first.read ?: first.stampRead ?: stringResource(R.string.addp_no_name),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Text(noteFor(g, ja), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(noteFor(g, ja, c?.itemId?.let { byId[it]?.item?.type }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (g.section == AddPhotos.Section.OWN) Explain(stringResource(R.string.addp_custom_line), GREEN)
                 if (c?.itemId != null && byId[c.itemId]?.collected == true) Explain(stringResource(R.string.addp_already), GREEN)
                 if (isCheck) problemText(first)?.let { Explain(it, ORANGE) }
@@ -493,11 +497,13 @@ private fun OnePhotoSheet(
     var date by remember { mutableStateOf(p.date) }
     var cands by remember { mutableStateOf(p.cands) }
     var pick by remember { mutableStateOf(p.pick) }
-    var kind by remember { mutableStateOf(p.kind) }
+    val typeOf = { i: Int? -> i?.let { cands.getOrNull(it)?.itemId }?.let { id -> rows.firstOrNull { it.item.id == id }?.item?.type } }
+    // The item picked from the start sets the Type too (round 7 on the phone: a card read by its code opened with no Type)
+    val startKind = remember { typeOf(p.pick)?.let { t -> AddPhotos.kindFor(t, p.kind, false, p.screenshot) } ?: p.kind }
+    var kind by remember { mutableStateOf(startKind) }
     var query by remember { mutableStateOf("") }
     // The Type follows the item picked until the person picks a Type (owner, 2026-12-22)
     var kindChosen by remember { mutableStateOf(false) }
-    val typeOf = { i: Int? -> i?.let { cands.getOrNull(it)?.itemId }?.let { id -> rows.firstOrNull { it.item.id == id }?.item?.type } }
     var lastPick by remember { mutableStateOf(p.pick) }
     androidx.compose.runtime.LaunchedEffect(pick) {
         if (pick == lastPick) return@LaunchedEffect
@@ -508,10 +514,10 @@ private fun OnePhotoSheet(
     // The Types the picked item has squares for, named as its page names them; with none picked, the usual four
     val kindChips: List<Pair<String, String>> = if (pickedType != null) {
         (photoKinds(pickedType) + PhotoKind.OTHER).distinct().map { it to stringResource(kindLabel(pickedType, it)) }
-    } else KINDS.map { (k, label) -> k to stringResource(label) }
+    } else (KINDS.take(2) + (io.github.thisisartman.collectibles.data.PhotoBundle.CARD to R.string.kind_card) + KINDS.drop(2)).map { (k, label) -> k to stringResource(label) }
     // Back or a tap outside asks before dropping a change (owner, 2026-12-07, trial board 4B), as New collectible does
     var askDiscard by remember { mutableStateOf(false) }
-    val changed = date != p.date || pick != p.pick || kind != p.kind || cands != p.cands
+    val changed = date != p.date || pick != p.pick || kind != startKind || cands != p.cands
     val close = { if (changed) askDiscard = true else onClose() }
     BackHandler(onBack = close)
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = close)) {

@@ -936,6 +936,9 @@
     <plurals name="addp_kn_stamp"><item quantity="other">駅スタンプ%d個</item></plurals>
     <plurals name="addp_kn_goshuin"><item quantity="other">御朱印%d枚</item></plurals>
     <plurals name="addp_kn_other"><item quantity="other">写真%d枚</item></plurals>
+    <plurals name="addp_kn_stamp_any"><item quantity="other">スタンプ%d個</item></plurals>
+    <plurals name="addp_kn_card"><item quantity="other">カード%d枚</item></plurals>
+    <plurals name="addp_kn_cover"><item quantity="other">マンホール%d枚</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">タップで集める、長押しでカメラ</string>
     <string name="place_collected_on">%1$s に集めました</string>

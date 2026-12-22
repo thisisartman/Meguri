@@ -23,9 +23,22 @@ class FindChoiceTest {
         assertFalse(FindChoice.joins(morning, listOf(tag), at(13, 58), timed = true, ItemType.EKITAG, PhotoKind.EKITAG, tz))
     }
 
-    @Test fun aRetakeMinutesLaterOrAPlacePhotoJoins() {
+    @Test fun aRetakeMinutesLaterOrAPlacePhotoOnTheVisitJoins() {
         assertTrue(FindChoice.joins(morning, listOf(stamp), at(9, 55), timed = true, ItemType.EKI_STAMP, PhotoKind.STAMP, tz))
-        assertTrue(FindChoice.joins(morning, listOf(stamp), at(13, 55), timed = true, ItemType.EKI_STAMP, PhotoKind.PLACE, tz))
+        assertTrue(FindChoice.joins(morning, listOf(stamp), at(10, 10), timed = true, ItemType.EKI_STAMP, PhotoKind.PLACE, tz))
+    }
+
+    // Round 7 on the phone: card photos added to a card collected that morning went onto the morning find
+    @Test fun aPhotoTakenHoursAfterTheFindIsAFindOfItsOwnThatDay() {
+        assertFalse(FindChoice.joins(morning, listOf(stamp), at(13, 55), timed = true, ItemType.EKI_STAMP, PhotoKind.PLACE, tz))
+        val card = stamp.copy(takenAt = at(9, 50))
+        assertFalse(FindChoice.joins(morning, listOf(card), at(15, 0), timed = true, ItemType.MANHOLE_CARD, PhotoKind.STAMP, tz))
+        // Within the visit: by the find's own time when its photos have none
+        assertTrue(FindChoice.joins(morning, emptyList(), at(10, 5), timed = true, ItemType.MANHOLE_CARD, PhotoKind.STAMP, tz))
+        assertFalse(FindChoice.joins(morning, emptyList(), at(11, 0), timed = true, ItemType.MANHOLE_CARD, PhotoKind.STAMP, tz))
+        // A photo with only a day still joins that day; a catch-up with no times takes the day's photos
+        assertTrue(FindChoice.joins(morning, listOf(card), at(12, 0), timed = false, ItemType.MANHOLE_CARD, PhotoKind.STAMP, tz))
+        assertTrue(FindChoice.joins(morning.copy(via = Via.BULK, acquiredAt = at(12, 0)), emptyList(), at(16, 0), timed = true, ItemType.MANHOLE_CARD, PhotoKind.STAMP, tz))
     }
 
     @Test fun anotherDayStartsItsOwnFindAndNoDayJoins() {

@@ -53,9 +53,9 @@ class Round6PhoneFixesTest {
         val p = AddPhotos.withLook(AddPhotos.build(SharedPhoto("c"), "", false, null, emptyList()), cover = true, preview = null)
         assertEquals(PhotoKind.MANHOLE, p.kind)
         assertEquals(PhotoKind.MANHOLE, AddPhotos.kindFor(ItemType.MANHOLE_CARD, p.kind, chosen = false, screenshot = false))
-        // A photo of unknown kind follows the item: a card's photo is its card
+        // A card found in the photo starts on Card (round 7 on the phone); on a card it is its card
         val q = AddPhotos.withLook(AddPhotos.build(SharedPhoto("d"), "", false, null, emptyList()), cover = false, preview = "file:///c/card.jpg")
-        assertEquals(PhotoKind.OTHER, q.kind)
+        assertEquals(PhotoBundle.CARD, q.kind)
         assertEquals("file:///c/card.jpg", q.preview)
         assertEquals(PhotoKind.STAMP, AddPhotos.kindFor(ItemType.MANHOLE_CARD, q.kind, chosen = false, screenshot = false))
         // A screenshot is never taken for a cover

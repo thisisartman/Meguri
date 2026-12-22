@@ -89,12 +89,66 @@ object ReadName {
      * Longest names first.
      */
     fun within(text: String, known: List<PhotoSuggest.Known>, types: Set<ItemType>): List<PhotoSuggest.Known> {
-        val flat = fold(text.replace(Regex("[\\s\\u3000]+"), ""))
+        val flat = flat(text)
         if (flat.length < 3) return emptyList()
         return known.asSequence().filter { it.type in types && it.nameJa.isNotBlank() }.mapNotNull { k ->
             val key = fold(core(k.nameJa).removePrefix(ROADSIDE))
-            if (key.length >= 3 && flat.contains(key)) k to key.length else null
+            // A station's name counts only as a station's, with 駅 after it (round 7 on the phone: the town name 十日町
+            // round a roadside station's stamp offered Tokamachi Station, and まつだい in 道の駅まつだい Matsudai Station)
+            val whole = if (k.type == ItemType.EKI_STAMP || k.type == ItemType.EKITAG) "${key}駅" else key
+            if (key.length >= 3 && flat.contains(whole)) k to key.length else null
         }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.id }.toList()
+    }
+
+    /** [text] folded as [fold] does with its spaces and line breaks dropped; a 駅 at its very end kept. */
+    private fun flat(text: String): String = fold(text.replace(Regex("[\\s\\u3000]+"), "") + "。")
+
+    private val MISREAD_ROADSIDE = Regex("[\\u4E00-\\u9FFF]の駅")
+
+    /**
+     * Whether [text] is off a roadside station's stamp: 道の駅, or one kanji misread before の駅 (round 7 on the phone:
+     * Kurosu Ten's 道の駅 read as 適の駅), or a national road's number (国道253号 round the Matsudai stamp).
+     */
+    fun roadside(text: String): Boolean {
+        val t = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), "")
+        return ROADSIDE in t || MISREAD_ROADSIDE.containsMatchIn(t) || "国道" in t
+    }
+
+    /** [text] with a misread 道の駅 (適の駅) written as 道の駅, so the name after it reads as a roadside station's. */
+    fun mendRoadside(text: String): String = MISREAD_ROADSIDE.replace(text) { ROADSIDE }
+
+    /**
+     * Roadside stations on the phone that share a meaningful part of their name with [text] (round 7 on the phone:
+     * only 十日町 of 道の駅 クロス10十日町 was read): the longest run both have, without 道の駅, three characters or more
+     * with a kanji among them, or four kana. Only the best, and those nearly as good; best first.
+     */
+    fun roadsideNear(text: String, known: List<PhotoSuggest.Known>): List<PhotoSuggest.Known> {
+        val flat = flat(text)
+        val scored = known.filter { it.type == ItemType.ROADSIDE_STATION && it.nameJa.isNotBlank() }.mapNotNull { k ->
+            val key = fold(core(k.nameJa).removePrefix(ROADSIDE))
+            val run = longestRun(flat, key)
+            val meaningful = run.length >= 4 || (run.length >= 3 && run.any(::isKanji))
+            if (meaningful) k to run.length else null
+        }
+        val best = scored.maxOfOrNull { it.second } ?: return emptyList()
+        return scored.filter { it.second * 4 >= best * 3 }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.id }
+    }
+
+    /** The longest run of characters [a] and [b] both have. */
+    internal fun longestRun(a: String, b: String): String {
+        if (a.isEmpty() || b.isEmpty()) return ""
+        var best = 0; var end = 0
+        val dp = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            var prev = 0
+            for (j in 1..b.length) {
+                val tmp = dp[j]
+                dp[j] = if (a[i - 1] == b[j - 1]) prev + 1 else 0
+                if (dp[j] > best) { best = dp[j]; end = j }
+                prev = tmp
+            }
+        }
+        return b.substring(end - best, end)
     }
 
     /** The station names on the phone that [read] is, exactly or a kana slip away. */

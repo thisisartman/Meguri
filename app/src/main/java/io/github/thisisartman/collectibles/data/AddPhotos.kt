@@ -88,10 +88,12 @@ object AddPhotos {
 
     /** The name on a stamp photo: a roadside station's ("道の駅まつだいふるさと会館"), else the first station's ("十日町駅"). */
     fun stampName(text: String): String? {
-        val flat = PhotoSuggest.fold(text).replace(Regex("[ \t\u3000]+"), "")
+        // 適の駅 is 道の駅 misread (round 7 on the phone)
+        val flat = ReadName.mendRoadside(PhotoSuggest.fold(text).replace(Regex("[ \t\u3000]+"), ""))
         ROADSIDE.find(flat.replace("\n", ""))?.let { return it.value }
-        // Line by line: run together, the line above (JR東日本) reads as part of the name
-        return flat.lines().flatMap { StationMatch.tokens(it) }.firstOrNull { tok -> tok.any { it.code >= 0x3000 } && tok.length >= 2 }?.let { it + "駅" }
+        // Line by line: run together, the line above (JR東日本) reads as part of the name; 道の駅 alone is no name
+        return flat.lines().flatMap { StationMatch.tokens(it) }
+            .firstOrNull { tok -> tok.any { it.code >= 0x3000 } && tok.length >= 2 && !tok.endsWith("道の") }?.let { it + "駅" }
     }
 
     /** One photo as first shown, from its text and the suggestion ([PhotoSuggest.suggestAll]) for it. */
@@ -111,7 +113,11 @@ object AddPhotos {
         // A station name read clearly off a screenshot is that station and no other (owner, 2026-12-22: 十日町駅 was
         // offered as Muikamachi Station, a close match): a loose match to another name is dropped
         val dropped = screenshot && read != null && !weak && firstMatch != null && !exactish && (suggestion == null || suggestion.rule in STATION_RULES)
-        val match = if (dropped) null else firstMatch
+        // A roadside station's stamp (道の駅 on it, or a national road's number) is never a railway station's (round 7
+        // on the phone: the Matsudai roadside stamp was offered Matsudai Station)
+        val roadside = !screenshot && ReadName.roadside(text)
+        val wrongKind = roadside && firstMatch != null && (firstMatch.type == ItemType.EKI_STAMP || firstMatch.type == ItemType.EKITAG)
+        val match = if (dropped || wrongKind) null else firstMatch
         val existing = match?.id
         val core = read?.removeSuffix("駅")
         // The read against every name on the phone: exactly, or a kana slip away (まつたい for まつだい)
@@ -149,20 +155,39 @@ object AddPhotos {
         }
         // A stamp photo the suggester could not place: the name read off it (owner, 2026-12-22: clear paper stamps said
         // "No name found"), offered against the names on the phone, exactly or a kana slip away; never ticked
-        val stampRead = if (!screenshot && match == null && cands.isEmpty()) stampName(text) else null
-        if (stampRead != null) {
-            val r = ReadName.match(stampRead, known, STAMP_TYPES)
+        // Matched against the kind of stamp it looks like: a roadside station's text only against roadside stations
+        val stampTypes = if (roadside) setOf(ItemType.ROADSIDE_STATION) else STAMP_TYPES
+        val readOffStamp = if (!screenshot && match == null && cands.isEmpty()) stampName(text) else null
+        val before = cands.size
+        if (readOffStamp != null && ReadName.core(readOffStamp).length >= 2) {
+            val r = ReadName.match(readOffStamp, known, stampTypes)
             r.exact.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
-            r.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
+            // A kana slip only on names of three characters or more, not one kana and 駅 (round 7 on the phone)
+            if (ReadName.fold(readOffStamp).length >= 3) {
+                r.near.filter { ReadName.fold(it.nameJa).length >= 3 }.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
+            }
         }
         // A name read in pieces round a stamp's edge (round 6 on the phone: Kurosu Ten, Matsudai): a stamp's name on the
-        // phone found inside what was read, the longest first; offered, never ticked
-        val within = if (!screenshot && match == null && cands.isEmpty()) ReadName.within(text, known, STAMP_TYPES).take(3) else emptyList()
+        // phone found inside what was read, the longest first; for a roadside stamp also a roadside station sharing a
+        // good part of its name (only 十日町 of クロス10十日町 read); offered, never ticked
+        val within = if (!screenshot && match == null && cands.isEmpty()) {
+            (ReadName.within(text, known, stampTypes) + if (roadside) ReadName.roadsideNear(text, known) else emptyList()).distinctBy { it.id }.take(3)
+        } else emptyList()
         within.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
-        val problemNow = if ((stampRead != null || within.isNotEmpty()) && cands.isNotEmpty()) Problem.UNSURE else problem
+        val fromStamp = cands.size > before
+        // The name read is shown only when it led somewhere; otherwise "No name found" (round 7: 適の駅 was shown)
+        val stampRead = readOffStamp?.takeIf { fromStamp }
+        // Never the same thing twice (round 7: Tokamachi Station's two operators' stamps both offered, alike)
+        val typeOf = known.filter { k -> cands.any { it.itemId == k.id } }.associate { it.id to it.type }
+        val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}" } ?: "own:${c.nameJa}" }
+        cands.clear(); cands += unique
+        val problemNow = if (fromStamp && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
         // A screenshot is an Ekitag even when the suggester fell back to its station-stamp rule (trial 0.8.2)
-        val kind = if (screenshot) PhotoKind.EKITAG else suggestion?.kind ?: PhotoKind.OTHER
+        // A card read by its code starts on its card's Card square (round 7 on the phone: no Type was chosen, since
+        // "card" is not one of the item's squares; a card's Card square is its stamp kind)
+        val kind = if (screenshot) PhotoKind.EKITAG
+        else suggestion?.kind?.let { if (it == PhotoBundle.CARD && match != null) PhotoKind.STAMP else it } ?: PhotoKind.OTHER
         return P(photo.uri, photo, screenshot, read, tag, cands, pick, kind, tag ?: photo.takenAt, problemNow,
             placeKind = if (read != null) "STATION" else null, stampRead = stampRead)
     }
@@ -172,8 +197,16 @@ object AddPhotos {
      * from the start, so picking a card for it keeps it the card's cover ([kindFor]) instead of making it the card; a
      * card found in it shows cut and upright ([preview]).
      */
-    fun withLook(p: P, cover: Boolean, preview: String?): P =
-        p.copy(kind = if (cover && !p.screenshot && p.kind == PhotoKind.OTHER) PhotoKind.MANHOLE else p.kind, preview = preview ?: p.preview)
+    fun withLook(p: P, cover: Boolean, preview: String?): P = p.copy(
+        kind = when {
+            p.screenshot || p.kind != PhotoKind.OTHER -> p.kind
+            cover -> PhotoKind.MANHOLE
+            // A card found and cut in it starts on Card (round 7 on the phone: card photos opened with no Type)
+            preview != null -> PhotoBundle.CARD
+            else -> p.kind
+        },
+        preview = preview ?: p.preview,
+    )
 
     /**
      * The photo's type once an item of [type] is picked for it (owner, 2026-12-22: a stamp photo put on Michi-no-Eki
@@ -182,6 +215,8 @@ object AddPhotos {
      * stays when the person chose it ([chosen]).
      */
     fun kindFor(type: ItemType, current: String, chosen: Boolean, screenshot: Boolean): String = when {
+        // A card on a card is its Card square (its stamp kind); a card has no square on anything else
+        current == PhotoBundle.CARD -> if (isCard(type)) PhotoKind.STAMP else if (chosen) current else PhotoKind.OTHER
         chosen -> current
         // A kind the item has a square for stays (a cover photo on its card, an Ekitag screenshot on a station)
         current != PhotoKind.OTHER && current in squares(type) -> current
@@ -189,6 +224,29 @@ object AddPhotos {
         type == ItemType.EKITAG -> PhotoKind.EKITAG
         type == ItemType.PLACE -> PhotoKind.PLACE
         else -> PhotoKind.STAMP
+    }
+
+    private fun isCard(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD
+
+    /** What a review row counts its photos as. */
+    enum class Count { EKITAG, STATION_STAMP, STAMP, CARD, COVER, GOSHUIN, PHOTO }
+
+    /**
+     * The word a row counts its photos in, from their type and the item picked (round 7 on the phone: a manhole card's
+     * Card photo was counted as "1 station stamp", since a card's Card square is its stamp kind).
+     */
+    fun count(kind: String, type: ItemType?): Count = when (kind) {
+        PhotoKind.EKITAG -> Count.EKITAG
+        PhotoBundle.CARD -> Count.CARD
+        PhotoKind.MANHOLE -> Count.COVER
+        PhotoKind.GOSHUIN -> Count.GOSHUIN
+        PhotoKind.STAMP -> when (type) {
+            ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> Count.CARD
+            ItemType.GOSHUIN -> Count.GOSHUIN
+            ItemType.EKI_STAMP, ItemType.EKITAG, null -> Count.STATION_STAMP
+            else -> Count.STAMP
+        }
+        else -> Count.PHOTO
     }
 
     /** The kinds an item of [type] has squares for, as its page shows them. */

@@ -244,29 +244,40 @@ fun NearbyScreen(
         val lng = r.item.lng ?: return null
         return io.github.thisisartman.collectibles.location.distanceM(p.lat, p.lng, lat, lng)
     }
-    // A search looks through everything (both tabs, every type), with the shared search: names, code, town, place
-    val matches = remember(rows, query) {
-        val q = query.trim()
-        if (q.isEmpty()) emptyList()
-        else rows.map { it to it.item.searchScore(q) }.filter { it.second > 0 }
+    // A search looks through everything (both tabs, every type), with the shared search: names, code, town, place.
+    // Worked out in the background a moment after the last letter, the list before it staying meanwhile (round 7 on
+    // the phone: each letter took 2.4 s on the main thread and one was lost); the names are folded once per rows
+    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
+    val allLines by vm.lines.collectAsStateWithLifecycle()
+    val searchIndex by androidx.compose.runtime.produceState<SearchIndex?>(null, rows) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { SearchIndex.of(rows) }
     }
-    val matchKinds = remember(matches) { matches.map { it.first.item.type }.distinct().sortedBy { it.ordinal } }
-    val shown = remember(inTab, matches, kind, searchKind, byName, here, ja, query, lookingAt) {
-        if (query.isNotBlank()) {
-            searchList(rows, query, searchKind) { vm.distanceTo(it) }
-        } else {
-            val k = inTab.filter { kind == null || it.item.type == kind }
-            // Places where you found nothing go last
-            if (byName) k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
-            else k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { sortDist(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
+    val found by androidx.compose.runtime.produceState(NearbyFound.NONE, searchIndex, query, searchKind, here, lineStations, allLines, ja, placeIndex) {
+        val q = query.trim()
+        if (q.isEmpty()) { value = NearbyFound.NONE; return@produceState }
+        val index = searchIndex ?: return@produceState
+        kotlinx.coroutines.delay(NEARBY_SEARCH_WAIT_MS)
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val f = index.find(q, searchKind) { vm.distanceTo(it) }
+            NearbyFound(
+                q, f.rows, f.kinds,
+                // A station's stamps and Ekitags told apart by their line (owner, 2026-12-22)
+                StationLineLabel.labels(f.rows, lineStations, allLines, ja),
+                // Places first in the list, a few at most; not while one category is picked, which narrows to collectibles
+                if (searchKind != null) emptyList() else PlaceSearch.search(placeIndex, q),
+            )
         }
     }
-    // Places first in the list, a few at most; not while one category is picked, which narrows to collectibles
-    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
-    val searchLines = remember(shown, lineStations, ja) {
-        if (query.isBlank()) emptyMap() else StationLineLabel.labels(shown, lineStations, vm.lines.value, ja)
+    val matchKinds = found.kinds
+    val searchLines = found.lines
+    val placeHits = if (query.isBlank()) emptyList() else found.places
+    val browsing = remember(inTab, kind, byName, here, ja, lookingAt) {
+        val k = inTab.filter { kind == null || it.item.type == kind }
+        // Places where you found nothing go last
+        if (byName) k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
+        else k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { sortDist(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
     }
-    val placeHits = remember(placeIndex, query, searchKind) { if (searchKind != null) emptyList() else PlaceSearch.search(placeIndex, query) }
+    val shown = if (query.isNotBlank()) found.rows else browsing
     // Places or Collectibles (#192, owner approved round 3, 2026-11-26), remembered between opens; a search lists
     // things, as before, whichever view is on
     var view by rememberSaveable { mutableStateOf(NearbyPrefs.view(ctx)) }
@@ -969,7 +980,7 @@ fun NearbyScreen(
                         onSelect = { searchKind = it },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
-                    if (shown.isEmpty() && placeHits.isEmpty() && loadedRows != null) {
+                    if (shown.isEmpty() && placeHits.isEmpty() && loadedRows != null && found.query == query.trim()) {
                         Text(stringResource(R.string.nearby_empty_kind), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     // Tapping a place closes the list and moves the map there, opening nothing; the tiles follow it
@@ -1507,3 +1518,11 @@ internal fun stationPair(rows: List<ItemRow>, id: String): Pair<ItemRow, ItemRow
         else -> null
     }
 }
+
+/** Nearby search results, worked out in the background ([SearchIndex]): the rows, the kinds found, their line labels and the places. */
+private data class NearbyFound(val query: String, val rows: List<ItemRow>, val kinds: List<ItemType>, val lines: Map<String, String>, val places: List<PlaceHit>) {
+    companion object { val NONE = NearbyFound("", emptyList(), emptyList(), emptyMap(), emptyList()) }
+}
+
+/** How long after the last letter a search runs, so typing never waits on it. */
+private const val NEARBY_SEARCH_WAIT_MS = 150L

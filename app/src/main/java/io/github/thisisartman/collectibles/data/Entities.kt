@@ -61,6 +61,15 @@ object AutoCover {
         ItemType.GOSHUIN -> role == PhotoKind.STAMP
         else -> false
     }
+
+    /**
+     * Whether a photo just added becomes the display picture of an item that has none set. Photos added to something
+     * already collected ([keepShown]: Add photos, a share, a photo file) leave the picture it shows when it has any
+     * photo already ([otherRoles], the roles of its other photos) (round 7 on the phone: a second card photo of
+     * Tokamachi-shi A001 became its display picture); only an item with no photo takes one on its own.
+     */
+    fun sets(type: ItemType, role: String, otherRoles: List<String>, keepShown: Boolean): Boolean =
+        makesCover(type, role) && !(keepShown && otherRoles.isNotEmpty())
 }
 
 enum class Origin { SEED, CSV_IMPORT, USER }
