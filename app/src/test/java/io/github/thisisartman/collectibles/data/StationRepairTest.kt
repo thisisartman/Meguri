@@ -189,6 +189,17 @@ class StationRepairTest {
         assertEquals(tag.id, after.finds.single { it.id != "f" }.itemId)
     }
 
+    @Test fun aCatchUpLeftWholeStaysACatchUp() {
+        // Asakusabashi: one of a batch of catch-ups, its stamp photo added a minute later; answered with its own stamp
+        val d = ownersDay()
+        val f = find("batch", "jr", at(8, 41, 24, 447, day = 1), Via.BULK).copy(createdAt = at(8, 41, 24, day = 1))
+        val withBatch = d.copy(finds = d.finds + f, photos = d.photos + photo("bp", "batch", PhotoKind.STAMP, at(8, 42, 29, day = 1)))
+        val r = StationRepair.regroups(withBatch, tz = tz).single { it.findId == "batch" }
+        assertTrue(r.ask)
+        val after = StationRepair.applyTo(withBatch, StationRepair.changes(withBatch, r, mapOf("bp" to "jr"), updated, ::newId, tz))
+        assertEquals(Via.BULK, after.finds.single { it.id == "batch" }.via)
+    }
+
     @Test fun aStationOfOneLineSplitsOnlyVisitsOfTheSameDay() {
         val items = listOf(item("st", ItemType.EKI_STAMP, name = "吉田駅", lat = 37.6))
         // A stamp photographed again weeks later (a photo file) is the same stamp: no split

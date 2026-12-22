@@ -247,10 +247,13 @@ object StationRepair {
             out += Change.NewItem(tag)
             resolved.replaceAll { _, v -> if (v == NEW_TAG) tag.id else v }
         }
-        for (p in pieces(find, photos, resolved, tz)) {
+        val all = pieces(find, photos, resolved, tz)
+        for (p in all) {
             if (p.keepsFind) {
                 if (p.itemId != find.itemId) out += Change.FindItem(find.id, p.itemId)
-                if (p.at != null && find.via == Via.BULK) out += Change.FindTime(find.id, p.at, Via.MANUAL)
+                // A catch-up split into visits takes its first visit's time; left whole, it stays a catch-up (a batch
+                // saved at once, its photos added a minute later, is still a catch-up)
+                if (p.at != null && find.via == Via.BULK && all.size > 1) out += Change.FindTime(find.id, p.at, Via.MANUAL)
             } else {
                 val f = Acquisition(
                     id = newId(), itemId = p.itemId, acquiredAt = p.at ?: find.acquiredAt, lat = find.lat, lng = find.lng,

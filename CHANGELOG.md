@@ -15,10 +15,17 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ### Improved
 - Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
 - Adding a card photo is quicker: Meguri looks for the card once, not twice
+- A station on lines of different operators has a stamp for each operator and an Ekitag for each line, each its own tile on the station page with its line: Tokamachi has JR East's stamp and Ekitag for the Iiyama Line and Hokuetsu Express's for the Hokuhoku Line. Stamps you already collected stay collected, on the main operator's stamp
+- Once after the update, and after a restore, finds made before are put right: a catch-up dated from its photo takes the photo's time; a station you added yourself that the catalogue has is offered for linking ("Link “Tokamachi Station” to 十日町駅?"); a find holding stamps or Ekitags from two visits becomes a find per visit; an Ekitag screenshot on a station stamp moves to the station's Ekitag at its own time. Where a station has several lines, Meguri asks once which line each photo is
 
 ### Fixed
 - Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
 - The Tokyo Metropolitan Government Building card (13-100-P101) is in series 29, not 28
+- Timeline, Trip report and My book give the same count for a day. Trip report left out catch-ups and finds dated from a photo; now it counts every find of the day and lists catch-ups under "Caught up", and its photos are those of the finds it counts
+- A find dated from its photo shows the time the photo was taken, not a day only
+- A second stamp or Ekitag for a station, taken hours later or on another day, is a find of its own; before, it was added to the first find, so a day with two stamps counted one
+- Station page: the stamp and both Ekitags at a station with two operators' lines are separate tiles; before, there was one stamp for both lines
+- Trip: trains still change at a station where two operators' lines meet, such as the Iiyama and Hokuhoku lines at Tokamachi
 - Station page: the first-time tip speaks of tiles, as the page shows them
 - About and Privacy no longer name the document scanner: Scan uses the phone's own camera, and only the Japanese text reader runs through Google Play services
 - Manhole cards: a card on a white desk, small in the photo, seen at a slant or lying on its side is now found, cut flat and turned upright, from a tile, Add photo or Scan; before, it came in uncut and opened in the editor

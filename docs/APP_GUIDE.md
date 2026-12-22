@@ -82,6 +82,17 @@ There are no museum stamps in the bundled catalogue. Museum stamps exist only as
 
 **Every find has a date (#194).** There is no "had before Meguri" any more. The onboarding picker, Rapid check, My book's marking and the deck make a find dated the moment you add it, with no place or photo (`markOn`, via `BULK`); notebook stamps are dated on the day picked, or today. Schema v5 gave every older undated find its `created_at` and cleared `before_app`; the column stays so older backups still read, and they migrate the same way on restore. These finds show on the item page as a day without a time and appear on the Timeline and Trip reports.
 
+**Finds and their time (2026-12-22).** A find made from a photo with a time in it (Add photos, a share, an Ekitag screenshot) keeps the time the photo was taken and is a timed find (`MANUAL`). `BULK` means a catch-up with no time only: Rapid check, Already went, a notebook page saved with no date (today), a notebook page with a date (that day). A photo of something already collected goes on its latest find, unless it was taken on another day, or it is a second stamp or Ekitag taken more than 30 minutes from the one already there: then it starts a find of its own (`data/FindChoice.kt`). A photo file from a backup still joins the latest find when it has no date.
+
+**Stations with several operators (2026-12-22).** A station on lines of different operators has a station stamp for each operator, and an Ekitag for each line that has one (Tokamachi: JR East on the Iiyama Line and Hokuetsu Express on the Hokuhoku Line, each with a stamp and an Ekitag). The catalogue import gives each operator its own item (`data/StationOperators.kt`): the main operator (JR when JR is there, else the one with the most lines there) keeps the station's key `EKI_STAMP:name`, so finds already made stay on it; another operator's item is `EKI_STAMP:name:OPERATOR` and points to the main item (`parent_item_id`). Each line's stations point to their own operator's stamp, and trains still change where operators meet (`RailGraph.from` counts a station's items as one stop). An Ekitag row with a line (`line_id`, no `line_seq`) gives its tag that line. No schema change.
+
+**One count.** Timeline, Trip report and My book's "today" count finds the same way: every find of the day once, catch-ups too (`TripReport.days`, `TripReport.countOn`, from every find's time).
+
+**Repair of older finds** (once after the update and again after a restore, `CollectionRepository.repairStations`, `data/StationRepair.kt`; every change is written to the app log with what it replaced):
+- A catch-up whose time is, to the second, a photo's taken time takes that time and is no longer a catch-up (not a day picked by hand at noon, and not a batch saved at one time).
+- A station stamp you added yourself with no position, named like a catalogue station in romaji or Japanese ("Tokamachi Station" and 十日町駅), is offered once: "Link “Tokamachi Station” to 十日町駅?" with "Link" and "Keep apart". Link moves its finds and photos to the catalogue's station and removes your item.
+- A find holding stamp or Ekitag photos from more than one visit (more than 30 minutes apart on the find's day) is split into a find per visit, each at its photo's time. An Ekitag screenshot on a station stamp moves to the station's Ekitag (a new Ekitag of your own there when the catalogue has none) at the screenshot's time; a stamp find made by the screenshot becomes the Ekitag's find. Where the station has a stamp for several operators, or an Ekitag for several lines, a sheet asks once per station "Which line is each?", with each photo and its time and a choice per line, "Leave as is" and "Save".
+
 **No stamp here / None here.** You can mark an uncollected item as checked and empty (`noneHereAt`, `data/Entities.kt:99-100`). Such an item is left out of "uncollected" counts, alerts, map pins on Nearby and My book totals, and is shown faded and last on Nearby (`data/Entities.kt:196-197`). Stamps use "No stamp here", everything else "None here" (`ui/ItemScreen.kt:439-441`).
 
 **Photo.** A picture attached to a find (`data/Entities.kt:145-159`). Meguri keeps its own copy of each photo (section 3.2). Each photo has a kind ("role"): the collectible itself (`stamp`), an Ekitag screenshot (`ekitag`), a manhole cover (`manhole`), where you got it (`place`), the old `proof` kind, or `other` (`data/Entities.kt:36-43`). Deleting a find deletes its photo rows (`ForeignKey.CASCADE`, `data/Entities.kt:141`).
@@ -727,8 +738,8 @@ Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long 
 **What is on it.**
 - "Back" (icon) and "Timeline".
 - Empty: "Nothing collected yet. Each find keeps the day it was collected."
-- A vertical line down the left of the page (the right in a right-to-left language) through the days, newest day first (#301). Each day is a dot on the line with the full date and "%d find(s)" (finds, not quantities) beside it. Tap the day: opens the Trip report for that day.
-- Beside the line under each day, that day's finds, newest first: the mark, the name, the category, and the time (HH:mm). Finds made with "Already went" have no time shown (`data/TripReport.kt:28-32`). Tap: item page. The line ends at the last find.
+- A vertical line down the left of the page (the right in a right-to-left language) through the days, newest day first (#301). Each day is a dot on the line with the full date and "%d find(s)" (finds, not quantities) beside it, the same count as the Trip report and My book (section 1). Tap the day: opens the Trip report for that day.
+- Beside the line under each day, that day's finds, newest first: the mark, the name, the category, and the time (HH:mm). Catch-ups (Already went, Rapid check, a notebook page) have no time shown; a find dated from its photo shows the photo's time (`TripReport.hasTime`). Tap: item page. The line ends at the last find.
 - Everything sits on one side of the line: alternating sides leaves too little room for names on a phone.
 
 ### 2.17 Rapid check, and Already went
@@ -882,11 +893,11 @@ With a car part, the directions link uses `travelmode=driving` with up to nine w
 **What is on it.**
 - "Back" (icon) and "Trip Report".
 - Empty: "Nothing collected yet. Each find keeps the day it was collected."
-- A row of day chips, "date, n" (n finds; `trip_report_day`), newest first. The newest day is chosen to start with. Tap a chip to choose that day.
+- A row of day chips, "date, n" (n finds, catch-ups too, as the Timeline counts them; `trip_report_day`), newest first. The newest day is chosen to start with. Tap a chip to choose that day.
 - A preview of the report image, 9:16.
 - "Share CSV" (outlined) and "Share image". Each opens Android's share chooser.
 
-**The image** (1080 × 1920 px, in the current theme's colours, `ui/TripReportScreen.kt:200-271`): a gold band at the top; the date; the route ("From → To") when today's plan is for that day; "%1$d collected" (quantities added up) in large gold type; one coloured dot and "category ×n" per category; up to six photos in a 3 × 2 grid; up to ten finds with their times; "+%1$d more"; and "Meguri" at the bottom.
+**The image** (1080 × 1920 px, in the current theme's colours, `ui/TripReportScreen.kt:200-271`): a gold band at the top; the date; the route ("From → To") when today's plan is for that day; "%1$d collected" (quantities added up) in large gold type; one coloured dot and "category ×n" per category; up to six photos in a 3 × 2 grid; up to ten finds with their times; "+%1$d more"; "Caught up: %1$d" for the day's catch-ups, which have no time to list them by (`trip_report_caught_up`); and "Meguri" at the bottom. The count, the photos and the CSV cover the same finds: every find of the day.
 
 **The CSV** (`data/TripReport.kt:38-53`): a header row `date, time, type, collection, name_ja, name_romaji, code, prefecture, quantity, cost_yen, lat, lng`, then one row per find, in the phone's time zone. The file starts with a byte-order mark so spreadsheet apps read Japanese as UTF-8.
 
