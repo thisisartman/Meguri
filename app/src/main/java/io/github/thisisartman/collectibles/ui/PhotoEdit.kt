@@ -133,10 +133,15 @@ private fun stampCut(p: StampShape.Plan, w: Float, h: Float, whole: EditRect): A
     }
 }
 
-/** A cover as the editor opens it: one seen at a slant in Oval on the corners around its rim, else its circle. */
+/**
+ * A cover as the editor opens it: one seen at a slant in Oval on the corners around its rim, else its circle. A cover
+ * too unclear to cut by that still looks oval opens in Oval on its traced rim, for the corners to be set by hand.
+ */
 private fun coverCut(full: Bitmap): AutoCut? {
     val w = full.width.toFloat(); val h = full.height.toFloat()
-    val e = runCatching { CoverCrop.findRim(full) }.getOrNull() ?: return null
+    val e = runCatching { CoverCrop.findRim(full) }.getOrNull()
+        ?: runCatching { CoverCrop.traceRim(full) }.getOrNull()?.takeIf { it.ratio < CoverCrop.SLANT }
+        ?: return null
     if (e.ratio < CoverCrop.SLANT) return AutoCut(Frame.OVAL, quad = EditQuad.clamp(EditQuad.aroundEllipse(e.scaled(1.03f)), w, h))
     val r = e.a * 1.03f
     return AutoCut(Frame.CIRCLE, EditGeometry.square(EditGeometry.clamp(EditRect(e.cx - r, e.cy - r, e.cx + r, e.cy + r), EditRect.of(w, h), 32f)))

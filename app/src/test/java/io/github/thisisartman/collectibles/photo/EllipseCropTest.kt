@@ -62,6 +62,27 @@ class EllipseCropTest {
         }
     }
 
+    @Test fun aSlantedCoverWithAWeakRimOpensTheEditor() {
+        // The lid shows its edge on under half of its rim: the circle finder still passes it (and cut it, before), but
+        // the rim looks oval and is not clear enough to cut by, so nothing is cut
+        val w = 240; val h = 180
+        val rnd = Random(1)
+        val e = Ellipse(120f, 90f, 70f, 70f * cos(Math.toRadians(45.0)).toFloat(), 0f)
+        val gray = IntArray(w * h) { i ->
+            val x = i % w; val y = i / w
+            val r = e.reach(x.toFloat(), y.toFloat())
+            val ang = (Math.toDegrees(kotlin.math.atan2((y - 90).toDouble(), (x - 120).toDouble())) + 360) % 360
+            val base = when {
+                r > 1f -> 150
+                ang % 90 < 0.45 * 90 -> 70
+                else -> (150 - 80 * ((1 - r) * 6).coerceIn(0f, 1f)).roundToInt()
+            }
+            (base + rnd.nextInt(-20, 21)).coerceIn(0, 255)
+        }
+        assertNotNull("the circle finder alone would cut it", CoverCrop.detect(gray, w, h))
+        assertNull(CoverCrop.plan(gray, w, h))
+    }
+
     @Test fun aCoverSeenStraightOnIsCutAsBefore() {
         val w = 240; val h = 180
         val gray = tiltedCover(w, h, 70f, 0.0, 0.0)

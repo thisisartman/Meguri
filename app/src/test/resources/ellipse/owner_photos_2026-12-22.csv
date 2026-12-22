@@ -1,9 +1,9 @@
-# The owner's own photos of 2026-12-22 and 2026-12-15 (backups), by photo id; checked by eye on the drawn finds.
+# The owner's own photos of 2026-12-22 and 2026-12-15 (backups), by photo id; checked by eye on the drawn finds. 8 cover photos; 91 stamp-slot photos: 56 stamps and goshuin, 35 card photos (a card item keeps its card in the Stamp slot).
 # cover: slant (cut after making the oval round: centre and long half axis as shares of the long side, short/long ratio), circle (cut as before), none (editor).
 # stamp: oval, round, square, whole (kept whole, editor), page-* (page flattened first).
 photo,kind,result,cx,cy,a,ratio
 cover_0c97cefa,cover,slant,0.3741,0.6175,0.3568,0.915
-cover_3b2e88af,cover,slant,0.3842,0.4580,0.3192,0.880
+cover_3b2e88af,cover,slant,0.3849,0.4601,0.3177,0.888
 cover_780c3b4c,cover,circle,,,,
 cover_9df96991,cover,circle,,,,
 cover_d57cabfb,cover,slant,0.3436,0.5325,0.3432,0.894
