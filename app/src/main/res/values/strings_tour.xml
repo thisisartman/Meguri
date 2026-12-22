@@ -22,7 +22,7 @@
     <string name="tour_photo_title">Photos</string>
     <string name="tour_photo">Tap + to add a photo. Edit crops it to Circle, Square or Free.</string>
     <string name="tour_book_title">My book</string>
-    <string name="tour_book">Each category has its own ring. Hold {book} to open Settings.</string>
+    <string name="tour_book">Each group of categories has its own ring. Hold {book} to open Settings.</string>
     <string name="tour_trip_title">Trip</string>
     <string name="tour_trip">Plan a route to get alerts for stations on the way. Low power and High priority are in Settings, Alerts.</string>
     <string name="tour_backup_title">Backups</string>

@@ -297,6 +297,8 @@ object WideRoutes {
     const val LINE = "line/{id}"
     const val MAP = "map/{section}?category={category}"
     const val CATEGORY = "category/{key}"
+    /** A group of categories on My book (Stamps, Cards, Digital, Your own; 2026-12-22). */
+    const val SHELF = "shelf/{key}"
     const val GROUP = "group/{category}/{group}"
     const val SHARE = "share"
     const val LOGS = "logs"
@@ -311,7 +313,7 @@ object WideRoutes {
     /** The sheet a route takes on a tablet; null for the two tabs (Nearby and My book, under the islands anyway). */
     fun sheetOf(route: String?): RouteSheet? = when (route) {
         MORE, TRIP, CHECK, TRIP_REPORT -> RouteSheet.OWN
-        PLACE, NEW, NEW_FOR_NOTEBOOK, ADD_PHOTOS, SHARE, STAMPS_MATCH, TIMELINE, TRIP_CHECK, LINE, CATEGORY, GROUP -> RouteSheet.SIDE
+        PLACE, NEW, NEW_FOR_NOTEBOOK, ADD_PHOTOS, SHARE, STAMPS_MATCH, TIMELINE, TRIP_CHECK, LINE, SHELF, CATEGORY, GROUP -> RouteSheet.SIDE
         STAMPS, LOGS -> RouteSheet.WIDE
         MAP -> RouteSheet.MAP
         else -> null

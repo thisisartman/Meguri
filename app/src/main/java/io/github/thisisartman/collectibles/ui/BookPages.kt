@@ -2,8 +2,12 @@ package io.github.thisisartman.collectibles.ui
 
 import androidx.navigation.NavHostController
 
-/** A page inside My book: a category, one of its collections, a line's stamp book, the Timeline, or one item. */
+/**
+ * A page inside My book: a group of categories (Stamps, Cards, Digital, Your own; [Shelf], by [BookShelves.keyOf]), a
+ * category, one of its collections, a line's stamp book, the Timeline, or one item.
+ */
 sealed interface BookPage {
+    data class Shelf(val key: String) : BookPage
     data class Kind(val key: String) : BookPage
     data class Group(val kind: String, val group: String) : BookPage
     data class Line(val id: String) : BookPage
@@ -13,6 +17,7 @@ sealed interface BookPage {
 
 /** On a phone each page inside My book is a page of its own, as before. */
 fun NavHostController.openBookPage(page: BookPage) = when (page) {
+    is BookPage.Shelf -> openShelf(page.key)
     is BookPage.Kind -> openKind(page.key)
     is BookPage.Group -> openGroup(page.kind, page.group)
     is BookPage.Line -> openLine(page.id)
@@ -31,6 +36,7 @@ object BookPages {
 
     fun encode(stack: List<BookPage>): String = stack.joinToString("\n") { p ->
         when (p) {
+            is BookPage.Shelf -> "s$SEP${p.key}"
             is BookPage.Kind -> "k$SEP${p.key}"
             is BookPage.Group -> "g$SEP${p.kind}$SEP${p.group}"
             is BookPage.Line -> "l$SEP${p.id}"
@@ -42,6 +48,7 @@ object BookPages {
     fun decode(text: String): List<BookPage> = if (text.isEmpty()) emptyList() else text.split('\n').mapNotNull { line ->
         val parts = line.split(SEP)
         when (parts[0]) {
+            "s" -> parts.getOrNull(1)?.let { BookPage.Shelf(it) }
             "k" -> parts.getOrNull(1)?.let { BookPage.Kind(it) }
             "g" -> if (parts.size >= 3) BookPage.Group(parts[1], parts[2]) else null
             "l" -> parts.getOrNull(1)?.let { BookPage.Line(it) }
@@ -53,11 +60,19 @@ object BookPages {
 
     /**
      * The pages to show: [stack] while its first page still exists (a category of your own can be removed while it is
-     * open). Sideways with nothing chosen, the first category shows beside the list ([WideLayout.paneDetail]).
+     * open). Sideways with nothing chosen, the first group ([shelves], My book's tiles since 2026-12-22) shows beside
+     * the list, or the first category when there are no groups ([WideLayout.paneDetail]).
      */
-    fun shown(stack: List<BookPage>, kinds: List<String>, portrait: Boolean): List<BookPage> {
+    fun shown(stack: List<BookPage>, kinds: List<String>, portrait: Boolean, shelves: List<String> = emptyList()): List<BookPage> {
         val root = stack.firstOrNull()
-        if (root != null && (root !is BookPage.Kind || root.key in kinds)) return stack
+        val kept = when (root) {
+            null -> false
+            is BookPage.Kind -> root.key in kinds
+            is BookPage.Shelf -> root.key in shelves
+            else -> true
+        }
+        if (kept) return stack
+        if (shelves.isNotEmpty()) return listOfNotNull(WideLayout.paneDetail<String>(null, shelves, portrait)?.let { BookPage.Shelf(it) })
         return listOfNotNull(WideLayout.paneDetail<String>(null, kinds, portrait)?.let { BookPage.Kind(it) })
     }
 

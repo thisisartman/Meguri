@@ -99,6 +99,8 @@ fun MeguriMap(
     sideLeft: Boolean = false,
     // A place opened in the tablet's sheet (#151): the camera moves to it, in the middle of the map left uncovered
     focusOn: Pair<Double, Double>? = null,
+    // A place picked in Nearby's search (2026-12-22): each new [MapGoTo.tick] moves the camera there once, above the sheet
+    goTo: MapGoTo? = null,
     // A tablet's one map for every page (#309): the page it shows now. A change keeps the last page's camera and puts
     // back this one's, or frames its pins the first time. Null on phones, where each page has a map of its own
     viewKey: String? = null,
@@ -611,6 +613,22 @@ fun MeguriMap(
         // A visible pan to the place, quick but not a jump (owner, 2026-12-01: "panning to that place really fast, but
         // pan"): ease, which slides the map across, rather than the 600 ms fly that read as a cut
         m.easeCamera(to(LatLng(f.first, f.second), zoom, bottomPx = fitInsetPx), 900)
+    }
+    // A place from search: a station close up, a city or prefecture fitted, in the part of the map left uncovered. Once
+    // per tick, so a change of style or theme does not pull the map back to it
+    var goDone by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(goTo, style) {
+        val g = goTo ?: return@LaunchedEffect
+        val m = map ?: return@LaunchedEffect
+        if (style == null || g.tick == goDone) return@LaunchedEffect
+        goDone = g.tick
+        val go = g.go
+        if (go.zoom != null) m.animateCamera(to(LatLng(go.lat, go.lng), go.zoom, bottomPx = fitInsetPx), 900)
+        else {
+            val d = context.resources.displayMetrics.density
+            m.animateCamera(CameraUpdateFactory.newLatLngBounds(LatLngBounds.from(go.north, go.east, go.south, go.west),
+                leftPx + (40 * d).toInt(), (130 * d).toInt(), rightPx + (40 * d).toInt(), maxOf((60 * d).toInt(), fitInsetPx + (40 * d).toInt())), 900)
+        }
     }
     androidx.compose.foundation.layout.Box(modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize(), update = { v -> if (description != null) v.contentDescription = description })

@@ -51,6 +51,18 @@ class BookPagesTest {
         assertNull(BookPages.back(listOf(BookPage.Timeline), portrait = false))
     }
 
+    @Test fun `with groups on My book, sideways shows the first group and a category opens on top of it`() {
+        val shelves = listOf("stamps", "cards", "digital", "own")
+        assertEquals(listOf(BookPage.Shelf("stamps")), BookPages.shown(emptyList(), kinds, portrait = false, shelves = shelves))
+        assertEquals(emptyList<BookPage>(), BookPages.shown(emptyList(), kinds, portrait = true, shelves = shelves))
+        val stack = BookPages.push(listOf(BookPage.Shelf("cards")), BookPage.Kind("MANHOLE_CARD"))
+        assertEquals(stack, BookPages.shown(stack, kinds, portrait = false, shelves = shelves))
+        assertEquals(listOf(BookPage.Shelf("cards")), BookPages.back(stack, portrait = false))
+        assertEquals(stack, BookPages.decode(BookPages.encode(stack)))
+        // A category's page chosen before the groups came (a stack kept across the update) still shows
+        assertEquals(listOf(BookPage.Kind("EKI_STAMP")), BookPages.shown(listOf(BookPage.Kind("EKI_STAMP")), kinds, portrait = false, shelves = shelves))
+    }
+
     @Test fun `the open pages are kept when the tablet turns`() {
         val stack = listOf(BookPage.Kind("EKI_STAMP"), BookPage.Line("jr-east-joetsu"))
         listOf(false, true).forEach { assertEquals(stack, BookPages.shown(stack, kinds, portrait = it)) }

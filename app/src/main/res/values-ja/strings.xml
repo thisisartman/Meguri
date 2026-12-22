@@ -225,7 +225,7 @@
     <string name="a11y_photo_kind">写真：%1$s。タップで変更・削除</string>
     <string name="menu_settings">設定</string>
     <string name="menu_open">その他のオプション</string>
-    <string name="nearby_search">スタンプやカードを検索</string>
+    <string name="nearby_search">場所・スタンプ・カードを検索</string>
     <string name="nearby_search_clear">検索を消す</string>
     <string name="nearby_recenter">現在地</string>
     <string name="item_photos">写真</string>
@@ -477,6 +477,14 @@
     <string name="kind_your_own">自分のカテゴリー</string>
     <plurals name="kind_lines"><item quantity="other">%d 路線</item></plurals>
     <plurals name="kind_prefectures"><item quantity="other">%d 都道府県</item></plurals>
+    <string name="book_n_of">%1$d / %2$d</string>
+    <string name="book_n_collected">%d 取得済み</string>
+    <string name="book_none_yet">まだなし</string>
+    <plurals name="book_categories"><item quantity="other">%d カテゴリー</item></plurals>
+    <string name="book_group_summary">%1$d 取得済み・カタログに %2$d</string>
+    <string name="search_places">場所</string>
+    <string name="search_prefecture">都道府県</string>
+    <string name="search_station_in">%sの駅</string>
     <string name="kind_next">次：%s</string>
     <string name="timeline_title">タイムライン</string>
     <string name="timeline_empty">まだ集めたものがありません。集めたものはそれぞれ集めた日に残ります。</string>

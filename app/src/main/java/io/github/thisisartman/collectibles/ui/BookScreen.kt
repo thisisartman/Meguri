@@ -95,7 +95,9 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
     // Everything opened inside My book stays in its sheet (#301): the pages open, kept when the tablet turns. One pane at a
     // time upright and in one-handed mode (#306), as the category was before
     var saved by rememberSaveable { mutableStateOf("") }
-    val stack = BookPages.shown(BookPages.decode(saved), keys, wide.singlePane)
+    // My book lists its groups (2026-12-22): sideways the first group shows beside it until one is chosen
+    val shelfKeys = remember(rows.isEmpty()) { if (rows.isEmpty()) emptyList() else io.github.thisisartman.collectibles.data.CollectibleGroup.ORDER.map { BookShelves.keyOf(it) } }
+    val stack = BookPages.shown(BookPages.decode(saved), keys, wide.singlePane, shelfKeys)
     fun set(pages: List<BookPage>) { saved = BookPages.encode(pages) }
     val back = BookPages.back(stack, wide.singlePane)
     // Back: one level at a time; sideways the list is beside the first page, so from there Back leaves My book
@@ -115,6 +117,7 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
                 val onBack = back?.let { b -> { set(b) } }
                 androidx.compose.runtime.key(BookPages.encode(stack)) {
                     when (page) {
+                        is BookPage.Shelf -> ShelfScreen(vm, page.key, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Kind -> KindScreen(vm, page.key, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Group -> GroupScreen(vm, page.kind, page.group, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Line -> LineScreen(vm, page.id, nav, onBack = onBack, inSheet = true, open = open)
@@ -216,26 +219,15 @@ private fun BookHome(
                         val m = lineStations.groupBy({ it.itemId }, { it.lineId })
                         BookKinds.kinds(rows, { m[it].orEmpty().toSet() }, { customTypes[it]?.createdAt ?: Long.MAX_VALUE })
                     }
-                    if (kinds.isNotEmpty()) {
+                    // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards, Digital and Your own, one tile
+                    // each, opening the group's own page; Spots, which hold collectibles and sit in no group, after them
+                    val shelves = rememberShelves(vm)
+                    if (rows.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.book_your_collections))
-                        // Grouped (board 17): Stamps, Cards, Digital, Your own, then Places; each with what you have in it
-                        val groups = BookKinds.byGroup(kinds) { id ->
-                            customTypes[id]?.let { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) }
-                                ?: io.github.thisisartman.collectibles.data.CollectibleGroup.OWN
-                        }
-                        groups.forEach { g ->
-                            androidx.compose.foundation.layout.Row(
-                                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    g.group?.let { stringResource(groupLabel(it)) } ?: stringResource(ItemType.PLACE.pluralLabel()),
-                                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f),
-                                )
-                                Text("${g.collected}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                            }
-                            KindTiles(g.kinds, nav, selected = (chosen as? BookPage.Kind)?.key, onOpen = onOpen?.let { o -> { k: String -> o(BookPage.Kind(k)) } })
-                        }
+                        ShelfTiles(
+                            shelves, places = kinds.firstOrNull { it.type == ItemType.PLACE }, selected = chosen,
+                            onOpen = { page -> if (onOpen != null) onOpen(page) else nav.openBookPage(page) },
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     // Rapid check (#301, was "Collection check" in the header): part of Your collections. Only catalogue
