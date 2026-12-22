@@ -13,12 +13,18 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Station page: an empty tile's menu has "Collected on…", to collect a stamp or Ekitag on an earlier day, as the calendar beside Collect does
 - Photos already in Meguri are cut the way new ones are, once after the update and after a restore, in the background: cards found, cut flat, turned upright and made clear; stamps cut to their shape and boosted; goshuin cut to their page; covers cut to their circle. Only when Meguri is sure, never a photo you edited by hand, and the photo as it was stays as its original, so Reset in the editor brings it back
 - A small mark in the corner of a photo shows when Boost image is on: on the photo squares, the station page's tiles, the photo dialog and the full-screen view
+- Manhole covers photographed at a slant come out as circles: Meguri finds the cover's oval rim and stretches it back to round before cutting
+- Oval stamps, such as the Matsudai Furusato Kaikan roadside station stamp, are cut as ovals. An oval on white paper stays an oval; on anything else it is a round thing seen at a slant and is made round
+- A stamp page photographed at a slant, with all its edges in view, is flattened by its edges first, so a round stamp on it comes out round
+- Photo editor: an "Oval" frame beside Circle and Square. Place its corners so the oval sits on the rim: a cover comes out as a circle, a stamp keeps its oval
 
 ### Improved
 - Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
 - Adding a card photo is quicker: Meguri looks for the card once, not twice
 - A station on lines of different operators has a stamp for each operator and an Ekitag for each line, each its own tile on the station page with its line: Tokamachi has JR East's stamp and Ekitag for the Iiyama Line and Hokuetsu Express's for the Hokuhoku Line. Stamps you already collected stay collected, on the main operator's stamp
 - Once after the update, and after a restore, finds made before are put right: a catch-up dated from its photo takes the photo's time; a station you added yourself that the catalogue has is offered for linking ("Link “Tokamachi Station” to 十日町駅?"); a find holding stamps or Ekitags from two visits becomes a find per visit; an Ekitag screenshot on a station stamp moves to the station's Ekitag at its own time. Where a station has several lines, Meguri asks once which line each photo is
+- Photos already in Meguri are looked at again with the new cover and stamp cuts, once after the update; photos you edited by hand stay as they are
+- A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
 
 ### Fixed
 - Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
