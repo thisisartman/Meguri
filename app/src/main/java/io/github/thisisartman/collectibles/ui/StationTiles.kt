@@ -120,7 +120,7 @@ private val LABEL = 84.dp
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun StationTiles(
-    tiles: List<StationTile>,
+    squares: StationSquares,
     onOpen: (StationTile) -> Unit,
     onCollect: (StationTile) -> Unit,
     onCollectOn: (StationTile, Long) -> Unit,
@@ -130,6 +130,7 @@ fun StationTiles(
     onTake: (StationTile) -> Unit,
     onChoose: (StationTile) -> Unit,
     morePlace: StationTile?,
+    modifier: Modifier = Modifier,
 ) {
     var reporting by remember { mutableStateOf<StationTile?>(null) }
     // Collected before today: the day is picked as with the calendar beside Collect on a place page (owner, 2026-12-18)
@@ -138,10 +139,13 @@ fun StationTiles(
     // screenshot, so it goes straight to the gallery (owner, 2026-12-08: no camera for it)
     var adding by remember { mutableStateOf<StationTile?>(null) }
     fun add(t: StationTile) { if (!t.stationPhoto && t.row.item.type == io.github.thisisartman.collectibles.data.ItemType.EKITAG) onChoose(t) else adding = t }
-    // The collectibles, one square each, as the page's count has them; then the photos apart (round 9 on the phone)
-    val (photoTiles, squares) = tiles.partition { it.photoOnly }
+    // The collectibles, one square each, as the page's count has them; then the photos apart (round 9 on the phone).
+    // One Column, so Your photos sits under the squares whatever holds this (round 10 on the phone: inside a Box the
+    // photo row was drawn over the squares and took their taps)
+    val photoTiles = squares.photos
+    Column(modifier) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        squares.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onCollectOn = { pickDay = t }, onReport = { reporting = t }) }
+        squares.collectibles.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onCollectOn = { pickDay = t }, onReport = { reporting = t }) }
         if (onAddTag != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
             EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_tag)) { onAddTag() }) {
                 Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -164,6 +168,7 @@ fun StationTiles(
                 Text(stringResource(R.string.tile_station_photo), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
     }
     adding?.let { t ->
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { adding = null }) {
@@ -245,11 +250,6 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                 }
                 Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp))
             }
-            if (t.needsLine) Text(
-                stringResource(R.string.tile_which_line), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 30.dp).clickable { onOpen(t) }
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
-            )
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (t.collected) DropdownMenuItem(
                     text = { Text(stringResource(R.string.tile_details)) }, leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) },
@@ -270,6 +270,12 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                 )
             }
         }
+        // Under the name, in its own space (it sat on top of a two-line name)
+        if (t.needsLine) Text(
+            stringResource(R.string.tile_which_line), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 4.dp).clickable { onOpen(t) }
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+        )
     }
 }
 

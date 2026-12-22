@@ -760,7 +760,7 @@ class MainViewModel @Inject constructor(
                 val photo = runCatching { repo.readShared(uri) }.getOrNull()?.copy(uri = uri.toString())
                     ?: io.github.thisisartman.collectibles.data.SharedPhoto(uri.toString())
                 val r = reads.getOrNull(i)
-                io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known)
+                io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known, stamp = r?.stamp == true)
                     .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
             }
             // Photos without a name: the place they were taken at, from their position or the batch's other photos

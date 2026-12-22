@@ -887,6 +887,7 @@
     <string name="addp_add_custom">カスタムスポットとして追加</string>
     <string name="addp_why_name">名前が一致</string>
     <string name="addp_why_close">近い名前（確認を）</string>
+    <string name="addp_why_code">カード番号が一致</string>
     <string name="addp_why_also">名前に「%s」を含みます</string>
     <string name="addp_why_picked">あなたが選択</string>
     <string name="addp_custom_suffix">%s。カスタム（地域のリストにない）</string>

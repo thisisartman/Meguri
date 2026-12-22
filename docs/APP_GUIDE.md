@@ -432,7 +432,7 @@ Not confirmed from code: after "Not in Meguri? Add it" and saving, Back from the
 
 **Fixing one photo: "This photo"** (`ui/AddPhotosScreen.kt:454-560`). Tap a photo:
 - The photo; "Read from the photo" with the name read or "No name found"; its date or "Date unavailable"; "Ekitag screenshot" or "Photo".
-- "What is it?", with "Best match first." or "No match in your regions.", and a choice of candidates, each with why: "Name matches", "Close match, check it", "Also has %s in its name", "Read from the photo" or "Picked by you". A custom candidate reads "%s. Custom, not in the region list". The field "Search your regions" looks only through what is on the phone and lists five results.
+- "What is it?", with "Best match first." or "No match in your regions.", and a choice of candidates, each with why: "Name matches", "Card number matches" (a card found by its number), "Close match, check it" (also a roadside station sharing only part of the text), "Also has %s in its name", "Read from the photo" or "Picked by you". A custom candidate reads "%s. Custom, not in the region list". The field "Search your regions" looks only through what is on the phone and lists five results.
 - "Add as a custom spot" (screenshots only).
 - "Type", "Decides which square the photo fills.", with the chips "Ekitag", "Station stamp", "Goshuin" and "Other".
 - "Collected": the date with "Add date" or "Change" (a date picker titled "Collected"; no day after today), and where the date came from: "From the tag.", "From the photo.", "Set by you." or "No date on the tag.".

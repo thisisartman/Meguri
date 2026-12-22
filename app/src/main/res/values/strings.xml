@@ -913,6 +913,7 @@
     <string name="addp_add_custom">Add as a custom spot</string>
     <string name="addp_why_name">Name matches</string>
     <string name="addp_why_close">Close match, check it</string>
+    <string name="addp_why_code">Card number matches</string>
     <string name="addp_why_also">Also has %s in its name</string>
     <string name="addp_why_picked">Picked by you</string>
     <string name="addp_custom_suffix">%s. Custom, not in the region list</string>

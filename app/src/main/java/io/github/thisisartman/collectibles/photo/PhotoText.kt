@@ -38,7 +38,12 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
      * lying on its side in its box was never read); whether it is a manhole cover; and a stamp with no name read yet
      * cut by its shape and read turned in steps and unrolled round its edge ([stampText]).
      */
-    suspend fun read(context: Context, uri: Uri, deep: Boolean = false): Read = withContext(Dispatchers.Default) {
+    suspend fun read(
+        context: Context, uri: Uri, deep: Boolean = false,
+        // When the turning and unrolling may stop: by default once a name of any kind is read; Add photos stops only at a
+        // name it can place, so a misread name does not stop the passes that would read the real one (round 10)
+        named: (String) -> Boolean = ::namesSomething,
+    ): Read = withContext(Dispatchers.Default) {
         val bmp = decode(context, uri, LONG_SIDE) ?: return@withContext Read("", 0, 0)
         val plain = text(bmp)
         // The card cut flat and upright, as Add photos saves it: its code reads there when it doesn't on the photo
@@ -59,7 +64,7 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         // A stamp's name runs round its edge (owner, 2026-12-22: 十日町駅 on a round stamp, 道の駅まつだいふるさと会館 on an
         // oval read as nothing): with no name read, the cleaned photo is read turned a quarter, a half and three
         // quarters, so each part of the ring is read the right way up once
-        val turned = if (namesSomething(plain + "\n" + more + "\n" + cardText)) emptyList() else (cleaned ?: small).let { src ->
+        val turned = if (named(plain + "\n" + more + "\n" + cardText)) emptyList() else (cleaned ?: small).let { src ->
             listOf(90f, 180f, 270f).mapNotNull { deg ->
                 runCatching {
                     val m = android.graphics.Matrix().apply { postRotate(deg) }
@@ -70,7 +75,7 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         }
         val sofar = (listOf(plain, more, cardText) + turned).filter { it.isNotBlank() }
         // A stamp whose name is still not read: cut by its shape and read on its own (round 6 on the phone)
-        val stamp = if (deep && card == null && !cover && !namesSomething(sofar.joinToString("\n"))) runCatching { stampText(bmp) }.getOrDefault(emptyList()) else emptyList()
+        val stamp = if (deep && card == null && !cover && !named(sofar.joinToString("\n"))) runCatching { stampText(bmp, named) }.getOrDefault(emptyList()) else emptyList()
         Read((sofar + stamp).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height, cover, preview, stamp = stampFound && !cover).also {
             if (small !== bmp) small.recycle()
             cleaned?.recycle()
@@ -108,7 +113,7 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
      * edge, were not read): the stamp cut by its shape ([StampCrop.cut]) on white, read turned every 30 degrees until a
      * name is read, then for a round or oval stamp its edge unrolled both ways ([RingUnwrap.strips]). The texts read.
      */
-    private fun stampText(bmp: Bitmap): List<String> {
+    private fun stampText(bmp: Bitmap, named: (String) -> Boolean): List<String> {
         StampCrop.plan(bmp) ?: return emptyList()
         val cut = StampCrop.cut(bmp) ?: return emptyList()
         val w = cut.width; val h = cut.height
@@ -134,7 +139,7 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
                     text(c).also { c.recycle() }
                 }.getOrDefault("")
                 if (t.isNotBlank()) out += t
-                if (namesSomething(out.joinToString("\n"))) return out
+                if (named(out.joinToString("\n"))) return out
             }
             if (shape == CutShape.Shape.CIRCLE || shape == CutShape.Shape.OVAL) {
                 val o = RingUnwrap.outline(w, h) { x, y -> (raw[y * w + x] ushr 24) and 0xFF } ?: return out

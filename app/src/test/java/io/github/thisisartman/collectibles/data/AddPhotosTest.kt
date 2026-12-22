@@ -37,8 +37,11 @@ class AddPhotosTest {
         val p = shot("s", "みどりの窓口前駅\n大宮駅\n2026.11.29", item = "omiya")
         assertEquals("大宮駅", p.read)
         assertEquals(AddPhotos.Why.NAME, p.cands[0].why)
+        // 大官 is 大宮 with a look-alike letter: the name printed on it, so ticked, and its reason agrees (round 10 on the
+        // phone: a ticked photo said "Close match, check it")
         val loose = shot("t", "大官駅 2026.11.29", item = "omiya")
-        assertEquals(AddPhotos.Why.CLOSE, loose.cands[0].why)
+        assertEquals(AddPhotos.Section.READY, loose.section)
+        assertEquals(AddPhotos.Why.NAME, loose.cands[0].why)
     }
 
     // Trial 0.8.2: a screenshot the suggester sent to its station-stamp rule showed as "station stamp"

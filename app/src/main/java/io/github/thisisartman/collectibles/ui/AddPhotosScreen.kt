@@ -534,7 +534,7 @@ private fun OnePhotoSheet(
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
-                            color = if (p.read == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                            color = if ((p.read ?: p.stampRead) == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                         // The same day the card shows: the tag's date, else the photo's own (trial 0.8.2)
                         Text(p.date?.let { addpDay(it, ja) } ?: stringResource(R.string.addp_date_none), style = MaterialTheme.typography.titleMedium,
                             color = if (p.date == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
@@ -552,6 +552,7 @@ private fun OnePhotoSheet(
                             val why = when (m.why) {
                                 AddPhotos.Why.NAME -> stringResource(R.string.addp_why_name)
                                 AddPhotos.Why.CLOSE -> stringResource(R.string.addp_why_close)
+                                AddPhotos.Why.CODE -> stringResource(R.string.addp_why_code)
                                 AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_why_also, m.part.orEmpty())
                                 AddPhotos.Why.READ -> stringResource(R.string.addp_read_from)
                                 AddPhotos.Why.PICKED -> stringResource(R.string.addp_why_picked)

@@ -375,12 +375,13 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                         boosted = { t, ph -> io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph) },
                         stationPhotoLabel = stationPhotoLabel,
                     )
-                    squares.collectibles + squares.photos
+                    squares
                 }
-                val anyTag = tiles.any { !it.stationPhoto && it.row.item.type == ItemType.EKITAG && it.collected }
-                val placeTile = tiles.lastOrNull { it.stationPhoto }
-                Box(Modifier.tourTarget(TourStep.PHOTO)) { StationTiles(
+                val anyTag = tiles.collectibles.any { it.row.item.type == ItemType.EKITAG && it.collected }
+                val placeTile = tiles.photos.lastOrNull { it.stationPhoto }
+                StationTiles(
                     tiles,
+                    modifier = Modifier.tourTarget(TourStep.PHOTO),
                     onOpen = { t -> sheetFor = t.row.item.id },
                     onTake = { t ->
                         val kind = if (t.stationPhoto) PhotoKind.PLACE else defaultKind(t.row.item.type)
@@ -404,7 +405,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                         pickFor = shown.first().item.id + "|" + PhotoKind.EKITAG
                         pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) else null,
-                ) }
+                )
             } else run {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

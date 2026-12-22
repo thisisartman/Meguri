@@ -33,6 +33,11 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
 
 ### Fixed
+- Station page: Your photos sits under the squares in its own space. Before, it was drawn on top of them, and tapping a square could open the Station photo choice. "Which line?" sits under a tile's name, no longer on top of it
+- Add photos: a station stamp that shows its station's name without 駅, such as 十日町 on Tokamachi Station's stamp, is offered that station under Check these. A name in a line (飯山線) or a prefecture (新潟県) is not taken for a station
+- Add photos: Meguri keeps turning a stamp photo until it reads a name it can place, so a misread name no longer stops the reading early
+- Add photos: the reason beside each match agrees with where the photo sits. A card found by its number says "Card number matches"; a roadside station that shares only part of the text says "Close match, check it"; "Read from the photo" shows the name found, not "No name found"
+- Dev app: the log records what Meguri read off each photo, to help check why a photo found nothing
 - Add photos: each stamp photo gets offers of its own, best match first by its own text, then where and when it was taken. A card is offered only for a card or cover photo, a roadside stamp gets roadside stations first, and Kurosu Ten is found from クロステン十日町. A stamp photo starts on Type Stamp. Before, three stamp photos all got the same three offers, a card among them, and started on Other
 - Photo editor: turning Free off keeps the oval and only hides the handles; turning it on shows them on the same oval. Only switching between Circle and Square changes the shape. The straighten angle stays when you tap these
 - Station page: only collectibles have squares at the top, so "2 of 3" matches the squares you see. A card's cover photo and the station photos sit apart under Your photos, small and unticked

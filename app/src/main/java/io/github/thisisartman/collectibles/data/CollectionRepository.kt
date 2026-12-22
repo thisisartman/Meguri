@@ -487,7 +487,7 @@ class CollectionRepository @Inject constructor(
         val reads = mutableListOf<PhotoSuggest.Read>()
         io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { reader ->
             uris.forEachIndexed { i, uri ->
-                val read = reader.read(context, uri, deep = true)
+                val read = reader.read(context, uri, deep = true, named = { AddPhotos.namesKnown(it, known) })
                 // The Ekitag app's own screen is a screenshot whatever its file is called (owner, 2026-12-22)
                 reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text), read.cover, read.preview, read.stamp)
                 onRead(i + 1)
@@ -496,6 +496,12 @@ class CollectionRepository @Inject constructor(
         // All together: a station one letter off is only guessed among the prefectures the other photos are in
         onReads(reads)
         val found = PhotoSuggest.suggestAll(reads, known)
+        // What was read off each photo, in the detailed log (the dev app always): a later phone check can see why a photo
+        // found nothing (round 10: Tokamachi Station's stamp said No name found, and nothing showed what was read)
+        reads.forEachIndexed { i, r ->
+            log.d("Share", "Photo ${i + 1}: stamp ${r.stamp}, cover ${r.cover}, screenshot ${r.screenshot}, rule ${found[i]?.rule}; read \"" +
+                r.text.replace("\n", " / ").take(400) + "\"")
+        }
         found.forEachIndexed { i, s -> each(i, reads[i].text, s) }
         val rules = found.filterNotNull().map { it.rule }
         log.i("Share", "Read the text on ${uris.size} photos in ${now() - t0} ms: ${rules.size} suggested (" +

@@ -170,6 +170,40 @@ object ReadName {
         return scored.filter { it.second * 4 >= best * 3 }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.id }
     }
 
+    /**
+     * The part of [name] printed in [text], as printed (NFKC, no spaces), without 駅 or 道の駅: the longest run both have,
+     * two characters or more; null when none. What the review shows as read when a name was found inside the text
+     * (round 10 on the phone: "No name found" beside "Name matches").
+     */
+    fun part(text: String, name: String): String? {
+        val t = spell(text).replace(Regex("[\\s\\u3000]+"), "")
+        val n = spell(core(name)).removePrefix(ROADSIDE)
+        return longestRun(t, n).takeIf { it.length >= 2 }
+    }
+
+    /**
+     * A station's name printed on a station stamp without its 駅 (round 10 on the phone: 十日町 read round Tokamachi
+     * Station's stamp, no 駅): station stamps on the phone whose name is two kanji or more and in [text], not followed by
+     * 線 or 県 (飯山線 is a line, 新潟県 a prefecture); the longest name only. For a photo with a stamp's shape, offered.
+     */
+    fun stationOnStamp(text: String, known: List<PhotoSuggest.Known>): List<PhotoSuggest.Known> {
+        val t = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), "")
+        if (t.length < 2) return emptyList()
+        val hits = known.filter { it.type == ItemType.EKI_STAMP }.mapNotNull { k ->
+            val n = core(k.nameJa)
+            if (n.length < 2 || !n.all(::isKanji)) return@mapNotNull null
+            var at = t.indexOf(n)
+            while (at >= 0) {
+                val next = t.getOrNull(at + n.length)
+                if (next != '線' && next != '県') return@mapNotNull k to n.length
+                at = t.indexOf(n, at + 1)
+            }
+            null
+        }
+        val best = hits.maxOfOrNull { it.second } ?: return emptyList()
+        return hits.filter { it.second == best }.map { it.first }
+    }
+
     /** The longest run of characters [a] and [b] both have. */
     internal fun longestRun(a: String, b: String): String {
         if (a.isEmpty() || b.isEmpty()) return ""

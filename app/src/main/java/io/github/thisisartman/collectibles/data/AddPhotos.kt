@@ -15,8 +15,11 @@ import java.util.Calendar
  *  - Check these: nothing sure to go on; not ticked.
  */
 object AddPhotos {
-    /** NAME: the item's name is in the photo's text. CLOSE: the suggester matched it loosely (a few letters off). */
-    enum class Why { NAME, CLOSE, ALSO_HAS, READ, PICKED, CUSTOM, NEAR }
+    /**
+     * NAME: the item's name is in the photo's text. CLOSE: the suggester matched it loosely (a few letters off). CODE: a
+     * card found by the number printed on it.
+     */
+    enum class Why { NAME, CLOSE, ALSO_HAS, READ, PICKED, CUSTOM, NEAR, CODE }
 
     /** One answer to "What is it?": an item on the phone ([itemId]), or a custom spot to make (itemId null). */
     data class Cand(val itemId: String?, val nameJa: String, val nameRomaji: String?, val why: Why, val part: String? = null) {
@@ -107,8 +110,23 @@ object AddPhotos {
             .firstOrNull { tok -> tok.any { it.code >= 0x3000 } && tok.length >= 2 && !tok.endsWith("道の") }?.let { it + "駅" }
     }
 
+    /**
+     * Whether [text] is enough for the reader to stop turning a photo in Add photos: a card's number, or a name it can
+     * place on the phone (round 10 on the phone: a misread name read first could stop the turns that read the real one,
+     * Tokamachi Station's stamp said No name found). A stamp whose name is only partly read is read further.
+     */
+    fun namesKnown(text: String, known: List<PhotoSuggest.Known>): Boolean {
+        if (CardCode.findAll(text).isNotEmpty()) return true
+        if (!ReadName.namesSomething(text)) return false
+        return PhotoSuggest.suggest(text, false, known, region = emptySet()) != null || ReadName.within(text, known, STAMP_TYPES).isNotEmpty()
+    }
+
     /** One photo as first shown, from its text and the suggestion ([PhotoSuggest.suggestAll]) for it. */
-    fun build(photo: SharedPhoto, text: String, screenshot: Boolean, suggestion: PhotoSuggest.Suggestion?, known: List<PhotoSuggest.Known>): P {
+    fun build(
+        photo: SharedPhoto, text: String, screenshot: Boolean, suggestion: PhotoSuggest.Suggestion?, known: List<PhotoSuggest.Known>,
+        /** The photo has a stamp's shape on paper ([PhotoSuggest.Read.stamp]). */
+        stamp: Boolean = false,
+    ): P {
         val suggested = (suggestion?.target as? PhotoSuggest.Target.Existing)?.id
         val firstMatch = known.firstOrNull { it.id == suggested }
         // The matched item's name printed on the photo: an exact match, and the name to show as read. Otherwise the
@@ -136,7 +154,15 @@ object AddPhotos {
         val byRead = if (read != null && match == null) ReadName.match(read, known) else ReadName.Result(emptyList(), emptyList())
         val named = byRead.exact.firstOrNull()
         val cands = mutableListOf<Cand>()
-        match?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, if (exact) Why.NAME else Why.CLOSE) }
+        // Ticked and its reason from one place (round 10 on the phone: A001 was ticked under Sure matches while its sheet
+        // said Close match): a card by its number, a name printed on it, a loose station match only offered
+        val sure = match != null && (exactish || suggestion?.rule !in STATION_RULES)
+        val matchWhy = when {
+            suggestion?.rule == PhotoSuggest.Rule.CARD -> Why.CODE
+            sure -> Why.NAME
+            else -> Why.CLOSE
+        }
+        match?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, matchWhy) }
         named?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         byRead.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
         val top = match ?: named
@@ -152,7 +178,7 @@ object AddPhotos {
         if (read != null && top == null && also.none { PhotoSuggest.fold(it.nameJa) == read }) cands += Cand(null, read, null, Why.READ)
         val pick = when {
             // A loose station match is offered, not ticked: only the name printed on it is sure
-            match != null -> if (exactish || suggestion?.rule !in STATION_RULES) 0 else null
+            match != null -> if (sure) 0 else null
             named != null && !weak && also.isEmpty() -> 0
             else -> null
         }
@@ -184,13 +210,28 @@ object AddPhotos {
         // good part of its name (only 十日町 of クロス10十日町 read); offered, never ticked
         // Text that does not look like a roadside stamp still finds a roadside station sharing four characters or more of
         // its name (round 9 on the phone: クロステン十日町 without 道の駅 found nothing)
-        val within = if (!screenshot && match == null && cands.isEmpty()) {
-            (ReadName.within(text, known, stampTypes) + ReadName.roadsideNear(text, known, threeWithKanji = roadside)).distinctBy { it.id }.take(3)
+        // A whole name inside the text is its name; a roadside station sharing only part of it a close match (round 10)
+        val whole = if (!screenshot && match == null && cands.isEmpty()) ReadName.within(text, known, stampTypes).take(3) else emptyList()
+        val partly = if (!screenshot && match == null && cands.isEmpty()) {
+            ReadName.roadsideNear(text, known, threeWithKanji = roadside).filter { k -> whole.none { it.id == k.id } }.take(3 - whole.size)
         } else emptyList()
-        within.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+        whole.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+        partly.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
+        // A station stamp with its station's name but no 駅 (round 10 on the phone: 十日町 on Tokamachi Station's stamp
+        // found nothing): that station, offered; only for a stamp's shape, never on a roadside stamp's text
+        val bare = if (stamp && !screenshot && !roadside && match == null && cands.isEmpty()) ReadName.stationOnStamp(text, known) else emptyList()
+        bare.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         val fromStamp = cands.size > before
-        // The name read is shown only when it led somewhere; otherwise "No name found" (round 7: 適の駅 was shown)
-        val stampRead = readOffStamp?.takeIf { fromStamp }
+        // The name read is shown only when it led somewhere; otherwise "No name found" (round 7: 適の駅 was shown). A name
+        // found inside the text is shown as printed, so the header and the reason agree (round 10)
+        val found = match ?: (whole + partly + bare).firstOrNull()?.let { k -> known.firstOrNull { it.id == k.id } }
+        val stampRead = when {
+            screenshot -> null
+            match != null && suggestion?.rule == PhotoSuggest.Rule.CARD -> CardCode.findAll(text).firstOrNull()
+            readOffStamp != null && fromStamp -> readOffStamp
+            found != null -> ReadName.part(text, found.nameJa)
+            else -> null
+        }
         // Never the same thing twice (round 7: Tokamachi Station's two operators' stamps both offered, alike)
         val typeOf = known.filter { k -> cands.any { it.itemId == k.id } }.associate { it.id to it.type }
         val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}" } ?: "own:${c.nameJa}" }
