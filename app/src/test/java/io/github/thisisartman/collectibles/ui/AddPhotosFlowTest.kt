@@ -57,6 +57,9 @@ class AddPhotosFlowTest {
     @Test fun `an item picked later is loaded before its row shows New or Adds photos`() {
         val picked = review.change("b") { AddPhotos.answerYes(it, ItemType.ROADSIDE_STATION) }
         assertEquals(setOf("kurosu"), picked.missing)
-        assertTrue(review.missing.isEmpty())
+        // An item only offered is loaded too, so Yes shows the right group at once
+        assertEquals(setOf("kurosu"), review.missing)
+        val loaded = review.copy(before = review.before + ("kurosu" to AddPhotos.Before(ItemType.ROADSIDE_STATION, null)))
+        assertTrue(loaded.missing.isEmpty())
     }
 }

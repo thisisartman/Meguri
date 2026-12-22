@@ -852,7 +852,6 @@
     <string name="addp_stop">やめる</string>
     <string name="addp_keep">続ける</string>
     <string name="addp_close_desc">追加をやめる</string>
-    <string name="addp_skipped_one">1枚スキップしました。</string>
     <string name="addp_this_photo">この写真</string>
     <string name="addp_read_from">読み取り</string>
     <string name="addp_no_name_found">名前が見つかりません</string>
@@ -895,6 +894,8 @@
     <string name="addp_line_day">%1$s、%2$s</string>
     <string name="addp_line_to_find">%1$sの記録へ</string>
     <string name="addp_line_to_latest">最新の記録へ</string>
+    <string name="addp_line_new_visit">新しい訪問、%1$s</string>
+    <string name="addp_line_new_visit_undated">新しい訪問</string>
     <string name="addp_line_custom">新しいカスタムスポット</string>
     <string name="addp_line_read_as">「%1$s」と読み取り</string>
     <string name="addp_line_same_visit">%1$sと同じ訪問？</string>
@@ -921,6 +922,7 @@
     <plurals name="addp_line_more"><item quantity="other">%1$sと写真あと%2$d枚</item></plurals>
     <plurals name="addp_title"><item quantity="other">写真%d枚を追加</item></plurals>
     <plurals name="addp_add"><item quantity="other">写真%d枚を追加</item></plurals>
+    <plurals name="addp_skipped_n"><item quantity="other">%d枚スキップしました。</item></plurals>
     <plurals name="addp_added"><item quantity="other">写真%d枚を追加しました</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">タップで集める、長押しでカメラ</string>

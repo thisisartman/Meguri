@@ -878,7 +878,6 @@
     <string name="addp_stop">Stop</string>
     <string name="addp_keep">Keep going</string>
     <string name="addp_close_desc">Stop adding</string>
-    <string name="addp_skipped_one">Skipped 1 photo.</string>
     <string name="addp_this_photo">This photo</string>
     <string name="addp_read_from">Read</string>
     <string name="addp_no_name_found">No name found</string>
@@ -921,6 +920,8 @@
     <string name="addp_line_day">%1$s, %2$s</string>
     <string name="addp_line_to_find">To the %1$s find</string>
     <string name="addp_line_to_latest">To your latest find</string>
+    <string name="addp_line_new_visit">New visit, %1$s</string>
+    <string name="addp_line_new_visit_undated">New visit</string>
     <string name="addp_line_custom">New custom spot</string>
     <string name="addp_line_read_as">Read as %1$s</string>
     <string name="addp_line_same_visit">Same visit as %1$s?</string>
@@ -947,6 +948,7 @@
     <plurals name="addp_line_more"><item quantity="one">%1$s and %2$d more photo</item><item quantity="other">%1$s and %2$d more photos</item></plurals>
     <plurals name="addp_title"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
     <plurals name="addp_add"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
+    <plurals name="addp_skipped_n"><item quantity="one">Skipped %d photo.</item><item quantity="other">Skipped %d photos.</item></plurals>
     <plurals name="addp_added"><item quantity="one">Added %d photo</item><item quantity="other">Added %d photos</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">Tap to collect, hold for the camera</string>

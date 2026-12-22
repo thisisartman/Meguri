@@ -28,10 +28,12 @@ data class AddPhotosState(
     }
 
     /** The review's rows, grouped by what will happen. */
-    fun rows(now: Long = System.currentTimeMillis()): List<AddPhotos.Row> = AddPhotos.plan(shots.orEmpty(), before, now)
+    fun rows(now: Long = System.currentTimeMillis(), typeOf: (String) -> io.github.thisisartman.collectibles.data.ItemType? = { null }): List<AddPhotos.Row> =
+        AddPhotos.plan(shots.orEmpty(), before, now, typeOf)
 
     /** The items picked whose state before Add is not known yet. */
-    val missing: Set<String> get() = shots.orEmpty().filter { !it.skipped }.mapNotNull { it.chosen?.itemId }.filter { it !in before }.toSet()
+    val missing: Set<String> get() = shots.orEmpty().filter { !it.skipped }
+        .flatMap { p -> listOfNotNull(p.chosen?.itemId) + p.cands.mapNotNull { it.itemId } }.filter { it !in before }.toSet()
 
     /** One photo changed (an answer, the sheet's Done, Skip, Put back). */
     fun change(uri: String, f: (AddPhotos.P) -> AddPhotos.P): AddPhotosState =

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -143,7 +145,8 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
     val lineOf = remember(rowsNow, lineStations, allLines, ja) { StationLineLabel.labels(rowsNow, lineStations, allLines, ja) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var custom by remember { mutableStateOf<String?>(null) }
-    var note by remember { mutableStateOf<String?>(null) }
+    // "Skipped N photos." after a Skip, counted from the list as it is now (Poco check: it said 1 after 5 skips)
+    var skipNote by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -154,7 +157,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
 
     val photos = st.shots
     val reading = st.phase == AddPhotosState.Phase.READING
-    val rows = remember(photos, st.before) { st.rows() }
+    val rows = remember(photos, st.before, byId) { st.rows(typeOf = { byId[it]?.item?.type }) }
     val needs = rows.filter { it.outcome == AddPhotos.Outcome.NEEDS_YOU }
     val fresh = rows.filter { it.outcome == AddPhotos.Outcome.NEW }
     val adds = rows.filter { it.outcome == AddPhotos.Outcome.ADDS }
@@ -177,7 +180,8 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                     Text(stringResource(R.string.addp_reading, st.read.coerceIn(1, st.total.coerceAtLeast(1)), st.total), style = MaterialTheme.typography.bodySmall)
                     LinearProgressIndicator(progress = { if (st.total == 0) 0f else st.read.toFloat() / st.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
                 }
-                note?.let {
+                val skippedNow = photos.orEmpty().count { it.skipped }
+                if (skipNote && skippedNow > 0) pluralStringResource(R.plurals.addp_skipped_n, skippedNow, skippedNow).let {
                     Spacer(Modifier.height(8.dp))
                     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -214,7 +218,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                         Thumb(p, 40)
                         Spacer(Modifier.width(12.dp))
                         Text(nameOf(p.chosen, ja) ?: p.read ?: stringResource(R.string.addp_photo), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = { vm.updateAddPhoto(p.uri) { it.copy(skipped = false) } }) { Text(stringResource(R.string.addp_put_back)) }
+                        TextButton(onClick = { vm.updateAddPhoto(p.uri) { it.copy(skipped = false) }; skipNote = false }) { Text(stringResource(R.string.addp_put_back)) }
                     }
                 }
             }
@@ -240,15 +244,15 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
         }
     }
 
-    val skippedOne = stringResource(R.string.addp_skipped_one)
     sheet?.let { uri ->
         val p = photos?.firstOrNull { it.uri == uri }
         if (p == null) sheet = null
         else androidx.compose.runtime.key(uri) {
             OnePhotoSheet(p, rowsNow, st.before, ja, lineOf,
                 onClose = { sheet = null },
-                onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null; note = null },
-                onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; note = skippedOne },
+                onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null; skipNote = false },
+                onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; skipNote = true },
+                onPicked = vm::addPhotosLoad,
                 onCustom = { sheet = null; custom = uri })
         }
     }
@@ -394,6 +398,7 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
         if (withDay && line.day != null) stringResource(R.string.addp_line_day, what, addpDay(line.day, ja)) else what
     }
     is AddPhotos.Line.ToFind -> line.day?.let { stringResource(R.string.addp_line_to_find, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_to_latest)
+    is AddPhotos.Line.NewVisit -> line.day?.let { stringResource(R.string.addp_line_new_visit, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_new_visit_undated)
     AddPhotos.Line.Custom -> stringResource(R.string.addp_line_custom)
     is AddPhotos.Line.ReadAs -> stringResource(R.string.addp_line_read_as, line.read)
     is AddPhotos.Line.SameVisit -> stringResource(R.string.addp_line_same_visit, nameOf(line.cand, ja).orEmpty())
@@ -611,11 +616,12 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
  * One photo (round 1 "Add photos sheet", plainer words): what was read, a line on what will happen that follows the
  * answers, "What is it?" with the best guess first, Search your regions, Type with icons, Collected, Skip and Done.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun OnePhotoSheet(
     p: AddPhotos.P, rows: List<ItemRow>, before: Map<String, AddPhotos.Before>, ja: Boolean, lineOf: Map<String, String>,
     onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit, onSkip: () -> Unit, onCustom: () -> Unit,
+    onPicked: (String) -> Unit = {},
 ) {
     var dateOpen by remember { mutableStateOf(false) }
     var date by remember { mutableStateOf(p.date) }
@@ -633,6 +639,8 @@ private fun OnePhotoSheet(
         if (pick == lastPick) return@LaunchedEffect
         lastPick = pick
         typeOf(pick)?.let { t -> kind = AddPhotos.kindFor(t, kind, kindChosen, p.screenshot) }
+        // Its finds, so the line at the top says whether it adds to a find you have (Poco check: C001 said New find)
+        pick?.let { cands.getOrNull(it)?.itemId }?.let(onPicked)
     }
     val pickedType = typeOf(pick)
     // The Types the picked item has squares for, named as its page names them; with none picked, the usual ones
@@ -645,9 +653,13 @@ private fun OnePhotoSheet(
     val close = { if (changed) askDiscard = true else onClose() }
     val answered = p.copy(cands = cands, pick = pick, kind = kind, date = date, problem = if (pick?.let { cands.getOrNull(it) } != null) null else p.problem)
     // What will happen, from the same plan as the review's groups, following the answers
-    val will = remember(answered, before) { AddPhotos.plan(listOf(answered), before).firstOrNull() }
+    val will = remember(answered, before, rows) {
+        AddPhotos.plan(listOf(answered), before, typeOf = { id -> rows.firstOrNull { it.item.id == id }?.item?.type }).firstOrNull()
+    }
+    // Search results sit above the keyboard and come into view as you type (Poco check: they were under it)
+    val resultsAt = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     BackHandler(onBack = close)
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = close)) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = close).imePadding()) {
         Surface(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().clickable(enabled = false) {},
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -711,10 +723,12 @@ private fun OnePhotoSheet(
                 // Search the phone's own list
                 OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.addp_search)) }, singleLine = true,
                     leadingIcon = { Icon(Icons.Filled.Search, null) }, modifier = Modifier.fillMaxWidth())
-                if (query.isNotBlank()) {
-                    val hits = remember(query, rows) {
-                        rows.map { it to it.item.searchScore(query) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(5).map { it.first }
-                    }
+                val hits = remember(query, rows) {
+                    if (query.isBlank()) emptyList()
+                    else rows.map { it to it.item.searchScore(query) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(5).map { it.first }
+                }
+                androidx.compose.runtime.LaunchedEffect(hits) { if (hits.isNotEmpty()) resultsAt.bringIntoView() }
+                Column(Modifier.bringIntoViewRequester(resultsAt)) {
                     hits.forEach { r ->
                         Row(Modifier.fillMaxWidth().clickable {
                             val at = cands.indexOfFirst { it.itemId == r.item.id }
@@ -770,7 +784,7 @@ private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, on
     var placeKind by remember { mutableStateOf(p.placeKind ?: PlaceKind.STATION.name) }
     var date by remember { mutableStateOf(p.date) }
     var dateOpen by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose)) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose).imePadding()) {
         Surface(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().clickable(enabled = false) {},
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,

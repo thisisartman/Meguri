@@ -893,6 +893,7 @@ Photos picked with "From your photos" in New collectible, or shared into Meguri.
   - Does: closes. While reading, or with anything to add, it asks "Stop adding?" first.
 - **Group names** ("Needs you", "New", "Adds photos", "Skipped")
   - Does: nothing on tap; each stays pinned at the top while its rows scroll.
+  - New holds only things not collected yet and new custom spots. A photo of something already collected is always under Adds photos: "To the 22 Dec 2026 find" within the 30-minute rule, else "New visit, 23 Dec 2026". "Cover photo stays" shows only on Adds photos rows whose item already has a picture.
 - **A row**
   - Does: opens its sheet ("This photo"). There is no tick: every row in New and Adds photos is added.
   - Kind marks (rounded square, circle) are labels: nothing on tap.
@@ -902,7 +903,8 @@ Photos picked with "From your photos" in New collectible, or shared into Meguri.
   - Does: opens the row's sheet.
 - **"Download …"** / **"Update …"** (a name in a region not on the phone): opens Catalogue.
 - **"Put back"** (Skipped): the photo returns to its group.
-- **Sheet: "Skip"**: leaves the photo out; it moves to Skipped. **"Done"**: keeps the answers; the row moves to the group they lead to. Back with changes asks "Discard changes?".
+- **Sheet: "Skip"**: leaves the photo out; it moves to Skipped, and the note at the top counts the photos skipped now ("Skipped 3 photos."). **"Done"**: keeps the answers; the row moves to the group they lead to. Back with changes asks "Discard changes?".
+- **Sheet: "Search your regions"**: the sheet moves above the keyboard and the results scroll into view, so they can be tapped with the keyboard open.
 - **"Add N photos"** (pinned)
   - Does: adds every photo in New and Adds photos; Needs you rows not answered are left out. Disabled with nothing to add ("Nothing to add").
   - Then: the screen stays as "Added N photos", with the same groups.

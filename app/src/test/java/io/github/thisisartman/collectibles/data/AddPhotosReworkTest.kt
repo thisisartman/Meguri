@@ -47,18 +47,66 @@ class AddPhotosReworkTest {
         assertEquals("content://cover", row.cover)
     }
 
-    @Test fun `a photo of another day, or long after the find, starts a new find and is New`() {
+    @Test fun `a photo of something collected, on another day or long after the find, adds photos as a new visit`() {
         val f = find("f1", "card", at(6, 12), via = Via.BULK)
         val before = mapOf("card" to AddPhotos.Before(ItemType.MANHOLE_CARD, f, emptyList(), cover = "content://cover"))
         val otherDay = AddPhotos.plan(listOf(shot("a", "card", at(22, 13), PhotoKind.MANHOLE)), before).single()
-        assertEquals(AddPhotos.Outcome.NEW, otherDay.outcome)
-        // Its picture still stays: something collected keeps the picture it shows
+        assertEquals(AddPhotos.Outcome.ADDS, otherDay.outcome)
+        assertEquals(AddPhotos.Line.NewVisit(at(22, 13)), otherDay.line)
+        // Its picture stays: something collected keeps the picture it shows
         assertEquals("content://cover", otherDay.cover)
 
         val timed = find("f2", "stamp", at(22, 9))
         val later = mapOf("stamp" to AddPhotos.Before(ItemType.EKI_STAMP, timed, listOf(photo("f2", at(22, 9)))))
-        assertEquals(AddPhotos.Outcome.NEW, AddPhotos.plan(listOf(shot("b", "stamp", at(22, 13))), later).single().outcome)
-        assertEquals(AddPhotos.Outcome.ADDS, AddPhotos.plan(listOf(shot("c", "stamp", at(22, 9, 20), PhotoKind.PLACE)), later).single().outcome)
+        val second = AddPhotos.plan(listOf(shot("b", "stamp", at(22, 13))), later).single()
+        assertEquals(AddPhotos.Outcome.ADDS, second.outcome)
+        assertEquals(AddPhotos.Line.NewVisit(at(22, 13)), second.line)
+        val within = AddPhotos.plan(listOf(shot("c", "stamp", at(22, 9, 20), PhotoKind.PLACE)), later).single()
+        assertEquals(AddPhotos.Outcome.ADDS, within.outcome)
+        assertEquals(AddPhotos.Line.ToFind(at(22, 9)), within.line)
+    }
+
+    @Test fun `something collected is never New (Poco check, C001 a day later)`() {
+        // C001 collected on 22 Dec; its photo of 23 Dec went under New and its sheet said New find
+        val f = find("f1", "c001", at(22, 14, 22))
+        val before = mapOf("c001" to AddPhotos.Before(ItemType.MANHOLE_CARD, f, listOf(photo("f1", at(22, 14, 22))), cover = "content://c001"))
+        val row = AddPhotos.plan(listOf(shot("a", "c001", at(23, 10), PhotoKind.MANHOLE)), before).single()
+        assertEquals(AddPhotos.Outcome.ADDS, row.outcome)
+        assertEquals(AddPhotos.Line.NewVisit(at(23, 10)), row.line)
+        // Two photos, one within 30 minutes of the find and one the next day: still Adds photos, a new visit that day
+        val mixed = AddPhotos.plan(listOf(shot("b", "c001", at(22, 14, 30), PhotoKind.PLACE), shot("c", "c001", at(23, 10), PhotoKind.MANHOLE)), before).single()
+        assertEquals(AddPhotos.Outcome.ADDS, mixed.outcome)
+        assertEquals(AddPhotos.Line.NewVisit(at(23, 10)), mixed.line)
+    }
+
+    @Test fun `Cover photo stays only on Adds photos rows`() {
+        // Not collected, though it has a picture (a card picture from the catalogue): New, and no cover line
+        val row = AddPhotos.plan(listOf(shot("a", "a001", kind = PhotoKind.MANHOLE)),
+            mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, null, cover = "content://card"))).single()
+        assertEquals(AddPhotos.Outcome.NEW, row.outcome)
+        assertNull(row.cover)
+        // Collected without a picture: no cover line either
+        val f = find("f1", "a001", at(22, 13))
+        assertNull(AddPhotos.plan(listOf(shot("b", "a001", at(22, 13, 5))), mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, f))).single().cover)
+    }
+
+    @Test fun `a roadside stamp is a stamp, never a station stamp, also while its item is loading`() {
+        assertEquals(AddPhotos.Count.STAMP, AddPhotos.count(PhotoKind.STAMP, null))
+        assertEquals(AddPhotos.Count.STAMP, AddPhotos.count(PhotoKind.STAMP, ItemType.ROADSIDE_STATION))
+        val rows = AddPhotos.plan(listOf(shot("a", "matsudai")), emptyMap(), typeOf = { ItemType.ROADSIDE_STATION })
+        assertEquals(AddPhotos.Line.Kind(AddPhotos.Count.STAMP, 0, at(22, 13)), rows.single().line)
+        val station = AddPhotos.plan(listOf(shot("b", "tokamachi")), emptyMap(), typeOf = { ItemType.EKI_STAMP })
+        assertEquals(AddPhotos.Line.Kind(AddPhotos.Count.STATION_STAMP, 0, at(22, 13)), station.single().line)
+    }
+
+    @Test fun `the detailed log has one line per photo with the text read`() {
+        val p = shot("a", "kurosu", sure = false, read = "クロステン十日町").copy(text = "道の駅\nクロステン十日町\r\n2026")
+        val line = AddPhotos.logLine(2, 6, p)
+        assertTrue(line, line.startsWith("Photo 2 of 6: CHECK"))
+        assertTrue(line, line.contains("offered Kurosu (CLOSE)"))
+        assertTrue(line, line.contains("problem UNSURE"))
+        assertTrue(line, line.contains("text \"道の駅 / クロステン十日町 / 2026\""))
+        assertFalse(line, line.contains("\n") || line.contains("\r"))
     }
 
     @Test fun `a photo with only a day joins a find of that day`() {

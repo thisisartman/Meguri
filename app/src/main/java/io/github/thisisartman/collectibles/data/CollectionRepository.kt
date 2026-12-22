@@ -500,7 +500,7 @@ class CollectionRepository @Inject constructor(
         // found nothing (round 10: Tokamachi Station's stamp said No name found, and nothing showed what was read)
         reads.forEachIndexed { i, r ->
             log.d("Share", "Photo ${i + 1}: stamp ${r.stamp}, cover ${r.cover}, screenshot ${r.screenshot}, rule ${found[i]?.rule}; read \"" +
-                r.text.replace("\n", " / ").take(400) + "\"")
+                r.text.replace(Regex("[\\r\\n\\u2028\\u2029]+"), " / ").take(400) + "\"")
         }
         found.forEachIndexed { i, s -> each(i, reads[i].text, s) }
         val rules = found.filterNotNull().map { it.rule }

@@ -301,7 +301,9 @@ object AddPhotos {
         PhotoKind.STAMP -> when (type) {
             ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> Count.CARD
             ItemType.GOSHUIN -> Count.GOSHUIN
-            ItemType.EKI_STAMP, ItemType.EKITAG, null -> Count.STATION_STAMP
+            ItemType.EKI_STAMP, ItemType.EKITAG -> Count.STATION_STAMP
+            // Not known yet, a roadside station or a museum: a stamp, never a station stamp (round 11 on the phone:
+            // roadside stamp rows said "1 station stamp")
             else -> Count.STAMP
         }
         else -> Count.PHOTO
@@ -470,8 +472,8 @@ object AddPhotos {
     // ---- The review grouped by what will happen (0.8.4 rework, owner 2026-12-23, round 2 option B) ----
 
     /**
-     * What happens to a row: it needs you (an answer, or Skip, before it counts), it makes a new find (or a new
-     * custom spot), or its photos join a find you already have.
+     * What happens to a row: it needs you (an answer, or Skip, before it counts), it is New (something not collected
+     * yet, or a new custom spot), or it adds photos to something already collected (to a find it has, or as a new visit).
      */
     enum class Outcome { NEEDS_YOU, NEW, ADDS }
 
@@ -487,6 +489,8 @@ object AddPhotos {
         data class Kind(val count: Count, val more: Int, val day: Long?) : Line
         /** "To the 22 Dec 2026 find". */
         data class ToFind(val day: Long?) : Line
+        /** "New visit, 23 Dec 2026": something already collected, a find of its own on [day] (past the 30-minute rule). */
+        data class NewVisit(val day: Long?) : Line
         /** "New custom spot". */
         data object Custom : Line
         /** "Read as クロステン十日町": the best guess is not sure. */
@@ -514,10 +518,15 @@ object AddPhotos {
 
     /**
      * The rows in the order shown (Needs you, New, Adds photos), each with what will happen. The one place that says
-     * which group a photo is in and why ([P.section] for sure or not; [FindChoice.joins] for New or Adds photos). Photos
+     * which group a photo is in and why ([P.section] for sure or not; collected before or not for New or Adds photos;
+     * [FindChoice.joins] for which find the photos join). Photos
      * are run in the order Add puts them on, so a second photo of an item joins the find the first one makes.
      */
-    fun plan(ps: List<P>, before: Map<String, Before>, now: Long = System.currentTimeMillis()): List<Row> {
+    fun plan(
+        ps: List<P>, before: Map<String, Before>, now: Long = System.currentTimeMillis(),
+        /** An item's kind while its [Before] is still loading, so a roadside stamp never reads "Station stamp". */
+        typeOf: (String) -> ItemType? = { null },
+    ): List<Row> {
         val running = mutableMapOf<String, Pair<Acquisition?, List<Photo>>>()
         val rows = groups(ps).map { g ->
             val first = g.shots.first()
@@ -530,20 +539,30 @@ object AddPhotos {
                     var (latest, photos) = running[id] ?: (b?.latest to b?.photos.orEmpty())
                     val old = latest?.id
                     var joinsOld = true
+                    // The day of the first find this row makes
+                    var newDay: Long? = null
+                    var madeFind = false
                     for (s in g.shots) {
                         val timed = timed(s)
                         val joins = latest != null && FindChoice.joins(latest, photos, s.date, timed, b?.type, s.kind)
                         if (!joins) {
                             latest = FindChoice.newFind("plan:${s.uri}", id, s.date, timed, s.date ?: now)
                             photos = emptyList()
+                            if (!madeFind) { madeFind = true; newDay = s.date }
                         }
                         if (latest.id != old) joinsOld = false
                         photos = photos + Photo(id = "plan:${s.uri}", acquisitionId = latest.id, contentUri = s.uri, role = s.kind, takenAt = s.photo.takenAt, createdAt = now)
                     }
                     running[id] = latest to photos
-                    val cover = b?.cover?.takeIf { b.latest != null }
-                    if (old != null && joinsOld) Row(g, Outcome.ADDS, Line.ToFind(b?.latest?.acquiredAt), cover)
-                    else Row(g, Outcome.NEW, Line.Kind(count(first.kind, b?.type), g.shots.size - 1, g.shots.mapNotNull { it.date }.minOrNull()), cover)
+                    // Something already collected always gains photos, never a New row (Poco check of the rework: C001,
+                    // Kurosu Ten, Matsudai and A001 photos a day later were under New): to its find within the 30-minute
+                    // rule, else a new visit, a find of its own on the photo's day. Only its picture stays, never on New.
+                    val day = g.shots.mapNotNull { it.date }.minOrNull()
+                    when {
+                        old != null && joinsOld -> Row(g, Outcome.ADDS, Line.ToFind(b?.latest?.acquiredAt), b?.cover)
+                        b?.latest != null -> Row(g, Outcome.ADDS, Line.NewVisit(newDay ?: day), b.cover)
+                        else -> Row(g, Outcome.NEW, Line.Kind(count(first.kind, b?.type ?: typeOf(id)), g.shots.size - 1, day))
+                    }
                 }
             }
         }
@@ -563,6 +582,19 @@ object AddPhotos {
             best != null -> Line.Close
             else -> Line.Unknown
         }
+    }
+
+    /**
+     * One photo as Add photos read it, for the detailed log (the dev app always): what was read and what was made of
+     * it, so a phone check sees why a photo landed where it did (Poco check of the rework: the log had only two lines
+     * for the whole batch). [n] counts from 1.
+     */
+    fun logLine(n: Int, total: Int, p: P): String {
+        val day = p.date?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(it)) } ?: "none"
+        val offered = p.cands.take(4).joinToString { "${it.nameRomaji ?: it.nameJa} (${it.why})" }.ifEmpty { "nothing" }
+        return "Photo $n of $total: ${p.section}, picked ${p.chosen?.let { it.nameRomaji ?: it.nameJa } ?: "none"}; offered $offered; " +
+            "problem ${p.problem ?: "none"}; type ${p.kind}; day $day; screenshot ${p.screenshot}; name read ${p.read ?: p.stampRead ?: "none"}; " +
+            "text \"" + p.text.replace(Regex("[\\r\\n\\u2028\\u2029]+"), " / ").take(400) + "\""
     }
 
     /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */

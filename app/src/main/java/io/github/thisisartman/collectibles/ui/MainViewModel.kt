@@ -783,7 +783,10 @@ class MainViewModel @Inject constructor(
             }.onFailure { log.w("AddPhotos", "Could not place a read name: $it") }
             log.i("AddPhotos", "Read ${list.size} photos in ${System.currentTimeMillis() - t0} ms: " +
                 shots.groupingBy { it.section }.eachCount().entries.joinToString { "${it.key} ${it.value}" })
-            val before = addPhotosBefore(shots.mapNotNull { it.chosen?.itemId }.toSet())
+            // Then one detailed line per photo, last so the Logs page opens on them (Poco check of the rework)
+            shots.forEachIndexed { i, p -> log.d("AddPhotos", io.github.thisisartman.collectibles.data.AddPhotos.logLine(i + 1, shots.size, p)) }
+            // Every item offered too, so Yes or a pick shows New or Adds photos rightly from the start
+            val before = addPhotosBefore(shots.flatMap { p -> p.cands.mapNotNull { it.itemId } }.toSet())
             if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate, before)
         }
     }
@@ -805,6 +808,19 @@ class MainViewModel @Inject constructor(
         val missing = now.missing
         if (missing.isNotEmpty()) viewModelScope.launch {
             val more = addPhotosBefore(missing)
+            _addPhotos.value = _addPhotos.value?.let { it.copy(before = it.before + more) }
+        }
+    }
+
+    /**
+     * An item picked in a photo's sheet before Done (by search): its finds, so the sheet's top line says "To the … find"
+     * or "New visit" for something already collected (Poco check of the rework: picking C001 said "New find").
+     */
+    fun addPhotosLoad(itemId: String) {
+        val st = _addPhotos.value ?: return
+        if (itemId in st.before) return
+        viewModelScope.launch {
+            val more = addPhotosBefore(setOf(itemId))
             _addPhotos.value = _addPhotos.value?.let { it.copy(before = it.before + more) }
         }
     }
