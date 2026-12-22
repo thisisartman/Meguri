@@ -23,7 +23,43 @@ class BundledRailTest {
         // plus 217 JR East stations in Saitama and Tokyo (#65, 2026-11-08)
         // plus 122 Niigata stations on the rest of its lines (2026-12-22)
         // plus 586 on every line with stations in Tokyo, with their Saitama stations (2026-12-22)
-        assertEquals(1019, keys.size)
+        // plus 74 on the Saitama lines the Tokyo pass did not reach (2026-12-22)
+        assertEquals(1093, keys.size)
+    }
+
+    @Test fun chichibuRailwayRunsHanyuToMitsumineguchi() {
+        val line = rows.filter { it.lineId == "CHICHIBU_MAIN" }.sortedBy { it.lineSeq }
+        assertEquals(38, line.size)
+        assertEquals("羽生駅" to 1, line.first().nameJa to line.first().lineSeq)
+        assertEquals("三峰口駅" to 38, line.last().nameJa to line.last().lineSeq)
+        // Hirosegawara is a freight yard with no passenger trains
+        assertTrue(line.none { it.nameJa == "広瀬川原駅" })
+        // Hanyu, Kumagaya and Yorii are each one item with the lines they meet
+        mapOf(
+            "羽生駅" to setOf("CHICHIBU_MAIN", "TOBU_SKYTREE"),
+            "熊谷駅" to setOf("CHICHIBU_MAIN", "JR_TAKASAKI", "JR_JOETSU_SHINKANSEN", "JR_HOKURIKU_SHINKANSEN"),
+            "寄居駅" to setOf("CHICHIBU_MAIN", "JR_HACHIKO", "TOBU_TOJO"),
+            "越生駅" to setOf("JR_HACHIKO", "TOBU_OGOSE"),
+            "大宮駅" to setOf("JR_KEIHIN_TOHOKU", "JR_SAIKYO", "JR_KAWAGOE", "JR_TAKASAKI", "JR_UTSUNOMIYA", "JR_TOHOKU_SHINKANSEN",
+                "JR_JOETSU_SHINKANSEN", "JR_HOKURIKU_SHINKANSEN", "TOBU_URBAN_PARK", "NEW_SHUTTLE"),
+        ).forEach { (name, ids) ->
+            val rows = rows.filter { it.type == ItemType.EKI_STAMP && it.catalogKey == key(name) }
+            assertEquals(name, ids, rows.map { it.lineId }.toSet())
+            assertEquals(name, 1, rows.map { Triple(it.nameJa, it.lat, it.lng) }.toSet().size)
+        }
+    }
+
+    @Test fun omiyaToKamiKumagayaOnLocalLinesChangesToTheChichibuRailwayAtKumagaya() {
+        val r = graph.route(key("大宮駅"), key("上熊谷駅"), avoid = RailGraph.SHINKANSENS)!!
+        assertEquals(listOf("JR_TAKASAKI", "CHICHIBU_MAIN"), r.map { it.lineId })
+        assertEquals(key("熊谷駅"), r[0].stations.last())
+        assertEquals(listOf("熊谷駅", "上熊谷駅"), r[1].stations.map { it.removePrefix("EKI_STAMP:") })
+    }
+
+    @Test fun ikebukuroToSeibuChichibuChangesAtAgano() {
+        val r = graph.route(key("池袋駅"), key("西武秩父駅"))!!
+        assertEquals(listOf("SEIBU_IKEBUKURO", "SEIBU_CHICHIBU"), r.map { it.lineId })
+        assertEquals(listOf("吾野駅", "西吾野駅", "正丸駅", "芦ヶ久保駅", "横瀬駅", "西武秩父駅"), r[1].stations.map { it.removePrefix("EKI_STAMP:") })
     }
 
     @Test fun otemachiIsOneItemOnItsFiveSubwayLines() {
