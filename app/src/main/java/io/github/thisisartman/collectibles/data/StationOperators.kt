@@ -1,0 +1,98 @@
+package io.github.thisisartman.collectibles.data
+
+/**
+ * A station with several operators (owner, 2026-12-22: "per station, possibility to have multiple lines"): each
+ * operator has its own stamp, and an Ekitag belongs to a line. Tokamachi has JR East's stamp on the Iiyama Line and
+ * Hokuetsu Express's on the Hokuhoku Line, and an Ekitag for each.
+ *
+ * The catalogue keys a station by its name (`EKI_STAMP:十日町駅`), so it used to be one item on every line. Now the
+ * import gives each operator its own item. The main operator keeps the name's key, so the item you already collected
+ * stays the same item with its finds: JR when JR is there, else the operator with the most lines there, else the first
+ * in the file. Any other operator gets `EKI_STAMP:十日町駅:HOKUETSU` and points to the main item as its station
+ * ([Item.parentItemId]). Ekitag rows work the same way; a tag row without a line is JR East's (Ekitag is JR East's).
+ * Trains still change at the station: [RailGraph.from] treats a station's items as one stop.
+ */
+object StationOperators {
+    const val JR = "JR"
+
+    /** The operator a line belongs to, from its id: `JR_IIYAMA` is JR, `HOKUETSU_HOKUHOKU` is HOKUETSU, `YURIKAMOME` itself. */
+    fun operatorOf(lineId: String): String = lineId.substringBefore('_')
+
+    /** One row's item: its key, and the key of the station's main item when this is another operator's. */
+    data class Keyed(val key: String, val parentKey: String?)
+
+    private fun splits(type: ItemType) = type == ItemType.EKI_STAMP || type == ItemType.EKITAG
+
+    /** A row's operator; a station row with no line is the main operator's, an Ekitag row with none JR East's. */
+    private fun operatorOf(row: CatalogRow): String? = row.lineId?.let(::operatorOf) ?: if (row.type == ItemType.EKITAG) JR else null
+
+    /** Each row's item key, in the order of [rows]. Only rows keyed by name are split; a key given in the file stays. */
+    fun keys(rows: List<CatalogRow>): List<Keyed> {
+        val main = HashMap<String, String>()
+        rows.withIndex().filter { (_, r) -> splits(r.type) && r.catalogKey == "${r.type}:${r.nameJa}" }
+            .groupBy { it.value.catalogKey }
+            .forEach { (key, group) ->
+                val lines = LinkedHashMap<String, MutableSet<String>>()
+                group.forEach { (_, r) -> operatorOf(r)?.let { op -> lines.getOrPut(op) { mutableSetOf() } += (r.lineId ?: "") } }
+                if (lines.size < 2) return@forEach
+                main[key] = when {
+                    JR in lines -> JR
+                    else -> lines.entries.maxByOrNull { it.value.size }!!.key.let { best ->
+                        // Most lines wins; on a tie the first in the file (a LinkedHashMap keeps that order)
+                        val most = lines.getValue(best).size
+                        lines.entries.first { it.value.size == most }.key
+                    }
+                }
+            }
+        return rows.map { r ->
+            val op = main[r.catalogKey]?.let { m -> m to (operatorOf(r) ?: m) }
+            if (op == null || op.second == op.first || !splits(r.type) || r.catalogKey != "${r.type}:${r.nameJa}") Keyed(r.catalogKey, null)
+            else Keyed("${r.catalogKey}:${op.second}", parentKeyOf(r))
+        }
+    }
+
+    /** The station's main item: the main stamp, for a stamp or an Ekitag alike. */
+    private fun parentKeyOf(r: CatalogRow) = "${ItemType.EKI_STAMP}:${r.nameJa}"
+
+    /**
+     * What an import writes for station rows, worked out on the whole file at once: items by key, each line's stations
+     * pointing to the right operator's item, and the old line rows that pointed another operator's line to the main
+     * item (they must go: an upsert keeps them, and only a pack update prunes).
+     */
+    data class LinePlan(val stations: List<LineStation>, val stale: List<Pair<String, String>>)
+
+    fun linePlan(rows: List<CatalogRow>, keyed: List<Keyed>, idOf: (String) -> String?): LinePlan {
+        val stations = mutableListOf<LineStation>()
+        val stale = mutableListOf<Pair<String, String>>()
+        rows.forEachIndexed { i, r ->
+            if (r.lineId == null || r.lineSeq == null) return@forEachIndexed
+            val id = idOf(keyed[i].key) ?: return@forEachIndexed
+            stations += LineStation(r.lineId, id, r.lineSeq)
+            keyed[i].parentKey?.let { p -> idOf(p)?.takeIf { it != id }?.let { stale += r.lineId to it } }
+        }
+        return LinePlan(stations, stale)
+    }
+}
+
+/** The items a catalogue import writes, by key, from the whole file at once (pure, for tests). */
+object CatalogImportPlan {
+    /**
+     * One item per key in [keyed] (a station on two lines of one operator is two rows of one item). An item you
+     * edited stays as you made it (owner, 2026-11-08). Another operator's item points to its station's main item, here
+     * or in [existing].
+     */
+    fun items(rows: List<CatalogRow>, keyed: List<StationOperators.Keyed>, existing: Map<String?, Item>, now: Long, newId: () -> String): Map<String, Item> {
+        val items = LinkedHashMap<String, Item>()
+        rows.forEachIndexed { i, row ->
+            items.getOrPut(keyed[i].key) {
+                val before = existing[keyed[i].key]
+                if (before?.editedAt != null) before else row.toItem(before, newId(), now).copy(catalogKey = keyed[i].key)
+            }
+        }
+        keyed.filter { it.parentKey != null }.associate { it.key to it.parentKey!! }.forEach { (key, parentKey) ->
+            val parent = (items[parentKey] ?: existing[parentKey])?.id ?: return@forEach
+            items[key]?.let { if (it.parentItemId != parent) items[key] = it.copy(parentItemId = parent) }
+        }
+        return items
+    }
+}

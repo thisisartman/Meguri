@@ -98,10 +98,15 @@ class BundledRailTest {
     @Test fun tokamachiIsOnBothLinesWithItsEkitag() {
         val stamp = rows.filter { it.catalogKey == key("十日町駅") }
         assertEquals(mapOf("JR_IIYAMA" to 26, "HOKUETSU_HOKUHOKU" to 5), stamp.associate { it.lineId to it.lineSeq })
-        // The Ekitag is found at the station the way the others are: same place as the stamp row
-        val tag = rows.single { it.type == ItemType.EKITAG && it.nameJa == "十日町駅" }
-        assertEquals(stamp.first().lat, tag.lat)
-        assertEquals(stamp.first().lng, tag.lng)
+        // An Ekitag for each line (owner, 2026-12-22: Hokuetsu Express has its own), each found at the station the
+        // way the others are: same place as the stamp row
+        val tags = rows.filter { it.type == ItemType.EKITAG && it.nameJa == "十日町駅" }
+        assertEquals(listOf("JR_IIYAMA", "HOKUETSU_HOKUHOKU"), tags.map { it.lineId })
+        tags.forEach { tag ->
+            assertEquals(stamp.first().lat, tag.lat)
+            assertEquals(stamp.first().lng, tag.lng)
+            assertEquals(null, tag.lineSeq)
+        }
     }
 
     @Test fun echigoYuzawaToTokamachiChangesAtMuikamachi() {

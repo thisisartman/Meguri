@@ -258,33 +258,32 @@ class CatalogAndBackup @Inject constructor(
         val tTx = System.currentTimeMillis()
         db.withTransaction {
             stages += "open ${System.currentTimeMillis() - tTx}"
-            val keys = parsed.map { it.catalogKey }.distinct()
+            // A station with several operators: one item each, the main one keeping the station's key (StationOperators)
+            val keyed = StationOperators.keys(parsed)
+            // The station's main item too, which may come in another file (an Ekitag pack names the stamp's)
+            val keys = (keyed.map { it.key } + keyed.mapNotNull { it.parentKey }).distinct()
             val tLookup = System.currentTimeMillis()
             val existing = keys.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
             stages += "lookup ${System.currentTimeMillis() - tLookup}"
-            val items = LinkedHashMap<String, Item>()
+            val made = CatalogImportPlan.items(parsed, keyed, existing, now) { UUID.randomUUID().toString() }
             val toWrite = mutableListOf<Item>()
             val lines = LinkedHashMap<String, Line>()
-            val stations = mutableListOf<LineStation>()
-            parsed.forEach { row ->
-                // A station on two lines is two rows of one item: the first row makes it, the second reuses it
-                val item = items.getOrPut(row.catalogKey) {
-                    val before = existing[row.catalogKey]
-                    // You edited it: the catalogue leaves it as you made it (owner, 2026-11-08)
-                    val made = if (before?.editedAt != null) before else row.toItem(before, UUID.randomUUID().toString(), now)
-                    val changes = catalogRowChanges(before, made)
-                    // Unchanged rows are left alone, so their update time (and "recent" order) stays put
-                    if (changes) toWrite += made
-                    when {
-                        before == null -> added++
-                        changes -> updated++
-                        else -> unchanged++
-                    }
-                    made
+            made.values.forEach { item ->
+                val before = existing[item.catalogKey]
+                val changes = catalogRowChanges(before, item)
+                // Unchanged rows are left alone, so their update time (and "recent" order) stays put
+                if (changes) toWrite += item
+                when {
+                    before == null -> added++
+                    changes -> updated++
+                    else -> unchanged++
                 }
+            }
+            val plan = StationOperators.linePlan(parsed, keyed) { made[it]?.id }
+            val stations = plan.stations
+            parsed.forEach { row ->
                 if (row.lineId != null && row.lineSeq != null) {
-                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji) }
-                    stations += LineStation(row.lineId, item.id, row.lineSeq)
+                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId)) }
                     lineIds += row.lineId
                 }
             }
@@ -293,6 +292,9 @@ class CatalogAndBackup @Inject constructor(
             stages += "items ${System.currentTimeMillis() - tWrite}"
             val tLines = System.currentTimeMillis()
             if (lines.isNotEmpty()) dao.upsertLines(lines.values.toList())
+            // Another operator's line moved off the main item onto its own (Hokuhoku at Tokamachi, 2026-12-22)
+            plan.stale.forEach { (line, item) -> dao.deleteLineStation(line, item) }
+            if (plan.stale.isNotEmpty()) log.i("Catalog", "Import: ${plan.stale.size} lines moved to their own operator's stamp")
             if (stations.isNotEmpty()) dao.upsertLineStations(stations)
             stages += "lines ${System.currentTimeMillis() - tLines}"
             if (prune != null) {

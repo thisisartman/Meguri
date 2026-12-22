@@ -265,8 +265,13 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
 
         val meters = here.fix?.let { Places.nearestM(place, it.lat, it.lng) }
-        val hereLines = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId == place.anchor.item.id } }
+        // Every line through the station, each operator's stamp on its own lines (2026-12-22: Iiyama and Hokuhoku at Tokamachi)
+        val placeIds = place.things.map { it.item.id }.toSet()
+        val hereLines = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId in placeIds } }
         fun lineLabel(l: io.github.thisisartman.collectibles.data.Line) = if (ja) l.nameJa else l.nameRomaji ?: l.nameJa
+        // A stamp's lines, and a tag's line as stored (Japanese from the catalogue) in the app's language
+        fun linesOf(itemId: String) = hereLines.filter { l -> stations.any { it.lineId == l.id && it.itemId == itemId } }.map(::lineLabel)
+        fun tagLine(name: String?) = name?.let { n -> hereLines.firstOrNull { it.nameJa == n || it.nameRomaji == n }?.let(::lineLabel) ?: n }
         val lineNames = hereLines.map(::lineLabel)
         val stationLabel = stringResource(R.string.station_title)
         val labels = sections.map { s -> if (s.ekitag != null) stationLabel else kindName(s.main.item) }
@@ -339,17 +344,20 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 val askLine = hereLines.isNotEmpty()
                 // One tile per photo (owner, 2026-12-15): a thing's first photo is its tile, more of it are tiles beside
                 // it; the station's photos come last, each its own tile
-                val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine) {
+                val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
                     val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
                     val tags = shown.filter { it.item.type == ItemType.EKITAG }
-                    // One Ekitag: those you have or added yourself, else the first one still to get
-                    val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER }
+                    // One Ekitag: those you have or added yourself, and one per line where the catalogue has a tag for
+                    // each line (Tokamachi, 2026-12-22), else the first one still to get
+                    val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
                         .ifEmpty { tags.take(1) }
                     val main = stamps.firstOrNull() ?: shown.first()
                     val out = mutableListOf<StationTile>()
                     (stamps + keptTags).forEach { t ->
                         val name = tileNames.getValue(t.item.id)
-                        val detail = t.item.lineName.takeIf { t.item.type == ItemType.EKITAG }
+                        // A stamp says its lines where the station has a stamp for each operator
+                        val detail = if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
+                            else linesOf(t.item.id).takeIf { stamps.size > 1 && it.isNotEmpty() }?.joinToString(if (ja) "・" else ", ")
                         val needs = askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null
                         val ps = photosOf(t).filter { it.role != PhotoKind.PLACE }
                         if (ps.isEmpty()) out += StationTile(t.item.id, t, name, detail, null, t.lastAt, t.collected, needsLine = needs)
