@@ -210,8 +210,9 @@ The sheet sits at the height of its content, capped per step (60% of the screen 
 *Figure 1. Nearby. Zoomed out, the gold circles are groups with how many items each holds, and single items show their category icon (their picture from street level). In the sheet: the "Stamps" and "Cards" tabs with how many you have, the "All categories" menu, "Sort" and "Tile size", then the tiles, nearest first. Urasa's tile carries the Ekitag badge in its corner.*
 
 **Search bar (top).**
-- Search icon, then a text field with the hint "Search stamps and cards". Typing searches everything (section 2.4). The keyboard's search key closes the keyboard.
-- "Clear search" (icon, a cross), shown while there is text. Tap: clears the text, closes the result list and the keyboard.
+- Search icon, then a text field with the hint "Search places, stamps and cards". Typing searches everything (section 2.4). The keyboard's search key closes the keyboard.
+- After a place row is tapped (section 2.4), the bar shows a gold pin and the place's name in place of the hint.
+- "Clear search" (icon, a cross), shown while there is text or a picked place. Tap: clears the text and the place, closes the result list and the keyboard; after a place, the map goes back to you when your position is known.
 - Under the bar, when there is no live position, a line about your position and a button (`ui/NearbyScreen.kt:526-549`). It is not shown during the onboarding.
 
 | Situation | Line | Button | What the button does (`ui/App.kt:153-162`) |
@@ -301,9 +302,12 @@ On a tablet Nearby's list is a sheet beside the corner islands, not under them (
 **What is shown.**
 - The sheet tucks away while the bar has focus or results are open (`ui/NearbyScreen.kt:183`, `ui/NearbyScreen.kt:210`).
 - A list drops down under the search bar. It stays open after the keyboard closes. A tap on the map, a result, the cross or "Show on map" closes it.
-- The category pill, when the results hold more than one category: "All categories" or one category, picked from its menu, narrows the results (same pill as on the sheet).
-- Up to eight result rows (`ui/NearbyScreen.kt:483`). Each row: the category icon; the name with the typed text in bold where it appears as written; a second line with the card code (for a manhole card whose name does not contain it), the Japanese name (English mode), the category (so a station's stamp and its Ekitag read apart), the prefecture, and "Collected" or "Not collected"; on the right the distance with an arrow. Tap a row: opens the item page. (Figure 4)
-- "Nothing here yet." when nothing matches.
+- The category pill, when the results hold more than one category: "All categories" or one category, picked from its menu, narrows the results (same pill as on the sheet). With one category picked, the place rows step aside.
+- **"Places"** (0.8.4, owner 2026-12-22, mockup 08; `ui/PlaceSearch.kt`, `ui/PlaceRows.kt`): up to five place rows at the top, from what is on the phone, with no connection needed: prefectures and cities or towns (from the catalogue's prefecture and town of each item) and stations (a station's stamps and Ekitag are one place). Searched in both scripts with the shared search; an exact name comes first ("Niigata" and "新潟" are Niigata Prefecture, Niigata City and Niigata Station alike), then the best match, then prefecture before city before station. Each row: a gold pin, the name in the app's language with the typed text in bold, and a short second line: "新潟県, prefecture", "新潟市, Niigata Prefecture", "新潟駅, station in Niigata Prefecture" (in Japanese "都道府県", "新潟県", "新潟県の駅"). A city's English name comes from its manhole cards' romaji ("Niigata-shi A001", "Nagaoka · Kaen doki"); a town with no card keeps its Japanese name. Stations carry no town in the catalogue, so their line names the prefecture.
+- Tap a place row: the list closes, nothing opens, and the map moves there: a station close up (zoom 15), a city fitted to where its items are, a prefecture fitted to its outline (or to its items before the outlines have loaded). The bar then shows the place (section 2.3), and the sheet's tiles and Places are ordered nearest that place first, with distances still from you, until the cross, Back or a new search clears it.
+- **"Collectibles"**: the title over the item rows when place rows show. Every match is listed, as before (`searchList`). Each row: the category icon; the name with the typed text in bold where it appears as written; a second line with the card code (for a manhole card whose name does not contain it), the Japanese name (English mode), the category (so a station's stamp and its Ekitag read apart), the prefecture, and "Collected" or "Not collected"; on the right the distance with an arrow. Tap a row: opens the item page. (Figure 4)
+- "Nothing here yet." when no place and no collectible matches.
+- Tablet held upright (bar at the bottom): the list runs upwards, so the place rows sit nearest the bar, each title above its rows.
 - "Show on map", when any result has a position. Tap: closes the list and fits the map to every result, not only the eight listed (`ui/NearbyScreen.kt:514-524`).
 - While searching, the sheet's grid and the map pins also show the results, and the filter row shows "%1$d found for “%2$s”".
 
@@ -659,7 +663,7 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 
 <p><img src="guide-media/shots/10-book.png" width="300" alt="My book"></p>
 
-*Figure 10. My book: the totals (finds, categories, collected today), the small map, and one tile per collection with how many you have of how many.*
+*Figure 10. My book: the totals (finds, categories, collected today), the small map, and one tile per collection with how many you have of how many. The picture is older: since 0.8.4 there is one tile per group (Stamps, Cards, Digital, Your own).*
 
 **Top row.**
 - "My book" as the title.
@@ -676,12 +680,25 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 
 **Small map** (when anything is collected). A 170 dp map of everything collected, which cannot be moved. "Open map" (bottom right) or a tap on the map opens "Where you collected" (section 2.20). Tapping a pin on this small map does nothing.
 
-**"Your collections".** One tile per category you have anything of, three to a row, in the order manhole cards, station stamps, Ekitag, goshuin, dam cards, roadside stations, museum stamps, then your own categories, oldest first (`ui/BookKinds.kt:68`, `ui/BookKinds.kt:78-87`). Each tile:
-- A progress ring in the category colour, with "collected/total" inside, or the count alone for goshuin and museum stamps (a full ring once you have one).
-- The category's plural name.
-- "%d line(s)" (station stamps), "your own" (your categories), or "%d prefecture(s)".
+**"Your Categories"** (0.8.4, owner 2026-12-22, mockup 07; `ui/BookShelfScreen.kt`, `ShelfTiles`; counts in `ui/BookShelves.kt`). Shown once any region is loaded. One tile per group, two to a row (one with large text), always in the order Stamps, Cards, Digital, Your own (`CollectibleGroup.ORDER`); then a "Spots" tile when you have any, since Spots hold collectibles and sit in no group. Each tile:
+- The group's icon (top left, gold).
+- A gold progress ring with the number collected inside. The ring fills against the group's total; a group with no fixed list (Your own) shows a full ring once you have one.
+- The group's name ("Stamps", "Cards", "Digital", "Your own").
+- "9 of 375": what you have in the group, of what its fixed lists hold. Goshuin, museum stamps and your own categories add to what you have but not to the total. With no fixed list: "6 collected"; with nothing: "None yet".
+- "%d category" / "%d categories": every category in the group, empty ones too.
 - Items marked "None here" are left out of the counts.
-- Tap: opens the category page.
+- Tap: opens the group's page (section 2.12.1). The Spots tile opens the Spots category page directly.
+
+#### 2.12.1 Group page
+
+**How you get there.** Tap a group's tile under "Your Categories" on My book (route `shelf/{key}`, key `stamps`, `cards`, `digital` or `own`; `ui/BookShelfScreen.kt`, `ShelfScreen`).
+
+**What is on it.**
+- "Back" (icon), the group's icon and its name.
+- "9 collected, 375 in the catalogue", or "6 collected" / "None yet" for a group with no fixed list.
+- One row per category in the group: built-in ones in My book's order (Stamps: station stamps, goshuin, roadside stations, museum stamps; Cards: manhole cards, dam cards; Digital: Ekitag), then your own, oldest first. Each row: the category's icon inside a ring in its colour, its name, "8 of 311", "1 collected" or "None yet", and an arrow. Tap: opens the category page (section 2.13), as My book's tiles did before.
+- "Add category" (with a + icon): the same dialog as Settings › Your Categories, and the new category goes in this group.
+- Back returns to My book.
 
 **"Rapid check".** A row under the tiles, part of "Your categories" (#301, #267; it was the "Collection check" button in the top row). Shown while any catalogue item is uncollected. Tap: opens Rapid check (section 2.17).
 
@@ -692,20 +709,21 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 **Back.** Goes to Nearby.
 
 **On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
-- Landscape: My book (top row, totals, "Your collections", "Rapid check", "Timeline") on the left, and a page on the right, side by side. At first the right side shows the first tile's category; tap another tile, or "Timeline", to show it there instead. The tile or row shown is highlighted. That first page has its name at the top and no "Back" arrow.
+- Landscape: My book (top row, totals, "Your Categories", "Rapid check", "Timeline") on the left, and a page on the right, side by side. At first the right side shows the Stamps group's page; tap another group's tile, or "Timeline", to show it there instead. The tile or row shown is highlighted. That first page has its name at the top and no "Back" arrow.
 - Portrait: My book in the sheet, only as tall as it needs. Tap a tile or "Timeline": it opens in the same sheet, with a "Back" (icon) arrow and its name at the top.
-- Everything opened from there stays in the sheet (#301): a category's collection pages (section 2.14), line stamp books (section 2.15), and an item opened from a category, a collection page, a stamp book or the Timeline (the place page with a compact row: "Back" and its kind). Each has a "Back" arrow. Rapid check, the Trip report from a Timeline day, and "Where you collected" from a category's map still open as full pages.
-- Back: one level at a time (item, then collection page, then category). In portrait the last step goes back to My book, then to Nearby. In landscape it stops at the page beside My book; Back from there goes to Nearby.
-- The open pages are kept when you turn the tablet; if none was chosen, portrait shows My book and landscape the first category. A category of your own removed while open falls back the same way.
+- Everything opened from there stays in the sheet (#301): a group's categories (section 2.13), a category's collection pages (section 2.14), line stamp books (section 2.15), and an item opened from a category, a collection page, a stamp book or the Timeline (the place page with a compact row: "Back" and its kind). Each has a "Back" arrow. Rapid check, the Trip report from a Timeline day, and "Where you collected" from a category's map still open as full pages.
+- Back: one level at a time (item, then collection page, then category, then group). In portrait the last step goes back to My book, then to Nearby. In landscape it stops at the page beside My book; Back from there goes to Nearby.
+- The open pages are kept when you turn the tablet; if none was chosen, portrait shows My book and landscape the Stamps group. A category of your own removed while open falls back the same way.
 
 Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long list with checkboxes and "Mark %1$d as collected"). Nothing sets it on, so it never shows (section 3.21).
 
 ### 2.13 Category page
 
-**How you get there.** Tap a tile under "Your collections" on My book (route `kind/{key}`, `ui/BookKinds.kt:186-253`).
+**How you get there.** Tap a category on a group's page (section 2.12.1), or the Spots tile on My book (route `category/{key}`, `ui/BookKinds.kt`, `KindScreen`).
 
 **What is on it.**
 - "Back" (icon), and the category's plural name or your category's name as the title.
+- With nothing in the category yet (a group's page lists empty ones too): "Nothing collected here yet" and nothing else.
 - A small map of what you collected in this category, when anything. A tap opens "Where you collected", which shows every category, not only this one (`ui/BookKinds.kt:211`).
 - The category's collections, two to a row: station stamps by line (a station on two lines counts on both; stations on no line last as "Other stations"); everything else by prefecture ("No prefecture" last); your own category as one group. Each tile has a 64 dp progress ring, the title, and "Next: %s" with the nearest uncollected one in it when your position is known. Tap: opens the line's stamp book (section 2.15) or the collection page (section 2.14).
 - "Recently collected": up to 20 collected items, newest first, in a row you can scroll sideways. Tap one: its item page.
@@ -747,7 +765,7 @@ Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long 
 Two screens share a route family: Rapid check (called Collection check before #301; Japanese クイックチェック) is a quick pass to tick what you already have, so your numbers are right. It is a card deck (`ui/CollectionDeck.kt`); Already went keeps a page of tiles (`ui/CollectionCheck.kt`).
 
 **How you get there.**
-- "Rapid check": the row under "Your collections" on My book (route `check`).
+- "Rapid check": the row under "Your Categories" on My book (route `check`).
 - "Already went": the button on the Trip page (route `trip-check`). It shows only what today's route counts (`ui/App.kt`).
 
 **Rapid check: three steps.**
