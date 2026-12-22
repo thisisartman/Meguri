@@ -169,6 +169,8 @@ Info tab:
 - "Seen on site" switch dropped: adding a photo classed as Cover marks the cover as seen automatically (a small "Seen" label or similar).
 
 Add photos screen (not item pages; owner, same evening): "the import screen needs to be reworked". The lines under each photo make no sense to a user: "Taken 0 min from your … photo" (addp_why_near_time), "Already collected. The photos are added to it." (addp_already) and the like ("It means nothing"). "Done" is a good word. Rework the screen and its wording so each row says plainly what will happen. Owner: goes in 0.8.4 ("it deserves being reworked properly"); mockup round first.
+- Round 1 (owner, 2026-12-23): leaning B (grouped by what will happen). The icon next to "New" rows looks tappable; remove that confusion (no button-looking icon where nothing happens on tap).
+- After Add, the screen must not close by itself: it stays as the result list. Tapping a result opens that item's page, where everything can be done; Back returns to the result list. This "Back returns to where you came from" applies everywhere in the app.
 
 Photo editor (not item pages; owner, same evening): an ellipse is an editable circle, so "Free" could become a switch that turns on edit handles for the current shape, not a shape of its own. Pick Circle, then Free: it stays a circle and its handles stretch it into an ellipse. Square already works that way (Free on a square gives a free four-corner shape). Owner was unsure ("maybe a better way, perhaps"). Then, firmly: the aim is a simpler editor. Two base shapes (Circle, Square) plus Free editing is "more than enough"; no separate Oval or other shapes. Rare many-sided stamps (hexagon, octagon) are fitted inside a circle.
 
