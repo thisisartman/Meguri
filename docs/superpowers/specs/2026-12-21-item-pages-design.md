@@ -164,6 +164,9 @@ Info tab:
 - Goshuin: layout liked; "Price: to add" wording is poor, find better wording for a missing price.
 - Manhole card: cover position and the layout liked (exact form to be confirmed). Questions: where the cover position shows on the page; what "card number" and "lot" are. Cover position is read from the card; must be editable in case it is wrong. "Seen on site" is unclear and needs explaining or rewording.
 - Way there: add basic info on where it was last seen/confirmed (e.g. the card still handed out there); source unclear beyond manual collection, to research. "Ask at" belongs with it: for a stamp, where to ask; for a card, where to ask; maybe one sentence to say in Japanese for those who want it.
+- Manhole card, cover position: too low on the page; it is an important part of the experience. Move it up: at the top, or at the top of the Info tab (second block on screen), or a button near the top that goes to it. Designer to decide.
+- Card number, lot, series details: grouped in one "Card details" block under one title, packed together, not one row each.
+- "Seen on site" switch dropped: adding a photo classed as Cover marks the cover as seen automatically (a small "Seen" label or similar).
 
 Add photos screen (not item pages; owner, same evening): "the import screen needs to be reworked". The lines under each photo make no sense to a user: "Taken 0 min from your … photo" (addp_why_near_time), "Already collected. The photos are added to it." (addp_already) and the like ("It means nothing"). "Done" is a good word. Rework the screen and its wording so each row says plainly what will happen. Owner: goes in 0.8.4 ("it deserves being reworked properly"); mockup round first.
 
