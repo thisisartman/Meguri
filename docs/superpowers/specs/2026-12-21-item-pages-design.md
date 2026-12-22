@@ -132,6 +132,24 @@ Not taken: the month calendar of open days, copying text, crowd stock reports, s
 - **Box beside the picture**, read top to bottom: name at the top; key facts below (place/address and what matters for the kind; for manhole cards the series etc. as icons); type at the bottom as chips in the category colour with its icon (e.g. "Station" + "Stamp", or one "Station stamp"). Tapping the box opens the Info tab, which shows the same facts and more, comfortably spaced.
 - **Looks** (colour, styling, polish) come later.
 
+### Round 3 feedback (owner, 2026-12-22, part 1; more coming, not yet drawn)
+
+Type labels in the box beside the picture:
+- Two labels, as icons only: the place kind first (rounded square: train icon for a station, roadside icon, etc.), a vertical separator, then everything collectible there (circles: stamp icon, Ekitag icon, manhole card icon). A manhole card handed out at a roadside station shows the roadside icon, the separator, then the manhole icon.
+- Manhole cards need only the manhole icon; no "card" word (unless simpler to build).
+- Goshuin needs nothing more.
+- Shapes: circles for the kind of collectible, rounded squares for the kind of place.
+- They act as filters: tapping one opens a list of all of that kind (e.g. all station stamps collected). Flow to be worked out.
+- Several of one kind at a place (e.g. 2 Ekitags, 2 stamps): a small number on the icon. Collected count in colour at the top right, not-collected count in grey at the bottom right.
+
+The box's facts, standardised per kind to a few lines: when collected, one tag or note line, the location (city and prefecture only). Goshuin: the price, if there is one.
+- Tapping the location opens a page of everything collected and collectible in that city/region; Back returns. Extend the same logic to the other facts (each fact leads somewhere useful).
+- The arrow on the box leads down to the Info section (as understood).
+
+Info tab:
+- Manhole cards: the lot/series details may stay as a list, one after the other, in a better order; the series and its icons matter most; draw from Manhole GO here.
+- Stations: no per-line sections ("stamps 2, 1 per line; Ekitags 2, 1 per line" is pointless). Info shows the lines together as labels side by side (or drop-downs), each leading to its line page or similar. The collectibles show as one grid of everything available, using the count marks above.
+
 ## Calls made after the builder check (proposals; the owner can override)
 
 - **Detail labels**: manhole cards and dam cards use a fixed set of label keys (translated in both locales). Backs of any other card store each line as read: the printed label as raw text and its value, shown as printed, with no translation. The `item_detail` table therefore holds either a key or a raw label.
