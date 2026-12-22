@@ -730,13 +730,7 @@ class MainViewModel @Inject constructor(
     }
 
     // ---- Add photos (owner, 2026-12-06): many photos read, checked in a review, then added ----
-    /** The review's photos: null [shots] while they are read, [read] of [total] done. */
-    /** [regionUpdate]: for each region a name read is in (not on the phone yet), true when it is an update, false a download. */
-    data class AddPhotosState(
-        val total: Int, val read: Int = 0, val shots: List<io.github.thisisartman.collectibles.data.AddPhotos.P>? = null,
-        val regionUpdate: Map<String, Boolean> = emptyMap(),
-    )
-    data class AddPhotosResult(val inList: Int, val custom: Int, val photos: Int)
+    // One state for the whole screen, the list after Add included ([AddPhotosState], 0.8.4 rework)
     private val _addPhotos = MutableStateFlow<AddPhotosState?>(null)
     val addPhotos: StateFlow<AddPhotosState?> = _addPhotos.asStateFlow()
     private var addPhotosJob: kotlinx.coroutines.Job? = null
@@ -789,13 +783,35 @@ class MainViewModel @Inject constructor(
             }.onFailure { log.w("AddPhotos", "Could not place a read name: $it") }
             log.i("AddPhotos", "Read ${list.size} photos in ${System.currentTimeMillis() - t0} ms: " +
                 shots.groupingBy { it.section }.eachCount().entries.joinToString { "${it.key} ${it.value}" })
-            if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate)
+            val before = addPhotosBefore(shots.mapNotNull { it.chosen?.itemId }.toSet())
+            if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate, before)
         }
+    }
+
+    /** The items picked, as they are before Add: which find each photo would join, and the picture that stays. */
+    private suspend fun addPhotosBefore(ids: Set<String>): Map<String, io.github.thisisartman.collectibles.data.AddPhotos.Before> {
+        val byId = rowsOrNull.value.orEmpty().associateBy { it.item.id }
+        return ids.mapNotNull { id ->
+            val r = byId[id]
+            runCatching { repo.addPhotosBefore(id, r?.let { it.coverUri ?: it.photoUri }) }.getOrNull()?.let { id to it }
+        }.toMap()
     }
 
     fun updateAddPhoto(uri: String, change: (io.github.thisisartman.collectibles.data.AddPhotos.P) -> io.github.thisisartman.collectibles.data.AddPhotos.P) {
         val st = _addPhotos.value ?: return
-        _addPhotos.value = st.copy(shots = st.shots?.map { if (it.uri == uri) change(it) else it })
+        val now = st.change(uri, change)
+        _addPhotos.value = now
+        // An item picked in the sheet or by Yes: its finds, so the row shows New or Adds photos rightly
+        val missing = now.missing
+        if (missing.isNotEmpty()) viewModelScope.launch {
+            val more = addPhotosBefore(missing)
+            _addPhotos.value = _addPhotos.value?.let { it.copy(before = it.before + more) }
+        }
+    }
+
+    /** A row of the list after Add opened: the list's place, for Back from the item's page. */
+    fun addPhotosOpening(index: Int, offset: Int) {
+        _addPhotos.value = _addPhotos.value?.opening(index, offset)
     }
 
     fun endAddPhotos() {
@@ -805,14 +821,17 @@ class MainViewModel @Inject constructor(
     }
 
     /**
-     * Adds the ticked cards: each photo goes on its item's latest find, or a new find on the photo's day (the tag's
-     * date, else when it was taken), in the square for its type. A custom spot is made first, as a Spot of your own,
-     * placed by an OpenStreetMap lookup of its name when one is found (a request only now, on the person's Add).
+     * Adds every row in New and Adds photos ([AddPhotos.plan]); rows that still need you are left out. Each photo goes
+     * on its item's latest find, or a new find on the photo's day (the tag's date, else when it was taken), in the square
+     * for its type. A custom spot is made first, as a Spot of your own, placed by an OpenStreetMap lookup of its name
+     * when one is found (a request only now, on the person's Add). The screen then stays as the list of what was added.
      */
-    suspend fun commitAddPhotos(groups: List<io.github.thisisartman.collectibles.data.AddPhotos.Group>): AddPhotosResult {
+    suspend fun commitAddPhotos(rows: List<io.github.thisisartman.collectibles.data.AddPhotos.Row>) {
         var inList = 0; var custom = 0; var photos = 0
-        for (g in groups) {
-            val first = g.shots.first()
+        val added = mutableListOf<io.github.thisisartman.collectibles.data.AddPhotos.Added>()
+        for (row in rows) {
+            if (row.outcome == io.github.thisisartman.collectibles.data.AddPhotos.Outcome.NEEDS_YOU) continue
+            val first = row.first
             val c = first.chosen ?: continue
             val itemId = c.itemId ?: run {
                 val hit = runCatching {
@@ -823,11 +842,11 @@ class MainViewModel @Inject constructor(
             }
             if (c.itemId == null) custom++ else inList++
             // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day
-            for (s in g.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
+            for (s in row.group.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
+            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, itemId)
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
-        _addPhotos.value = null
-        return AddPhotosResult(inList, custom, photos)
+        _addPhotos.value = _addPhotos.value?.addedAs(added, photos)
     }
 
     /** Adds each group's photos to the item chosen for it. Returns photos copied and items they went to. */

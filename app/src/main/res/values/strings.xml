@@ -866,59 +866,29 @@
     <string name="addp_choose">Choose photos</string>
     <string name="addp_or_type">Or type it in</string>
     <string name="addp_reading">Reading %1$d of %2$d</string>
-    <string name="addp_ticked">Ticked ones are added.</string>
-    <string name="addp_ticked_desc">Ticked</string>
-    <string name="addp_n_ready">%d ready</string>
-    <string name="addp_n_check">%d to check</string>
-    <string name="addp_check">Check these</string>
-    <string name="addp_check_sub">Not sure, so not ticked.</string>
-    <string name="addp_ready">Ready</string>
-    <string name="addp_ready_sub">Sure matches.</string>
-    <string name="addp_own">Ready, uncategorised</string>
-    <string name="addp_own_sub">Read, but not in your region list yet. Added as a custom spot where it belongs. A later update may add it to the list.</string>
     <string name="addp_skipped">Skipped</string>
-    <string name="addp_skipped_sub">Not added.</string>
     <string name="addp_put_back">Put back</string>
     <string name="addp_all_skipped">Every photo is skipped.</string>
     <string name="addp_all_skipped_sub">Put one back, or close to stop.</string>
-    <string name="addp_tip">Tap a photo to fix it</string>
-    <string name="addp_got_it">Got it</string>
-    <string name="addp_no_name">Photo without a name</string>
-    <string name="addp_custom_line">Custom, not in the region list</string>
-    <string name="addp_already">Already collected. The photos are added to it.</string>
-    <string name="addp_why_not_ekitag">Not an Ekitag screenshot</string>
-    <string name="addp_why_no_match">Read, but no match found</string>
-    <string name="addp_why_no_text">No text found</string>
-    <string name="addp_why_unsure">Not sure which one</string>
-    <string name="addp_nothing">Nothing ticked</string>
+    <string name="addp_tip">Tap a photo to change it</string>
+    <string name="addp_no_name">No name read</string>
+    <string name="addp_nothing">Nothing to add</string>
     <string name="addp_stop_title">Stop adding?</string>
     <string name="addp_stop_text">Nothing has been added yet.</string>
     <string name="addp_stop">Stop</string>
     <string name="addp_keep">Keep going</string>
     <string name="addp_close_desc">Stop adding</string>
-    <string name="addp_moved_ready">%s moved to Ready.</string>
-    <string name="addp_moved_own">%s moved to Ready, uncategorised.</string>
     <string name="addp_skipped_one">Skipped 1 photo.</string>
-    <string name="addp_custom_added">%s added as a custom spot, in Ready, uncategorised.</string>
     <string name="addp_this_photo">This photo</string>
-    <string name="addp_read_from">Read from the photo</string>
+    <string name="addp_read_from">Read</string>
     <string name="addp_no_name_found">No name found</string>
     <string name="addp_date_none">Date unavailable</string>
-    <string name="addp_screenshot">Ekitag screenshot</string>
     <string name="addp_photo">Photo</string>
     <string name="addp_search">Search your regions</string>
     <string name="addp_what">What is it?</string>
-    <string name="addp_best">Best match first.</string>
     <string name="addp_none">No match in your regions.</string>
     <string name="addp_add_custom">Add as a custom spot</string>
-    <string name="addp_why_name">Name matches</string>
-    <string name="addp_why_close">Close match, check it</string>
-    <string name="addp_why_code">Card number matches</string>
-    <string name="addp_why_also">Also has %s in its name</string>
-    <string name="addp_why_picked">Picked by you</string>
-    <string name="addp_custom_suffix">%s. Custom, not in the region list</string>
     <string name="addp_type">Type</string>
-    <string name="addp_type_sub">Decides which square the photo fills.</string>
     <string name="addp_k_ekitag">Ekitag</string>
     <string name="addp_k_stamp">Station stamp</string>
     <string name="addp_k_goshuin">Goshuin</string>
@@ -944,27 +914,40 @@
     <string name="addp_pk_dam">Dam</string>
     <string name="addp_pk_other">Spot</string>
     <string name="addp_save">Save</string>
-    <string name="addp_open_book">Open My Book</string>
-    <string name="addp_l_collected">%1$s, collected %2$s</string>
-    <string name="addp_l_both">%1$s, both %2$s</string>
-    <string name="addp_l_all">%1$s, all %2$s</string>
-    <string name="addp_l_two">%1$s, %2$s and %3$s</string>
-    <string name="addp_l_one_undated">%1$s, %2$s and one without a date</string>
-    <string name="addp_l_dates">%1$s, %2$d dates</string>
-    <string name="addp_l_undated">%1$s, date unavailable</string>
+    <!-- Add photos grouped by what will happen (0.8.4 rework, owner 2026-12-23) -->
+    <string name="addp_g_needs">Needs you</string>
+    <string name="addp_g_new">New</string>
+    <string name="addp_g_adds">Adds photos</string>
+    <string name="addp_line_day">%1$s, %2$s</string>
+    <string name="addp_line_to_find">To the %1$s find</string>
+    <string name="addp_line_to_latest">To your latest find</string>
+    <string name="addp_line_custom">New custom spot</string>
+    <string name="addp_line_read_as">Read as %1$s</string>
+    <string name="addp_line_same_visit">Same visit as %1$s?</string>
+    <string name="addp_line_away">Taken %1$d m away</string>
+    <string name="addp_line_close">Close name</string>
+    <string name="addp_line_not_in_regions">Not in your regions yet</string>
+    <string name="addp_line_unclear">Hard to read</string>
+    <string name="addp_line_unknown">Not sure what it is</string>
+    <string name="addp_ask">%1$s?</string>
+    <string name="addp_yes">Yes</string>
+    <string name="addp_name_it">Name it</string>
+    <string name="addp_cover_stays">Cover photo stays</string>
+    <string name="addp_close_list">Close</string>
+    <string name="addp_tip_hide">Hide tip</string>
+    <string name="addp_will_new">New find: %1$s</string>
+    <string name="addp_will_custom">New custom spot: %1$s</string>
+    <string name="addp_will_adds">%1$s: %2$s</string>
+    <string name="addp_cand_name">Name matches</string>
+    <string name="addp_cand_close">Closest name</string>
+    <string name="addp_cand_code">Card number matches</string>
+    <string name="addp_cand_also">%s in its name too</string>
+    <string name="addp_cand_picked">Picked by you</string>
+    <string name="addp_cand_near">Taken nearby</string>
+    <plurals name="addp_line_more"><item quantity="one">%1$s and %2$d more photo</item><item quantity="other">%1$s and %2$d more photos</item></plurals>
     <plurals name="addp_title"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
-    <plurals name="addp_add"><item quantity="one">Add %d item</item><item quantity="other">Add %d items</item></plurals>
-    <plurals name="addp_added"><item quantity="one">Added %d item</item><item quantity="other">Added %d items</item></plurals>
-    <plurals name="addp_in_regions"><item quantity="one">%d in your regions</item><item quantity="other">%d in your regions</item></plurals>
-    <plurals name="addp_customs"><item quantity="one">%d custom spot</item><item quantity="other">%d custom spots</item></plurals>
-    <plurals name="addp_photos"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
-    <plurals name="addp_kn_ekitag"><item quantity="one">%d Ekitag</item><item quantity="other">%d Ekitags</item></plurals>
-    <plurals name="addp_kn_stamp"><item quantity="one">%d station stamp</item><item quantity="other">%d station stamps</item></plurals>
-    <plurals name="addp_kn_goshuin"><item quantity="one">%d goshuin</item><item quantity="other">%d goshuin</item></plurals>
-    <plurals name="addp_kn_other"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
-    <plurals name="addp_kn_stamp_any"><item quantity="one">%d stamp</item><item quantity="other">%d stamps</item></plurals>
-    <plurals name="addp_kn_card"><item quantity="one">%d card</item><item quantity="other">%d cards</item></plurals>
-    <plurals name="addp_kn_cover"><item quantity="one">%d manhole cover</item><item quantity="other">%d manhole covers</item></plurals>
+    <plurals name="addp_add"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
+    <plurals name="addp_added"><item quantity="one">Added %d photo</item><item quantity="other">Added %d photos</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">Tap to collect, hold for the camera</string>
     <string name="place_collected_on">Collected %1$s</string>
@@ -1045,10 +1028,6 @@
     </plurals>
     <string name="unclassified_done">All sorted.</string>
     <!-- Add photos (owner, 2026-12-22) -->
-    <string name="addp_why_not_on_phone">Not on this phone yet</string>
-    <string name="addp_why_weak">Unclear read, check the name</string>
     <string name="addp_region_download">Download %1$s</string>
     <string name="addp_region_update">Update %1$s</string>
-    <string name="addp_why_near">Taken %1$d m from %2$s</string>
-    <string name="addp_why_near_time">Taken %1$d min from your %2$s photo</string>
 </resources>

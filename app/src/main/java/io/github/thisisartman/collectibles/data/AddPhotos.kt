@@ -6,6 +6,10 @@ import java.util.Calendar
  * Add photos (owner, 2026-12-06, from the add-photos mockup): many gallery photos at once, each read on the phone
  * ([PhotoSuggest]), then a review in sections before anything is added. Pure, for tests.
  *
+ * Since the 0.8.4 rework the review shows rows grouped by what will happen ([plan]: Needs you, New, Adds photos),
+ * built on these sections: Check these is Needs you; Ready and Ready, uncategorised are split into New or Adds photos
+ * by the find each photo joins.
+ *
  * Sections, first that applies wins:
  *  - Skipped: the person skipped it.
  *  - Ready: an item on the phone, matched by the text or picked by the person. Photos of one item are one card.
@@ -34,15 +38,9 @@ object AddPhotos {
 
     /**
      * Why a photo without a name is offered a place: taken [metres] from it, or [minutes] from another photo of the
-     * batch that went there ([other], that photo's place name).
+     * batch that went there ([other], that photo's place name; [otherId], its item).
      */
-    data class Near(val itemId: String, val metres: Int?, val minutes: Int? = null, val other: String? = null)
-
-    /**
-     * Whether "Taken N min from your … photo" is said for [n]: not for 0 min (round 8 on the phone: photos of a batch
-     * that all share one time each said "Taken 0 min from your … photo", which tells nothing).
-     */
-    fun saysMinutes(n: Near): Boolean = n.minutes != null && n.minutes > 0
+    data class Near(val itemId: String, val metres: Int?, val minutes: Int? = null, val other: String? = null, val otherId: String? = null)
 
     enum class Section { CHECK, READY, OWN, SKIPPED }
 
@@ -407,8 +405,9 @@ object AddPhotos {
             val min = (kotlin.math.abs(a.first.photo.takenAt!! - t) / 60_000L).toInt()
             if (min > SAME_TIME_MIN) return@map p
             val (found, _) = nearest(a.second.first, a.second.second, spots) ?: return@map p
-            val ranked = rankNear(p, found).ifEmpty { return@map p }
-            offer(p, ranked, Near(ranked.first().id, null, min, a.third.nameJa))
+            // The other photo's own place first, so "Same visit as …?" and its Yes name the same thing (0.8.4 rework)
+            val ranked = rankNear(p, found).sortedBy { if (it.id == a.third.itemId) 0 else 1 }.ifEmpty { return@map p }
+            offer(p, ranked, Near(ranked.first().id, null, min, a.third.nameJa, a.third.itemId))
         }
     }
 
@@ -467,6 +466,120 @@ object AddPhotos {
     /** The photos not skipped, in cards: one per item or custom spot, one per photo still to check; order as picked. */
     fun groups(ps: List<P>): List<Group> =
         ps.filter { !it.skipped }.groupBy { it.section to it.key }.map { (k, v) -> Group(k.second, k.first, v) }
+
+    // ---- The review grouped by what will happen (0.8.4 rework, owner 2026-12-23, round 2 option B) ----
+
+    /**
+     * What happens to a row: it needs you (an answer, or Skip, before it counts), it makes a new find (or a new
+     * custom spot), or its photos join a find you already have.
+     */
+    enum class Outcome { NEEDS_YOU, NEW, ADDS }
+
+    /**
+     * An item as it is before the batch is added: its kind, its latest find and that find's photos (for the 30-minute
+     * rule, [FindChoice.joins]), and the picture it shows, which an added photo never replaces ([AutoCover.sets]).
+     */
+    data class Before(val type: ItemType, val latest: Acquisition?, val photos: List<Photo> = emptyList(), val cover: String? = null)
+
+    /** The one plain line under a row's name. */
+    sealed interface Line {
+        /** "Stamp, 22 Dec 2026", "Stamp and 1 more photo, 22 Dec 2026": a new find; [day] null when none is known. */
+        data class Kind(val count: Count, val more: Int, val day: Long?) : Line
+        /** "To the 22 Dec 2026 find". */
+        data class ToFind(val day: Long?) : Line
+        /** "New custom spot". */
+        data object Custom : Line
+        /** "Read as クロステン十日町": the best guess is not sure. */
+        data class ReadAs(val read: String) : Line
+        /** "Same visit as Kurosu Ten Tokamachi?": taken minutes from a photo of the batch that went to [cand]. */
+        data class SameVisit(val cand: Cand) : Line
+        /** "Taken 30 m away": taken by the place guessed. */
+        data class Away(val metres: Int) : Line
+        /** A close name, nothing more to say. */
+        data object Close : Line
+        /** A clear name, in a region not on the phone. */
+        data object NotInRegions : Line
+        /** A name read, but too unclear to trust. */
+        data object Unclear : Line
+        /** Nothing to go on. */
+        data object Unknown : Line
+    }
+
+    /** A row of the review: its photos, what happens to them, its line, and the picture that stays when there is one. */
+    data class Row(val group: Group, val outcome: Outcome, val line: Line, val cover: String? = null) {
+        val photos: Int get() = group.shots.size
+        val first: P get() = group.shots.first()
+        val itemId: String? get() = first.chosen?.itemId
+    }
+
+    /**
+     * The rows in the order shown (Needs you, New, Adds photos), each with what will happen. The one place that says
+     * which group a photo is in and why ([P.section] for sure or not; [FindChoice.joins] for New or Adds photos). Photos
+     * are run in the order Add puts them on, so a second photo of an item joins the find the first one makes.
+     */
+    fun plan(ps: List<P>, before: Map<String, Before>, now: Long = System.currentTimeMillis()): List<Row> {
+        val running = mutableMapOf<String, Pair<Acquisition?, List<Photo>>>()
+        val rows = groups(ps).map { g ->
+            val first = g.shots.first()
+            when (g.section) {
+                Section.CHECK -> Row(g, Outcome.NEEDS_YOU, needsLine(first))
+                Section.OWN -> Row(g, Outcome.NEW, Line.Custom)
+                else -> {
+                    val id = first.chosen!!.itemId!!
+                    val b = before[id]
+                    var (latest, photos) = running[id] ?: (b?.latest to b?.photos.orEmpty())
+                    val old = latest?.id
+                    var joinsOld = true
+                    for (s in g.shots) {
+                        val timed = timed(s)
+                        val joins = latest != null && FindChoice.joins(latest, photos, s.date, timed, b?.type, s.kind)
+                        if (!joins) {
+                            latest = FindChoice.newFind("plan:${s.uri}", id, s.date, timed, s.date ?: now)
+                            photos = emptyList()
+                        }
+                        if (latest.id != old) joinsOld = false
+                        photos = photos + Photo(id = "plan:${s.uri}", acquisitionId = latest.id, contentUri = s.uri, role = s.kind, takenAt = s.photo.takenAt, createdAt = now)
+                    }
+                    running[id] = latest to photos
+                    val cover = b?.cover?.takeIf { b.latest != null }
+                    if (old != null && joinsOld) Row(g, Outcome.ADDS, Line.ToFind(b?.latest?.acquiredAt), cover)
+                    else Row(g, Outcome.NEW, Line.Kind(count(first.kind, b?.type), g.shots.size - 1, g.shots.mapNotNull { it.date }.minOrNull()), cover)
+                }
+            }
+        }
+        return rows.sortedBy { it.outcome.ordinal }
+    }
+
+    /** What a row that needs you says: why the guess is offered, or why there is none. */
+    fun needsLine(p: P): Line {
+        val best = p.cands.firstOrNull()
+        val n = p.near
+        return when {
+            n?.minutes != null && best?.itemId != null && n.otherId == best.itemId -> Line.SameVisit(best)
+            n?.metres != null && best?.itemId != null -> Line.Away(n.metres)
+            p.problem == Problem.NOT_ON_PHONE -> Line.NotInRegions
+            p.problem == Problem.WEAK -> Line.Unclear
+            best != null && (p.read ?: p.stampRead) != null -> Line.ReadAs((p.read ?: p.stampRead)!!)
+            best != null -> Line.Close
+            else -> Line.Unknown
+        }
+    }
+
+    /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */
+    fun canSayYes(p: P): Boolean = p.section == Section.CHECK && p.cands.firstOrNull()?.inList == true
+
+    /** Yes in the row: the best guess is taken, and the photo's type follows the item ([kindFor]). */
+    fun answerYes(p: P, type: ItemType?): P {
+        if (p.cands.isEmpty()) return p
+        val kind = type?.let { kindFor(it, p.kind, false, p.screenshot) } ?: p.kind
+        return p.copy(pick = 0, problem = null, kind = kind)
+    }
+
+    /** The photos Add puts in: every photo in New and Adds photos; none that still need you, none skipped. */
+    fun addCount(rows: List<Row>): Int = rows.filter { it.outcome != Outcome.NEEDS_YOU }.sumOf { it.photos }
+
+    /** A row after Add: the item its photos went to (a custom spot's new id too), to open its page. */
+    data class Added(val row: Row, val itemId: String)
 
     /** How a card's dates read: one day, the same day for all, two days, or how many. */
     sealed interface Dates {

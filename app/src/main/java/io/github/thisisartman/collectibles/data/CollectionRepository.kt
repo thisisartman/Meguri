@@ -601,6 +601,13 @@ class CollectionRepository @Inject constructor(
         return ok
     }
 
+    /** An item as it is before Add photos adds to it ([AddPhotos.plan]): its latest find and that find's photos. */
+    suspend fun addPhotosBefore(itemId: String, cover: String?): AddPhotos.Before? {
+        val item = dao.item(itemId) ?: return null
+        val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
+        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover)
+    }
+
     /**
      * The find an old photo goes on ([FindChoice.joins]): the item's latest find, or a find of its own on another day
      * or for a second stamp or tag. [timed]: [acquiredAt] is when the photo was taken, so the find keeps that time and

@@ -887,6 +887,32 @@ Controls:
   - Haptic: none. **Differs today:** no confirm, unlike the place page's "Collect".
 - Status: As built, to confirm.
 
+## Add photos (`ui/AddPhotosScreen.kt`, "Add N photos")
+Photos picked with "From your photos" in New collectible, or shared into Meguri. Reworked for 0.8.4 (owner, 2026-12-23, mockup round 2 option B and Flow). Rows are grouped by what will happen (`data/AddPhotos.kt`, `plan`).
+- **"Stop adding"** (✕, TalkBack) and Back
+  - Does: closes. While reading, or with anything to add, it asks "Stop adding?" first.
+- **Group names** ("Needs you", "New", "Adds photos", "Skipped")
+  - Does: nothing on tap; each stays pinned at the top while its rows scroll.
+- **A row**
+  - Does: opens its sheet ("This photo"). There is no tick: every row in New and Adds photos is added.
+  - Kind marks (rounded square, circle) are labels: nothing on tap.
+- **"Yes"** (rows in Needs you whose best guess is on the phone)
+  - Does: takes the best guess; the row moves to New or Adds photos and the Add button counts it.
+- **"Change"** / **"Name it"** (rows in Needs you)
+  - Does: opens the row's sheet.
+- **"Download …"** / **"Update …"** (a name in a region not on the phone): opens Catalogue.
+- **"Put back"** (Skipped): the photo returns to its group.
+- **Sheet: "Skip"**: leaves the photo out; it moves to Skipped. **"Done"**: keeps the answers; the row moves to the group they lead to. Back with changes asks "Discard changes?".
+- **"Add N photos"** (pinned)
+  - Does: adds every photo in New and Adds photos; Needs you rows not answered are left out. Disabled with nothing to add ("Nothing to add").
+  - Then: the screen stays as "Added N photos", with the same groups.
+- **After Add: a row** (with an arrow)
+  - Does: opens that item's page. Back from the page returns to this list at the same scroll place.
+- **After Add: "Done"**, the cross and Back
+  - Do: close the list and return to where Add photos was opened. There is no "Open My Book".
+- Haptic: none.
+- Status: Owner rule (2026-12-23) for the grouping, the rows without ticks and the list after Add; the rest as built, to confirm.
+
 ## Share (`ui/ShareScreen.kt`, "Add N photos")
 Photos shared into Meguri from another app, or from Settings' review.
 - **"Cancel"** (✕) and Back

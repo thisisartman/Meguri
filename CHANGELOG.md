@@ -23,8 +23,11 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ### Improved
 - Catalogue: a region on the phone from an earlier version reads "Update available" with an Update button and its size, and the top button reads "Update all" when only updates are left; before, every region said "On this phone" under "Download all"
-- Add photos: a photo without a name, such as a stamp photo or a manhole cover, is offered the place it was taken at, from its own position or the batch's other photos ("Taken 30 m from Tokamachi Station"), under Check these. Positions stay on the phone
-- Add photos: a station name that is not on the phone says "Not on this phone yet", with the region's download or update when Meguri knows the region
+- Add photos is reworked. The photos are grouped by what will happen: Needs you, New and Adds photos, each name pinned while you scroll. Each row is the picture, the name, its kind marks and one plain line, such as "Stamp, 22 Dec 2026", "To the 22 Dec 2026 find", "Cover photo stays" or "New custom spot". No more ticks: every photo in New and Adds photos is added, and Skip in a photo's sheet leaves one out. A photo that needs you is answered in its row with Yes, or Change or Name it, and Add counts the photos it adds
+- Add photos: after Add the screen stays as "Added N photos" in the same groups. A row opens its page, Back returns to the list where you left it, and Done returns to where you started
+- Add photos: the sheet for one photo uses plainer words. A line at the top says what will happen ("New find: Kurosu Ten Tokamachi") and follows your answers, and Type shows icons
+- Add photos: a photo without a name, such as a stamp photo or a manhole cover, is offered the place it was taken at, from its own position or the batch's other photos ("Taken 30 m away", or "Same visit as Kurosu Ten Tokamachi?"), under Needs you. Positions stay on the phone
+- Add photos: a station name that is not on the phone says "Not in your regions yet", with the region's download or update when Meguri knows the region
 - Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
 - Adding a card photo is quicker: Meguri looks for the card once, not twice
 - A station on lines of different operators has a stamp for each operator and an Ekitag for each line, each its own tile on the station page with its line: Tokamachi has JR East's stamp and Ekitag for the Iiyama Line and Hokuetsu Express's for the Hokuhoku Line. Stamps you already collected stay collected, on the main operator's stamp
@@ -34,7 +37,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ### Fixed
 - Station page: Your photos sits under the squares in its own space. Before, it was drawn on top of them, and tapping a square could open the Station photo choice. "Which line?" sits under a tile's name, no longer on top of it
-- Add photos: a station stamp that shows its station's name without 駅, such as 十日町 on Tokamachi Station's stamp, is offered that station under Check these. A name in a line (飯山線) or a prefecture (新潟県) is not taken for a station
+- Add photos: a station stamp that shows its station's name without 駅, such as 十日町 on Tokamachi Station's stamp, is offered that station under Needs you. A name in a line (飯山線) or a prefecture (新潟県) is not taken for a station
 - Add photos: Meguri keeps turning a stamp photo until it reads a name it can place, so a misread name no longer stops the reading early
 - Add photos: the reason beside each match agrees with where the photo sits. A card found by its number says "Card number matches"; a roadside station that shares only part of the text says "Close match, check it"; "Read from the photo" shows the name found, not "No name found"
 - Dev app: the log records what Meguri read off each photo, to help check why a photo found nothing
@@ -51,7 +54,6 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Search on Nearby: typing no longer stalls or loses letters. The search runs in the background a moment after you type
 - Search on Nearby: a collectible you tap opens its own card over its place page; it opened only the place page
 - Station page: anything else at the station, such as a roadside station, has a square of its own, and "2 of 3" counts the things it has squares for; Matsudai Station said "2 of 3" beside two squares
-- Add photos: "Taken 0 min from your … photo" no longer shows when photos were taken at the same time
 - Add photos: a roadside station's stamp (道の駅 on it, also misread, or a national road's number) is matched only against roadside stations, never a railway station; a name is offered only when a good part of it was read, never twice, and a stamp with nothing that fits says "No name found"
 - Add photos: a card photo starts on Card, and its row counts it as a card, not a station stamp
 - Add photos: photos added to something you already collected keep the picture it shows, and photos taken at another time that day are a find of their own at that time; photos taken within half an hour of a find still join it
@@ -60,7 +62,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: a photo that looks like a manhole cover stays "Manhole cover" when you pick the card; it became "Card". The Type follows the picked item only when the photo's kind is not known
 - Add photos: "Not an Ekitag screenshot" no longer shows on ordinary photos, only on one you marked as an Ekitag
 - Unclassified finds: the link question names your spot, then the catalogue station in Japanese and English once each ("Link “Tokamachi Station” to 十日町駅 (Tokamachi Station)?"); it said the English name twice
-- Add photos: an Ekitag read as 十日町駅 is only ever Tokamachi; it was offered as Muikamachi Station, a close match. A loose match goes under Check these, never Ready
+- Add photos: an Ekitag read as 十日町駅 is only ever Tokamachi; it was offered as Muikamachi Station, a close match. A loose match goes under Needs you
 - Add photos: a weak read such as "ミい駅" is no longer ticked as a new spot. Any read name becomes a spot only on your tap, and a name a kana slip away from a station on the phone (まつたい for まつだい) is offered as that station
 - Search on Nearby: tapping a place such as Tokamachi moves the map; while the keyboard was closing the move could find no room and did nothing
 - Timeline: each find opens its own item. The Matsudai roadside station, Tokamachi's card A001 and Matsudai Station's stamp, all at one spot, each opened the station page; now a Timeline row for the roadside station or the card opens its own card over the page
