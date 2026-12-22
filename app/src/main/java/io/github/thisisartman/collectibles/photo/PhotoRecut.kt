@@ -32,11 +32,12 @@ object PhotoRecut {
     private val KINDS = setOf(PhotoKind.STAMP, PhotoKind.GOSHUIN, PhotoKind.MANHOLE, PhotoKind.EKITAG)
 
     /**
-     * The card finder's own version ([CardTrim]): raise it with every change to how cards are found, so the pass looks
+     * The finders' own version ([CardTrim], [CoverCrop], [StampShape]): raise it with every change to how cards, covers or stamps are found, so the pass looks
      * again at the photos it left (owner, 2026-12-20: dev builds all carry one version name, and the Sado-shi cards a
      * new finder cuts were never looked at again). A photo the pass cut has a name of its own and is not cut twice.
+     * 3 (2026-12-22): covers seen at a slant made round, oval stamps cut as ovals, slanted pages flattened.
      */
-    const val FINDER = 2
+    const val FINDER = 3
 
     /** What the pass is run for: the app's version ([version]) and the card finder's ([FINDER]). */
     fun key(version: String, finder: Int = FINDER): String = "$version f$finder"
