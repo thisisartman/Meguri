@@ -22,12 +22,13 @@ def key(r):
     return r["catalog_key"] or f"{r['type']}:{r['name_ja']}"
 
 
-def main(path):
+def main(path, data_name="tokyo-new-lines.json"):
+    """data_name: refine_saitama.py passes saitama-new-lines.json."""
     with open(path, encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         cols, rows = reader.fieldnames, list(reader)
     before = [r.copy() for r in rows]
-    data = json.loads((HERE / "data" / "tokyo-new-lines.json").read_text(encoding="utf-8"))
+    data = json.loads((HERE / "data" / data_name).read_text(encoding="utf-8"))
     added = 0
     had = {r["line_id"] for r in rows if r["line_id"]}
     block = []  # rows of the new lines, in order, put after the last line row at the end
