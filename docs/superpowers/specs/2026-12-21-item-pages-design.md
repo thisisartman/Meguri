@@ -150,7 +150,7 @@ Info tab:
 - Manhole cards: the lot/series details may stay as a list, one after the other, in a better order; the series and its icons matter most; draw from Manhole GO here.
 - Stations: no per-line sections ("stamps 2, 1 per line; Ekitags 2, 1 per line" is pointless). Info shows the lines together as labels side by side (or drop-downs), each leading to its line page or similar. The collectibles show as one grid of everything available, using the count marks above.
 
-Photo editor (not item pages; owner, same evening): an ellipse is an editable circle, so "Free" could become a switch that turns on edit handles for the current shape, not a shape of its own. Pick Circle, then Free: it stays a circle and its handles stretch it into an ellipse. Square already works that way (Free on a square gives a free four-corner shape). Owner was unsure ("maybe a better way, perhaps").
+Photo editor (not item pages; owner, same evening): an ellipse is an editable circle, so "Free" could become a switch that turns on edit handles for the current shape, not a shape of its own. Pick Circle, then Free: it stays a circle and its handles stretch it into an ellipse. Square already works that way (Free on a square gives a free four-corner shape). Owner was unsure ("maybe a better way, perhaps"). Then, firmly: the aim is a simpler editor. Two base shapes (Circle, Square) plus Free editing is "more than enough"; no separate Oval or other shapes. Rare many-sided stamps (hexagon, octagon) are fitted inside a circle.
 
 ## Calls made after the builder check (proposals; the owner can override)
 
