@@ -7,6 +7,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ### New
 - Eight more manhole cards: seven from series 30 (Nagaoka, Sanjo and Sado in Niigata, Minato and Machida in Tokyo, Chichibu and Kasukabe in Saitama) and the UR card in Tokyo. Minato's card is handed out from 26 December 2026 and Kasukabe's from 17 January 2027
 - Every railway line in Niigata, with all its stations: Tokamachi, the Iiyama and Hokuhoku lines, the Hakushin, Uetsu, Ban'etsu West, Tadami, Oito and Yonesaka lines, both Echigo Tokimeki lines, the Hokuriku Shinkansen and the Shin'etsu Line from Naoetsu. That is 122 more stations, 20 more of them with Ekitag. Trip changes trains wherever these lines meet, and "Local lines" leaves out the Hokuriku Shinkansen too
+- Every railway line in Tokyo: the nine Tokyo Metro lines, the four Toei subway lines, the Arakawa tram and the Nippori-Toneri Liner, the Tokyu, Keio, Odakyu, Seibu, Tobu, Keisei, Keikyu and Hokuso lines, the Tokyo and Tama monorails, the Yurikamome, the Rinkai Line, the Tsukuba Express, the Takao and Mitake cable cars, and the Tokaido, Tohoku and Yokosuka lines from Tokyo. Lines that run on into Saitama keep their Saitama stations, so Asaka to Ikebukuro on the Tobu Tojo Line now plans (#322). That is 586 more stations. Trip changes trains wherever two lines share a station, and "Local lines" leaves out the Tohoku and Tokaido Shinkansen too
 
 ### Fixed
 - Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
