@@ -50,7 +50,7 @@ object PhotoSuggest {
 
     /** One photo as read: its text, and whether it is a screenshot. */
     /** [cover]: it looks like a manhole cover; [preview]: a picture of the card in it, cut and upright (round 6 on the phone). */
-    data class Read(val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null)
+    data class Read(val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null, val stamp: Boolean = false)
 
     private val EKITAG_SCREEN = Regex("スタンプ獲得|スタンプを獲得")
 

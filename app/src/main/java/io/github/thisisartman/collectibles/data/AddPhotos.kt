@@ -56,6 +56,11 @@ object AddPhotos {
         val stampRead: String? = null,
         /** The card in the photo cut and turned upright, for the review's thumbnail (round 6 on the phone). */
         val preview: String? = null,
+        /**
+         * What was read off the photo, kept on the phone to rank the places offered by where it was taken
+         * ([placeByPosition]): the photo's own text first (round 9 on the phone).
+         */
+        val text: String = "",
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         val section: Section get() = when {
@@ -177,8 +182,10 @@ object AddPhotos {
         // A name read in pieces round a stamp's edge (round 6 on the phone: Kurosu Ten, Matsudai): a stamp's name on the
         // phone found inside what was read, the longest first; for a roadside stamp also a roadside station sharing a
         // good part of its name (only 十日町 of クロス10十日町 read); offered, never ticked
+        // Text that does not look like a roadside stamp still finds a roadside station sharing four characters or more of
+        // its name (round 9 on the phone: クロステン十日町 without 道の駅 found nothing)
         val within = if (!screenshot && match == null && cands.isEmpty()) {
-            (ReadName.within(text, known, stampTypes) + if (roadside) ReadName.roadsideNear(text, known) else emptyList()).distinctBy { it.id }.take(3)
+            (ReadName.within(text, known, stampTypes) + ReadName.roadsideNear(text, known, threeWithKanji = roadside)).distinctBy { it.id }.take(3)
         } else emptyList()
         within.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         val fromStamp = cands.size > before
@@ -193,23 +200,28 @@ object AddPhotos {
         // A screenshot is an Ekitag even when the suggester fell back to its station-stamp rule (trial 0.8.2)
         // A card read by its code starts on its card's Card square (round 7 on the phone: no Type was chosen, since
         // "card" is not one of the item's squares; a card's Card square is its stamp kind)
-        val kind = if (screenshot) PhotoKind.EKITAG
+        val suggested0 = if (screenshot) PhotoKind.EKITAG
         else suggestion?.kind?.let { if (it == PhotoBundle.CARD && match != null) PhotoKind.STAMP else it } ?: PhotoKind.OTHER
+        // A stamp's text (a roadside station's, or a stamp name that led to an offer) starts on Stamp, not Other (round 9
+        // on the phone)
+        val kind = if (!screenshot && suggested0 == PhotoKind.OTHER && (roadside || fromStamp)) PhotoKind.STAMP else suggested0
         return P(photo.uri, photo, screenshot, read, tag, cands, pick, kind, tag ?: photo.takenAt, problemNow,
-            placeKind = if (read != null) "STATION" else null, stampRead = stampRead)
+            placeKind = if (read != null) "STATION" else null, stampRead = stampRead, text = text)
     }
 
     /**
      * What the photo looks like, from its read (round 6 on the phone): one that looks like a manhole cover is a cover
      * from the start, so picking a card for it keeps it the card's cover ([kindFor]) instead of making it the card; a
-     * card found in it shows cut and upright ([preview]).
+     * card found in it shows cut and upright ([preview]); a stamp found on paper by its shape ([stamp]) starts on Stamp.
      */
-    fun withLook(p: P, cover: Boolean, preview: String?): P = p.copy(
+    fun withLook(p: P, cover: Boolean, preview: String?, stamp: Boolean = false): P = p.copy(
         kind = when {
             p.screenshot || p.kind != PhotoKind.OTHER -> p.kind
             cover -> PhotoKind.MANHOLE
             // A card found and cut in it starts on Card (round 7 on the phone: card photos opened with no Type)
             preview != null -> PhotoBundle.CARD
+            // A round or oval stamp on paper (round 9 on the phone: three stamp photos started on Other)
+            stamp -> PhotoKind.STAMP
             else -> p.kind
         },
         preview = preview ?: p.preview,
@@ -323,10 +335,16 @@ object AddPhotos {
      */
     fun placeByPosition(ps: List<P>, spots: List<Spot>): List<P> {
         val byId = spots.associateBy { it.id }
-        // Where each placed photo of the batch was: its own position, else its place's
+        // Several photos of the batch with the very same time were not timed by the camera (copied or saved together):
+        // their time tells nothing about where they were taken (round 9 on the phone)
+        val sameTime = ps.mapNotNull { it.photo.takenAt?.let { t -> t / 1000 } }.groupingBy { it }.eachCount().filter { it.value > 1 }.keys
+        // Where each placed photo of the batch was: its own position, else its place's. Not a card's place: a card is
+        // handed out and photographed anywhere later (round 9 on the phone: three stamp photos borrowed the place of a
+        // card photo and were all offered the same three things)
         val anchors = ps.filter { !it.skipped && it.chosen?.itemId != null && it.photo.takenAt != null }.mapNotNull { a ->
+            val placeOfItem = byId[a.chosen!!.itemId]?.takeIf { !isCard(it.type) && a.kind != PhotoBundle.CARD }
             val pos = a.photo.lat?.let { la -> a.photo.lng?.let { la to it } }
-                ?: byId[a.chosen!!.itemId]?.let { s -> s.lat?.let { la -> s.lng?.let { la to it } } }
+                ?: placeOfItem?.let { s -> s.lat?.let { la -> s.lng?.let { la to it } } }
                 ?: return@mapNotNull null
             Triple(a, pos, a.chosen!!)
         }
@@ -337,16 +355,44 @@ object AddPhotos {
                 val (found, m) = nearest(own.first, own.second, spots) ?: return@map p
                 // Taken right by a card's cover: a cover photo, filed as the card's cover once picked
                 val cover = coverNearest(own.first, own.second, spots)
-                return@map offer(p, found, Near(found.first().id, m)).let { if (cover) it.copy(kind = PhotoKind.MANHOLE) else it }
+                val shot = if (cover && p.kind == PhotoKind.OTHER) p.copy(kind = PhotoKind.MANHOLE) else p
+                val ranked = rankNear(shot, found).ifEmpty { return@map p }
+                val metres = if (ranked.first().id == found.first().id) m else nearestPoint(own.first, own.second, ranked.first())
+                return@map offer(shot, ranked, Near(ranked.first().id, metres))
             }
             val t = p.photo.takenAt ?: return@map p
+            if (t / 1000 in sameTime) return@map p
             val a = anchors.filter { it.first.uri != p.uri }.minByOrNull { kotlin.math.abs(it.first.photo.takenAt!! - t) } ?: return@map p
             val min = (kotlin.math.abs(a.first.photo.takenAt!! - t) / 60_000L).toInt()
             if (min > SAME_TIME_MIN) return@map p
             val (found, _) = nearest(a.second.first, a.second.second, spots) ?: return@map p
-            offer(p, found, Near(found.first().id, null, min, a.third.nameJa))
+            val ranked = rankNear(p, found).ifEmpty { return@map p }
+            offer(p, ranked, Near(ranked.first().id, null, min, a.third.nameJa))
         }
     }
+
+    /**
+     * The places at a spot as offered to one photo, by its own evidence (round 9 on the phone: every stamp photo of a
+     * batch got the same three, a railway station first and a card among them). A card only for a photo of a card or a
+     * cover; first what the photo's text shares most of ([ReadName.shared]), then for a roadside stamp's text
+     * ([ReadName.roadside]) roadside stations, then stamps before cards as before.
+     */
+    fun rankNear(p: P, found: List<Spot>): List<Spot> {
+        val cards = p.kind == PhotoBundle.CARD || p.kind == PhotoKind.MANHOLE
+        val roadside = ReadName.roadside(p.text)
+        return found.filter { cards || !isCard(it.type) }
+            .map { s -> s to ReadName.shared(p.text, s.nameJa) }
+            .sortedWith(
+                compareByDescending<Pair<Spot, Int>> { it.second }
+                    .thenBy { if (roadside && it.first.type != ItemType.ROADSIDE_STATION) 1 else 0 }
+                    .thenBy { NEAR_TYPES.indexOf(it.first.type) },
+            ).map { it.first }
+    }
+
+    private fun nearestPoint(lat: Double, lng: Double, s: Spot): Int? = listOfNotNull(
+        if (s.lat != null && s.lng != null) dist(lat, lng, s.lat, s.lng) else null,
+        if (s.coverLat != null && s.coverLng != null) dist(lat, lng, s.coverLat, s.coverLng) else null,
+    ).minOrNull()?.let { Math.round(it).toInt() }
 
     /** Whether the nearest point of any place to [lat]/[lng] is a manhole card's cover. */
     fun coverNearest(lat: Double, lng: Double, spots: List<Spot>): Boolean {

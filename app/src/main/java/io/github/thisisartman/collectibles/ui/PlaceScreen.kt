@@ -356,33 +356,26 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 fun photosOf(t: ItemRow) = findsById[t.item.id].orEmpty().flatMap { it.photos }.filter { !it.missing }
                 val photoLabels = shown.flatMap { t -> photosOf(t).map { p -> p.id to stringResource(kindLabel(t.item.type, p.role)) } }.toMap()
                 val askLine = hereLines.isNotEmpty()
-                // One tile per photo (owner, 2026-12-15): a thing's first photo is its tile, more of it are tiles beside
-                // it; the station's photos come last, each its own tile
+                // One square per collectible the count has (its first photo, else empty); a second photo of a thing (a
+                // card's cover) and the station photos in a photo row apart, unticked (round 9 on the phone: five squares
+                // beside "2 of 3")
                 val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
                     val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
-                    val main = stamps.firstOrNull() ?: shown.first()
-                    val out = mutableListOf<StationTile>()
                     // Its stamps, one Ekitag (Tokamachi, 2026-12-22), then anything else at the spot, as the count has them
-                    Places.stationThings(shown).forEach { t ->
-                        val name = tileNames.getValue(t.item.id)
+                    val squares = stationSquares(
+                        Places.stationThings(shown), shown, ::photosOf,
+                        name = { t -> tileNames.getValue(t.item.id) },
                         // A stamp says its lines where the station has a stamp for each operator
-                        val detail = if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
+                        detail = { t ->
+                            if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
                             else linesOf(t.item.id).takeIf { stamps.size > 1 && it.isNotEmpty() }?.joinToString(if (ja) "・" else ", ")
-                        val needs = askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null
-                        val ps = photosOf(t).filter { it.role != PhotoKind.PLACE }
-                        if (ps.isEmpty()) out += StationTile(t.item.id, t, name, detail, null, t.lastAt, t.collected, needsLine = needs)
-                        else ps.forEachIndexed { i, ph ->
-                            out += StationTile(
-                                ph.id, t, if (i == 0) name else photoLabels[ph.id] ?: name, detail.takeIf { i == 0 },
-                                ph.contentUri, ph.takenAt ?: t.lastAt, true, needsLine = needs && i == 0,
-                                boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph),
-                            )
-                        }
-                    }
-                    val placePhotos = shown.flatMap { t -> photosOf(t).filter { it.role == PhotoKind.PLACE }.map { t to it } }
-                    if (placePhotos.isEmpty()) out += StationTile("station-photo", main, stationPhotoLabel, null, null, null, false, stationPhoto = true)
-                    else placePhotos.forEach { (t, ph) -> out += StationTile(ph.id, t, stationPhotoLabel, null, ph.contentUri, ph.takenAt ?: t.lastAt, true, stationPhoto = true) }
-                    out.toList()
+                        },
+                        photoLabel = { ph -> photoLabels[ph.id] },
+                        needsLine = { t -> askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null },
+                        boosted = { t, ph -> io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph) },
+                        stationPhotoLabel = stationPhotoLabel,
+                    )
+                    squares.collectibles + squares.photos
                 }
                 val anyTag = tiles.any { !it.stationPhoto && it.row.item.type == ItemType.EKITAG && it.collected }
                 val placeTile = tiles.lastOrNull { it.stationPhoto }

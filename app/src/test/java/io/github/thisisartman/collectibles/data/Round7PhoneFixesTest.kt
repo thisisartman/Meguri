@@ -128,8 +128,9 @@ class Round7PhoneFixesTest {
         assertEquals("yuzawa", y.chosen?.itemId)
         // 道の駅 misread, the road's number gone: still a roadside stamp
         assertEquals(listOf("furusato"), AddPhotos.build(SharedPhoto("m3"), "首の駅まつだい\nふるさと会館", false, null, known).cands.map { it.itemId })
-        // まつだい alone, with no 駅 after it, is not Matsudai Station
-        assertTrue(AddPhotos.build(SharedPhoto("m4"), "まつだい\n棚田", false, null, known).cands.isEmpty())
+        // まつだい alone, with no 駅 after it, is not Matsudai Station (round 9: four characters of the roadside
+        // station's name are enough to offer it)
+        assertFalse(AddPhotos.build(SharedPhoto("m4"), "まつだい\n棚田", false, null, known).cands.any { it.itemId == "matsudai" })
         // A shared word (ふるさと) is not enough when another name shares much more
         assertEquals(listOf("furusato"), ReadName.roadsideNear("まつだいふるさと会館", known).map { it.id })
         // Three characters with a kanji are enough; one kana or 駅 alone is not

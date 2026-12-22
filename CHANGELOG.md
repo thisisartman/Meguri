@@ -33,6 +33,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
 
 ### Fixed
+- Add photos: each stamp photo gets offers of its own, best match first by its own text, then where and when it was taken. A card is offered only for a card or cover photo, a roadside stamp gets roadside stations first, and Kurosu Ten is found from クロステン十日町. A stamp photo starts on Type Stamp. Before, three stamp photos all got the same three offers, a card among them, and started on Other
+- Photo editor: turning Free off keeps the oval and only hides the handles; turning it on shows them on the same oval. Only switching between Circle and Square changes the shape. The straighten angle stays when you tap these
+- Station page: only collectibles have squares at the top, so "2 of 3" matches the squares you see. A card's cover photo and the station photos sit apart under Your photos, small and unticked
 - Trip: typing in the From or To station search no longer freezes the app. The search runs in the background a moment after you type and lists the first 200 stations
 - My Book: the Unclassified finds row and the new totals show straight after a catalogue update or a restore, not only after opening the app again
 - Search on Nearby: the first search after opening the app lists Places too; the place list is made in the background at start. Ekitag rows show their line, as stamp rows do

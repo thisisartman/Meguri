@@ -92,7 +92,7 @@ object ReadName {
         val flat = flat(text)
         if (flat.length < 3) return emptyList()
         return known.asSequence().filter { it.type in types && it.nameJa.isNotBlank() }.mapNotNull { k ->
-            val key = fold(core(k.nameJa).removePrefix(ROADSIDE))
+            val key = key(k.nameJa)
             // A station's name counts only as a station's, with 駅 after it (round 7 on the phone: the town name 十日町
             // round a roadside station's stamp offered Tokamachi Station, and まつだい in 道の駅まつだい Matsudai Station)
             val whole = if (k.type == ItemType.EKI_STAMP || k.type == ItemType.EKITAG) "${key}駅" else key
@@ -100,8 +100,42 @@ object ReadName {
         }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.id }.toList()
     }
 
-    /** [text] folded as [fold] does with its spaces and line breaks dropped; a 駅 at its very end kept. */
-    private fun flat(text: String): String = fold(text.replace(Regex("[\\s\\u3000]+"), "") + "。")
+    /** [text] folded as [fold] does with its spaces and line breaks dropped; a 駅 at its very end kept; 10 read as テン. */
+    private fun flat(text: String): String = fold(spell(text).replace(Regex("[\\s\\u3000]+"), "") + "。")
+
+    /**
+     * A number in a name said as it is read (round 9 on the phone: クロス10十日町 is printed クロステン十日町 round its
+     * stamp), so both spellings fold alike.
+     */
+    private fun spell(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFKC).replace("10", "テン")
+
+    /** A name as [within] and [roadsideNear] compare it: without 駅, 道の駅 and notes, spelled ([spell]) and folded. */
+    private fun key(name: String): String = fold(spell(core(name)).removePrefix(ROADSIDE))
+
+    /**
+     * How much of [name] the photo's [text] has: the longest run of characters both have, folded as [within] folds
+     * them; 0 when that run is under two characters. For ranking places offered by where a photo was taken.
+     */
+    fun shared(text: String, name: String): Int {
+        val k = key(name)
+        if (k.isEmpty() || text.isBlank()) return 0
+        return longestRun(flat(text), k).length.takeIf { it >= 2 } ?: 0
+    }
+
+    /**
+     * Whether [t] already holds a name to go on, so the reader may stop turning the photo: a station's name with 駅, a
+     * roadside station's name (道の駅 or a misread of it, then two characters or more), or a card code. 道の駅 alone is
+     * no name (round 9 on the phone: a read of just 道の駅 stopped the reader before the stamp's own name was read, and
+     * three stamp photos said No name found).
+     */
+    fun namesSomething(t: String): Boolean {
+        val tokens = StationMatch.tokens(t).filter { !(it.length <= 2 && it.endsWith("の")) }
+        if (tokens.isNotEmpty()) return true
+        val flat = mendRoadside(Normalizer.normalize(t, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), ""))
+        return NAMED_ROADSIDE.containsMatchIn(flat) || CardCode.findAll(t).isNotEmpty()
+    }
+
+    private val NAMED_ROADSIDE = Regex("道の駅[\\u4E00-\\u9FFF\\u3040-\\u30FFー々ヶ]{2,}")
 
     private val MISREAD_ROADSIDE = Regex("[\\u4E00-\\u9FFF]の駅")
 
@@ -120,14 +154,16 @@ object ReadName {
     /**
      * Roadside stations on the phone that share a meaningful part of their name with [text] (round 7 on the phone:
      * only 十日町 of 道の駅 クロス10十日町 was read): the longest run both have, without 道の駅, three characters or more
-     * with a kanji among them, or four kana. Only the best, and those nearly as good; best first.
+     * with a kanji among them, or four kana. Only the best, and those nearly as good; best first. With [threeWithKanji]
+     * off, four characters at least: for text that does not look like a roadside stamp (十日町 alone is also a town and
+     * a station).
      */
-    fun roadsideNear(text: String, known: List<PhotoSuggest.Known>): List<PhotoSuggest.Known> {
+    fun roadsideNear(text: String, known: List<PhotoSuggest.Known>, threeWithKanji: Boolean = true): List<PhotoSuggest.Known> {
         val flat = flat(text)
         val scored = known.filter { it.type == ItemType.ROADSIDE_STATION && it.nameJa.isNotBlank() }.mapNotNull { k ->
-            val key = fold(core(k.nameJa).removePrefix(ROADSIDE))
+            val key = key(k.nameJa)
             val run = longestRun(flat, key)
-            val meaningful = run.length >= 4 || (run.length >= 3 && run.any(::isKanji))
+            val meaningful = run.length >= 4 || (threeWithKanji && run.length >= 3 && run.any(::isKanji))
             if (meaningful) k to run.length else null
         }
         val best = scored.maxOfOrNull { it.second } ?: return emptyList()

@@ -27,7 +27,11 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
      * `deep`: [cover] when it looks like a manhole cover (a clear circle, no card, no stamp on paper), and [preview]
      * a picture of the card in it, cut and turned upright, when one was found (a file in the app's cache).
      */
-    data class Read(val text: String, val width: Int, val height: Int, val cover: Boolean = false, val preview: String? = null)
+    data class Read(
+        val text: String, val width: Int, val height: Int, val cover: Boolean = false, val preview: String? = null,
+        /** From a [read] with `deep`: a stamp found on paper by its shape ([StampCrop.plan]), with no card or cover. */
+        val stamp: Boolean = false,
+    )
 
     /**
      * [deep] (Add photos, round 6 on the phone): also a card in the photo cut and turned upright, then read (a card
@@ -41,8 +45,11 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val card = if (deep) runCatching { uprightCard(bmp) }.getOrNull() else null
         val cardText = card?.let { text(it) }.orEmpty()
         val preview = card?.let { c -> runCatching { writePreview(context, uri, c) }.getOrNull().also { c.recycle() } }
-        val cover = deep && card == null && runCatching {
-            !CardTrim.looksLikeCard(bmp) && CoverCrop.find(bmp) != null && StampCrop.plan(bmp) == null
+        // A stamp on paper, found by its shape: the photo starts on Stamp in Add photos (round 9 on the phone: stamp
+        // photos with no name read started on Other)
+        val stampFound = deep && card == null && runCatching { StampCrop.plan(bmp) != null }.getOrDefault(false)
+        val cover = deep && card == null && !stampFound && runCatching {
+            !CardTrim.looksLikeCard(bmp) && CoverCrop.find(bmp) != null
         }.getOrDefault(false)
         val s = min(1f, CLEAN_SIDE.toFloat() / max(bmp.width, bmp.height))
         val small = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt().coerceAtLeast(1), (bmp.height * s).toInt().coerceAtLeast(1), true) else bmp
@@ -64,18 +71,18 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val sofar = (listOf(plain, more, cardText) + turned).filter { it.isNotBlank() }
         // A stamp whose name is still not read: cut by its shape and read on its own (round 6 on the phone)
         val stamp = if (deep && card == null && !cover && !namesSomething(sofar.joinToString("\n"))) runCatching { stampText(bmp) }.getOrDefault(emptyList()) else emptyList()
-        Read((sofar + stamp).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height, cover, preview).also {
+        Read((sofar + stamp).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height, cover, preview, stamp = stampFound && !cover).also {
             if (small !== bmp) small.recycle()
             cleaned?.recycle()
             bmp.recycle()
         }
     }
 
-    /** Whether the text already holds a name to go on: a station, a roadside station or a card code. */
-    private fun namesSomething(t: String): Boolean =
-        // A roadside station's name, not 道の駅 alone (round 6 on the phone: Matsudai's large name was never read)
-        io.github.thisisartman.collectibles.data.StationMatch.tokens(t).isNotEmpty() || ROADSIDE.containsMatchIn(t.replace(GAPS, "")) ||
-            io.github.thisisartman.collectibles.data.CardCode.findAll(t).isNotEmpty()
+    /**
+     * Whether the text already holds a name to go on: a station, a roadside station or a card code; 道の駅 alone is not
+     * one ([io.github.thisisartman.collectibles.data.ReadName.namesSomething]).
+     */
+    private fun namesSomething(t: String): Boolean = io.github.thisisartman.collectibles.data.ReadName.namesSomething(t)
 
     /** The card in [bmp] cut flat ([CardTrim]) and turned upright ([CardUpright]), or null when no whole card is found. */
     private fun uprightCard(bmp: Bitmap): Bitmap? {
@@ -150,8 +157,6 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
 
     companion object {
         private const val LONG_SIDE = 2000
-        private val ROADSIDE = Regex("道の駅[\\u4E00-\\u9FFF\\u3040-\\u30FFー々ヶ]{2,}")
-        private val GAPS = Regex("[\\s\\u3000]+")
         private const val CLEAN_SIDE = 1200
 
         /** The reader, once Play services has it (asked for and waited on, at most a while); off the main thread. */

@@ -69,7 +69,48 @@ data class StationTile(
     val needsLine: Boolean = false,
     /** Its photo has Boost image on: a small mark in the corner (owner, 2026-12-18). */
     val boosted: Boolean = false,
+    /** A photo that is no collectible of its own (a second photo of a thing, a station photo): in the photo row, unticked. */
+    val photoOnly: Boolean = false,
 )
+
+/**
+ * A station page's squares, split (round 9 on the phone: Matsudai Station said "2 of 3" beside five squares, four
+ * ticked, since a card's cover photo and the station photo had squares like the collectibles): [collectibles], one
+ * square for each thing the page counts, so its "N of M" is what they show; and [photos], the photos that are no
+ * collectible of their own (a second photo of a thing, such as a card's cover, and the station photos), shown apart.
+ */
+data class StationSquares(val collectibles: List<StationTile>, val photos: List<StationTile>)
+
+/**
+ * The squares of a station page ([StationSquares]). [things] are what the page counts ([Places.stationThings]), each
+ * one square: its first photo that is not a station photo, else empty. Every other photo of theirs, and the station
+ * photos of everything at the spot ([all]), go in the photo row; with no station photo yet, an empty Station photo
+ * square there. Pure, for tests.
+ */
+fun stationSquares(
+    things: List<ItemRow>, all: List<ItemRow>, photosOf: (ItemRow) -> List<io.github.thisisartman.collectibles.data.Photo>,
+    name: (ItemRow) -> String, detail: (ItemRow) -> String?, photoLabel: (io.github.thisisartman.collectibles.data.Photo) -> String?,
+    needsLine: (ItemRow) -> Boolean, boosted: (ItemRow, io.github.thisisartman.collectibles.data.Photo) -> Boolean,
+    stationPhotoLabel: String,
+): StationSquares {
+    val place = io.github.thisisartman.collectibles.data.PhotoKind.PLACE
+    val squares = mutableListOf<StationTile>()
+    val photos = mutableListOf<StationTile>()
+    things.forEach { t ->
+        val ps = photosOf(t).filter { it.role != place }
+        val first = ps.firstOrNull()
+        squares += if (first == null) StationTile(t.item.id, t, name(t), detail(t), null, t.lastAt, t.collected, needsLine = needsLine(t))
+        else StationTile(first.id, t, name(t), detail(t), first.contentUri, first.takenAt ?: t.lastAt, true, needsLine = needsLine(t), boosted = boosted(t, first))
+        ps.drop(1).forEach { ph ->
+            photos += StationTile(ph.id, t, photoLabel(ph) ?: name(t), null, ph.contentUri, ph.takenAt ?: t.lastAt, true, photoOnly = true, boosted = boosted(t, ph))
+        }
+    }
+    val main = all.firstOrNull { it.item.type == io.github.thisisartman.collectibles.data.ItemType.EKI_STAMP } ?: all.firstOrNull() ?: things.firstOrNull()
+    val placePhotos = all.flatMap { t -> photosOf(t).filter { it.role == place }.map { t to it } }
+    if (placePhotos.isEmpty()) { if (main != null) photos += StationTile("station-photo", main, stationPhotoLabel, null, null, null, false, stationPhoto = true, photoOnly = true) }
+    else placePhotos.forEach { (t, ph) -> photos += StationTile(ph.id, t, stationPhotoLabel, null, ph.contentUri, ph.takenAt ?: t.lastAt, true, stationPhoto = true, photoOnly = true) }
+    return StationSquares(squares, photos)
+}
 
 private val BIG = 96.dp
 private val SMALL = 64.dp
@@ -97,20 +138,31 @@ fun StationTiles(
     // screenshot, so it goes straight to the gallery (owner, 2026-12-08: no camera for it)
     var adding by remember { mutableStateOf<StationTile?>(null) }
     fun add(t: StationTile) { if (!t.stationPhoto && t.row.item.type == io.github.thisisartman.collectibles.data.ItemType.EKITAG) onChoose(t) else adding = t }
+    // The collectibles, one square each, as the page's count has them; then the photos apart (round 9 on the phone)
+    val (photoTiles, squares) = tiles.partition { it.photoOnly }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        tiles.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onCollectOn = { pickDay = t }, onReport = { reporting = t }) }
-        // Another photo of the place: its own tile (owner, 2026-12-15)
-        if (morePlace != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
-            EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_photo)) { adding = morePlace }) {
-                Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            }
-            Text(stringResource(R.string.tile_station_photo), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        squares.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onCollectOn = { pickDay = t }, onReport = { reporting = t }) }
         if (onAddTag != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
             EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_tag)) { onAddTag() }) {
                 Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
             Text(stringResource(R.string.type_ekitag), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (photoTiles.isNotEmpty() || morePlace != null) {
+        Text(
+            stringResource(R.string.place_your_photos), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            photoTiles.forEach { t -> Tile(t, { if (it.collected) onOpen(it) else add(it) }, onCollect, onCollectOn = { pickDay = t }, onReport = { reporting = t }) }
+            // Another photo of the place: its own tile (owner, 2026-12-15)
+            if (morePlace != null) Column(Modifier.width(LABEL), horizontalAlignment = Alignment.CenterHorizontally) {
+                EmptyBox(SMALL, Modifier.clickable(onClickLabel = stringResource(R.string.tile_add_photo)) { adding = morePlace }) {
+                    Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                }
+                Text(stringResource(R.string.tile_station_photo), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
     adding?.let { t ->
@@ -148,7 +200,8 @@ fun StationTiles(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (StationTile) -> Unit, onCollectOn: () -> Unit, onReport: () -> Unit) {
-    val size = if (t.collected) BIG else SMALL
+    // A photo that is no collectible is small and has no check: only collectibles are ticked (round 9 on the phone)
+    val size = if (t.collected && !t.photoOnly) BIG else SMALL
     var menu by remember { mutableStateOf(false) }
     // Holding the tile opens the same menu as its arrow (owner, 2026-12-18: holding an empty tile did nothing)
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -164,13 +217,13 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                     val (bmp, _) = rememberPicture(u, 300)
                     if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = t.label, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
-                Icon(
+                if (!t.photoOnly) Icon(
                     Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.state_collected), tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp)),
                 )
                 if (t.boosted && t.pictureUri != null) BoostBadge(Modifier.align(Alignment.BottomEnd).padding(4.dp))
-                // The day, small, on the picture; no word for it (owner, 2026-12-15)
-                t.dayMs?.let { d ->
+                // The day, small, on the picture; no word for it (owner, 2026-12-15); none on a small photo square
+                if (!t.photoOnly) t.dayMs?.let { d ->
                     Text(
                         shortDateText(d), style = MaterialTheme.typography.labelSmall, color = Color.White,
                         modifier = Modifier.align(Alignment.BottomStart).padding(4.dp)
@@ -211,7 +264,7 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                     onClick = { menu = false; onCollectOn() },
                 )
                 // A station photo is yours to take; there is nothing to report about it
-                if (!t.stationPhoto) DropdownMenuItem(
+                if (!t.photoOnly) DropdownMenuItem(
                     text = { Text(stringResource(R.string.report_availability)) }, leadingIcon = { Icon(Icons.Outlined.Info, null) },
                     onClick = { menu = false; onReport() },
                 )

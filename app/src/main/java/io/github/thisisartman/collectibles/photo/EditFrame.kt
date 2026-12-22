@@ -30,6 +30,29 @@ enum class EditFrame(val round: Boolean, val free: Boolean) {
             else -> SQUARE
         }
 
+        /**
+         * A tap on Free (owner, round 9 on the phone: "Free only turns the handles on or off; the shape stays as it is"):
+         * on a shape with corners (an oval, or Square with Free) only its handles show or hide, so an oval stays that
+         * oval; on Circle or Square it puts corners on the same box, handles showing. The frame after, and whether its
+         * handles show.
+         */
+        fun tapFree(frame: EditFrame, handles: Boolean): Pair<EditFrame, Boolean> =
+            if (frame.free) frame to !handles else frame.withFree(true) to true
+
+        /**
+         * A tap on Circle ([round]) or Square: nothing on the shape already chosen; else the other shape, the only tap
+         * that changes the shape. With handles showing it keeps its corners (Square with Free, Circle with Free); with
+         * them hidden it is the plain circle or square, fixed in the middle.
+         */
+        fun tapShape(frame: EditFrame, handles: Boolean, round: Boolean): Pair<EditFrame, Boolean> = when {
+            frame.round == round -> frame to handles
+            frame.free && handles -> frame.withShape(round) to true
+            else -> of(round, false) to false
+        }
+
+        /** Whether the Free button shows as on: corners with their handles showing. */
+        fun freeOn(frame: EditFrame, handles: Boolean): Boolean = frame.free && handles
+
         /** A saved frame by name; one no longer known (the old CORNERS) is Square with Free. */
         fun named(name: String?): EditFrame = entries.firstOrNull { it.name == name } ?: FREE
 

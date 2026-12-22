@@ -396,6 +396,14 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
   - Haptic: none on a tap. Hold: as Nearby's tile.
   - Status: As built, to confirm. **Differs today:** no tick on a tap.
 
+- **Station squares** (a station page; `StationSquares`/`stationSquares` in `ui/StationTiles.kt`, `Places.stationThings`)
+  - Rule (round 9 on the phone: Matsudai Station said "2 of 3" beside five squares, four ticked): only collectibles have squares in the top group, one square each, and the header's "N of M" counts exactly these squares (M squares, N of them ticked).
+    - The collectibles: the station's stamps, one Ekitag (those you have or added, one per line where the catalogue has a tag for each line, else the first still to get), then everything else at the spot (a roadside station, a card handed out there).
+    - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty.
+  - Photos that are no collectible of their own sit apart, under "Your photos", in a row of small squares with no check and no day: a second photo of a collectible (a card's "Manhole cover" photo, a second stamp photo) and the station photos, then "+ Station photo". With no station photo yet, an empty dashed "Station photo" square is there instead.
+  - A photo square opens its thing's sheet; its menu has "Details" and no "Report availability".
+  - Status: As built, to confirm on the phone.
+
 - **"Add photo"** (pinned bottom bar, outlined)
   - Does: opens the open card's thing; with no card open, the first thing still to get. Then it shows the photo kinds menu, followed by a choice of camera or gallery (`PlaceScreen.kt:261`, `:184-193`).
   - Also: if the thing has no find yet, adding a photo collects it first (`:155-163`).
@@ -636,10 +644,11 @@ Leaving (Back, "Cancel", Close; `:225`):
   - Does: a quarter turn clockwise. The crop and the Free corners turn with the picture; Straighten is kept (`:340`, phone `:497`, tablet `:462`).
   - Reacts to: disabled while loading or saving.
 - **"Circle" / "Square" / "Free"** (0.8.4; `photo/EditFrame.kt`)
-  - Does: Circle or Square picks the shape, one always on; Free turns handles on or off for that shape and keeps it.
+  - Does: Circle or Square picks the shape, one always on; Free turns handles on or off for that shape and keeps it (owner, round 9: "Free only turns the handles on or off; the shape stays as it is"; `EditFrame.tapFree`, `EditFrame.tapShape`).
     - Free on starts from the current box's four corners. On Circle the oval touching the corners is the cut; on Square the corners are.
-    - Circle or Square with Free on swaps shape on the same corners.
-    - Free off makes the circle or square around the corners.
+    - Free off hides the handles and keeps the shape: an oval stays that oval, four moved corners stay where they are. Free on again shows the handles on that same shape.
+    - Tapping the shape already chosen does nothing. Switching between Circle and Square is the only tap that changes the shape: with the handles showing, the other shape on the same corners; with them hidden, the plain circle or square around them.
+    - Straighten keeps its angle through all of these (round 9: it went from −1.0° to 0.0°). Save turns the picture by it before cutting the corners, as the screen shows.
   - Also: the starting frame follows how the photo was cut. A cover opens as Circle, or Circle with Free at a slant; a stamp or goshuin opens as Circle, Square, or Circle with Free for an oval; a card as Square with Free.
   - Also: an edit saved in the old "Oval" frame reopens as Circle with Free, its corners kept.
 - **"Reset"**
@@ -647,7 +656,7 @@ Leaving (Back, "Cancel", Close; `:225`):
   - Reacts to: "Boost image" is left as it is.
 - **"Straighten"** slider (readout such as "+1.5°")
   - Does: tilts up to ±15° in steps of 0.1° (`:367`).
-  - Reacts to: disabled while Free's corners are not a rectangle. Dragging a Free corner off a rectangle resets it to 0° (`:380`).
+  - Reacts to: disabled while Free's corners are not a rectangle (an oval on upright corners can be straightened). Dragging a Free corner off a rectangle resets it to 0° (`:380`).
 - **"Boost image"**
   - Does: a live cleaned preview, saved with the photo (phone `:529`, tablet `:459`).
   - Reacts to: starts on for a stamp the app cleaned on import, or for a photo last saved with it on.
