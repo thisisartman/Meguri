@@ -30,6 +30,14 @@ python tools/trip-catalog/make_catalog.py tools/trip-catalog/joetsu.json tools/t
 - Tokorozawa's English cards (`E-11-208-C001`, `E-11-208-D001`) are rows of their own at the same place as the Japanese card.
 - Hachioji A001 (13-201-A001) has no place in the feed.
 
+## Series 30 and the UR card (2026-12-22)
+Eight cards were missing against GKP's card search (https://www.gk-p.jp/mhcard/?pref=15, 13, 11, read 2026-12-22): the seven series 30 cards in these prefectures (15-202-H001, 15-204-B001, 15-224-J001, 13-100-S101, 13-209-C001, 11-207-A001, 11-214-A001) and UR都市機構 B001 (series 27), which Eki kara Manhole lists as `00-102-B001` under its organisation cards (`search.cgi?m=00`). Niigata's three are in `add_niigata_cards.py`, the rest in the data files; both scripts now write `release_date` for new rows.
+
+- Places, hours and phones follow GKP's rows; positions come from the hand-out map feed as before (snapshots of 2026-12-22 for 15, 13, 11 and the organisation cards). S101 has no feed entry: its position is OpenStreetMap node 13270321229 (TAKANAWA GATEWAY Travel Service Center).
+- Not handed out yet: S101 from 2026-12-26, Kasukabe A001 from 2027-01-17 with no place announced, so no position.
+- 13-100-R101 ended (Nakano's page, updated 2026-10-30: stock ran out). 13-100-P101 is series 29 on GKP, not 28. Rows with a position are kept by the merge scripts, so these two were changed in the asset CSV as well as in `cards-13.json`.
+- Still left out: the Japan Sewage Works Agency card (00-101-A001, listed by GKP under Saitama).
+
 ## Cards the owner already has
 Read from the owner's video of their cards (2026-11-03): the coordinates printed on each card, matched to https://ekikaramanhole.whitebeach.org/ext/manholecard/search.cgi?m=15 and ?m=13.
 
