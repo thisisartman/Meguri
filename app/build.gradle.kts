@@ -26,7 +26,10 @@ val appStage = "alpha"
 
 android {
     namespace = "io.github.thisisartman.collectibles"
-    compileSdk = 37
+    // Compose 2026.12 needs the Android 37.1+ APIs to compile against; targetSdk and minSdk stay as they are
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         // Permanent since real data went in (issue #14). Changing it would make a new app and strand the data.
