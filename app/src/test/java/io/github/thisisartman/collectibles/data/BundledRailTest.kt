@@ -22,7 +22,51 @@ class BundledRailTest {
         // 92 stations before the Shinkansen (96 rows, four of them a second line's row) plus Jomo-Kogen, plus Kamitokoro (opened 2025-03)
         // plus 217 JR East stations in Saitama and Tokyo (#65, 2026-11-08)
         // plus 122 Niigata stations on the rest of its lines (2026-12-22)
-        assertEquals(433, keys.size)
+        // plus 586 on every line with stations in Tokyo, with their Saitama stations (2026-12-22)
+        assertEquals(1019, keys.size)
+    }
+
+    @Test fun otemachiIsOneItemOnItsFiveSubwayLines() {
+        val rows = rows.filter { it.type == ItemType.EKI_STAMP && it.catalogKey == key("大手町駅") }
+        assertEquals(setOf("METRO_MARUNOUCHI", "METRO_TOZAI", "METRO_CHIYODA", "METRO_HANZOMON", "TOEI_MITA"), rows.map { it.lineId }.toSet())
+        assertEquals(1, rows.map { Triple(it.nameJa, it.lat, it.lng) }.toSet().size)
+        assertEquals(mapOf("METRO_MARUNOUCHI" to 18, "METRO_TOZAI" to 9, "METRO_CHIYODA" to 11, "METRO_HANZOMON" to 8, "TOEI_MITA" to 9),
+            rows.associate { it.lineId to it.lineSeq })
+    }
+
+    @Test fun asakaToIkebukuroRidesTheTojoLine() {
+        // #322: Asaka is on no line the app carried before
+        val r = graph.route(key("朝霞駅"), key("池袋駅"))!!
+        assertEquals(listOf("TOBU_TOJO"), r.map { it.lineId })
+        assertEquals(listOf("朝霞駅", "和光市駅", "成増駅", "下赤塚駅", "東武練馬駅", "上板橋駅", "ときわ台駅", "中板橋駅", "大山駅", "下板橋駅", "北池袋駅", "池袋駅"),
+            r.single().stations.map { it.removePrefix("EKI_STAMP:") })
+    }
+
+    @Test fun ikebukuroToAsakusaChangesAtUeno() {
+        val r = graph.route(key("池袋駅"), key("浅草駅"))!!
+        assertEquals(listOf("JR_YAMANOTE", "METRO_GINZA"), r.map { it.lineId })
+        assertEquals(key("上野駅"), r[0].stations.last())
+        assertEquals(listOf("上野駅", "稲荷町駅", "田原町駅", "浅草駅"), r[1].stations.map { it.removePrefix("EKI_STAMP:") })
+    }
+
+    @Test fun sameNameStationsApartAreItemsOfTheirOwn() {
+        // A station of the same name far from the other is not a transfer: its key names its line
+        assertEquals(setOf("METRO_GINZA", "TOEI_ASAKUSA", "TOBU_SKYTREE"), rows.filter { it.catalogKey == key("浅草駅") }.map { it.lineId }.toSet())
+        assertEquals(listOf("TSUKUBA_EXPRESS"), rows.filter { it.catalogKey == "EKI_STAMP:浅草駅 (つくばエクスプレス)" }.map { it.lineId })
+        assertEquals(listOf("TOEI_MITA"), rows.filter { it.catalogKey == "EKI_STAMP:白山駅 (都営三田線)" }.map { it.lineId })
+        assertEquals("新潟県", rows.first { it.catalogKey == key("白山駅") }.prefecture)
+        assertEquals(listOf("YURIKAMOME"), rows.filter { it.catalogKey == "EKI_STAMP:青海駅 (ゆりかもめ)" }.map { it.lineId })
+        // The Arakawa tram's Waseda stop is not the Tozai Line's Waseda
+        assertEquals(listOf("METRO_TOZAI"), rows.filter { it.catalogKey == key("早稲田駅") }.map { it.lineId })
+        assertEquals(listOf("TOEI_ARAKAWA"), rows.filter { it.catalogKey == key("早稲田停留場") }.map { it.lineId })
+    }
+
+    @Test fun localLinesOnlyLeaveOutTheTokaidoShinkansen() {
+        assertEquals(listOf(RailGraph.TOKAIDO_SHINKANSEN), graph.route(key("東京駅"), key("品川駅"))!!.map { it.lineId })
+        // The Tokaido and Yokosuka lines tie on local lines: both stop at Shimbashi
+        val local = graph.route(key("東京駅"), key("品川駅"), avoid = RailGraph.SHINKANSENS)!!.single()
+        assertTrue(local.lineId in setOf("JR_TOKAIDO", "JR_YOKOSUKA"))
+        assertEquals(listOf("東京駅", "新橋駅", "品川駅"), local.stations.map { it.removePrefix("EKI_STAMP:") })
     }
 
     @Test fun everyNiigataLineChangesTrainsWhereTheyMeet() {
