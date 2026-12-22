@@ -5,6 +5,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ## [Unreleased]
 
 ### New
+- Eight more manhole cards: seven from series 30 (Nagaoka, Sanjo and Sado in Niigata, Minato and Machida in Tokyo, Chichibu and Kasukabe in Saitama) and the UR card in Tokyo. Minato's card is handed out from 26 December 2026 and Kasukabe's from 17 January 2027
+- Every railway line in Niigata, with all its stations: Tokamachi, the Iiyama and Hokuhoku lines, the Hakushin, Uetsu, Ban'etsu West, Tadami, Oito and Yonesaka lines, both Echigo Tokimeki lines, the Hokuriku Shinkansen and the Shin'etsu Line from Naoetsu. That is 122 more stations, 20 more of them with Ekitag. Trip changes trains wherever these lines meet, and "Local lines" leaves out the Hokuriku Shinkansen too
+- Every railway line in Tokyo: the nine Tokyo Metro lines, the four Toei subway lines, the Arakawa tram and the Nippori-Toneri Liner, the Tokyu, Keio, Odakyu, Seibu, Tobu, Keisei, Keikyu and Hokuso lines, the Tokyo and Tama monorails, the Yurikamome, the Rinkai Line, the Tsukuba Express, the Takao and Mitake cable cars, the Tokaido and Tohoku Shinkansen, and the Yokosuka Line. Lines that run on into Saitama keep their Saitama stations, so Asaka to Ikebukuro on the Tobu Tojo Line now plans (#322). That is 586 more stations. Trip changes trains wherever two lines share a station, and "Local lines" leaves out the Tohoku and Tokaido Shinkansen too
 - Station page: an empty tile's menu has "Collected on…", to collect a stamp or Ekitag on an earlier day, as the calendar beside Collect does
 - Photos already in Meguri are cut the way new ones are, once after the update and after a restore, in the background: cards found, cut flat, turned upright and made clear; stamps cut to their shape and boosted; goshuin cut to their page; covers cut to their circle. Only when Meguri is sure, never a photo you edited by hand, and the photo as it was stays as its original, so Reset in the editor brings it back
 - A small mark in the corner of a photo shows when Boost image is on: on the photo squares, the station page's tiles, the photo dialog and the full-screen view
@@ -14,6 +17,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Adding a card photo is quicker: Meguri looks for the card once, not twice
 
 ### Fixed
+- Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
+- The Tokyo Metropolitan Government Building card (13-100-P101) is in series 29, not 28
 - Station page: the first-time tip speaks of tiles, as the page shows them
 - About and Privacy no longer name the document scanner: Scan uses the phone's own camera, and only the Japanese text reader runs through Google Play services
 - Manhole cards: a card on a white desk, small in the photo, seen at a slant or lying on its side is now found, cut flat and turned upright, from a tile, Add photo or Scan; before, it came in uncut and opened in the editor

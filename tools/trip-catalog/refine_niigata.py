@@ -6,6 +6,8 @@
 Curated data in data/niigata-*.json, the evidence behind it in sources/. Rerunnable: each step skips what is done.
 - niigata-stations.json: new stations, inserted into their line after a named station (later stations on that line
   move up one line_seq; the key is name_ja, so finds are kept), and the "no stamp" note for stations listed there.
+- niigata-new-lines.json (from build_niigata_lines.py): whole lines. Missing rows are added, rows already there take
+  the line_seq given; a station already in the catalogue is copied from its row, so both rows are one item.
 - niigata-ekitag.json: one EKITAG row per station, copied from the station row (name, romaji, position), with no
   line columns. Added after the last EKI_STAMP row.
 - niigata-dams.json: nothing is written; --check compares the DAM_CARD rows with the MLIT snapshot.
@@ -69,6 +71,49 @@ def add_stations(cols, rows, data):
     return added, noted
 
 
+def add_lines(cols, rows, data):
+    """Lines from data/niigata-new-lines.json: a missing row is added, an existing row of the line takes the given
+    line_seq. A station already in the catalogue (on any line) is copied from its row, so both rows are one item.
+    New rows of an existing line go next to its rows in order; a new line's rows follow the line before it."""
+    added = renumbered = 0
+    anchor = None
+    for line in data["lines"]:
+        lid = line["line_id"]
+        # Renumber the rows already there first, so new rows find their neighbours
+        seqs = {s["name_ja"]: str(s["seq"]) for s in line["stations"]}
+        for r in rows:
+            # Rows of the line outside Niigata (the Hokuriku Shinkansen's Tokyo and Saitama stations) are left alone
+            if r["line_id"] == lid and r["name_ja"] in seqs and r["line_seq"] != seqs[r["name_ja"]]:
+                r["line_seq"] = seqs[r["name_ja"]]
+                renumbered += 1
+        for s in line["stations"]:
+            mine = [r for r in rows if r["line_id"] == lid]
+            if any(r["name_ja"] == s["name_ja"] for r in mine):
+                continue
+            same = next((r for r in rows if r["type"] == "EKI_STAMP" and r["name_ja"] == s["name_ja"]), None)
+            row = {c: "" for c in cols}
+            if same is not None:
+                row.update({k: same[k] for k in ("type", "name_ja", "name_romaji", "prefecture", "municipality", "place_name",
+                                                 "lat", "lng", "notes", "source_url")})
+            else:
+                note = f"{s['note']} {data['notes']}" if s.get("note") else data["notes"]
+                row.update(type="EKI_STAMP", name_ja=s["name_ja"], name_romaji=s["name_romaji"], prefecture=PREF,
+                           place_name=s["name_ja"], lat=s["lat"], lng=s["lng"], notes=note, source_url=data["source_url"])
+            row.update(line_id=lid, line_name_ja=line["line_name_ja"], line_name_romaji=line["line_name_romaji"],
+                       line_seq=str(s["seq"]))
+            later = [r for r in mine if int(r["line_seq"]) > s["seq"]]
+            if later:
+                at = min(rows.index(r) for r in later)
+            elif mine:
+                at = max(rows.index(r) for r in mine) + 1
+            else:
+                at = anchor + 1
+            rows.insert(at, row)
+            added += 1
+        anchor = max(i for i, r in enumerate(rows) if r["line_id"] == lid)
+    return added, renumbered
+
+
 def add_ekitags(cols, rows, data):
     have = {r["name_ja"] for r in rows if r["type"] == "EKITAG"}
     stations = {}
@@ -88,7 +133,9 @@ def add_ekitags(cols, rows, data):
                              f"can be read: the 'i' mark in the Ekitag app. {OSM_NOTE}")
             new.append(row)
             have.add(name)
-    last = max(i for i, r in enumerate(rows) if r["type"] in ("EKI_STAMP", "EKITAG"))
+    # After the Ekitag rows already there; the first ones went after the stations
+    tags = [i for i, r in enumerate(rows) if r["type"] == "EKITAG"]
+    last = max(tags) if tags else max(i for i, r in enumerate(rows) if r["type"] == "EKI_STAMP")
     rows[last + 1:last + 1] = new
     return len(new)
 
@@ -97,6 +144,10 @@ def check(rows):
     osm = {}
     for n in load("sources/osm-niigata-stations-2026-11-08.json")["nodes"]:
         osm.setdefault(n["name"] + "駅", []).append((n["lat"], n["lon"]))
+    # Every station node inside Niigata (2026-12-22), for the lines added then
+    for n in load("sources/osm-niigata-lines-2026-12-22.json")["stations"]:
+        if n["tags"].get("name"):
+            osm.setdefault(n["tags"]["name"] + "駅", []).append((n["lat"], n["lon"]))
     seen = set()
     for r in rows:
         if r["type"] not in ("EKI_STAMP", "EKITAG") or r["prefecture"] != PREF or (r["type"], r["name_ja"]) in seen:
@@ -146,6 +197,7 @@ def main(path, check_only):
         return
     others = [r.copy() for r in rows if r["prefecture"] != PREF]
     added, noted = add_stations(cols, rows, load("data/niigata-stations.json"))
+    line_rows, renumbered = add_lines(cols, rows, load("data/niigata-new-lines.json"))
     tags = add_ekitags(cols, rows, load("data/niigata-ekitag.json"))
     if [r for r in rows if r["prefecture"] != PREF] != others:
         sys.exit("a non-Niigata row changed: nothing written")
@@ -153,7 +205,8 @@ def main(path, check_only):
         w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    print(f"{PREF}: stations added {added}, no-stamp notes {noted}, Ekitag rows added {tags} -> {path}")
+    print(f"{PREF}: stations added {added}, line rows added {line_rows}, renumbered {renumbered}, "
+          f"no-stamp notes {noted}, Ekitag rows added {tags} -> {path}")
 
 
 if __name__ == "__main__":

@@ -25,7 +25,11 @@ DESIGNS = {
     "15-202-D001": ("かわぐっち", "Kawagutchi"),
     "15-202-E001": ("あぶらげんしん", "Abura Genshin"),
     "15-202-F001": ("長岡の四季", "Four seasons"),
+    "15-202-H001": ("るろうに剣心", "Rurouni Kenshin"),
 }
+# Series 30 (2026-12-18), from GKP's card search https://www.gk-p.jp/mhcard/?pref=15 and the hand-out map feed,
+# read 2026-12-22. Older rows keep the release dates they already have.
+RELEASED = {"15-202-H001": "2026/12/18", "15-204-B001": "2026/12/18", "15-224-J001": "2026/12/18"}
 
 TOKAMACHI = "http://www.city.tokamachi.lg.jp/soshiki/ke/jogesuidokyoku/04/event/index.html"
 # code, town, series, lat, lng, place, address, phone, hours, notes, source_url
@@ -108,6 +112,14 @@ CARDS = [
     ("15-405-A001", "出雲崎町", "16", 37.538824, 138.678703, "道の駅 越後出雲崎天領の里", "三島郡出雲崎町大字尼瀬6-57", "0258-78-4000",
      "10:00～16:00（水曜、年末年始を除く。祝日・GW・夏休みは水曜も配布、4～10月の休みは第1水曜のみ）",
      "道の駅の休館日（平日の水曜）は出雲崎町役場 建設課（出雲崎町大字川西140、0258-78-2296、9:00～17:00）で配布", None),
+    ("15-202-H001", "長岡市", "30", 37.455613, 138.804728, "道の駅ながおか花火館 フードコート内 観光案内所", "長岡市喜多町707",
+     "0258-86-7766", "10:30～18:00（12/31～1/2、施設点検日（4月・11月の指定日）を除く）", None,
+     "https://www.city.nagaoka.niigata.jp/kurashi/cate05/gesui/mhcard.html"),
+    ("15-204-B001", "三条市", "30", 37.632173, 138.95422, "図書館等複合施設 まちやま", "三条市元町11-6", "0256-32-0657",
+     "9:30～22:00（第3月曜、月末（土日祝・月曜なら直前の平日）、12/28～1/3、特別整理期間を除く）", None,
+     "https://www.city.sanjo.niigata.jp/soshiki/keizaibu/eigyosenryakushitsu/eisen/13675.html"),
+    ("15-224-J001", "佐渡市", "30", 37.9664, 138.347156, "真野市民センター", "佐渡市真野新町489", "0259-55-3111", "8:30～17:00",
+     "問い合わせは佐渡市上下水道課（0259-67-7857）", "https://www.city.sado.niigata.jp/soshiki/2021/53417.html"),
 ]
 
 EKM = "https://ekikaramanhole.whitebeach.org/ext/manholecard/search.cgi?m=15"
@@ -146,7 +158,7 @@ def main(path):
             continue
         row = {c: "" for c in cols}
         row.update(type="MANHOLE_CARD", code=code, name_ja=ja, name_romaji=ro, series=series,
-                   prefecture="新潟県", municipality=town, **fields)
+                   release_date=RELEASED.get(code, ""), prefecture="新潟県", municipality=town, **fields)
         new_rows.append(row)
         added += 1
     rows[last_card + 1:last_card + 1] = new_rows

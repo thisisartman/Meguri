@@ -42,7 +42,9 @@
   "川島町": "Kawajima-machi",
   "吉見町": "Yoshimi-machi",
   "寄居町": "Yorii-machi",
-  "宮代町": "Miyashiro-machi"
+  "宮代町": "Miyashiro-machi",
+  "秩父市": "Chichibu-shi",
+  "春日部市": "Kasukabe-shi"
  },
  "cards": [
   {
@@ -318,6 +320,21 @@
    "source_url": "https://www.city.gyoda.lg.jp/kurashi/jogesuido/gesuido/koho_fukyu/5893.html"
   },
   {
+   "code": "11-207-A001",
+   "town": "秩父市",
+   "series": "30",
+   "release_date": "2026/12/18",
+   "feed_entry": "秩父観光情報館",
+   "lat": 35.989256,
+   "lng": 139.08377,
+   "place": "秩父観光情報館",
+   "address": "秩父市野坂町1-16-15",
+   "phone": "0494-21-2277",
+   "hours": "9:00～17:00（第2・第4月曜（祝日なら翌日）、12/29～1/3を除く）",
+   "notes": null,
+   "source_url": "https://www.city.chichibu.lg.jp/11884.html"
+  },
+  {
    "code": "11-208-A001",
    "town": "所沢市",
    "series": "01",
@@ -358,6 +375,21 @@
    "hours": "10:00～17:30（水曜、木曜、祝日、年末年始を除く。臨時休業あり）",
    "notes": "電話は所沢市下水道維持課",
    "source_url": "https://www.city.tokorozawa.saitama.jp/kurashi/jogesuido/gesui/manholecard/tokorozawacitymanholecard.html"
+  },
+  {
+   "code": "11-214-A001",
+   "town": "春日部市",
+   "series": "30",
+   "release_date": "2026/12/18",
+   "feed_entry": null,
+   "lat": null,
+   "lng": null,
+   "place": null,
+   "address": null,
+   "phone": null,
+   "hours": null,
+   "notes": "2027-01-17から配布予定。配布場所は未発表（2026-12-22時点）。春日部市 下水道庶務経理担当 048-739-6821",
+   "source_url": "https://www.city.kasukabe.lg.jp/kurashi/jogesuido/gesuido/50/10/39145.html"
   },
   {
    "code": "E-11-208-C001",

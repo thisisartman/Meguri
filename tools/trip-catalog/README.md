@@ -30,13 +30,21 @@ python tools/trip-catalog/make_catalog.py tools/trip-catalog/joetsu.json tools/t
 - Tokorozawa's English cards (`E-11-208-C001`, `E-11-208-D001`) are rows of their own at the same place as the Japanese card.
 - Hachioji A001 (13-201-A001) has no place in the feed.
 
+## Series 30 and the UR card (2026-12-22)
+Eight cards were missing against GKP's card search (https://www.gk-p.jp/mhcard/?pref=15, 13, 11, read 2026-12-22): the seven series 30 cards in these prefectures (15-202-H001, 15-204-B001, 15-224-J001, 13-100-S101, 13-209-C001, 11-207-A001, 11-214-A001) and UR都市機構 B001 (series 27), which Eki kara Manhole lists as `00-102-B001` under its organisation cards (`search.cgi?m=00`). Niigata's three are in `add_niigata_cards.py`, the rest in the data files; both scripts now write `release_date` for new rows.
+
+- Places, hours and phones follow GKP's rows; positions come from the hand-out map feed as before (snapshots of 2026-12-22 for 15, 13, 11 and the organisation cards). S101 has no feed entry: its position is OpenStreetMap node 13270321229 (TAKANAWA GATEWAY Travel Service Center).
+- Not handed out yet: S101 from 2026-12-26, Kasukabe A001 from 2027-01-17 with no place announced, so no position.
+- 13-100-R101 ended (Nakano's page, updated 2026-10-30: stock ran out). 13-100-P101 is series 29 on GKP, not 28. Rows with a position are kept by the merge scripts, so these two were changed in the asset CSV as well as in `cards-13.json`.
+- Still left out: the Japan Sewage Works Agency card (00-101-A001, listed by GKP under Saitama).
+
 ## Cards the owner already has
 Read from the owner's video of their cards (2026-11-03): the coordinates printed on each card, matched to https://ekikaramanhole.whitebeach.org/ext/manholecard/search.cgi?m=15 and ?m=13.
 
 ## Lines
 Positions come from OpenStreetMap `railway=station` nodes by name (route relations for these lines are not tagged under these names; large Overpass queries time out, so query 0.25-degree tiles of `37.30,138.50,38.05,139.25`).
 
-The Yahiko, Echigo and Shin'etsu orders were written from memory; on 2026-11-08 all five orders were checked against the 駅一覧 tables on ja.wikipedia and matched, except that Kamitokoro (上所, opened 2025-03-15) was missing from the Echigo Line. A station on two lines (吉田, 東三条, 新潟, 宮内) is one item in several line stamp books. The Shin'etsu list covers Miyauchi to Niigata only.
+The Yahiko, Echigo and Shin'etsu orders were written from memory; on 2026-11-08 all five orders were checked against the 駅一覧 tables on ja.wikipedia and matched, except that Kamitokoro (上所, opened 2025-03-15) was missing from the Echigo Line. A station on two lines (吉田, 東三条, 新潟, 宮内) is one item in several line stamp books. The Shin'etsu list covered Miyauchi to Niigata only until 2026-12-22 (see below).
 
 Goshuin and the light-up stamp rally are not in the catalogue; add ad-hoc in the app.
 
@@ -47,3 +55,42 @@ Goshuin and the light-up stamp rally are not in the catalogue; add ad-hoc in the
 - Ekitag: 20 EKITAG rows, one for each station on these lines named in JR East Niigata branch releases (2024-03-18, 2024-07-05, 2024-10-24). ekitag.jp only gives counts per prefecture (新潟県 50駅, 2026-07-31), so a station added after 2024-11 is missing. jreast.co.jp returns 403 to scripts; the PDFs were read from Wayback Machine captures.
 - Dam cards: the 2026-01-16 MLIT list was still the latest on 2026-11-08, and the 32 rows already matched it. Okumiomote (奥三面) stays out because distribution is suspended. Shirokawa (城川) and Yamamoto Choseichi (山本調整池) have no position.
 - Museum stamps: none added. The only Niigata lists found were summer rallies that have ended (Niigata University museum, 2025 and 2026).
+
+## Every Niigata line (2026-12-22)
+The owner stood at Tokamachi (十日町) and could not find it. `refine_niigata.py` now also adds whole lines from `data/niigata-new-lines.json`, which `build_niigata_lines.py` makes from `data/niigata-line-defs.json`:
+
+```
+python tools/trip-catalog/fetch_osm_lines.py JP-15 tools/trip-catalog/sources/osm-niigata-lines-2026-12-22.json
+python tools/trip-catalog/build_niigata_lines.py --fetch
+python tools/trip-catalog/refine_niigata.py app/src/main/assets/catalogue/trip-niigata.csv
+```
+
+- Lines added: Iiyama, Hakushin, Uetsu, Ban'etsu West, Tadami, Yonesaka, Oito (JR West part), the Gala Yuzawa branch of the Joetsu Line (a line of its own, since a line in the app is one straight list), Hokuriku Shinkansen, Hokuhoku, and Echigo Tokimeki's Myoko Haneuma and Nihonkai Hisui lines. The Shin'etsu Line now starts at Naoetsu: Miyauchi moves from line_seq 1 to 22. 122 new stations, 139 new line rows.
+- Order: the 駅一覧 tables of ja.wikipedia (revisions in `data/niigata-new-lines.json`), cut to each line's own ends, without freight terminals (南長岡, 焼島, 新潟貨物ターミナル) and the closed 猪苗代湖畔. OSM has route relations for only some of these lines (Tadami, Uetsu, Yonesaka, the Tokimeki lines, part of Iiyama), all on stop positions, so they were not used for the order.
+- line_seq is the position on the whole line, as for Saitama and Tokyo; only stations inside Niigata have rows (an OSM station node inside the prefecture's area). Ashitaki (足滝, Tsunan) is in Niigata; Morimiyanohara is not.
+- Positions and romaji: the OSM station node and its name:en without macrons. A station already in the catalogue keeps its row (name, romaji, position), so a second line row is the same item. Every Niigata station node in OSM is now on a line. The 122 new stations match the checked Niigata place list of 2026-12-03 by name, all within 200 m.
+- Yonesaka Line: no trains between Imaizumi and Sakamachi since August 2022 (replacement buses, ja.wikipedia read 2026-12-22); its four Niigata stations short of Sakamachi say so in their notes.
+- Ekitag: the 20 stations of the releases above that are now on a line (not 小国, which is in Yamagata). 40 Niigata Ekitag rows.
+- `make_packs.py`: JP-15 stations 77 → 199 items, JP-15 Ekitag 20 → 40; every other pack is byte-identical.
+
+## Every Tokyo line (2026-12-22)
+Every railway line with a station in Tokyo, by the Niigata method. `refine_tokyo.py` adds the lines of `data/tokyo-new-lines.json`, which `build_tokyo_lines.py` makes from `data/tokyo-line-defs.json`:
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-13 tools/trip-catalog/sources/osm-tokyo-stations-2026-12-22.json
+python tools/trip-catalog/fetch_osm_stations.py JP-11 tools/trip-catalog/sources/osm-saitama-stations-2026-12-22.json
+python tools/trip-catalog/build_tokyo_lines.py --fetch
+python tools/trip-catalog/refine_tokyo.py app/src/main/assets/catalogue/trip-niigata.csv
+```
+
+- Lines added: the Tokaido and Tohoku Shinkansen, the Yokosuka Line (for Nishi-Oi), the nine Tokyo Metro lines, the four Toei subway lines, the Arakawa tram and the Nippori-Toneri Liner, seven Tokyu lines, seven Keio lines (the New Line among them), the Odakyu Odawara and Tama lines, ten Seibu lines, four Tobu lines, the Keisei Main, Oshiage and Kanamachi lines, the Hokuso Line, the Keikyu Main and Airport lines, the Tokyo and Tama monorails, the Yurikamome, the Rinkai Line, the Tsukuba Express, the Saitama Railway, and the Takao and Mitake cable cars. The Hokuriku Shinkansen now has its Tokyo and Saitama stations. 586 new stations, 814 new line rows. Branches are lines of their own: Marunouchi to Honancho, Chiyoda to Kita-Ayase, Tobu's Oshiage to Hikifune.
+- `fetch_osm_stations.py` saves station, halt and tram stop nodes only: the Arakawa stops are `railway=tram_stop`, and the route relations of a whole prefecture are too much. Wakabadai's node lies just over the border in Kawasaki, so it is in the defs (`extra_nodes`).
+- Stations inside Tokyo or Saitama get rows, since both have packs: the Tobu Tojo, Tobu Skytree, Seibu Ikebukuro and Shinjuku lines, Yurakucho and Fukutoshin (Wakoshi), the Tsukuba Express and the Saitama Railway keep their Saitama stations. Lines leaving for Kanagawa or Chiba stop at the border; Odakyu, Den-en-toshi and Keio Sagamihara leave and come back, so their line_seq skips the Kanagawa part. Gunma has no pack, so the Skytree Line ends at Hanyu.
+- Order as before, with these exceptions in the defs: tables that start with through trains are cut with `from`; the Oedo Line is one list from Hikarigaoka round the loop to Shinjuku (`rotate`), which leaves out only Shinjuku back to Tochomae; the Tokyo Monorail table's first row (モノレール浜松町) is added by hand.
+- One station is one item (catalog key) on every line. Of several OSM nodes of one name, the one whose operator runs the line is used. A same-name station joins an item within 500 m, which here are all real transfers (the furthest: Ryogoku on the Oedo Line, 419 m). Further away it is a station of its own whose key names its line: 浅草駅 (つくばエクスプレス), 白山駅 (都営三田線) and 青海駅 (ゆりかもめ), the last two apart from the Niigata stations of those names. 小川町 on the Toei Shinjuku Line is apart from Ogawamachi in Saitama. 永山 and 多摩センター are one station each for Keio, Odakyu and the monorail (`osm_names`).
+- Arakawa stops are named …停留場 as on ja.wikipedia, so Waseda on the tram is not the Tozai Line's Waseda. Four stops are linked in ja.wikipedia's table to the station beside them (町屋駅前, 熊野前, 王子駅前, 大塚駅前), and are that station's item.
+- Transfers under another name are not joined, since an item is one name: within 300 m for example 上野御徒町/御徒町, 浜松町/大門, 馬喰町/馬喰横山, 秋津/新秋津, 新宿西口/西武新宿, 三ノ輪/三ノ輪橋 (54 pairs, printed by `build_tokyo_lines.py`), and a little further 上野/京成上野 and 高尾山口/清滝. The cable cars are on no other line for that reason.
+- Tokyo station nodes on no line, with the reason: freight (東京貨物ターミナル), the Asukayama park slope car (山頂, 公園入口), two JR East nodes with no station (大田, 志茂田), and three temple nodes mistagged as stations. Placed under another name, so not on the list by their own: 新線新宿 (Keio New Line, at 新宿), モノレール浜松町 (at 浜松町) and the 町屋駅前, 王子駅前 and 大塚駅前 tram stop nodes.
+- `refine_niigata.py` now leaves alone the rows of a Niigata line outside Niigata (the Hokuriku Shinkansen from Tokyo), so both refine scripts rerun with no change.
+- No place list for Tokyo or Saitama, so positions are OSM only. No Ekitag added: Tokyo Metro has offered Ekitag since 2025-08-01 at 20 stations, but no list in this repository names them.
+- `make_packs.py`: JP-13 stations 141 → 648 items (6,096 → 28,684 bytes), JP-11 stations 76 → 155 (3,310 → 6,429); every other pack is byte-identical.
