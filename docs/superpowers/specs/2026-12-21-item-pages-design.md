@@ -123,6 +123,7 @@ Not taken: the month calendar of open days, copying text, crowd stock reports, s
 
 - **Name**: the new card kind is "Place card" for now (`PLACE_CARD`), or the cards' official or common name if one exists.
 - **Build method**: one agent per task with a reviewer after each; mockups first.
+- **Card page layout** (after three layouts were drawn, 2026-12-22; boards "Card layout 1/2/3" in Meguri.free, pictures in the project's Design/Card page layouts 2026-12-22): keep the fixed two-column top (card left, series, date, prefecture and city in both scripts, name right; the one part kept from Manhole GO). Below it, layout 1's tabs (Hand-out, Card, Yours), opening on Hand-out before the card is collected and on Card after (the two modes); layout 2's bar fixed at the bottom (Call, Report, Collect before; Share, Add photo, Report after); and inside the Hand-out tab, layout 3's numbered visit plan (1 check it is open, with the week's open days and Call; 2 go to the hand-out place, directions and mapcode; 3 ask at, where in the building; 4 collect, then scan the card). Owner: "Layout 1 with the bottom bar of layout 2. 2 modes is accurate. Layout 3 is also kinda nice." then "Layout 3" for the Hand-out tab. Stamp pages keep the stamp family order. This replaces the card family order in "Order" above; the plan's Phase 4 follows it.
 
 ## Calls made after the builder check (proposals; the owner can override)
 
