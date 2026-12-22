@@ -10,12 +10,16 @@ What's coming to Meguri, roughly in order. Each item has an issue where you can 
 
 - **Collectible groups.** Ekitags in their designs, station stamps as tiles, and groups inside a category. ([#364](https://github.com/thisisartman/Meguri/issues/364))
 - **Photos cut by what they show.** A card, stamp, goshuin or cover photo is cut and turned the right way up when you add it; the editor opens only when Meguri is unsure. ([#365](https://github.com/thisisartman/Meguri/issues/365))
-- **Galaxy Z Fold inner screen.** The Nearby list docks beside the map when the Fold is open sideways. ([#333](https://github.com/thisisartman/Meguri/issues/333))
-- **In already:** tablets draw a trip's route on the main map, Settings pages line up on one edge, Meguri asks to collect after two minutes at a station, region updates take away entries a region no longer has, and "Collected on…" is back beside Collect. ([#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346), [#356](https://github.com/thisisartman/Meguri/issues/356), [#361](https://github.com/thisisartman/Meguri/issues/361))
+- **Stations on several lines.** A station holds a stamp per operator and an Ekitag per line, each its own find; finds keep the time their photo was taken, so Timeline and Trip Report agree.
+- **In already:** every train line in Niigata, Tokyo and Saitama, with Trip changing lines where they meet; eight more manhole cards; tablets draw a trip's route on the main map, Settings pages line up on one edge, Meguri asks to collect after two minutes at a station, region updates take away entries a region no longer has, and "Collected on…" is back beside Collect. ([#375](https://github.com/thisisartman/Meguri/issues/375), [#322](https://github.com/thisisartman/Meguri/issues/322), [#373](https://github.com/thisisartman/Meguri/issues/373), [#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346), [#356](https://github.com/thisisartman/Meguri/issues/356), [#361](https://github.com/thisisartman/Meguri/issues/361))
 
 ## Then: 0.8.5, polish
 
+New item pages: a card page and a station page, each with the item at the top, tabs below and the main buttons along the bottom.
+
 One more round of polish before 0.9: notifications, Back on every page, the 0.8.0 page review, Rapid check, and the guide. ([#363](https://github.com/thisisartman/Meguri/issues/363), [#288](https://github.com/thisisartman/Meguri/issues/288), [#324](https://github.com/thisisartman/Meguri/issues/324), [#185](https://github.com/thisisartman/Meguri/issues/185), [#282](https://github.com/thisisartman/Meguri/issues/282), [#269](https://github.com/thisisartman/Meguri/issues/269), [#268](https://github.com/thisisartman/Meguri/issues/268))
+
+- **Galaxy Z Fold inner screen.** The Nearby list docks beside the map when the Fold is open sideways. ([#333](https://github.com/thisisartman/Meguri/issues/333))
 
 ## Next: 0.9
 
