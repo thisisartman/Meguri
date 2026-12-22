@@ -44,7 +44,7 @@ Read from the owner's video of their cards (2026-11-03): the coordinates printed
 ## Lines
 Positions come from OpenStreetMap `railway=station` nodes by name (route relations for these lines are not tagged under these names; large Overpass queries time out, so query 0.25-degree tiles of `37.30,138.50,38.05,139.25`).
 
-The Yahiko, Echigo and Shin'etsu orders were written from memory; on 2026-11-08 all five orders were checked against the 駅一覧 tables on ja.wikipedia and matched, except that Kamitokoro (上所, opened 2025-03-15) was missing from the Echigo Line. A station on two lines (吉田, 東三条, 新潟, 宮内) is one item in several line stamp books. The Shin'etsu list covers Miyauchi to Niigata only.
+The Yahiko, Echigo and Shin'etsu orders were written from memory; on 2026-11-08 all five orders were checked against the 駅一覧 tables on ja.wikipedia and matched, except that Kamitokoro (上所, opened 2025-03-15) was missing from the Echigo Line. A station on two lines (吉田, 東三条, 新潟, 宮内) is one item in several line stamp books. The Shin'etsu list covered Miyauchi to Niigata only until 2026-12-22 (see below).
 
 Goshuin and the light-up stamp rally are not in the catalogue; add ad-hoc in the app.
 
@@ -55,3 +55,20 @@ Goshuin and the light-up stamp rally are not in the catalogue; add ad-hoc in the
 - Ekitag: 20 EKITAG rows, one for each station on these lines named in JR East Niigata branch releases (2024-03-18, 2024-07-05, 2024-10-24). ekitag.jp only gives counts per prefecture (新潟県 50駅, 2026-07-31), so a station added after 2024-11 is missing. jreast.co.jp returns 403 to scripts; the PDFs were read from Wayback Machine captures.
 - Dam cards: the 2026-01-16 MLIT list was still the latest on 2026-11-08, and the 32 rows already matched it. Okumiomote (奥三面) stays out because distribution is suspended. Shirokawa (城川) and Yamamoto Choseichi (山本調整池) have no position.
 - Museum stamps: none added. The only Niigata lists found were summer rallies that have ended (Niigata University museum, 2025 and 2026).
+
+## Every Niigata line (2026-12-22)
+The owner stood at Tokamachi (十日町) and could not find it. `refine_niigata.py` now also adds whole lines from `data/niigata-new-lines.json`, which `build_niigata_lines.py` makes from `data/niigata-line-defs.json`:
+
+```
+python tools/trip-catalog/fetch_osm_lines.py JP-15 tools/trip-catalog/sources/osm-niigata-lines-2026-12-22.json
+python tools/trip-catalog/build_niigata_lines.py --fetch
+python tools/trip-catalog/refine_niigata.py app/src/main/assets/catalogue/trip-niigata.csv
+```
+
+- Lines added: Iiyama, Hakushin, Uetsu, Ban'etsu West, Tadami, Yonesaka, Oito (JR West part), the Gala Yuzawa branch of the Joetsu Line (a line of its own, since a line in the app is one straight list), Hokuriku Shinkansen, Hokuhoku, and Echigo Tokimeki's Myoko Haneuma and Nihonkai Hisui lines. The Shin'etsu Line now starts at Naoetsu: Miyauchi moves from line_seq 1 to 22. 122 new stations, 139 new line rows.
+- Order: the 駅一覧 tables of ja.wikipedia (revisions in `data/niigata-new-lines.json`), cut to each line's own ends, without freight terminals (南長岡, 焼島, 新潟貨物ターミナル) and the closed 猪苗代湖畔. OSM has route relations for only some of these lines (Tadami, Uetsu, Yonesaka, the Tokimeki lines, part of Iiyama), all on stop positions, so they were not used for the order.
+- line_seq is the position on the whole line, as for Saitama and Tokyo; only stations inside Niigata have rows (an OSM station node inside the prefecture's area). Ashitaki (足滝, Tsunan) is in Niigata; Morimiyanohara is not.
+- Positions and romaji: the OSM station node and its name:en without macrons. A station already in the catalogue keeps its row (name, romaji, position), so a second line row is the same item. Every Niigata station node in OSM is now on a line. The 122 new stations match the checked Niigata place list of 2026-12-03 by name, all within 200 m.
+- Yonesaka Line: no trains between Imaizumi and Sakamachi since August 2022 (replacement buses, ja.wikipedia read 2026-12-22); its four Niigata stations short of Sakamachi say so in their notes.
+- Ekitag: the 20 stations of the releases above that are now on a line (not 小国, which is in Yamagata). 40 Niigata Ekitag rows.
+- `make_packs.py`: JP-15 stations 77 → 199 items, JP-15 Ekitag 20 → 40; every other pack is byte-identical.

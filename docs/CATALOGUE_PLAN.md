@@ -72,7 +72,7 @@ From the current region data:
 
 | Prefecture | Manhole cards | Station stamps | Ekitag | Dam cards | Roadside stations | Goshuin | Offline map |
 |---|---|---|---|---|---|---|---|
-| Niigata | 48 | 77 | 20 | 32 | 42 | | Yes |
+| Niigata | 48 | 199 | 40 | 32 | 42 | | Yes |
 | Saitama | 73 | 76 | | 12 | 21 | | Yes |
 | Tokyo | 101 | 141 | | 2 | 1 | 1 | Yes |
 | Gunma | | 17 (Joetsu Line) | | | | | |
