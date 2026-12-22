@@ -185,6 +185,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         // A tag's line and design, changed on its page (Change opens the tag sheet; owner, 2026-12-15)
         var editTag by rememberSaveable { mutableStateOf<String?>(null) }
         val atStation = shown.any { it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG }
+        // What the count and the ring go by: on a station, the things it has squares for (round 8 on the phone)
+        val counted = if (atStation) Places.stationThings(shown) else place.things
         // The photo actions per section: a photo goes on the latest find, and with none yet, adding a photo collects
         // the thing first. On a station an Ekitag screenshot goes on the Ekitag
         fun actionsFor(s: PhotoSection): FindPhotoActions {
@@ -341,9 +343,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                         lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
                         distanceText(meters),
                         // A station counts the things it has squares for (round 8 on the phone: "2 of 3" beside two squares)
-                        (if (atStation) Places.stationThings(shown) else place.things).let { counted ->
-                            stringResource(R.string.place_of, counted.count { it.collected }, counted.size)
-                        },
+                        stringResource(R.string.place_of, counted.count { it.collected }, counted.size),
                     ).joinToString(sep()),
                     meters = vm.distanceTo(place.anchor),
                 )
@@ -461,9 +461,9 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
 
         if (inSheet) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            PlaceHero(heroUri, coverPages, place.things, onOpen = { id -> sheetFor = id }, menu = heroMenu)
+            PlaceHero(heroUri, coverPages, counted, onOpen = { id -> sheetFor = id }, menu = heroMenu)
             body()
-        } else FixedHeroPage(heroUri, coverPages, place.things, onOpen = { id -> sheetFor = id }, onBack = onBack, menu = heroMenu, body = body)
+        } else FixedHeroPage(heroUri, coverPages, counted, onOpen = { id -> sheetFor = id }, onBack = onBack, menu = heroMenu, body = body)
 
         // The tag's line read from its screenshot, for Yes on its page and as the pick in Change
         val tagOpen = (editTag ?: sheetFor)?.let { id -> shown.firstOrNull { it.item.id == id && it.item.type == ItemType.EKITAG } }
