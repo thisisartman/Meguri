@@ -4,6 +4,13 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### New
+- Eight more manhole cards: seven from series 30 (Nagaoka, Sanjo and Sado in Niigata, Minato and Machida in Tokyo, Chichibu and Kasukabe in Saitama) and the UR card in Tokyo. Minato's card is handed out from 26 December 2026 and Kasukabe's from 17 January 2027
+
+### Fixed
+- Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
+- The Tokyo Metropolitan Government Building card (13-100-P101) is in series 29, not 28
+
 ## [0.8.3] - 2026-12-14
 
 ### Highlights
