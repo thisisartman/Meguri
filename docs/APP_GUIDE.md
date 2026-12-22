@@ -508,7 +508,7 @@ Not confirmed from code: after "Not in Meguri? Add it" and saving, Back from the
 
 Rewritten for 0.8.3 (station page, owner boards 5 to 7). The route `item/{id}` opens the page of the place the item belongs to, with every thing collected there on one page (`ui/PlaceScreen.kt`; route at `ui/App.kt:438-440`; also inside Nearby's sheet and My Book on a tablet). Each thing at the place (a station's stamp and its Ekitag, a card, a goshuin, a Spot) has its own sheet, opened from the page (below).
 
-**How you get there.** Tap any tile, list row, search result, pin card text or timeline row; an alert or its "Collect" action; or the end of a scan or add. (Figure 6; the figure shows the page before 0.8.3)
+**How you get there.** Tap any tile, list row, search result, pin card text or timeline row; an alert or its "Collect" action; or the end of a scan or add. A search result on Nearby and a timeline row also open the tapped thing's own sheet over the page (a timeline row not for the place's first thing, a search result for any). (Figure 6; the figure shows the page before 0.8.3)
 
 <p><img src="guide-media/shots/06-item.png" width="300" alt="Item page of Urasa's station stamp"></p>
 

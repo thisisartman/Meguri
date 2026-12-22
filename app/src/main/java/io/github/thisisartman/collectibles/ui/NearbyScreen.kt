@@ -857,7 +857,10 @@ fun NearbyScreen(
                             RoundTile(
                                 r, tile, r.item.tileLabel(ja),
                                 if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
-                                onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
+                                onOpen = {
+                                    tick(); Places.FindFocus.ask(r.item.id, anchorToo = true)
+                                    if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id)
+                                },
                                 ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
                                 onCollect = quickCollect,
                             )
@@ -1004,7 +1007,12 @@ fun NearbyScreen(
                         items(shown, key = { "s-" + it.item.id }) { r ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 60.dp)
-                                    .tapShape { focus.clearFocus(); listOpen = false; if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) }
+                                    .tapShape {
+                                        focus.clearFocus(); listOpen = false
+                                        // The thing tapped opens over its place page, not only the page (round 8 on the phone)
+                                        Places.FindFocus.ask(r.item.id, anchorToo = true)
+                                        if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id)
+                                    }
                                     .padding(horizontal = 16.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {

@@ -104,18 +104,38 @@ object Places {
      */
     /**
      * A find row asks for its own item's card ([ask]) just before opening the place page; the page takes it once
-     * ([take]). Other ways in (a Places tile, a search result, a pin) open the page as before.
+     * ([take]). A search result asks too, for the place's own thing as well ([anchorToo]: round 8 on the phone, a
+     * collectible tapped in Nearby's search opened its place page with no card, Matsudai Station's stamp included).
+     * Other ways in (a Places tile, a pin) open the page as before.
      */
     object FindFocus {
-        @Volatile private var pending: String? = null
-        fun ask(itemId: String) { pending = itemId }
-        fun take(itemId: String?): Boolean = (itemId != null && pending == itemId).also { if (it) pending = null }
+        data class Ask(val itemId: String, val anchorToo: Boolean)
+        @Volatile private var pending: Ask? = null
+        fun ask(itemId: String, anchorToo: Boolean = false) { pending = Ask(itemId, anchorToo) }
+        /** The ask for [itemId], once; null when none was made for it. */
+        fun takeAsk(itemId: String?): Ask? = pending?.takeIf { itemId != null && it.itemId == itemId }?.also { pending = null }
+        fun take(itemId: String?): Boolean = takeAsk(itemId) != null
     }
 
-    fun focusOnOpen(p: Place, openArg: String?): String? {
+    /**
+     * The things a station page shows a square for, in order: its stamps, one Ekitag (those you have or added
+     * yourself, and one per line where the catalogue has a tag for each line, else the first one still to get), then
+     * everything else at the spot (a roadside station, a card handed out there). Its "N of M" counts these same things
+     * (round 8 on the phone: Matsudai Station said "2 of 3" with no square for the roadside station). Pure, for tests.
+     */
+    fun stationThings(things: List<ItemRow>): List<ItemRow> {
+        val stamps = things.filter { it.item.type == ItemType.EKI_STAMP }
+        val tags = things.filter { it.item.type == ItemType.EKITAG }
+        val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
+            .ifEmpty { tags.take(1) }
+        val rest = things.filter { it.item.type != ItemType.EKI_STAMP && it.item.type != ItemType.EKITAG }
+        return stamps + keptTags + rest
+    }
+
+    fun focusOnOpen(p: Place, openArg: String?, anchorToo: Boolean = false): String? {
         val id = openArg ?: return null
         if (p.things.none { it.item.id == id }) return null
-        return if (p.anchor.item.id == id) null else id
+        return if (p.anchor.item.id == id && !anchorToo) null else id
     }
 
     /** Each thing's place mates by id, itself included ([group]): where a photo already at the place is looked for (#296). */

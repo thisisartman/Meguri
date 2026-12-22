@@ -140,7 +140,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         val p = place ?: return@LaunchedEffect
         if (focused) return@LaunchedEffect
         focused = true
-        if (Places.FindFocus.take(openArg)) Places.focusOnOpen(p, openArg)?.let { sheetFor = it }
+        Places.FindFocus.takeAsk(openArg)?.let { a -> Places.focusOnOpen(p, openArg, a.anchorToo)?.let { sheetFor = it } }
     }
     Column(Modifier.fillMaxSize()) {
         // The first place page: the chips, and Cover directions where there is a manhole card (#224)
@@ -340,7 +340,10 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     details = listOfNotNull(
                         lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
                         distanceText(meters),
-                        stringResource(R.string.place_of, place.collected, place.things.size),
+                        // A station counts the things it has squares for (round 8 on the phone: "2 of 3" beside two squares)
+                        (if (atStation) Places.stationThings(shown) else place.things).let { counted ->
+                            stringResource(R.string.place_of, counted.count { it.collected }, counted.size)
+                        },
                     ).joinToString(sep()),
                     meters = vm.distanceTo(place.anchor),
                 )
@@ -357,14 +360,10 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 // it; the station's photos come last, each its own tile
                 val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
                     val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
-                    val tags = shown.filter { it.item.type == ItemType.EKITAG }
-                    // One Ekitag: those you have or added yourself, and one per line where the catalogue has a tag for
-                    // each line (Tokamachi, 2026-12-22), else the first one still to get
-                    val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
-                        .ifEmpty { tags.take(1) }
                     val main = stamps.firstOrNull() ?: shown.first()
                     val out = mutableListOf<StationTile>()
-                    (stamps + keptTags).forEach { t ->
+                    // Its stamps, one Ekitag (Tokamachi, 2026-12-22), then anything else at the spot, as the count has them
+                    Places.stationThings(shown).forEach { t ->
                         val name = tileNames.getValue(t.item.id)
                         // A stamp says its lines where the station has a stamp for each operator
                         val detail = if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)

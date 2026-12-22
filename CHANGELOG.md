@@ -41,6 +41,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Photo editor: a round or oval stamp saved in Free by an earlier version opens in Circle with Free on the corners you saved. An edit saved with the Oval button of a test build opens the same way
 - Search on Nearby: Ekitag rows show their line ("Iiyama Line"), also for Ekitags that came with the catalogue
 - Search on Nearby: typing no longer stalls or loses letters. The search runs in the background a moment after you type
+- Search on Nearby: a collectible you tap opens its own card over its place page; it opened only the place page
+- Station page: anything else at the station, such as a roadside station, has a square of its own, and "2 of 3" counts the things it has squares for; Matsudai Station said "2 of 3" beside two squares
+- Add photos: "Taken 0 min from your … photo" no longer shows when photos were taken at the same time
 - Add photos: a roadside station's stamp (道の駅 on it, also misread, or a national road's number) is matched only against roadside stations, never a railway station; a name is offered only when a good part of it was read, never twice, and a stamp with nothing that fits says "No name found"
 - Add photos: a card photo starts on Card, and its row counts it as a card, not a station stamp
 - Add photos: photos added to something you already collected keep the picture it shows, and photos taken at another time that day are a find of their own at that time; photos taken within half an hour of a find still join it

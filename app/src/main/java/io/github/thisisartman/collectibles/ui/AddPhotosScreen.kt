@@ -376,7 +376,7 @@ private fun nearText(p: AddPhotos.P): String? {
     val place = p.cands.firstOrNull { it.itemId == n.itemId }?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: return null
     return when {
         n.metres != null -> stringResource(R.string.addp_why_near, n.metres, place)
-        n.minutes != null -> stringResource(R.string.addp_why_near_time, n.minutes, n.other.orEmpty())
+        AddPhotos.saysMinutes(n) -> stringResource(R.string.addp_why_near_time, n.minutes ?: 0, n.other.orEmpty())
         else -> null
     }
 }
@@ -556,7 +556,7 @@ private fun OnePhotoSheet(
                                 AddPhotos.Why.READ -> stringResource(R.string.addp_read_from)
                                 AddPhotos.Why.PICKED -> stringResource(R.string.addp_why_picked)
                                 AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_add_custom)
-                                AddPhotos.Why.NEAR -> nearText(p) ?: stringResource(R.string.addp_why_close)
+                                AddPhotos.Why.NEAR -> nearText(p) ?: stringResource(R.string.addp_why_unsure)
                             }
                             Explain(if (m.inList) why else stringResource(R.string.addp_custom_suffix, why))
                         }

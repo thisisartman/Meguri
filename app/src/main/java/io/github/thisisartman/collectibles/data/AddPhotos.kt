@@ -35,6 +35,12 @@ object AddPhotos {
      */
     data class Near(val itemId: String, val metres: Int?, val minutes: Int? = null, val other: String? = null)
 
+    /**
+     * Whether "Taken N min from your … photo" is said for [n]: not for 0 min (round 8 on the phone: photos of a batch
+     * that all share one time each said "Taken 0 min from your … photo", which tells nothing).
+     */
+    fun saysMinutes(n: Near): Boolean = n.minutes != null && n.minutes > 0
+
     enum class Section { CHECK, READY, OWN, SKIPPED }
 
     /** One photo with what Meguri read and what the person chose. [date] is the day it counts as collected. */
