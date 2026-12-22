@@ -5,7 +5,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ## [Unreleased]
 
 ### New
-- My Book: Your Categories shows four groups, Stamps, Cards, Digital and Your own, each with a ring, what you collected of the catalogue ("9 of 375") and how many categories. A group opens its own page with its categories, empty ones too, and Add category for that group
+- My Book: Your Categories shows four groups, Stamps, Cards, Digital and Your own, each with a ring, what you collected of the catalogue ("9 of 375") and how many categories. A group opens its own page with its categories, empty ones too, and Add category for that group. Spots are in Your own, its first row, not a tile of their own
 - Search on Nearby: places come first. Prefectures, cities and stations from the catalogue on your phone, in English or Japanese, each with a pin. Tap one and the map moves there, and the tiles follow it; no connection needed
 - Eight more manhole cards: seven from series 30 (Nagaoka, Sanjo and Sado in Niigata, Minato and Machida in Tokyo, Chichibu and Kasukabe in Saitama) and the UR card in Tokyo. Minato's card is handed out from 26 December 2026 and Kasukabe's from 17 January 2027
 - Every railway line in Niigata, with all its stations: Tokamachi, the Iiyama and Hokuhoku lines, the Hakushin, Uetsu, Ban'etsu West, Tadami, Oito and Yonesaka lines, both Echigo Tokimeki lines, the Hokuriku Shinkansen and the Shin'etsu Line from Naoetsu. That is 122 more stations, 20 more of them with Ekitag. Trip changes trains wherever these lines meet, and "Local lines" leaves out the Hokuriku Shinkansen too

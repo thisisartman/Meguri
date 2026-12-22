@@ -14,8 +14,8 @@
  ],
  "not_in_niigata": ["小国駅"],
  "other_operators": [
-  {"about": "Stations where another operator has its own Ekitag (owner, 2026-12-22: Hokuetsu Express at Tokamachi). The JR East tag there gets its JR line, and each other tag is a row of its own with its line (line_id, no line_seq), so the app makes one Ekitag per line."},
+  {"about": "Stations where another operator has its own Ekitag (Hokuetsu Express at Tokamachi). The JR East tag there gets its JR line, and each other tag is a row of its own with its line (line_id, no line_seq), so the app makes one Ekitag per line."},
   {"station": "十日町駅", "jr_line": ["JR_IIYAMA", "飯山線", "Iiyama Line"],
-   "tags": [{"line": ["HOKUETSU_HOKUHOKU", "ほくほく線", "Hokuhoku Line"], "notes": "Hokuetsu Express's own Ekitag for the Hokuhoku Line (owner, 2026-12-22)."}]}
+   "tags": [{"line": ["HOKUETSU_HOKUHOKU", "ほくほく線", "Hokuhoku Line"], "notes": "Hokuetsu Express's own Ekitag for the Hokuhoku Line."}]}
  ]
 }

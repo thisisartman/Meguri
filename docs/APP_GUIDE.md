@@ -680,14 +680,14 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 
 **Small map** (when anything is collected). A 170 dp map of everything collected, which cannot be moved. "Open map" (bottom right) or a tap on the map opens "Where you collected" (section 2.20). Tapping a pin on this small map does nothing.
 
-**"Your Categories"** (0.8.4, owner 2026-12-22, mockup 07; `ui/BookShelfScreen.kt`, `ShelfTiles`; counts in `ui/BookShelves.kt`). Shown once any region is loaded. One tile per group, two to a row (one with large text), always in the order Stamps, Cards, Digital, Your own (`CollectibleGroup.ORDER`); then a "Spots" tile when you have any, since Spots hold collectibles and sit in no group. Each tile:
+**"Your Categories"** (0.8.4, owner 2026-12-22, mockup 07; `ui/BookShelfScreen.kt`, `ShelfTiles`; counts in `ui/BookShelves.kt`). Shown once any region is loaded. One tile per group, two to a row (one with large text), always in the order Stamps, Cards, Digital, Your own (`CollectibleGroup.ORDER`). Spots have no tile of their own: they are the first row of the Your own page, and count in the Your own tile. Each tile:
 - The group's icon (top left, gold).
-- A gold progress ring with the number collected inside. The ring fills against the group's total; a group with no fixed list (Your own) shows a full ring once you have one.
+- A gold progress ring with the number collected inside. The ring fills against the group's total; a group with no fixed list (Your own, with Spots and your own categories) shows a full ring once you have one.
 - The group's name ("Stamps", "Cards", "Digital", "Your own").
 - "9 of 375": what you collected in the group, of what its fixed lists hold. Goshuin, museum stamps and your own categories add to what you collected but not to the total. With no fixed list: "6 collected"; with nothing: "None yet".
 - "%d category" / "%d categories": every category in the group, empty ones too.
 - Items marked "None here" are left out of the counts.
-- Tap: opens the group's page (section 2.12.1, below). The Spots tile opens the Spots category page directly.
+- Tap: opens the group's page (section 2.12.1, below).
 
 **"Rapid check".** A row under the tiles, part of "Your categories" (#301, #267; it was the "Collection check" button in the top row). Shown while any catalogue item is uncollected. Tap: opens Rapid check (section 2.17).
 
@@ -713,7 +713,7 @@ Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long 
 **What is on it.**
 - "Back" (icon), the group's icon and its name.
 - "9 collected, 375 in the catalogue", or "6 collected" / "None yet" for a group with no fixed list.
-- One row per category in the group: built-in ones in My book's order (Stamps: station stamps, goshuin, roadside stations, museum stamps; Cards: manhole cards, dam cards; Digital: Ekitag), then your own, oldest first. Each row: the category's icon inside a ring in its colour, its name, "8 of 311", "1 collected" or "None yet", and an arrow. Tap: opens the category page (section 2.13), as My book's tiles did before.
+- One row per category in the group: built-in ones in My book's order (Stamps: station stamps, goshuin, roadside stations, museum stamps; Cards: manhole cards, dam cards; Digital: Ekitag; Your own: Spots, always first, even with none yet), then your own, oldest first. Each row: the category's icon inside a ring in its colour, its name, "8 of 311", "1 collected" or "None yet", and an arrow. Tap: opens the category page (section 2.13), as My book's tiles did before.
 - "Add category" (with a + icon): the same dialog as Settings › Your Categories, and the new category goes in this group.
 - Back returns to My book.
 

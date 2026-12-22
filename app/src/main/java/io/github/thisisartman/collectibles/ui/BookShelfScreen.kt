@@ -92,12 +92,12 @@ fun shelfCount(collected: Int, total: Int?): String = when (BookShelves.count(co
 
 /**
  * My Book's groups (owner, 2026-12-22, mockup 07): one tile each, two to a row, with a ring, the group's name, what you
- * have of what the lists hold, and how many categories. A tile opens the group's page; [placesTile]: Spots, which are not
- * a group, as a fifth tile opening their category. On a tablet [onOpen] opens a page beside My Book and [selected] is lit.
+ * have of what the lists hold, and how many categories. A tile opens the group's page; Spots are a row inside Your own
+ * (owner, 2026-12-22). On a tablet [onOpen] opens a page beside My Book and [selected] is lit.
  */
 @Composable
 fun ShelfTiles(
-    shelves: List<BookShelves.Shelf>, places: BookKinds.Kind?, selected: BookPage?, onOpen: (BookPage) -> Unit,
+    shelves: List<BookShelves.Shelf>, selected: BookPage?, onOpen: (BookPage) -> Unit,
 ) {
     val perRow = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 1 else 2
     val tiles: List<@Composable (Modifier) -> Unit> = shelves.mapIndexed { i, s ->
@@ -109,15 +109,7 @@ fun ShelfTiles(
                 selected = selected == page, first = i == 0,
             ) { onOpen(page) }
         }
-    } + listOfNotNull(places?.let { p ->
-        @Composable { m: Modifier ->
-            val page = BookPage.Kind(p.key)
-            ShelfTile(
-                m, painterResource(typeIcon(ItemType.PLACE)), stringResource(ItemType.PLACE.pluralLabel()), p.collected, null,
-                null, selected = selected == page, first = false,
-            ) { onOpen(page) }
-        }
-    })
+    }
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tiles.chunked(perRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

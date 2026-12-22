@@ -69,9 +69,9 @@ progress per category.
 Since 0.8.4 (owner, 2026-12-22, mockup 07 "My Book groups") My Book's "Your Categories" shows only the four groups,
 one tile each with a ring, "9 of 375" (or "6 collected", "None yet") and "5 categories". A tile opens the group's
 own page (`ui/BookShelfScreen.kt`, route `shelf/{key}`), listing every category in the group, empty ones too, each
-with its ring and count, and "Add category" for the group. Spots are not a group and keep a tile of their own after
-the four. The counts come from `BookShelves.shelves` (`ui/BookShelves.kt`): what you collected adds up across the group;
-the total adds up only the fixed lists, so goshuin, museum stamps and your own count without a total.
+with its ring and count, and "Add category" for the group. Spots have no tile of their own: they are the first row of Your own's page
+(owner, 2026-12-22), and the Your own tile's ring and counts include them. The counts come from `BookShelves.shelves` (`ui/BookShelves.kt`): what you collected adds up across the group;
+the total adds up only the fixed lists, so goshuin, museum stamps, Spots and your own count without a total.
 
 ## Not in this change
 

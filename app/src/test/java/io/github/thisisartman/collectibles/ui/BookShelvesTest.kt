@@ -37,8 +37,8 @@ class BookShelvesTest {
         assertEquals(375, stamps.total)
         assertEquals(10, shelves[1].collected); assertEquals(268, shelves[1].total); assertEquals(3, shelves[1].categories)
         assertEquals(0, shelves[2].collected); assertEquals(20, shelves[2].total); assertEquals(1, shelves[2].categories)
-        // Your own: a count with no total
-        assertEquals(6, shelves[3].collected); assertNull(shelves[3].total); assertEquals(1, shelves[3].categories)
+        // Your own: Spots and omamori, a count with no total
+        assertEquals(6, shelves[3].collected); assertNull(shelves[3].total); assertEquals(2, shelves[3].categories)
     }
 
     @Test fun categoriesWithNothingInThemAreListedToo() {
@@ -56,10 +56,23 @@ class BookShelvesTest {
         assertEquals(BookShelves.Count.NONE, BookShelves.count(0, null))
     }
 
-    @Test fun placesAreNotAGroup() {
+    // Owner, 2026-12-22: Spots go inside Your own, not on a tile of their own
+    @Test fun spotsAreTheFirstRowOfYourOwnAndNoTileOfTheirOwn() {
         val withSpots = BookShelves.shelves(kinds + k(ItemType.PLACE, 3, null), custom)
         assertEquals(4, withSpots.size)
-        assertEquals(emptyList<String>(), withSpots.flatMap { s -> s.rows.map { it.key } }.filter { it == "PLACE" })
+        val own = withSpots[3]
+        assertEquals(listOf("PLACE", "custom:omamori"), own.rows.map { it.key })
+        // Spots are open-ended: they add to Your own's count, not to a total
+        assertNull(own.rows[0].total)
+        assertEquals(9, own.collected); assertNull(own.total); assertEquals(2, own.categories)
+        // Nowhere else
+        assertEquals(listOf("own"), withSpots.filter { s -> s.rows.any { it.type == ItemType.PLACE } }.map { it.key })
+    }
+
+    @Test fun spotsShowInYourOwnBeforeYouHaveAny() {
+        val own = shelves[3]
+        assertEquals("PLACE", own.rows.first().key)
+        assertEquals(0, own.rows.first().collected)
     }
 
     @Test fun aGroupKeyFindsItsGroup() {

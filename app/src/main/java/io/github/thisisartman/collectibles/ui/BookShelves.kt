@@ -8,7 +8,7 @@ import io.github.thisisartman.collectibles.data.ItemType
  * My Book's categories folded into their groups (owner, 2026-12-22: "we collapse the overall categories we see in my
  * book page to each top level category", mockup 07): one tile per group on My Book, each opening its own page with its
  * categories. Every group shows, and every category in it, also those with nothing in them yet, so a new category of
- * your own has a place at once; Places (Spots) hold collectibles and are not a group.
+ * your own has a place at once. Spots (Places) are the first row of Your own, with no tile of their own.
  */
 object BookShelves {
     /** One category on a group's page. [total] is null where there is no fixed list (goshuin, museum stamps, your own). */
@@ -37,7 +37,7 @@ object BookShelves {
 
     /**
      * The four groups in order. [kinds]: what My Book counts ([BookKinds.kinds]); [custom]: your own top-level categories,
-     * oldest first, with their group. Built-in categories in My Book's order, then your own.
+     * oldest first, with their group. Built-in categories in My Book's order, then Spots (in Your own), then your own.
      */
     fun shelves(kinds: List<BookKinds.Kind>, custom: List<Pair<String, CollectibleGroup>>): List<Shelf> {
         val byKey = kinds.associateBy { it.key }
@@ -46,11 +46,14 @@ object BookShelves {
                 val k = byKey[t.name]
                 Row(t.name, t, null, k?.collected ?: 0, k?.total?.takeIf { !BookKinds.openEnded(t) })
             }
+            // Spots sit in Your own, first (owner, 2026-12-22: "pointless to have them as a separate thing from your own
+            // customizations"); like your own categories they count up with no total
+            val spots = if (g == CollectibleGroup.OWN) listOf(Row(ItemType.PLACE.name, ItemType.PLACE, null, byKey[ItemType.PLACE.name]?.collected ?: 0, null)) else emptyList()
             // Your own have no catalogue: what you add is what you have, so they count up with no total
             val own = custom.filter { it.second == g }.map { (id, _) ->
                 Row("custom:$id", ItemType.CUSTOM, id, byKey["custom:$id"]?.collected ?: 0, null)
             }
-            Shelf(g, builtIn + own)
+            Shelf(g, builtIn + spots + own)
         }
     }
 }

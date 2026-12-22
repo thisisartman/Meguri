@@ -214,18 +214,13 @@ private fun BookHome(
                 }
                 // B1 (owner, 2026-11-08): one tile per kind; each kind's collections and finds are a tap away
                 item(key = "kinds") {
-                    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
-                    val kinds = remember(rows, lineStations, customTypes) {
-                        val m = lineStations.groupBy({ it.itemId }, { it.lineId })
-                        BookKinds.kinds(rows, { m[it].orEmpty().toSet() }, { customTypes[it]?.createdAt ?: Long.MAX_VALUE })
-                    }
                     // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards, Digital and Your own, one tile
-                    // each, opening the group's own page; Spots, which hold collectibles and sit in no group, after them
+                    // each, opening the group's own page; Spots are the first row of Your own
                     val shelves = rememberShelves(vm)
                     if (rows.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.book_your_collections))
                         ShelfTiles(
-                            shelves, places = kinds.firstOrNull { it.type == ItemType.PLACE }, selected = chosen,
+                            shelves, selected = chosen,
                             onOpen = { page -> if (onOpen != null) onOpen(page) else nav.openBookPage(page) },
                         )
                     }
