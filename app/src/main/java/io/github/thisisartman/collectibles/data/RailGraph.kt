@@ -70,6 +70,10 @@ class RailGraph(lines: Map<String, List<String>>) {
 
     companion object {
         const val SHINKANSEN = "JR_JOETSU_SHINKANSEN"
+        const val HOKURIKU_SHINKANSEN = "JR_HOKURIKU_SHINKANSEN"
+
+        /** The lines "local lines only" leaves out. */
+        val SHINKANSENS = setOf(SHINKANSEN, HOKURIKU_SHINKANSEN)
 
         fun from(lineStations: List<LineStation>) = RailGraph(
             lineStations.groupBy { it.lineId }.mapValues { (_, l) -> l.sortedBy { it.seq }.map { it.itemId } },

@@ -1,0 +1,1483 @@
+{
+ "about": "Built by build_niigata_lines.py from data/niigata-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-niigata-lines-2026-12-22.json); do not edit by hand. 'existing': the station was already in the catalogue, and its row's name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_SHINETSU",
+   "line_name_ja": "信越本線",
+   "line_name_romaji": "Shin'etsu Line",
+   "order_from": {
+    "article": "信越本線",
+    "revid": 112134508,
+    "timestamp": "2026-12-13T08:14:40Z"
+   },
+   "stations": [
+    {
+     "name_ja": "直江津駅",
+     "name_romaji": "Naoetsu Station",
+     "seq": 1,
+     "lat": "37.170656",
+     "lng": "138.243628",
+     "osm_node": 264805815
+    },
+    {
+     "name_ja": "黒井駅",
+     "name_romaji": "Kuroi Station",
+     "seq": 2,
+     "lat": "37.184050",
+     "lng": "138.268348",
+     "osm_node": 3955448948
+    },
+    {
+     "name_ja": "犀潟駅",
+     "name_romaji": "Saigata Station",
+     "seq": 3,
+     "lat": "37.210369",
+     "lng": "138.305210",
+     "osm_node": 3955448947
+    },
+    {
+     "name_ja": "土底浜駅",
+     "name_romaji": "Dosokohama Station",
+     "seq": 4,
+     "lat": "37.222813",
+     "lng": "138.325029",
+     "osm_node": 5569224702
+    },
+    {
+     "name_ja": "潟町駅",
+     "name_romaji": "Katamachi Station",
+     "seq": 5,
+     "lat": "37.234354",
+     "lng": "138.340422",
+     "osm_node": 264803569
+    },
+    {
+     "name_ja": "上下浜駅",
+     "name_romaji": "Jogehama Station",
+     "seq": 6,
+     "lat": "37.252276",
+     "lng": "138.361598",
+     "osm_node": 7255080073
+    },
+    {
+     "name_ja": "柿崎駅",
+     "name_romaji": "Kakizaki Station",
+     "seq": 7,
+     "lat": "37.277959",
+     "lng": "138.386219",
+     "osm_node": 264804401
+    },
+    {
+     "name_ja": "米山駅",
+     "name_romaji": "Yoneyama Station",
+     "seq": 8,
+     "lat": "37.316936",
+     "lng": "138.431543",
+     "osm_node": 264803872
+    },
+    {
+     "name_ja": "笠島駅",
+     "name_romaji": "Kasashima Station",
+     "seq": 9,
+     "lat": "37.335888",
+     "lng": "138.467578",
+     "osm_node": 264803555
+    },
+    {
+     "name_ja": "青海川駅",
+     "name_romaji": "Omigawa Station",
+     "seq": 10,
+     "lat": "37.346240",
+     "lng": "138.486395",
+     "osm_node": 264802969
+    },
+    {
+     "name_ja": "鯨波駅",
+     "name_romaji": "Kujiranami Station",
+     "seq": 11,
+     "lat": "37.355870",
+     "lng": "138.517995",
+     "osm_node": 264802840
+    },
+    {
+     "name_ja": "柏崎駅",
+     "name_romaji": "Kashiwazaki Station",
+     "seq": 12,
+     "lat": "37.363391",
+     "lng": "138.555847",
+     "osm_node": 264803559,
+     "existing": true
+    },
+    {
+     "name_ja": "茨目駅",
+     "name_romaji": "Ibarame Station",
+     "seq": 13,
+     "lat": "37.357041",
+     "lng": "138.586651",
+     "osm_node": 5574111714
+    },
+    {
+     "name_ja": "安田駅",
+     "name_romaji": "Yasuda Station",
+     "seq": 14,
+     "lat": "37.341032",
+     "lng": "138.612483",
+     "osm_node": 264803756
+    },
+    {
+     "name_ja": "北条駅",
+     "name_romaji": "Kitajo Station",
+     "seq": 15,
+     "lat": "37.338288",
+     "lng": "138.636798",
+     "osm_node": 264803402
+    },
+    {
+     "name_ja": "越後広田駅",
+     "name_romaji": "Echigo-Hirota Station",
+     "seq": 16,
+     "lat": "37.357154",
+     "lng": "138.660895",
+     "osm_node": 264803365
+    },
+    {
+     "name_ja": "長鳥駅",
+     "name_romaji": "Nagatori Station",
+     "seq": 17,
+     "lat": "37.365977",
+     "lng": "138.684609",
+     "osm_node": 264805947
+    },
+    {
+     "name_ja": "塚山駅",
+     "name_romaji": "Tsukayama Station",
+     "seq": 18,
+     "lat": "37.355152",
+     "lng": "138.729500",
+     "osm_node": 264801765
+    },
+    {
+     "name_ja": "越後岩塚駅",
+     "name_romaji": "Echigo-Iwatsuka Station",
+     "seq": 19,
+     "lat": "37.386781",
+     "lng": "138.756488",
+     "osm_node": 264802401
+    },
+    {
+     "name_ja": "来迎寺駅",
+     "name_romaji": "Raikoji Station",
+     "seq": 20,
+     "lat": "37.397137",
+     "lng": "138.783536",
+     "osm_node": 264802308
+    },
+    {
+     "name_ja": "前川駅",
+     "name_romaji": "Maekawa Station",
+     "seq": 21,
+     "lat": "37.401797",
+     "lng": "138.824070",
+     "osm_node": 264802123
+    },
+    {
+     "name_ja": "宮内駅",
+     "name_romaji": "Miyauchi Station",
+     "seq": 22,
+     "lat": "37.422072",
+     "lng": "138.840038",
+     "osm_node": 5574488950,
+     "existing": true
+    },
+    {
+     "name_ja": "長岡駅",
+     "name_romaji": "Nagaoka Station",
+     "seq": 23,
+     "lat": "37.447878",
+     "lng": "138.854167",
+     "osm_node": 5574679639,
+     "existing": true
+    },
+    {
+     "name_ja": "北長岡駅",
+     "name_romaji": "Kita-Nagaoka Station",
+     "seq": 24,
+     "lat": "37.468169",
+     "lng": "138.861821",
+     "osm_node": 4042543915,
+     "existing": true
+    },
+    {
+     "name_ja": "押切駅",
+     "name_romaji": "Oshikiri Station",
+     "seq": 25,
+     "lat": "37.504753",
+     "lng": "138.881220",
+     "osm_node": 264801525,
+     "existing": true
+    },
+    {
+     "name_ja": "見附駅",
+     "name_romaji": "Mitsuke Station",
+     "seq": 26,
+     "lat": "37.540178",
+     "lng": "138.904948",
+     "osm_node": 4358959799,
+     "existing": true
+    },
+    {
+     "name_ja": "帯織駅",
+     "name_romaji": "Obiori Station",
+     "seq": 27,
+     "lat": "37.572667",
+     "lng": "138.928078",
+     "osm_node": 264801521,
+     "existing": true
+    },
+    {
+     "name_ja": "東光寺駅",
+     "name_romaji": "Tokoji Station",
+     "seq": 28,
+     "lat": "37.594032",
+     "lng": "138.943691",
+     "osm_node": 264802111,
+     "existing": true
+    },
+    {
+     "name_ja": "三条駅",
+     "name_romaji": "Sanjo Station",
+     "seq": 29,
+     "lat": "37.621140",
+     "lng": "138.960895",
+     "osm_node": 264802208,
+     "existing": true
+    },
+    {
+     "name_ja": "東三条駅",
+     "name_romaji": "Higashi-Sanjo Station",
+     "seq": 30,
+     "lat": "37.628596",
+     "lng": "138.974463",
+     "osm_node": 4358959796,
+     "existing": true
+    },
+    {
+     "name_ja": "保内駅",
+     "name_romaji": "Honai Station",
+     "seq": 31,
+     "lat": "37.639307",
+     "lng": "139.014712",
+     "osm_node": 264801688,
+     "existing": true
+    },
+    {
+     "name_ja": "加茂駅",
+     "name_romaji": "Kamo Station",
+     "seq": 32,
+     "lat": "37.658901",
+     "lng": "139.049247",
+     "osm_node": 264801586,
+     "existing": true
+    },
+    {
+     "name_ja": "羽生田駅",
+     "name_romaji": "Hanyuda Station",
+     "seq": 33,
+     "lat": "37.693444",
+     "lng": "139.060669",
+     "osm_node": 4358959793,
+     "existing": true
+    },
+    {
+     "name_ja": "田上駅",
+     "name_romaji": "Tagami Station",
+     "seq": 34,
+     "lat": "37.719253",
+     "lng": "139.074837",
+     "osm_node": 4358958788,
+     "existing": true
+    },
+    {
+     "name_ja": "矢代田駅",
+     "name_romaji": "Yashiroda Station",
+     "seq": 35,
+     "lat": "37.749040",
+     "lng": "139.095708",
+     "osm_node": 4358959890,
+     "existing": true
+    },
+    {
+     "name_ja": "古津駅",
+     "name_romaji": "Furutsu Station",
+     "seq": 36,
+     "lat": "37.772849",
+     "lng": "139.114530",
+     "osm_node": 4358959791,
+     "existing": true
+    },
+    {
+     "name_ja": "新津駅",
+     "name_romaji": "Niitsu Station",
+     "seq": 37,
+     "lat": "37.800026",
+     "lng": "139.120993",
+     "osm_node": 264800968,
+     "existing": true
+    },
+    {
+     "name_ja": "さつき野駅",
+     "name_romaji": "Satsukino Station",
+     "seq": 38,
+     "lat": "37.813298",
+     "lng": "139.117245",
+     "osm_node": 4358958787,
+     "existing": true
+    },
+    {
+     "name_ja": "荻川駅",
+     "name_romaji": "Ogikawa Station",
+     "seq": 39,
+     "lat": "37.833314",
+     "lng": "139.111552",
+     "osm_node": 4358958785,
+     "existing": true
+    },
+    {
+     "name_ja": "亀田駅",
+     "name_romaji": "Kameda Station",
+     "seq": 40,
+     "lat": "37.877239",
+     "lng": "139.108266",
+     "osm_node": 264801432,
+     "existing": true
+    },
+    {
+     "name_ja": "越後石山駅",
+     "name_romaji": "Echigo-Ishiyama Station",
+     "seq": 41,
+     "lat": "37.896568",
+     "lng": "139.095285",
+     "osm_node": 4087716008,
+     "existing": true
+    },
+    {
+     "name_ja": "新潟駅",
+     "name_romaji": "Niigata Station",
+     "seq": 42,
+     "lat": "37.912244",
+     "lng": "139.061329",
+     "osm_node": 4087367885,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_IIYAMA",
+   "line_name_ja": "飯山線",
+   "line_name_romaji": "Iiyama Line",
+   "order_from": {
+    "article": "飯山線",
+    "revid": 111744007,
+    "timestamp": "2026-11-12T15:25:08Z"
+   },
+   "stations": [
+    {
+     "name_ja": "足滝駅",
+     "name_romaji": "Ashidaki Station",
+     "seq": 19,
+     "lat": "36.999020",
+     "lng": "138.603582",
+     "osm_node": 6176114783
+    },
+    {
+     "name_ja": "越後田中駅",
+     "name_romaji": "Echigo-Tanaka Station",
+     "seq": 20,
+     "lat": "37.005090",
+     "lng": "138.626727",
+     "osm_node": 6172661602
+    },
+    {
+     "name_ja": "津南駅",
+     "name_romaji": "Tsunan Station",
+     "seq": 21,
+     "lat": "37.023684",
+     "lng": "138.639401",
+     "osm_node": 6172644829
+    },
+    {
+     "name_ja": "越後鹿渡駅",
+     "name_romaji": "Echigo-Shikawatari Station",
+     "seq": 22,
+     "lat": "37.048072",
+     "lng": "138.671404",
+     "osm_node": 6172644841
+    },
+    {
+     "name_ja": "越後田沢駅",
+     "name_romaji": "Echigo-Tazawa Station",
+     "seq": 23,
+     "lat": "37.055008",
+     "lng": "138.694682",
+     "osm_node": 6172475945
+    },
+    {
+     "name_ja": "越後水沢駅",
+     "name_romaji": "Echigo-Mizusawa Station",
+     "seq": 24,
+     "lat": "37.074245",
+     "lng": "138.718134",
+     "osm_node": 6172475936
+    },
+    {
+     "name_ja": "土市駅",
+     "name_romaji": "Doichi Station",
+     "seq": 25,
+     "lat": "37.097232",
+     "lng": "138.729352",
+     "osm_node": 6172475914
+    },
+    {
+     "name_ja": "十日町駅",
+     "name_romaji": "Tokamachi Station",
+     "seq": 26,
+     "lat": "37.134697",
+     "lng": "138.755940",
+     "osm_node": 359793089,
+     "nodes": 2
+    },
+    {
+     "name_ja": "魚沼中条駅",
+     "name_romaji": "Uonuma-Nakajo Station",
+     "seq": 27,
+     "lat": "37.159596",
+     "lng": "138.772515",
+     "osm_node": 1445190903
+    },
+    {
+     "name_ja": "下条駅",
+     "name_romaji": "Gejo Station",
+     "seq": 28,
+     "lat": "37.198341",
+     "lng": "138.779905",
+     "osm_node": 1445190888
+    },
+    {
+     "name_ja": "越後岩沢駅",
+     "name_romaji": "Echigo-Iwasawa Station",
+     "seq": 29,
+     "lat": "37.240678",
+     "lng": "138.796795",
+     "osm_node": 1445190627
+    },
+    {
+     "name_ja": "内ヶ巻駅",
+     "name_romaji": "Uchigamaki Station",
+     "seq": 30,
+     "lat": "37.250011",
+     "lng": "138.852144",
+     "osm_node": 1445190889
+    },
+    {
+     "name_ja": "越後川口駅",
+     "name_romaji": "Echigo-Kawaguchi Station",
+     "seq": 31,
+     "lat": "37.272913",
+     "lng": "138.861961",
+     "osm_node": 3548915149,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_HAKUSHIN",
+   "line_name_ja": "白新線",
+   "line_name_romaji": "Hakushin Line",
+   "order_from": {
+    "article": "白新線",
+    "revid": 111744024,
+    "timestamp": "2026-11-12T15:26:37Z"
+   },
+   "stations": [
+    {
+     "name_ja": "新潟駅",
+     "name_romaji": "Niigata Station",
+     "seq": 1,
+     "lat": "37.912244",
+     "lng": "139.061329",
+     "osm_node": 4087367885,
+     "existing": true
+    },
+    {
+     "name_ja": "東新潟駅",
+     "name_romaji": "Higashi-Niigata Station",
+     "seq": 2,
+     "lat": "37.908791",
+     "lng": "139.108790",
+     "osm_node": 4087788339
+    },
+    {
+     "name_ja": "大形駅",
+     "name_romaji": "Ogata Station",
+     "seq": 3,
+     "lat": "37.915585",
+     "lng": "139.129507",
+     "osm_node": 4087788338
+    },
+    {
+     "name_ja": "新崎駅",
+     "name_romaji": "Niizaki Station",
+     "seq": 4,
+     "lat": "37.922505",
+     "lng": "139.158294",
+     "osm_node": 264410551
+    },
+    {
+     "name_ja": "早通駅",
+     "name_romaji": "Hayadori Station",
+     "seq": 5,
+     "lat": "37.921075",
+     "lng": "139.178448",
+     "osm_node": 4660003130
+    },
+    {
+     "name_ja": "豊栄駅",
+     "name_romaji": "Toyosaka Station",
+     "seq": 6,
+     "lat": "37.919744",
+     "lng": "139.215665",
+     "osm_node": 4621752486
+    },
+    {
+     "name_ja": "黒山駅",
+     "name_romaji": "Kuroyama Station",
+     "seq": 7,
+     "lat": "37.937384",
+     "lng": "139.241520",
+     "osm_node": 4660003135
+    },
+    {
+     "name_ja": "佐々木駅",
+     "name_romaji": "Sasaki Station",
+     "seq": 8,
+     "lat": "37.950006",
+     "lng": "139.269290",
+     "osm_node": 4660003151
+    },
+    {
+     "name_ja": "西新発田駅",
+     "name_romaji": "Nishi-Shibata Station",
+     "seq": 9,
+     "lat": "37.941445",
+     "lng": "139.306800",
+     "osm_node": 4660003178
+    },
+    {
+     "name_ja": "新発田駅",
+     "name_romaji": "Shibata Station",
+     "seq": 10,
+     "lat": "37.943969",
+     "lng": "139.334916",
+     "osm_node": 6138441705
+    }
+   ]
+  },
+  {
+   "line_id": "JR_UETSU",
+   "line_name_ja": "羽越本線",
+   "line_name_romaji": "Uetsu Line",
+   "order_from": {
+    "article": "羽越本線",
+    "revid": 112134375,
+    "timestamp": "2026-12-13T08:06:06Z"
+   },
+   "stations": [
+    {
+     "name_ja": "新津駅",
+     "name_romaji": "Niitsu Station",
+     "seq": 1,
+     "lat": "37.800026",
+     "lng": "139.120993",
+     "osm_node": 264800968,
+     "existing": true
+    },
+    {
+     "name_ja": "京ヶ瀬駅",
+     "name_romaji": "Kyogase Station",
+     "seq": 2,
+     "lat": "37.817635",
+     "lng": "139.178331",
+     "osm_node": 4660003217
+    },
+    {
+     "name_ja": "水原駅",
+     "name_romaji": "Suibara Station",
+     "seq": 3,
+     "lat": "37.836580",
+     "lng": "139.217238",
+     "osm_node": 4660003248
+    },
+    {
+     "name_ja": "神山駅",
+     "name_romaji": "Kamiyama Station",
+     "seq": 4,
+     "lat": "37.862698",
+     "lng": "139.244735",
+     "osm_node": 6138421923
+    },
+    {
+     "name_ja": "月岡駅",
+     "name_romaji": "Tsukioka Station",
+     "seq": 5,
+     "lat": "37.889041",
+     "lng": "139.271921",
+     "osm_node": 4660003250
+    },
+    {
+     "name_ja": "中浦駅",
+     "name_romaji": "Nakaura Station",
+     "seq": 6,
+     "lat": "37.912254",
+     "lng": "139.302629",
+     "osm_node": 6138441734
+    },
+    {
+     "name_ja": "新発田駅",
+     "name_romaji": "Shibata Station",
+     "seq": 7,
+     "lat": "37.943969",
+     "lng": "139.334916",
+     "osm_node": 6138441705
+    },
+    {
+     "name_ja": "加治駅",
+     "name_romaji": "Kaji Station",
+     "seq": 8,
+     "lat": "37.976566",
+     "lng": "139.358525",
+     "osm_node": 5643028699
+    },
+    {
+     "name_ja": "金塚駅",
+     "name_romaji": "Kanazuka Station",
+     "seq": 9,
+     "lat": "38.019836",
+     "lng": "139.379353",
+     "osm_node": 5690634859
+    },
+    {
+     "name_ja": "中条駅",
+     "name_romaji": "Nakajo Station",
+     "seq": 10,
+     "lat": "38.050072",
+     "lng": "139.398064",
+     "osm_node": 6141631489
+    },
+    {
+     "name_ja": "平木田駅",
+     "name_romaji": "Hirakida Station",
+     "seq": 11,
+     "lat": "38.094769",
+     "lng": "139.428368",
+     "osm_node": 6141678713
+    },
+    {
+     "name_ja": "坂町駅",
+     "name_romaji": "Sakamachi Station",
+     "seq": 12,
+     "lat": "38.120357",
+     "lng": "139.447052",
+     "osm_node": 264260692
+    },
+    {
+     "name_ja": "平林駅",
+     "name_romaji": "Hirabayashi Station",
+     "seq": 13,
+     "lat": "38.149975",
+     "lng": "139.459089",
+     "osm_node": 4500141823
+    },
+    {
+     "name_ja": "岩船町駅",
+     "name_romaji": "Iwafunemachi Station",
+     "seq": 14,
+     "lat": "38.183418",
+     "lng": "139.459387",
+     "osm_node": 6141702702
+    },
+    {
+     "name_ja": "村上駅",
+     "name_romaji": "Murakami Station",
+     "seq": 15,
+     "lat": "38.220290",
+     "lng": "139.463278",
+     "osm_node": 6138457049
+    },
+    {
+     "name_ja": "間島駅",
+     "name_romaji": "Majima Station",
+     "seq": 16,
+     "lat": "38.272958",
+     "lng": "139.450234",
+     "osm_node": 264261965
+    },
+    {
+     "name_ja": "越後早川駅",
+     "name_romaji": "Echigo-Hayakawa Station",
+     "seq": 17,
+     "lat": "38.316510",
+     "lng": "139.449848",
+     "osm_node": 264261869
+    },
+    {
+     "name_ja": "桑川駅",
+     "name_romaji": "Kuwagawa Station",
+     "seq": 18,
+     "lat": "38.375002",
+     "lng": "139.458543",
+     "osm_node": 264262549
+    },
+    {
+     "name_ja": "今川駅",
+     "name_romaji": "Imagawa Station",
+     "seq": 19,
+     "lat": "38.410363",
+     "lng": "139.468364",
+     "osm_node": 264263530
+    },
+    {
+     "name_ja": "越後寒川駅",
+     "name_romaji": "Echigo-Kangawa Station",
+     "seq": 20,
+     "lat": "38.449124",
+     "lng": "139.490383",
+     "osm_node": 264261911
+    },
+    {
+     "name_ja": "勝木駅",
+     "name_romaji": "Gatsugi Station",
+     "seq": 21,
+     "lat": "38.490399",
+     "lng": "139.517557",
+     "osm_node": 264262727
+    },
+    {
+     "name_ja": "府屋駅",
+     "name_romaji": "Fuya Station",
+     "seq": 22,
+     "lat": "38.514086",
+     "lng": "139.531143",
+     "osm_node": 264264196
+    }
+   ]
+  },
+  {
+   "line_id": "JR_BANETSU_WEST",
+   "line_name_ja": "磐越西線",
+   "line_name_romaji": "Ban'etsu West Line",
+   "order_from": {
+    "article": "磐越西線",
+    "revid": 112233554,
+    "timestamp": "2026-12-21T04:15:01Z"
+   },
+   "stations": [
+    {
+     "name_ja": "豊実駅",
+     "name_romaji": "Toyomi Station",
+     "seq": 28,
+     "lat": "37.680596",
+     "lng": "139.576459",
+     "osm_node": 263069586
+    },
+    {
+     "name_ja": "日出谷駅",
+     "name_romaji": "Hideya Station",
+     "seq": 29,
+     "lat": "37.705755",
+     "lng": "139.534462",
+     "osm_node": 263068968
+    },
+    {
+     "name_ja": "鹿瀬駅",
+     "name_romaji": "Kanose Station",
+     "seq": 30,
+     "lat": "37.696029",
+     "lng": "139.480509",
+     "osm_node": 263068745
+    },
+    {
+     "name_ja": "津川駅",
+     "name_romaji": "Tsugawa Station",
+     "seq": 31,
+     "lat": "37.688048",
+     "lng": "139.447263",
+     "osm_node": 263068743
+    },
+    {
+     "name_ja": "三川駅",
+     "name_romaji": "Mikawa Station",
+     "seq": 32,
+     "lat": "37.708758",
+     "lng": "139.381803",
+     "osm_node": 263068972
+    },
+    {
+     "name_ja": "五十島駅",
+     "name_romaji": "Igashima Station",
+     "seq": 33,
+     "lat": "37.716049",
+     "lng": "139.353308",
+     "osm_node": 263068741
+    },
+    {
+     "name_ja": "東下条駅",
+     "name_romaji": "Higashi-Gejo Station",
+     "seq": 34,
+     "lat": "37.736893",
+     "lng": "139.321795",
+     "osm_node": 263068974
+    },
+    {
+     "name_ja": "咲花駅",
+     "name_romaji": "Sakihana Station",
+     "seq": 35,
+     "lat": "37.735114",
+     "lng": "139.290954",
+     "osm_node": 263069905
+    },
+    {
+     "name_ja": "馬下駅",
+     "name_romaji": "Maoroshi Station",
+     "seq": 36,
+     "lat": "37.737628",
+     "lng": "139.260450",
+     "osm_node": 263069425
+    },
+    {
+     "name_ja": "猿和田駅",
+     "name_romaji": "Saruwada Station",
+     "seq": 37,
+     "lat": "37.729653",
+     "lng": "139.222335",
+     "osm_node": 263069904
+    },
+    {
+     "name_ja": "五泉駅",
+     "name_romaji": "Gosen Station",
+     "seq": 38,
+     "lat": "37.734464",
+     "lng": "139.179536",
+     "osm_node": 263069587
+    },
+    {
+     "name_ja": "北五泉駅",
+     "name_romaji": "Kita-Gosen Station",
+     "seq": 39,
+     "lat": "37.746916",
+     "lng": "139.169706",
+     "osm_node": 263068967
+    },
+    {
+     "name_ja": "新関駅",
+     "name_romaji": "Shinseki Station",
+     "seq": 40,
+     "lat": "37.768385",
+     "lng": "139.162501",
+     "osm_node": 263068970
+    },
+    {
+     "name_ja": "東新津駅",
+     "name_romaji": "Higashi-Niitsu Station",
+     "seq": 41,
+     "lat": "37.787925",
+     "lng": "139.143264",
+     "osm_node": 263069803
+    },
+    {
+     "name_ja": "新津駅",
+     "name_romaji": "Niitsu Station",
+     "seq": 42,
+     "lat": "37.800026",
+     "lng": "139.120993",
+     "osm_node": 264800968,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_TADAMI",
+   "line_name_ja": "只見線",
+   "line_name_romaji": "Tadami Line",
+   "order_from": {
+    "article": "只見線",
+    "revid": 111454822,
+    "timestamp": "2026-10-20T16:13:53Z"
+   },
+   "stations": [
+    {
+     "name_ja": "大白川駅",
+     "name_romaji": "Oshirakawa Station",
+     "seq": 29,
+     "lat": "37.341607",
+     "lng": "139.120983",
+     "osm_node": 263065744
+    },
+    {
+     "name_ja": "入広瀬駅",
+     "name_romaji": "Irihirose Station",
+     "seq": 30,
+     "lat": "37.358414",
+     "lng": "139.066016",
+     "osm_node": 263065569
+    },
+    {
+     "name_ja": "上条駅",
+     "name_romaji": "Kamijo Station",
+     "seq": 31,
+     "lat": "37.347094",
+     "lng": "139.050894",
+     "osm_node": 263065568
+    },
+    {
+     "name_ja": "越後須原駅",
+     "name_romaji": "Echigo-Suhara Station",
+     "seq": 32,
+     "lat": "37.320455",
+     "lng": "139.017629",
+     "osm_node": 263066146
+    },
+    {
+     "name_ja": "魚沼田中駅",
+     "name_romaji": "Uonuma-Tanaka Station",
+     "seq": 33,
+     "lat": "37.294392",
+     "lng": "138.992630",
+     "osm_node": 263066521
+    },
+    {
+     "name_ja": "越後広瀬駅",
+     "name_romaji": "Echigo-Hirose Station",
+     "seq": 34,
+     "lat": "37.274883",
+     "lng": "138.981489",
+     "osm_node": 263066045
+    },
+    {
+     "name_ja": "藪神駅",
+     "name_romaji": "Yabukami Station",
+     "seq": 35,
+     "lat": "37.257108",
+     "lng": "138.976124",
+     "osm_node": 263065976
+    },
+    {
+     "name_ja": "小出駅",
+     "name_romaji": "Koide Station",
+     "seq": 36,
+     "lat": "37.233288",
+     "lng": "138.953490",
+     "osm_node": 3548915152,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_YONESAKA",
+   "line_name_ja": "米坂線",
+   "line_name_romaji": "Yonesaka Line",
+   "order_from": {
+    "article": "米坂線",
+    "revid": 111580713,
+    "timestamp": "2026-10-30T20:47:56Z"
+   },
+   "stations": [
+    {
+     "name_ja": "越後金丸駅",
+     "name_romaji": "Echigo-Kanamaru Station",
+     "seq": 16,
+     "lat": "38.066414",
+     "lng": "139.663525",
+     "osm_node": 6125964347,
+     "note": "No trains between Imaizumi and Sakamachi since the floods of August 2022; JR East runs replacement buses."
+    },
+    {
+     "name_ja": "越後片貝駅",
+     "name_romaji": "Echigo-Katakai Station",
+     "seq": 17,
+     "lat": "38.070642",
+     "lng": "139.622390",
+     "osm_node": 6125964346,
+     "note": "No trains between Imaizumi and Sakamachi since the floods of August 2022; JR East runs replacement buses."
+    },
+    {
+     "name_ja": "越後下関駅",
+     "name_romaji": "Echigo-Shimoseki Station",
+     "seq": 18,
+     "lat": "38.090100",
+     "lng": "139.560061",
+     "osm_node": 6125964345,
+     "note": "No trains between Imaizumi and Sakamachi since the floods of August 2022; JR East runs replacement buses."
+    },
+    {
+     "name_ja": "越後大島駅",
+     "name_romaji": "Echigo-Oshima Station",
+     "seq": 19,
+     "lat": "38.099736",
+     "lng": "139.518164",
+     "osm_node": 6125964344,
+     "note": "No trains between Imaizumi and Sakamachi since the floods of August 2022; JR East runs replacement buses."
+    },
+    {
+     "name_ja": "坂町駅",
+     "name_romaji": "Sakamachi Station",
+     "seq": 20,
+     "lat": "38.120357",
+     "lng": "139.447052",
+     "osm_node": 264260692
+    }
+   ]
+  },
+  {
+   "line_id": "JR_OITO",
+   "line_name_ja": "大糸線",
+   "line_name_romaji": "Oito Line",
+   "order_from": {
+    "article": "大糸線",
+    "revid": 111783132,
+    "timestamp": "2026-11-15T16:03:41Z"
+   },
+   "stations": [
+    {
+     "name_ja": "平岩駅",
+     "name_romaji": "Hiraiwa Station",
+     "seq": 36,
+     "lat": "36.887148",
+     "lng": "137.865407",
+     "osm_node": 267454015
+    },
+    {
+     "name_ja": "小滝駅",
+     "name_romaji": "Kotaki Station",
+     "seq": 37,
+     "lat": "36.937941",
+     "lng": "137.860039",
+     "osm_node": 267455179
+    },
+    {
+     "name_ja": "根知駅",
+     "name_romaji": "Nechi Station",
+     "seq": 38,
+     "lat": "36.966765",
+     "lng": "137.866958",
+     "osm_node": 267454007
+    },
+    {
+     "name_ja": "頸城大野駅",
+     "name_romaji": "Kubiki-Ono Station",
+     "seq": 39,
+     "lat": "37.006051",
+     "lng": "137.872538",
+     "osm_node": 267454739
+    },
+    {
+     "name_ja": "姫川駅",
+     "name_romaji": "Himekawa Station",
+     "seq": 40,
+     "lat": "37.020373",
+     "lng": "137.860870",
+     "osm_node": 267454181
+    },
+    {
+     "name_ja": "糸魚川駅",
+     "name_romaji": "Itoigawa Station",
+     "seq": 41,
+     "lat": "37.043306",
+     "lng": "137.861753",
+     "osm_node": 267455175,
+     "nodes": 2
+    }
+   ]
+  },
+  {
+   "line_id": "JR_GALA_YUZAWA",
+   "line_name_ja": "上越線（ガーラ湯沢支線）",
+   "line_name_romaji": "Joetsu Line (Gala Yuzawa branch)",
+   "order_from": {
+    "article": "上越線",
+    "revid": 112134382,
+    "timestamp": "2026-12-13T08:06:15Z"
+   },
+   "stations": [
+    {
+     "name_ja": "越後湯沢駅",
+     "name_romaji": "Echigo-Yuzawa Station",
+     "seq": 1,
+     "lat": "36.935878",
+     "lng": "138.809423",
+     "osm_node": 3548915150,
+     "existing": true
+    },
+    {
+     "name_ja": "ガーラ湯沢駅",
+     "name_romaji": "Gala-Yuzawa Station",
+     "seq": 2,
+     "lat": "36.950251",
+     "lng": "138.799554",
+     "osm_node": 9013930719
+    }
+   ]
+  },
+  {
+   "line_id": "JR_HOKURIKU_SHINKANSEN",
+   "line_name_ja": "北陸新幹線",
+   "line_name_romaji": "Hokuriku Shinkansen",
+   "order_from": {
+    "article": "北陸新幹線",
+    "revid": 111905196,
+    "timestamp": "2026-11-25T22:14:42Z"
+   },
+   "stations": [
+    {
+     "name_ja": "上越妙高駅",
+     "name_romaji": "Joetsumyoko Station",
+     "seq": 13,
+     "lat": "37.081222",
+     "lng": "138.248685",
+     "osm_node": 4109702962,
+     "nodes": 2
+    },
+    {
+     "name_ja": "糸魚川駅",
+     "name_romaji": "Itoigawa Station",
+     "seq": 14,
+     "lat": "37.043306",
+     "lng": "137.861753",
+     "osm_node": 267455175,
+     "nodes": 2
+    }
+   ]
+  },
+  {
+   "line_id": "HOKUETSU_HOKUHOKU",
+   "line_name_ja": "ほくほく線",
+   "line_name_romaji": "Hokuhoku Line",
+   "order_from": {
+    "article": "北越急行ほくほく線",
+    "revid": 110742027,
+    "timestamp": "2026-08-22T23:50:14Z"
+   },
+   "stations": [
+    {
+     "name_ja": "六日町駅",
+     "name_romaji": "Muikamachi Station",
+     "seq": 1,
+     "lat": "37.067214",
+     "lng": "138.875727",
+     "osm_node": 13206332566,
+     "existing": true
+    },
+    {
+     "name_ja": "魚沼丘陵駅",
+     "name_romaji": "Uonuma-Kyuryo Station",
+     "seq": 2,
+     "lat": "37.096419",
+     "lng": "138.877303",
+     "osm_node": 359793064
+    },
+    {
+     "name_ja": "美佐島駅",
+     "name_romaji": "Misashima Station",
+     "seq": 3,
+     "lat": "37.131050",
+     "lng": "138.789537",
+     "osm_node": 359793066
+    },
+    {
+     "name_ja": "しんざ駅",
+     "name_romaji": "Shinza Station",
+     "seq": 4,
+     "lat": "37.139728",
+     "lng": "138.768589",
+     "osm_node": 359793059
+    },
+    {
+     "name_ja": "十日町駅",
+     "name_romaji": "Tokamachi Station",
+     "seq": 5,
+     "lat": "37.134697",
+     "lng": "138.755940",
+     "osm_node": 359793089,
+     "nodes": 2
+    },
+    {
+     "name_ja": "まつだい駅",
+     "name_romaji": "Matsudai Station",
+     "seq": 6,
+     "lat": "37.132214",
+     "lng": "138.613731",
+     "osm_node": 359793288
+    },
+    {
+     "name_ja": "ほくほく大島駅",
+     "name_romaji": "Hokuhoku-Oshima Station",
+     "seq": 7,
+     "lat": "37.146936",
+     "lng": "138.509269",
+     "osm_node": 359793614
+    },
+    {
+     "name_ja": "虫川大杉駅",
+     "name_romaji": "Mushigawa-Osugi Station",
+     "seq": 8,
+     "lat": "37.154985",
+     "lng": "138.441032",
+     "osm_node": 4109188950
+    },
+    {
+     "name_ja": "うらがわら駅",
+     "name_romaji": "Uragawara Station",
+     "seq": 9,
+     "lat": "37.159134",
+     "lng": "138.419315",
+     "osm_node": 359793977
+    },
+    {
+     "name_ja": "大池いこいの森駅",
+     "name_romaji": "Oike-Ikoi-no-Mori Station",
+     "seq": 10,
+     "lat": "37.184514",
+     "lng": "138.373173",
+     "osm_node": 359793585
+    },
+    {
+     "name_ja": "くびき駅",
+     "name_romaji": "Kubiki Station",
+     "seq": 11,
+     "lat": "37.198188",
+     "lng": "138.361667",
+     "osm_node": 359793286
+    },
+    {
+     "name_ja": "犀潟駅",
+     "name_romaji": "Saigata Station",
+     "seq": 12,
+     "lat": "37.210369",
+     "lng": "138.305210",
+     "osm_node": 3955448947
+    }
+   ]
+  },
+  {
+   "line_id": "ETR_MYOKO_HANEUMA",
+   "line_name_ja": "妙高はねうまライン",
+   "line_name_romaji": "Myoko Haneuma Line",
+   "order_from": {
+    "article": "えちごトキめき鉄道妙高はねうまライン",
+    "revid": 112087902,
+    "timestamp": "2026-12-09T15:24:23Z"
+   },
+   "stations": [
+    {
+     "name_ja": "妙高高原駅",
+     "name_romaji": "Myoko-Kogen Station",
+     "seq": 1,
+     "lat": "36.872201",
+     "lng": "138.212196",
+     "osm_node": 4575781850
+    },
+    {
+     "name_ja": "関山駅",
+     "name_romaji": "Sekiyama Station",
+     "seq": 2,
+     "lat": "36.933010",
+     "lng": "138.226434",
+     "osm_node": 11769751445
+    },
+    {
+     "name_ja": "二本木駅",
+     "name_romaji": "Nihongi Station",
+     "seq": 3,
+     "lat": "36.989713",
+     "lng": "138.232661",
+     "osm_node": 4581723754
+    },
+    {
+     "name_ja": "新井駅",
+     "name_romaji": "Arai Station",
+     "seq": 4,
+     "lat": "37.026815",
+     "lng": "138.255485",
+     "osm_node": 264805607
+    },
+    {
+     "name_ja": "北新井駅",
+     "name_romaji": "Kita-Arai Station",
+     "seq": 5,
+     "lat": "37.053114",
+     "lng": "138.257656",
+     "osm_node": 11769751465
+    },
+    {
+     "name_ja": "上越妙高駅",
+     "name_romaji": "Joetsumyoko Station",
+     "seq": 6,
+     "lat": "37.081222",
+     "lng": "138.248685",
+     "osm_node": 4109702962,
+     "nodes": 2
+    },
+    {
+     "name_ja": "南高田駅",
+     "name_romaji": "Minami-Takada Station",
+     "seq": 7,
+     "lat": "37.096919",
+     "lng": "138.242970",
+     "osm_node": 11769751464
+    },
+    {
+     "name_ja": "高田駅",
+     "name_romaji": "Takada Station",
+     "seq": 8,
+     "lat": "37.115164",
+     "lng": "138.242009",
+     "osm_node": 3412994273
+    },
+    {
+     "name_ja": "春日山駅",
+     "name_romaji": "Kasugayama Station",
+     "seq": 9,
+     "lat": "37.148059",
+     "lng": "138.234932",
+     "osm_node": 11769751456
+    },
+    {
+     "name_ja": "直江津駅",
+     "name_romaji": "Naoetsu Station",
+     "seq": 10,
+     "lat": "37.170656",
+     "lng": "138.243628",
+     "osm_node": 264805815
+    }
+   ]
+  },
+  {
+   "line_id": "ETR_NIHONKAI_HISUI",
+   "line_name_ja": "日本海ひすいライン",
+   "line_name_romaji": "Nihonkai Hisui Line",
+   "order_from": {
+    "article": "えちごトキめき鉄道日本海ひすいライン",
+    "revid": 111189381,
+    "timestamp": "2026-09-28T00:55:32Z"
+   },
+   "stations": [
+    {
+     "name_ja": "市振駅",
+     "name_romaji": "Ichiburi Station",
+     "seq": 1,
+     "lat": "36.980409",
+     "lng": "137.650214",
+     "osm_node": 8153724311
+    },
+    {
+     "name_ja": "親不知駅",
+     "name_romaji": "Oyashirazu Station",
+     "seq": 2,
+     "lat": "37.006801",
+     "lng": "137.738211",
+     "osm_node": 11733603219
+    },
+    {
+     "name_ja": "青海駅",
+     "name_romaji": "Omi Station",
+     "seq": 3,
+     "lat": "37.022618",
+     "lng": "137.794997",
+     "osm_node": 11733603194
+    },
+    {
+     "name_ja": "糸魚川駅",
+     "name_romaji": "Itoigawa Station",
+     "seq": 4,
+     "lat": "37.043306",
+     "lng": "137.861753",
+     "osm_node": 267455175,
+     "nodes": 2
+    },
+    {
+     "name_ja": "えちご押上ひすい海岸駅",
+     "name_romaji": "Echigo-Oshiage-Hisuikaigan Station",
+     "seq": 5,
+     "lat": "37.048101",
+     "lng": "137.878051",
+     "osm_node": 11733603191
+    },
+    {
+     "name_ja": "梶屋敷駅",
+     "name_romaji": "Kajiyashiki Station",
+     "seq": 6,
+     "lat": "37.056580",
+     "lng": "137.906302",
+     "osm_node": 11733499158
+    },
+    {
+     "name_ja": "浦本駅",
+     "name_romaji": "Uramoto Station",
+     "seq": 7,
+     "lat": "37.073745",
+     "lng": "137.939401",
+     "osm_node": 11733499122
+    },
+    {
+     "name_ja": "能生駅",
+     "name_romaji": "No Station",
+     "seq": 8,
+     "lat": "37.096104",
+     "lng": "137.988538",
+     "osm_node": 11733499097
+    },
+    {
+     "name_ja": "筒石駅",
+     "name_romaji": "Tsutsuishi Station",
+     "seq": 9,
+     "lat": "37.127474",
+     "lng": "138.060708",
+     "osm_node": 11733499096
+    },
+    {
+     "name_ja": "名立駅",
+     "name_romaji": "Nadachi Station",
+     "seq": 10,
+     "lat": "37.155687",
+     "lng": "138.092268",
+     "osm_node": 11733499095
+    },
+    {
+     "name_ja": "有間川駅",
+     "name_romaji": "Arimagawa Station",
+     "seq": 11,
+     "lat": "37.163568",
+     "lng": "138.137879",
+     "osm_node": 11733607101
+    },
+    {
+     "name_ja": "谷浜駅",
+     "name_romaji": "Tanihama Station",
+     "seq": 12,
+     "lat": "37.162371",
+     "lng": "138.174042",
+     "osm_node": 11730984988
+    },
+    {
+     "name_ja": "直江津駅",
+     "name_romaji": "Naoetsu Station",
+     "seq": 13,
+     "lat": "37.170656",
+     "lng": "138.243628",
+     "osm_node": 264805815
+    }
+   ]
+  }
+ ]
+}
