@@ -121,6 +121,11 @@ class Round7PhoneFixesTest {
         val q = AddPhotos.build(SharedPhoto("m2"), text, false, s, known)
         assertFalse(q.cands.any { it.itemId == "matsudai" })
         assertTrue(q.cands.any { it.itemId == "furusato" })
+        // A station stamp with a slogan ending in の駅 keeps the station printed on it
+        val yuzawa = PhotoSuggest.Known("yuzawa", ItemType.EKI_STAMP, "越後湯沢駅", "Echigo-Yuzawa Station")
+        val sy = PhotoSuggest.Suggestion(PhotoSuggest.Rule.STATION, ItemType.EKI_STAMP, PhotoSuggest.Target.Existing("yuzawa"), PhotoKind.STAMP)
+        val y = AddPhotos.build(SharedPhoto("y"), "越後湯沢駅\n雪国の駅", false, sy, known + yuzawa)
+        assertEquals("yuzawa", y.chosen?.itemId)
         // 道の駅 misread, the road's number gone: still a roadside stamp
         assertEquals(listOf("furusato"), AddPhotos.build(SharedPhoto("m3"), "首の駅まつだい\nふるさと会館", false, null, known).cands.map { it.itemId })
         // まつだい alone, with no 駅 after it, is not Matsudai Station

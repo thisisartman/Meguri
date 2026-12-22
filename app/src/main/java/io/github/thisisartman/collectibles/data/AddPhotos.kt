@@ -116,7 +116,8 @@ object AddPhotos {
         // A roadside station's stamp (道の駅 on it, or a national road's number) is never a railway station's (round 7
         // on the phone: the Matsudai roadside stamp was offered Matsudai Station)
         val roadside = !screenshot && ReadName.roadside(text)
-        val wrongKind = roadside && firstMatch != null && (firstMatch.type == ItemType.EKI_STAMP || firstMatch.type == ItemType.EKITAG)
+        // unless the station's name with 駅 is printed on it (a station stamp saying 雪国の駅 beside 越後湯沢駅)
+        val wrongKind = roadside && !exact && firstMatch != null && (firstMatch.type == ItemType.EKI_STAMP || firstMatch.type == ItemType.EKITAG)
         val match = if (dropped || wrongKind) null else firstMatch
         val existing = match?.id
         val core = read?.removeSuffix("駅")
