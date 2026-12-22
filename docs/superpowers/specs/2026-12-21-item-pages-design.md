@@ -150,6 +150,12 @@ Info tab:
 - Manhole cards: the lot/series details may stay as a list, one after the other, in a better order; the series and its icons matter most; draw from Manhole GO here.
 - Stations: no per-line sections ("stamps 2, 1 per line; Ekitags 2, 1 per line" is pointless). Info shows the lines together as labels side by side (or drop-downs), each leading to its line page or similar. The collectibles show as one grid of everything available, using the count marks above.
 
+### Round 3 feedback, part 2 (owner, 2026-12-22)
+- Overall flow of round 3 is good.
+- Map icon in the top bar: shows the item on the map (owner checked it is that; fine).
+- Addresses: tapping the address in the box (and in Info) opens Google Maps at that place. Every address shown must open at the right place (check all of them against the data).
+- Naming: all collectible names must be proper and consistent. "Michi-no-Eki Matsudai Furusato Kaikan" is too long. Rule needed: either "Michi-no-Eki" never appears in the name, or it appears consistently on every roadside station (like "Station" on every station). Owner is fine with it if consistent. Choice pending.
+
 Photo editor (not item pages; owner, same evening): an ellipse is an editable circle, so "Free" could become a switch that turns on edit handles for the current shape, not a shape of its own. Pick Circle, then Free: it stays a circle and its handles stretch it into an ellipse. Square already works that way (Free on a square gives a free four-corner shape). Owner was unsure ("maybe a better way, perhaps"). Then, firmly: the aim is a simpler editor. Two base shapes (Circle, Square) plus Free editing is "more than enough"; no separate Oval or other shapes. Rare many-sided stamps (hexagon, octagon) are fitted inside a circle.
 
 ## Calls made after the builder check (proposals; the owner can override)
