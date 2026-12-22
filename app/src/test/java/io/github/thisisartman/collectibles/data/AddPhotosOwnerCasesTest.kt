@@ -122,6 +122,8 @@ class AddPhotosOwnerCasesTest {
         // The station's stamps and the card whose cover is there, stamps first
         assertEquals(listOf("toka-stamp", "toka-hokuetsu", "toka-card"), p.cands.map { it.itemId })
         assertTrue(p.cands.all { it.why == AddPhotos.Why.NEAR })
+        // Taken 8 m from the card's cover, nearer than anything else: a cover photo
+        assertEquals(PhotoKind.MANHOLE, p.kind)
     }
 
     @Test fun `nothing is offered when no place is clearly nearest or near at all`() {

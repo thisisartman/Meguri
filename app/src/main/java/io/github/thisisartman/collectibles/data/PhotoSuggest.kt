@@ -51,7 +51,7 @@ object PhotoSuggest {
     /** One photo as read: its text, and whether it is a screenshot. */
     data class Read(val text: String, val screenshot: Boolean)
 
-    private val EKITAG_SCREEN = Regex("スタンプ獲得|スタンプを獲得|エキタグ|ekitag", RegexOption.IGNORE_CASE)
+    private val EKITAG_SCREEN = Regex("スタンプ獲得|スタンプを獲得")
 
     /**
      * Whether the text is the Ekitag app's own screen ("スタンプ獲得" over the station's name): an Ekitag screenshot even

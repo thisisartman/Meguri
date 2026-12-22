@@ -62,6 +62,12 @@ class PlaceSearchWideTest {
         val nagaoka = index.filter { it.key == "city:新潟県:長岡市" }
         assertEquals(1, nagaoka.size)
         assertEquals(cityRows.size, nagaoka.single().items)
+        // A city the catalogue has items in is still fitted to them, not dropped on the list's point
+        val niigata = index.single { it.key == "city:新潟県:新潟市" }
+        if (niigata.items > 1) assertTrue(PlaceSearch.target(niigata).zoom == null || niigata.north > niigata.south)
+        // No town listed twice in its prefecture
+        val cities = index.filter { it.kind == PlaceLevel.CITY }
+        assertEquals(cities.size, cities.map { it.prefecture to it.nameJa }.distinct().size)
         // Exact names first, places of the prefecture, city and station levels as before
         assertEquals("新潟県", PlaceSearch.search(index, "Niigata").first().nameJa)
     }

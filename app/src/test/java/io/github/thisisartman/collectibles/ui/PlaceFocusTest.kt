@@ -33,6 +33,14 @@ class PlaceFocusTest {
         assertEquals(listOf("matsudai", "furusato", "a001"), opened)
     }
 
+    @Test fun `only a find row asks for the card, once`() {
+        Places.FindFocus.ask("furusato")
+        org.junit.Assert.assertFalse(Places.FindFocus.take("a001"))
+        org.junit.Assert.assertTrue(Places.FindFocus.take("furusato"))
+        // A second open of the same page (a Places tile, a search result) opens no card
+        org.junit.Assert.assertFalse(Places.FindFocus.take("furusato"))
+    }
+
     @Test fun `the page opened for its own title opens no card, and a thing elsewhere none`() {
         val place = Places.placeOf(rows, "matsudai")!!
         assertEquals("matsudai", place.anchor.item.id)

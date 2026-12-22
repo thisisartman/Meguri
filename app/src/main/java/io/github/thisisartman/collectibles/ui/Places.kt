@@ -102,6 +102,16 @@ object Places {
      * the page's title is not already it (the place's [Place.anchor]), else none. Three finds at one spot (a station,
      * the roadside station around it, a card handed out there) each open their own.
      */
+    /**
+     * A find row asks for its own item's card ([ask]) just before opening the place page; the page takes it once
+     * ([take]). Other ways in (a Places tile, a search result, a pin) open the page as before.
+     */
+    object FindFocus {
+        @Volatile private var pending: String? = null
+        fun ask(itemId: String) { pending = itemId }
+        fun take(itemId: String?): Boolean = (itemId != null && pending == itemId).also { if (it) pending = null }
+    }
+
     fun focusOnOpen(p: Place, openArg: String?): String? {
         val id = openArg ?: return null
         if (p.things.none { it.item.id == id }) return null

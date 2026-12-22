@@ -19,6 +19,9 @@ class AddPhotosTypeTest {
         assertEquals(PhotoKind.PLACE, AddPhotos.kindFor(ItemType.PLACE, PhotoKind.OTHER, chosen = false, screenshot = false))
         // An Ekitag screenshot put on the station's stamp stays an Ekitag
         assertEquals(PhotoKind.EKITAG, AddPhotos.kindFor(ItemType.EKI_STAMP, PhotoKind.EKITAG, chosen = false, screenshot = true))
+        // A cover photo offered a card stays a cover; a kind the item has no square for gives way
+        assertEquals(PhotoKind.MANHOLE, AddPhotos.kindFor(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, chosen = false, screenshot = false))
+        assertEquals(PhotoKind.STAMP, AddPhotos.kindFor(ItemType.EKI_STAMP, PhotoKind.MANHOLE, chosen = false, screenshot = false))
         // A type the person picked is kept
         assertEquals(PhotoKind.OTHER, AddPhotos.kindFor(ItemType.ROADSIDE_STATION, PhotoKind.OTHER, chosen = true, screenshot = false))
     }
@@ -27,7 +30,8 @@ class AddPhotosTypeTest {
     @Test fun `the Ekitag screen is an Ekitag whatever its file is called`() {
         val screen = "17:05\nスタンプ獲得\nまつだい駅\n北越急行ほくほく線\n2026.12.22"
         assertTrue(PhotoSuggest.looksLikeEkitag(screen))
-        assertTrue(PhotoSuggest.looksLikeEkitag("Ekitag\nまつだい駅"))
+        // A station sign saying エキタグ is not the app's screen
+        assertFalse(PhotoSuggest.looksLikeEkitag("エキタグ\nまつだい駅"))
         assertFalse(PhotoSuggest.looksLikeEkitag("まつだい駅\nほくほく線\n記念スタンプ"))
         val known = listOf(
             PhotoSuggest.Known("matsudai-stamp", ItemType.EKI_STAMP, "まつだい駅", "Matsudai Station"),

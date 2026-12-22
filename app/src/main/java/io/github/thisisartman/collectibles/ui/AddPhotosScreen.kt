@@ -425,8 +425,11 @@ private fun GroupCard(
     }
 }
 
+// With no item picked (owner, 2026-12-22): a stamp of any kind (a station's, a roadside station's, a museum's), a
+// cover, an Ekitag, a goshuin; once an item is picked the chips are its own squares
 private val KINDS = listOf(
-    PhotoKind.EKITAG to R.string.addp_k_ekitag, PhotoKind.STAMP to R.string.addp_k_stamp,
+    PhotoKind.EKITAG to R.string.addp_k_ekitag, PhotoKind.STAMP to R.string.photo_kind_stamp,
+    PhotoKind.MANHOLE to R.string.kind_manhole,
     PhotoKind.GOSHUIN to R.string.addp_k_goshuin, PhotoKind.OTHER to R.string.addp_k_other,
 )
 

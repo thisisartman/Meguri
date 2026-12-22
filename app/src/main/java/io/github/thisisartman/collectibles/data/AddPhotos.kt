@@ -169,10 +169,20 @@ object AddPhotos {
      */
     fun kindFor(type: ItemType, current: String, chosen: Boolean, screenshot: Boolean): String = when {
         chosen -> current
+        // A kind the item has a square for stays (a cover photo on its card, an Ekitag screenshot on a station)
+        current != PhotoKind.OTHER && current in squares(type) -> current
         screenshot && (type == ItemType.EKI_STAMP || type == ItemType.EKITAG) -> PhotoKind.EKITAG
         type == ItemType.EKITAG -> PhotoKind.EKITAG
         type == ItemType.PLACE -> PhotoKind.PLACE
         else -> PhotoKind.STAMP
+    }
+
+    /** The kinds an item of [type] has squares for, as its page shows them. */
+    private fun squares(type: ItemType): List<String> = when (type) {
+        ItemType.EKI_STAMP, ItemType.EKITAG -> listOf(PhotoKind.STAMP, PhotoKind.EKITAG, PhotoKind.PLACE)
+        ItemType.MANHOLE_CARD -> listOf(PhotoKind.STAMP, PhotoKind.MANHOLE, PhotoKind.PLACE)
+        ItemType.PLACE -> listOf(PhotoKind.PLACE)
+        else -> listOf(PhotoKind.STAMP, PhotoKind.PLACE)
     }
 
     /** Whether a photo's date is the time it was taken (not a tag's printed day or a day picked by hand): a timed find. */
@@ -240,7 +250,9 @@ object AddPhotos {
             val own = p.photo.lat?.let { la -> p.photo.lng?.let { la to it } }
             if (own != null) {
                 val (found, m) = nearest(own.first, own.second, spots) ?: return@map p
-                return@map offer(p, found, Near(found.first().id, m))
+                // Taken right by a card's cover: a cover photo, filed as the card's cover once picked
+                val cover = coverNearest(own.first, own.second, spots)
+                return@map offer(p, found, Near(found.first().id, m)).let { if (cover) it.copy(kind = PhotoKind.MANHOLE) else it }
             }
             val t = p.photo.takenAt ?: return@map p
             val a = anchors.filter { it.first.uri != p.uri }.minByOrNull { kotlin.math.abs(it.first.photo.takenAt!! - t) } ?: return@map p
@@ -249,6 +261,17 @@ object AddPhotos {
             val (found, _) = nearest(a.second.first, a.second.second, spots) ?: return@map p
             offer(p, found, Near(found.first().id, null, min, a.third.nameJa))
         }
+    }
+
+    /** Whether the nearest point of any place to [lat]/[lng] is a manhole card's cover. */
+    fun coverNearest(lat: Double, lng: Double, spots: List<Spot>): Boolean {
+        val points = spots.flatMap { s ->
+            listOfNotNull(
+                if (s.lat != null && s.lng != null) dist(lat, lng, s.lat, s.lng) to false else null,
+                if (s.coverLat != null && s.coverLng != null) dist(lat, lng, s.coverLat, s.coverLng) to true else null,
+            )
+        }
+        return points.minByOrNull { it.first }?.second == true
     }
 
     private fun offer(p: P, found: List<Spot>, near: Near): P {

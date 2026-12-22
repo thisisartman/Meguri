@@ -114,7 +114,8 @@ object PlaceSearch {
                 val romaji = towns[town]
                 hit(PlaceLevel.CITY, "city:$pref:$town", town, romaji?.let { cityEnglish(town, it) }, pref.ifEmpty { null }, list, also = listOfNotNull(romaji))
             }
-        // The country's list: its box is the town's own boundary; a town the catalogue has keeps its count and names
+        // The country's list (a point per town, or a box where the list has one); a town the catalogue has keeps its own
+        // box (where its items are), count and names, so it is fitted as before
         val byKey = catalogueCities.associateBy { it.key }
         val fromList = municipalities.map { t ->
             val key = "city:${t.prefecture}:${t.nameJa}"
@@ -123,7 +124,7 @@ object PlaceSearch {
                 PlaceLevel.CITY, key, t.nameJa, en, t.prefecture, t.south, t.west, t.north, t.east, 0,
                 also = listOfNotNull(t.nameEn),
             )
-            byKey[key]?.let { c -> listed.copy(nameEn = c.nameEn ?: en, items = c.items, also = (c.also + listed.also).distinct()) } ?: listed
+            byKey[key]?.let { c -> c.copy(nameEn = c.nameEn ?: en, also = (c.also + listed.also).distinct()) } ?: listed
         }
         val listedKeys = fromList.map { it.key }.toSet()
         val cities = fromList + catalogueCities.filter { it.key !in listedKeys }
