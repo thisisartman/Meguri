@@ -27,8 +27,10 @@ object StationRepair {
     const val RAN = "station_repair_1"
     const val DECLINED = "station_repair_declined"
     const val DONE_FINDS = "station_repair_done"
-    /** Forgotten after a restore, so the restored book is repaired again on the next start. */
-    val forget = listOf(RAN, DECLINED, DONE_FINDS)
+    /** Stations on the phone split into a stamp per operator ([CatalogAndBackup.ensureStationOperators]). */
+    const val OPERATORS = "station_operators_1"
+    /** Forgotten after a restore, so the restored book is split and repaired again on the next start. */
+    val forget = listOf(OPERATORS, RAN, DECLINED, DONE_FINDS)
 
     /** Photos with a time this close to a catch-up's time are where that time came from. */
     const val SAME_MS = 1000L
@@ -123,12 +125,15 @@ object StationRepair {
             if (f.id in done || f.itemId in waiting) continue
             val item = byId[f.itemId] ?: continue
             if (item.type != ItemType.EKI_STAMP && item.type != ItemType.EKITAG) continue
+            // A station of your own with no position: which station it is waits for a link (a pack may bring it later)
+            if (item.origin == Origin.USER && item.lat == null && item.type == ItemType.EKI_STAMP) continue
             val things = photos[f.id].orEmpty().filter { thingKind(item.type, it.role) && !it.missing }
             if (things.isEmpty()) continue
             val here = station[stationOf(item, byId)].orEmpty()
             val stamps = here.filter { it.type == ItemType.EKI_STAMP }.sortedWith(compareBy({ it.parentItemId != null }, { it.createdAt }))
             // The catalogue's tags here, one per line; your own (a design) are not a line to pick
             val tags = here.filter { it.type == ItemType.EKITAG && it.origin != Origin.USER }.sortedWith(compareBy({ it.parentItemId != null }, { it.createdAt }))
+                .ifEmpty { listOfNotNull(ownTag(item, here, d.items)) }
             fun option(i: Item) = Option(i.id, i.type, linesOf[i.id].orEmpty(), i.lineName)
             val stampPhotos = things.filter { it.role == PhotoKind.STAMP }
             val tagOnStamp = item.type == ItemType.EKI_STAMP && things.any { it.role == PhotoKind.EKITAG }
@@ -151,6 +156,21 @@ object StationRepair {
             out += Regroup(f.id, stamps.firstOrNull()?.id ?: item.id, entries, ask)
         }
         return out
+    }
+
+    /**
+     * At a station with no Ekitag in the catalogue, the Ekitag of your own that is this station's, when there is exactly
+     * one: at the station, or with no position and the station's name (上野駅 added from a photo file), and not a design
+     * (a sub-category, or a romaji name that is not the station's: "Penguin Years").
+     */
+    private fun ownTag(station: Item, here: List<Item>, all: List<Item>): Item? {
+        val ja = MapsLink.stationKey(station.nameJa)
+        val en = station.nameRomaji?.let { MapsLink.stationKey(it) }
+        fun plain(t: Item) = t.type == ItemType.EKITAG && t.origin == Origin.USER && t.subTypeId == null &&
+            (t.nameRomaji == null || en == null || MapsLink.stationKey(t.nameRomaji) == en)
+        val at = here.filter(::plain)
+        val named = all.filter { plain(it) && it.lat == null && MapsLink.stationKey(it.nameJa) == ja && ja.length >= 2 }
+        return (at + named).distinctBy { it.id }.singleOrNull()
     }
 
     /** Where an Ekitag screenshot goes at a station with no Ekitag in the catalogue: a new tag of your own there. */

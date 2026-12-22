@@ -35,20 +35,54 @@ object StationOperators {
                 val lines = LinkedHashMap<String, MutableSet<String>>()
                 group.forEach { (_, r) -> operatorOf(r)?.let { op -> lines.getOrPut(op) { mutableSetOf() } += (r.lineId ?: "") } }
                 if (lines.size < 2) return@forEach
-                main[key] = when {
-                    JR in lines -> JR
-                    else -> lines.entries.maxByOrNull { it.value.size }!!.key.let { best ->
-                        // Most lines wins; on a tie the first in the file (a LinkedHashMap keeps that order)
-                        val most = lines.getValue(best).size
-                        lines.entries.first { it.value.size == most }.key
-                    }
-                }
+                main[key] = mainOf(lines)
             }
         return rows.map { r ->
             val op = main[r.catalogKey]?.let { m -> m to (operatorOf(r) ?: m) }
             if (op == null || op.second == op.first || !splits(r.type) || r.catalogKey != "${r.type}:${r.nameJa}") Keyed(r.catalogKey, null)
             else Keyed("${r.catalogKey}:${op.second}", parentKeyOf(r))
         }
+    }
+
+    /**
+     * The main operator of a station, from its lines by operator: JR when JR is there, else the one with the most lines
+     * there, else the first by name. The same from a file and from the database ([splitExisting]), so both give one key.
+     */
+    fun mainOf(lines: Map<String, Set<String>>): String =
+        if (JR in lines) JR else lines.entries.sortedWith(compareBy({ -it.value.size }, { it.key })).first().key
+
+    /** Items and line rows to add, and line rows to take away, to split stations already in the database. */
+    data class Split(val items: List<Item>, val add: List<LineStation>, val remove: List<Pair<String, String>>)
+
+    /**
+     * The split done on the phone's own data, from each station's lines (2026-12-22): a phone on region packs keeps the
+     * packs it has until they change, and a restored backup comes from before, so the import alone would not split
+     * them. Gives the same items and keys as importing the station's rows would; an operator item already there is used.
+     */
+    fun splitExisting(items: List<Item>, lineStations: List<LineStation>, now: Long, newId: () -> String): Split {
+        val byKey = items.filter { it.catalogKey != null }.associateBy { it.catalogKey }
+        val linesOf = lineStations.groupBy { it.itemId }
+        val add = mutableListOf<Item>()
+        val addLs = mutableListOf<LineStation>()
+        val remove = mutableListOf<Pair<String, String>>()
+        items.filter { it.type == ItemType.EKI_STAMP && it.parentItemId == null && it.catalogKey == "${ItemType.EKI_STAMP}:${it.nameJa}" }.forEach { st ->
+            val rows = linesOf[st.id].orEmpty()
+            val byOp = rows.groupBy { operatorOf(it.lineId) }.mapValues { (_, l) -> l.map { it.lineId }.toSet() }
+            if (byOp.size < 2) return@forEach
+            val main = mainOf(byOp)
+            byOp.keys.filter { it != main }.forEach { op ->
+                val key = "${st.catalogKey}:$op"
+                val child = byKey[key] ?: st.copy(
+                    id = newId(), catalogKey = key, parentItemId = st.id, coverPhotoId = null, noneHereAt = null, editedAt = null,
+                    lineName = null, subTypeId = null, createdAt = now, updatedAt = now,
+                ).also { add += it }
+                rows.filter { operatorOf(it.lineId) == op }.forEach { r ->
+                    addLs += LineStation(r.lineId, child.id, r.seq)
+                    remove += r.lineId to st.id
+                }
+            }
+        }
+        return Split(add, addLs, remove)
     }
 
     /** The station's main item: the main stamp, for a stamp or an Ekitag alike. */

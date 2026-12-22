@@ -145,6 +145,36 @@ class CatalogAndBackup @Inject constructor(
         }
     }
 
+    /**
+     * Once after the update and after a restore (2026-12-22): stations already on the phone split into a stamp per
+     * operator from their own lines ([StationOperators.splitExisting]), since packs re-import only when they change and
+     * a restore brings the book as it was. Then the app's own catalogue gives the Ekitags it has for each line at those
+     * stations (Hokuhoku at Tokamachi). Runs before the station repair, which needs these items. What was done; null
+     * when it had run already.
+     */
+    suspend fun ensureStationOperators(): String? = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(StationRepair.OPERATORS, false)) return@withContext null
+        val result = lock.withLock {
+            val split = StationOperators.splitExisting(dao.allItems(), dao.allLineStations(), System.currentTimeMillis()) { UUID.randomUUID().toString() }
+            db.withTransaction {
+                if (split.items.isNotEmpty()) dao.upsertItems(split.items)
+                split.remove.forEach { (line, item) -> dao.deleteLineStation(line, item) }
+                if (split.add.isNotEmpty()) dao.upsertLineStations(split.add)
+            }
+            // Ekitag rows with a line, at stations the phone has
+            val tags = Csv.parseWithHeader(bundledText()).filter { m ->
+                m["type"]?.trim() == ItemType.EKITAG.name && !m["line_id"].isNullOrBlank() &&
+                    dao.itemByCatalogKey("${ItemType.EKI_STAMP}:${m["name_ja"]?.trim()}") != null
+            }
+            val imported = if (tags.isEmpty()) null else importRows(tags)
+            "${split.items.size} operator stamps, ${split.remove.size} lines moved, ${imported?.added ?: 0} Ekitags by line added"
+        }
+        prefs.edit().putBoolean(StationRepair.OPERATORS, true).apply()
+        log.i("Catalog", "Stations with several operators: $result")
+        result
+    }
+
     /** Region packs are in use (0.5): the catalogue inside the app no longer refreshes over them. */
     fun usePacks() = bundledPrefs.edit().putBoolean(KEY_USES_PACKS, true).apply()
     val usesPacks: Boolean get() = bundledPrefs.getBoolean(KEY_USES_PACKS, false)
@@ -301,19 +331,22 @@ class CatalogAndBackup @Inject constructor(
                 val (prefecture, type) = prune
                 // Stale display pictures would keep items that should go, as on Remove (#168)
                 dao.clearMissingCovers()
-                val plan = PackPrune.plan(
+                val prunePlan = PackPrune.plan(
                     dao.untouchedOf(prefecture, type.name).map { it.id to it.catalogKey },
                     dao.lineStationsOf(prefecture, type.name),
-                    parsed.map { it.catalogKey }.toSet(),
+                    keyed.map { it.key }.toSet(),
                     stations.map { it.lineId to it.itemId }.toSet(),
                     complete = skipped.isEmpty() && parsed.isNotEmpty(),
                 )
-                plan.itemIds.chunked(500).forEach { dao.deleteItemsByIds(it) }
-                plan.lineStations.forEach { dao.deleteLineStation(it.lineId, it.itemId) }
-                if (plan.itemIds.isNotEmpty() || plan.lineStations.isNotEmpty()) dao.deleteEmptyLines()
-                stages += "pruned ${plan.itemIds.size} items, ${plan.lineStations.size} line places"
+                prunePlan.itemIds.chunked(500).forEach { dao.deleteItemsByIds(it) }
+                prunePlan.lineStations.forEach { dao.deleteLineStation(it.lineId, it.itemId) }
+                if (prunePlan.itemIds.isNotEmpty() || prunePlan.lineStations.isNotEmpty()) dao.deleteEmptyLines()
+                stages += "pruned ${prunePlan.itemIds.size} items, ${prunePlan.lineStations.size} line places"
             }
         }
+        // New stations: their other operators' Ekitags from the app's own catalogue on the next start (ensureStationOperators)
+        if (added > 0) context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
+            .edit().remove(StationRepair.OPERATORS).apply()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
         return ImportResult(added, updated, lineIds.size, skipped, unchanged)
     }

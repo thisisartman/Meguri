@@ -90,6 +90,32 @@ class StationOperatorsTest {
         assertTrue(items.keys.none { it == "EKI_STAMP:大手町駅:METRO" })
     }
 
+    @Test fun aPackUpdateKeepsTheOtherOperatorsStamp() {
+        val items = plan()
+        val hk = items.getValue("EKI_STAMP:十日町駅:HOKUETSU")
+        val p = StationOperators.linePlan(rows, keyed) { items[it]?.id }
+        val prune = PackPrune.plan(listOf(hk.id to hk.catalogKey), emptyList(), keyed.map { it.key }.toSet(), p.stations.map { it.lineId to it.itemId }.toSet(), complete = true)
+        assertTrue(prune.itemIds.isEmpty())
+    }
+
+    @Test fun stationsAlreadyOnThePhoneSplitAsTheImportWould() {
+        // The phone before the update: one Tokamachi item on both lines (a pack, or a restored backup)
+        val old = Item(id = "old", type = ItemType.EKI_STAMP, catalogKey = "EKI_STAMP:十日町駅", nameJa = "十日町駅", lat = 37.1, lng = 138.7, origin = Origin.CSV_IMPORT, createdAt = 1, updatedAt = 1)
+        val ls = listOf(LineStation("JR_IIYAMA", "old", 26), LineStation("HOKUETSU_HOKUHOKU", "old", 5))
+        val s = StationOperators.splitExisting(listOf(old), ls, 1000L) { "child" }
+        val child = s.items.single()
+        assertEquals("EKI_STAMP:十日町駅:HOKUETSU", child.catalogKey)
+        assertEquals("old", child.parentItemId)
+        assertEquals(listOf(LineStation("HOKUETSU_HOKUHOKU", "child", 5)), s.add)
+        assertEquals(listOf("HOKUETSU_HOKUHOKU" to "old"), s.remove)
+        // Done again with the child there: nothing new
+        val again = StationOperators.splitExisting(listOf(old, child), s.add + LineStation("JR_IIYAMA", "old", 26), 2000L) { "x" }
+        assertTrue(again.items.isEmpty() && again.add.isEmpty())
+        // The import then finds the same items by key
+        val items = plan(mapOf(old.catalogKey to old, child.catalogKey to child))
+        assertEquals("child", items.getValue("EKI_STAMP:十日町駅:HOKUETSU").id)
+    }
+
     @Test fun aKeyGivenInTheFileIsNeverSplit() {
         val r = listOf(
             CatalogRow.from(mapOf("type" to "EKI_STAMP", "catalog_key" to "X:1", "name_ja" to "某駅", "line_id" to "JR_A", "line_seq" to "1")).getOrThrow(),

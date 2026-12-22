@@ -200,6 +200,21 @@ class StationRepairTest {
         assertEquals(Via.BULK, after.finds.single { it.id == "batch" }.via)
     }
 
+    @Test fun aScreenshotGoesOnTheTagOfYourOwnAlreadyThere() {
+        // Ueno: a tag of your own named 上野駅 with no position (from a photo file), and a design tag
+        val items = listOf(
+            item("st", ItemType.EKI_STAMP, name = "上野駅", lat = 35.7),
+            item("mine", ItemType.EKITAG, name = "上野駅", origin = Origin.USER, lat = null),
+            item("design", ItemType.EKITAG, name = "上野駅", origin = Origin.USER, lat = null).copy(subTypeId = "sub:ekitag:limited"),
+        )
+        val d = StationRepair.Data(items, listOf(find("f", "st", at(16, 36, 23))),
+            listOf(photo("s", "f", PhotoKind.STAMP, at(16, 36, 30)), photo("e", "f", PhotoKind.EKITAG, at(16, 38, 50))))
+        val r = StationRepair.regroups(d, tz = tz).single()
+        val after = StationRepair.applyTo(d, StationRepair.changes(d, r, r.auto!!, updated, ::newId, tz))
+        assertEquals(3, after.items.size)
+        assertEquals("mine", after.finds.single { it.id != "f" }.itemId)
+    }
+
     @Test fun aStationOfOneLineSplitsOnlyVisitsOfTheSameDay() {
         val items = listOf(item("st", ItemType.EKI_STAMP, name = "吉田駅", lat = 37.6))
         // A stamp photographed again weeks later (a photo file) is the same stamp: no split

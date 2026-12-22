@@ -92,8 +92,12 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() }
             // Finds from before stations had a stamp per operator (2026-12-22): what is sure now, the rest asked
-            runCatching { repo.repairStations() }.onFailure { log.w("Repair", "Station repair failed: $it") }
-            refreshRepair()
+            // The stations split first: the repair asks which operator only where it knows there are several
+            val split = runCatching { repo.ensureStationOperators() }.onFailure { log.w("Repair", "Station split failed: $it") }
+            if (split.isSuccess) {
+                runCatching { repo.repairStations() }.onFailure { log.w("Repair", "Station repair failed: $it") }
+                refreshRepair()
+            }
             runCatching { repo.recutPhotos("${io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME} (${io.github.thisisartman.collectibles.BuildConfig.VERSION_CODE})") }
         }
     }
@@ -406,6 +410,32 @@ class MainViewModel @Inject constructor(
         log.d("Photo", "Gallery photo picked for find $findId, kind $kind")
         viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind, review = true) }
     }
+    /**
+     * A gallery photo for something already collected (2026-12-22): on its latest find, or a find of its own at the
+     * photo's time when it was taken on another day or is a second stamp or tag hours later ([CollectionRepository.findOf]).
+     */
+    fun addItemPhoto(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri, kind: String) {
+        viewModelScope.launch {
+            val latest = repo.latestFindId(itemId)
+            val taken = repo.readShared(uri).takenAt
+            val find = repo.findOf(itemId, taken, timed = taken != null, kind = kind)
+            if (find != latest) emit(Logged(find, name, System.currentTimeMillis()))
+            log.d("Photo", "Gallery photo picked for item $itemId, kind $kind, ${if (find == latest) "its latest find" else "a find of its own"}")
+            repo.attachFromGallery(context, find, uri, kind, review = true)
+        }
+    }
+
+    /** The camera for something already collected: its latest find, or a new one now for a second stamp or tag hours later. */
+    fun cameraFind(itemId: String, name: String, kind: String, onReady: (findId: String, isNew: Boolean) -> Unit) {
+        viewModelScope.launch {
+            val latest = repo.latestFindId(itemId)
+            val find = repo.findOf(itemId, System.currentTimeMillis(), timed = true, kind = kind)
+            if (find != latest) emit(Logged(find, name, System.currentTimeMillis()))
+            nextPhotoKind(find, kind)
+            onReady(find, find != latest)
+        }
+    }
+
     fun setPhotoKind(photoId: String, kind: String) { viewModelScope.launch { repo.setPhotoKind(photoId, kind) } }
     fun removeItem(itemId: String, alsoItem: Boolean, onDone: () -> Unit = {}) {
         viewModelScope.launch { repo.removeItem(itemId, alsoItem); onDone() }

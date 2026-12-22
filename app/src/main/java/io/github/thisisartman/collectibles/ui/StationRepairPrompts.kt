@@ -79,7 +79,8 @@ fun StationRepairPrompts(vm: MainViewModel) {
         else -> if (o.type == ItemType.EKITAG) tagName else stampName
     }
     val time = remember { Dates.timeFormat() }
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // Answered by its buttons only: a swipe does not hide it
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != androidx.compose.material3.SheetValue.Hidden })
     ModalBottomSheet(onDismissRequest = {}, sheetState = state) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {

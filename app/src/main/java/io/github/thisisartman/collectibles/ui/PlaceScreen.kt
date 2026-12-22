@@ -185,7 +185,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             return FindPhotoActions(
                 takePhoto = { kind ->
                     val (who, t) = owner(kind)
-                    if (t != null) { vm.nextPhotoKind(t, kind); photo.capture(t) }
+                    // Collected already: the latest find, or a find of its own for a second stamp or tag (2026-12-22)
+                    if (t != null) vm.cameraFind(who.item.id, named(who), kind) { id, isNew -> photo.capture(id, newFind = isNew) }
                     else vm.gotIt(who, named(who)) { id -> vm.nextPhotoKind(id, kind); photo.capture(id, newFind = true) }
                 },
                 pickPhoto = { uri, kind ->
@@ -196,7 +197,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                         vm.fileTagNow(context, uri, place.anchor.item, onto?.item?.id, named(who))
                     } else {
                         val (who, t) = owner(kind)
-                        if (t != null) vm.addGalleryPhoto(context, t, uri, kind)
+                        if (t != null) vm.addItemPhoto(context, who.item.id, named(who), uri, kind)
                         else vm.collectFromGallery(who, named(who), context, uri, kind)
                     }
                 },

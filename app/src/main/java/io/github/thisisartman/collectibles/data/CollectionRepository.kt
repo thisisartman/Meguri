@@ -784,6 +784,9 @@ class CollectionRepository @Inject constructor(
 
     private val passPrefs get() = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, android.content.Context.MODE_PRIVATE)
 
+    /** Stations on the phone split into a stamp per operator, before the repair ([CatalogAndBackup.ensureStationOperators]). */
+    suspend fun ensureStationOperators(): String? = backup.ensureStationOperators()
+
     suspend fun repairData(): StationRepair.Data = kotlinx.coroutines.withContext(Dispatchers.IO) {
         StationRepair.Data(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLineStations())
     }
