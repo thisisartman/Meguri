@@ -792,7 +792,7 @@ fun NearbyScreen(
                                 Box(if (i == 0 && page == pager.currentPage) firstRow else Modifier) {
                                     RoundTile(
                                         r, tile, r.item.tileLabel(ja),
-                                        if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else distanceText(distTo(r)),
+                                        if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
                                         onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
                                         ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
                                         onCollect = quickCollect,
@@ -824,7 +824,8 @@ fun NearbyScreen(
                                 Box(if (p === firstPlace) firstRow else Modifier) {
                                     PlaceTile(
                                         p, tile, Places.name(p, ja),
-                                        if (p.noneHere) stringResource(noneHereLabel(p.anchor.item.type)) else distanceText(placeDist(p)),
+                                        // Around a place picked in search, no distances from you (mockup 08)
+                                        if (p.noneHere) stringResource(noneHereLabel(p.anchor.item.type)) else if (lookKey != null) null else distanceText(placeDist(p)),
                                         // One page per place, with the first thing still to get open (owner, 2026-11-26)
                                         onOpen = { tick(); if (wide != null) openHere(p.id, Places.toOpen(p)) else nav.openPlace(p.id, open = Places.toOpen(p)) },
                                         onCollect = quickCollect,
@@ -840,7 +841,7 @@ fun NearbyScreen(
                         Box(if (i == 0) firstRow else Modifier) {
                             RoundTile(
                                 r, tile, r.item.tileLabel(ja),
-                                if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else distanceText(distTo(r)),
+                                if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
                                 onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
                                 ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
                                 onCollect = quickCollect,

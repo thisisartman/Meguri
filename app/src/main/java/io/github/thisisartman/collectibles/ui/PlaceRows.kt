@@ -45,7 +45,9 @@ fun placeSub(p: PlaceHit, ja: Boolean): String {
     val what = when (p.kind) {
         PlaceLevel.PREFECTURE -> stringResource(R.string.search_prefecture)
         PlaceLevel.CITY -> pref
-        PlaceLevel.STATION -> pref?.let { stringResource(R.string.search_station_in, it) }
+        // In its town where the catalogue says ("station in Niigata City"), else in its prefecture
+        PlaceLevel.STATION -> (if (ja) p.town else p.townEn)?.let { stringResource(R.string.search_station_in, it) }
+            ?: pref?.let { stringResource(R.string.search_station_in, it) }
     }
     return if (ja) what.orEmpty() else listOfNotNull(p.nameJa.takeIf { it != title }, what).joinToString(", ")
 }

@@ -18,6 +18,9 @@ data class PlaceHit(
     val also: List<String> = emptyList(),
     /** Every name above, plus the name without its suffix, folded once for the search ([fold]). */
     val folded: List<String> = emptyList(),
+    /** A station's town, where the catalogue gives one, in Japanese and (from the cards) English. */
+    val town: String? = null,
+    val townEn: String? = null,
 ) {
     val lat: Double get() = (south + north) / 2
     val lng: Double get() = (west + east) / 2
@@ -62,7 +65,9 @@ object PlaceSearch {
             .groupBy { it.item.prefecture.orEmpty() to it.item.nameJa.trim() }
             .map { (k, list) ->
                 val (pref, name) = k
+                val town = list.firstNotNullOfOrNull { it.item.municipality?.trim()?.takeIf { t -> t.isNotEmpty() } }
                 hit(PlaceLevel.STATION, "station:$pref:$name", name, list.firstNotNullOfOrNull { it.item.nameRomaji }, pref.ifEmpty { null }, list)
+                    .copy(town = town, townEn = town?.let { t -> towns[t]?.let { cityEnglish(t, it) } })
             }
         return (prefectures + cities + stations).map { p ->
             p.copy(folded = (listOfNotNull(p.nameJa, p.nameEn) + p.also + baseNames(p)).map(::fold).filter { it.isNotEmpty() }.distinct())

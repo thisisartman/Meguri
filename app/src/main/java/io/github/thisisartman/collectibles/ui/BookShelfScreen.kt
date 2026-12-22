@@ -225,7 +225,9 @@ fun ShelfScreen(
     if (adding && group != null) {
         val names = customTypes.values.filter { it.parentType == null }.map { it.name }.toSet()
         NewCollectionDialog(onDismiss = { adding = false }, existingNames = names) { name, color, icon, hasCost ->
-            more.addCategory(name, color, icon, hasCost, group.key); adding = false
+            // Your own is saved as "own", not left empty: an empty group follows the icon (CollectibleGroups.of), and a
+            // category added here with a card icon would land in Cards
+            more.addCategory(name, color, icon, hasCost, BookShelves.keyOf(group)); adding = false
         }
     }
 }

@@ -62,6 +62,14 @@ class PlaceSearchTest {
         assertEquals("Nagaoka City", PlaceSearch.cityEnglish("長岡市", "Nagaoka"))
         assertEquals("Nagaoka City", index.first { it.kind == PlaceLevel.CITY && it.nameJa == "長岡市" }.nameEn)
         assertNull(PlaceSearch.cityEnglish("長岡市", "Tokyo 23"))
+        // A station with its town in the catalogue carries it, named in English from the same cards
+        val small = listOf(
+            row("s", ItemType.EKI_STAMP, "長岡駅", "Nagaoka Station", "新潟県", "長岡市", 37.447, 138.851),
+            row("c", ItemType.MANHOLE_CARD, "長岡市 火焔土器", "Nagaoka · Kaen doki", "新潟県", "長岡市", 37.44, 138.85),
+        )
+        val station = PlaceSearch.index(small).first { it.kind == PlaceLevel.STATION }
+        assertEquals("長岡市", station.town)
+        assertEquals("Nagaoka City", station.townEn)
     }
 
     @Test fun thePlacesListIsShort() {

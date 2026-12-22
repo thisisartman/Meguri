@@ -622,6 +622,8 @@ fun MeguriMap(
         val m = map ?: return@LaunchedEffect
         if (style == null || g.tick == goDone) return@LaunchedEffect
         goDone = g.tick
+        // Counts as placed and moved by hand, so a position arriving later does not fly the map back to you
+        placed = true; placedAt = here; userMoved = true
         val go = g.go
         if (go.zoom != null) m.animateCamera(to(LatLng(go.lat, go.lng), go.zoom, bottomPx = fitInsetPx), 900)
         else {
