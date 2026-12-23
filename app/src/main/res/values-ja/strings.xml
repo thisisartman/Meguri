@@ -919,6 +919,7 @@
     <string name="addp_cand_also">名前に「%s」も含みます</string>
     <string name="addp_cand_picked">あなたが選択</string>
     <string name="addp_cand_near">近くで撮影</string>
+    <string name="addp_cand_city">ふたの市町村名が一致</string>
     <plurals name="addp_line_more"><item quantity="other">%1$sと写真あと%2$d枚</item></plurals>
     <plurals name="addp_title"><item quantity="other">写真%d枚を追加</item></plurals>
     <plurals name="addp_add"><item quantity="other">写真%d枚を追加</item></plurals>

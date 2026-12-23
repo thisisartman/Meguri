@@ -602,6 +602,11 @@ class CollectionRepository @Inject constructor(
     }
 
     /** An item as it is before Add photos adds to it ([AddPhotos.plan]): its latest find and that find's photos. */
+    /** The finds on the phone within the 30-minute rule of any of [times] ([AddPhotos.findTimes]). */
+    suspend fun findTimes(times: List<Long>): List<AddPhotos.FindTime> =
+        if (times.isEmpty()) emptyList()
+        else kotlinx.coroutines.withContext(Dispatchers.IO) { AddPhotos.findTimes(dao.allFinds(), dao.allPhotos(), times) }
+
     suspend fun addPhotosBefore(itemId: String, cover: String?): AddPhotos.Before? {
         val item = dao.item(itemId) ?: return null
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }

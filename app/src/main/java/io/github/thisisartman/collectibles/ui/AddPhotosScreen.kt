@@ -712,6 +712,8 @@ private fun OnePhotoSheet(
                                 AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_cand_also, m.part.orEmpty())
                                 AddPhotos.Why.READ, AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_line_custom)
                                 AddPhotos.Why.PICKED -> stringResource(R.string.addp_cand_picked)
+                                AddPhotos.Why.VISIT -> lineText(AddPhotos.Line.SameVisit(m), ja)
+                                AddPhotos.Why.CITY -> stringResource(R.string.addp_cand_city)
                                 AddPhotos.Why.NEAR -> AddPhotos.needsLine(p.copy(cands = listOf(m) + p.cands.filter { it != m }))
                                     .takeIf { it is AddPhotos.Line.SameVisit || it is AddPhotos.Line.Away }?.let { lineText(it, ja) }
                                     ?: stringResource(R.string.addp_cand_near)

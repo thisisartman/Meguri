@@ -99,14 +99,16 @@ class AddPhotosReworkTest {
         assertEquals(AddPhotos.Line.Kind(AddPhotos.Count.STATION_STAMP, 0, at(22, 13)), station.single().line)
     }
 
-    @Test fun `the detailed log has one line per photo with the text read`() {
-        val p = shot("a", "kurosu", sure = false, read = "クロステン十日町").copy(text = "道の駅\nクロステン十日町\r\n2026")
-        val line = AddPhotos.logLine(2, 6, p)
+    @Test fun `the detailed log has two short lines per photo, what was made of it and the text read`() {
+        val p = shot("a", "kurosu", sure = false, read = "クロステン十日町").copy(text = "道の駅\nクロステン十日町\r\n2026\u000b" + "あ".repeat(500))
+        val (line, text) = AddPhotos.logLines(2, 6, p, stamp = true, cover = false)
         assertTrue(line, line.startsWith("Photo 2 of 6: CHECK"))
         assertTrue(line, line.contains("offered Kurosu (CLOSE)"))
         assertTrue(line, line.contains("problem UNSURE"))
-        assertTrue(line, line.contains("text \"道の駅 / クロステン十日町 / 2026\""))
-        assertFalse(line, line.contains("\n") || line.contains("\r"))
+        assertTrue(line, line.contains("stamp true; cover false"))
+        assertTrue(text, text.startsWith("Photo 2 of 6 text: \"道の駅 / クロステン十日町 / 2026 / あ"))
+        assertTrue(text, text.length < 300)
+        assertFalse(line + text, (line + text).any { it.isISOControl() })
     }
 
     @Test fun `a photo with only a day joins a find of that day`() {

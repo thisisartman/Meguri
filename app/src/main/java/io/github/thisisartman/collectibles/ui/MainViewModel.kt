@@ -754,15 +754,19 @@ class MainViewModel @Inject constructor(
                 val photo = runCatching { repo.readShared(uri) }.getOrNull()?.copy(uri = uri.toString())
                     ?: io.github.thisisartman.collectibles.data.SharedPhoto(uri.toString())
                 val r = reads.getOrNull(i)
-                io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known, stamp = r?.stamp == true)
+                io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
+                    stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
                     .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
             }
             // Photos without a name: the place they were taken at, from their position or the batch's other photos
             // (owner, 2026-12-22); worked out on the phone, positions go nowhere
             val items = rowsOrNull.value.orEmpty().map { it.item }
+            // The finds on the phone near the batch's times, for "Same visit as …?" (Poco check of addphotos3)
+            val finds = runCatching { repo.findTimes(built.mapNotNull { it.photo.takenAt }) }
+                .onFailure { log.w("AddPhotos", "Could not read the finds' times: $it") }.getOrDefault(emptyList())
             var shots = runCatching {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    io.github.thisisartman.collectibles.data.AddPhotos.placeByPosition(built, io.github.thisisartman.collectibles.data.AddPhotos.spots(items))
+                    io.github.thisisartman.collectibles.data.AddPhotos.placeByPosition(built, io.github.thisisartman.collectibles.data.AddPhotos.spots(items), finds)
                 }
             }.getOrDefault(built)
             // A clear station name not on the phone: which region has it, to download or update
@@ -784,7 +788,7 @@ class MainViewModel @Inject constructor(
             log.i("AddPhotos", "Read ${list.size} photos in ${System.currentTimeMillis() - t0} ms: " +
                 shots.groupingBy { it.section }.eachCount().entries.joinToString { "${it.key} ${it.value}" })
             // Then one detailed line per photo, last so the Logs page opens on them (Poco check of the rework)
-            shots.forEachIndexed { i, p -> log.d("AddPhotos", io.github.thisisartman.collectibles.data.AddPhotos.logLine(i + 1, shots.size, p)) }
+            io.github.thisisartman.collectibles.data.AddPhotos.logBatch(log, shots, list.indices.map { i -> reads.getOrNull(i).let { (it?.stamp == true) to (it?.cover == true) } })
             // Every item offered too, so Yes or a pick shows New or Adds photos rightly from the start
             val before = addPhotosBefore(shots.flatMap { p -> p.cands.mapNotNull { it.itemId } }.toSet())
             if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate, before)

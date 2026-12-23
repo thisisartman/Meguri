@@ -106,8 +106,35 @@ object ReadName {
     }
 
     /** Text as [clear] compares it: NFKC, spaces and line breaks dropped, 10 as テン, katakana as hiragana, ヶ as ケ. */
-    private fun even(s: String): String = spell(s).replace(Regex("[\\s\\u3000]+"), "").replace('ヶ', 'ケ').replace('ヵ', 'ケ')
+    private fun even(s: String): String = spell(Normalizer.normalize(s, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), ""))
+        .replace('ヶ', 'ケ').replace('ヵ', 'ケ')
         .map { c -> if (c in '\u30A1'..'\u30F6') c - 0x60 else c }.joinToString("")
+
+    private val CITY_END = "市町村区"
+
+    /**
+     * A manhole cover's city printed on it (Poco check of addphotos3: 十日町 on the C001 cover): the manhole cards on the
+     * phone whose city (the name before the code, "十日町市 C001") is in [text] in full, with or without 市, 町, 村 or 区;
+     * a city of two characters or more. The city as printed and its cards, in the order given; null when none.
+     */
+    fun cityOnCover(text: String, known: List<PhotoSuggest.Known>): Pair<String, List<PhotoSuggest.Known>>? {
+        val flat = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), "")
+        val hits = known.filter { it.type == ItemType.MANHOLE_CARD }.mapNotNull { k ->
+            val city = Normalizer.normalize(k.nameJa, Normalizer.Form.NFKC).trim().split(Regex("[\\s\\u3000]+")).firstOrNull().orEmpty()
+            if (city.length < 2 || city.last() !in CITY_END) return@mapNotNull null
+            val bare = city.dropLast(1)
+            when {
+                flat.contains(city) -> k to city
+                bare.length >= 2 && flat.contains(bare) -> k to bare
+                else -> null
+            }
+        }
+        if (hits.isEmpty()) return null
+        // The longest city printed wins (東京23区 over 23区)
+        val best = hits.maxOf { it.second.length }
+        val name = hits.first { it.second.length == best }.second
+        return name to hits.filter { it.second == name }.map { it.first }
+    }
 
     /**
      * A number in a name said as it is read (round 9 on the phone: クロス10十日町 is printed クロステン十日町 round its

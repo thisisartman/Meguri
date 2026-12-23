@@ -21,9 +21,10 @@ import java.util.Calendar
 object AddPhotos {
     /**
      * NAME: the item's name is in the photo's text. CLOSE: the suggester matched it loosely (a few letters off). CODE: a
-     * card found by the number printed on it.
+     * card found by the number printed on it. VISIT: taken within the 30-minute rule of a find of it, or of a photo of
+     * the batch that went to it. CITY: a manhole card of the city printed on a cover photo.
      */
-    enum class Why { NAME, CLOSE, ALSO_HAS, READ, PICKED, CUSTOM, NEAR, CODE }
+    enum class Why { NAME, CLOSE, ALSO_HAS, READ, PICKED, CUSTOM, NEAR, CODE, VISIT, CITY }
 
     /** One answer to "What is it?": an item on the phone ([itemId]), or a custom spot to make (itemId null). */
     data class Cand(val itemId: String?, val nameJa: String, val nameRomaji: String?, val why: Why, val part: String? = null) {
@@ -37,8 +38,8 @@ object AddPhotos {
     enum class Problem { NOT_EKITAG, NO_MATCH, NO_TEXT, UNSURE, NOT_ON_PHONE, WEAK }
 
     /**
-     * Why a photo without a name is offered a place: taken [metres] from it, or [minutes] from another photo of the
-     * batch that went there ([other], that photo's place name; [otherId], its item).
+     * Why a photo without a name is offered a place: taken [metres] from it, or [minutes] from a find already on the
+     * phone or another photo of the batch ([other], that find's or photo's item name; [otherId], its item).
      */
     data class Near(val itemId: String, val metres: Int?, val minutes: Int? = null, val other: String? = null, val otherId: String? = null)
 
@@ -104,6 +105,12 @@ object AddPhotos {
      */
     fun namesKnown(text: String, known: List<PhotoSuggest.Known>): Boolean {
         if (CardCode.findAll(text).isNotEmpty()) return true
+        // A stamp's name the review offers ([build]: stamps of the kind the text looks like) printed in full, even with no
+        // 道の駅 or 駅 read beside it (Poco check of addphotos3: クロステン十日町 alone)
+        val roadside = ReadName.roadside(text)
+        if (ReadName.clear(text, known, if (roadside) setOf(ItemType.ROADSIDE_STATION) else STAMP_TYPES).isNotEmpty()) return true
+        // A roadside stamp's text is named only by a roadside station: any other name stopped here would be dropped there
+        if (roadside) return false
         if (!ReadName.namesSomething(text)) return false
         // The same clear read [build] names a stamp by (owner, 2026-12-23): a partial match stopped here would be dropped
         // there, and the photo would say No name read with the real name never read
@@ -115,6 +122,10 @@ object AddPhotos {
         photo: SharedPhoto, text: String, screenshot: Boolean, suggestion: PhotoSuggest.Suggestion?, known: List<PhotoSuggest.Known>,
         /** The photo has a stamp's shape on paper ([PhotoSuggest.Read.stamp]). */
         stamp: Boolean = false,
+        /** It looks like a manhole cover ([PhotoSuggest.Read.cover]). */
+        cover: Boolean = false,
+        /** A card was found and cut in it ([PhotoSuggest.Read.preview]). */
+        card: Boolean = false,
     ): P {
         val suggested = (suggestion?.target as? PhotoSuggest.Target.Existing)?.id
         val firstMatch = known.firstOrNull { it.id == suggested }
@@ -191,14 +202,21 @@ object AddPhotos {
         // goes by where and when it was taken ([placeByPosition]), else it says No name read.
         // Matched against the kind of stamp it looks like: a roadside station's text only against roadside stations
         val stampTypes = if (roadside) setOf(ItemType.ROADSIDE_STATION) else STAMP_TYPES
+        // Stamp names are only for stamps: never on a cover or a card (Poco check of addphotos3: the C001 cover read 十日町
+        // and was offered Tokamachi Station)
+        val stampLike = !screenshot && !cover && !card
         val before = cands.size
-        val whole = if (!screenshot && match == null && cands.isEmpty()) ReadName.clear(text, known, stampTypes).take(3) else emptyList()
+        val whole = if (stampLike && match == null && cands.isEmpty()) ReadName.clear(text, known, stampTypes).take(3) else emptyList()
         whole.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         // A station stamp with its station's name but no 駅 (round 10 on the phone: 十日町 on Tokamachi Station's stamp
         // found nothing): that station, offered; only for a stamp's shape, never on a roadside stamp's text
-        val bare = if (stamp && !screenshot && !roadside && match == null && cands.isEmpty()) ReadName.stationOnStamp(text, known) else emptyList()
+        val bare = if (stamp && stampLike && !roadside && match == null && cands.isEmpty()) ReadName.stationOnStamp(text, known) else emptyList()
         bare.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         val fromStamp = cands.size > before
+        // A cover with its city printed on it: that city's manhole cards, offered after any find it was taken beside in
+        // time ([placeByPosition])
+        val city = if (cover && !screenshot && match == null && cands.isEmpty()) ReadName.cityOnCover(text, known) else null
+        city?.second?.take(3)?.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CITY) }
         // The name read is shown only when it led somewhere; otherwise "No name read" (round 7: 適の駅 was shown). A name
         // found inside the text is shown as printed, so the header and the reason agree (round 10)
         val found = match ?: (whole + bare).firstOrNull()?.let { k -> known.firstOrNull { it.id == k.id } }
@@ -210,13 +228,14 @@ object AddPhotos {
                 val station = found.type == ItemType.EKI_STAMP || found.type == ItemType.EKITAG
                 if (station && folded.replace("\n", "").contains(part + "駅")) part + "駅" else part
             }
+            city != null -> city.first
             else -> null
         }
         // Never the same thing twice (round 7: Tokamachi Station's two operators' stamps both offered, alike)
         val typeOf = known.filter { k -> cands.any { it.itemId == k.id } }.associate { it.id to it.type }
         val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}" } ?: "own:${c.nameJa}" }
         cands.clear(); cands += unique
-        val problemNow = if (fromStamp && cands.isNotEmpty()) Problem.UNSURE else problem
+        val problemNow = if ((fromStamp || city != null) && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
         // A screenshot is an Ekitag even when the suggester fell back to its station-stamp rule (trial 0.8.2)
         // A card read by its code starts on its card's Card square (round 7 on the phone: no Type was chosen, since
@@ -318,8 +337,32 @@ object AddPhotos {
     const val NEAR_M = 300.0
     /** Places this close together are one spot (a station's stamps and the card handed out there). */
     const val SAME_SPOT_M = 50.0
-    /** A photo taken this close in time to another of the batch counts as taken where that one was. */
-    const val SAME_TIME_MIN = 15
+    /**
+     * A photo taken this close in time to a find on the phone, or to another photo of the batch, counts as the same visit:
+     * the 30-minute rule ([FindChoice.APART_MS]).
+     */
+    const val SAME_TIME_MIN = 30
+
+    /** A find already on the phone at [at]: its own time, or the time a photo on it was taken. */
+    data class FindTime(val itemId: String, val at: Long)
+
+    /**
+     * The times of the finds on the phone within [SAME_TIME_MIN] of any of [times] (the batch's photos): each find's own
+     * time when it has one (not a catch-up), and the time each photo on it was taken.
+     */
+    fun findTimes(finds: List<Acquisition>, photos: List<Photo>, times: List<Long>): List<FindTime> {
+        if (times.isEmpty()) return emptyList()
+        val window = SAME_TIME_MIN * 60_000L
+        fun near(t: Long) = times.any { kotlin.math.abs(it - t) <= window }
+        val byId = finds.associateBy { it.id }
+        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!) }
+        val shots = photos.mapNotNull { ph ->
+            val t = ph.takenAt ?: return@mapNotNull null
+            val f = byId[ph.acquisitionId] ?: return@mapNotNull null
+            if (near(t)) FindTime(f.itemId, t) else null
+        }
+        return (own + shots).distinct()
+    }
 
     // In the order offered: stamps first, then cards (a photo without a name is a stamp or a cover, owner 2026-12-22)
     private val NEAR_TYPES = listOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.MANHOLE_CARD, ItemType.DAM_CARD)
@@ -353,10 +396,13 @@ object AddPhotos {
 
     /**
      * Photos without a name (stamp photos, manhole covers) offered the place they were taken at, from their own
-     * position, or else from another photo of the batch taken within [SAME_TIME_MIN] minutes whose place is known
-     * (owner, 2026-12-22). Offered under Check these, never ticked. Positions stay on the phone.
+     * position (owner, 2026-12-22), or else by time: a find on the phone ([finds]) or a named photo of the batch taken
+     * within [SAME_TIME_MIN] minutes, closest in time first ("Same visit as …?", Poco check of addphotos3: Kurosu Ten and
+     * Matsudai stamps with times and no position got nothing though both were found that day), then the other places
+     * where the batch's photo was. A stamp or other photo only by stamps and places, a cover or card only by cards.
+     * Offered under Needs you, never ticked. Positions stay on the phone.
      */
-    fun placeByPosition(ps: List<P>, spots: List<Spot>): List<P> {
+    fun placeByPosition(ps: List<P>, spots: List<Spot>, finds: List<FindTime> = emptyList()): List<P> {
         val byId = spots.associateBy { it.id }
         // Several photos of the batch with the very same time were not timed by the camera (copied or saved together):
         // their time tells nothing about where they were taken (round 9 on the phone)
@@ -371,8 +417,12 @@ object AddPhotos {
                 ?: return@mapNotNull null
             Triple(a, pos, a.chosen!!)
         }
+        // Every named photo of the batch with a time, position or not: a time to go by ([FindTime])
+        val named = ps.filter { !it.skipped && it.chosen?.itemId != null && it.photo.takenAt != null }
+        val window = SAME_TIME_MIN * 60_000L
         return ps.map { p ->
-            if (p.skipped || p.chosen != null || p.read != null || p.cands.isNotEmpty()) return@map p
+            // Nothing to go on but a city on a cover ([Why.CITY]): a place or a visit is offered before it
+            if (p.skipped || p.chosen != null || p.read != null || p.cands.any { it.why != Why.CITY }) return@map p
             val own = p.photo.lat?.let { la -> p.photo.lng?.let { la to it } }
             if (own != null) {
                 val (found, m) = nearest(own.first, own.second, spots) ?: return@map p
@@ -381,17 +431,34 @@ object AddPhotos {
                 val shot = if (cover && p.kind == PhotoKind.OTHER) p.copy(kind = PhotoKind.MANHOLE) else p
                 val ranked = rankNear(shot, found, own).ifEmpty { return@map p }
                 val metres = if (ranked.first().id == found.first().id) m else nearestPoint(own.first, own.second, ranked.first())
-                return@map offer(shot, ranked, Near(ranked.first().id, metres))
+                return@map offer(shot, ranked.map { Cand(it.id, it.nameJa, it.nameRomaji, Why.NEAR) }, Near(ranked.first().id, metres))
             }
             val t = p.photo.takenAt ?: return@map p
             if (t / 1000 in sameTime) return@map p
-            val a = anchors.filter { it.first.uri != p.uri }.minByOrNull { kotlin.math.abs(it.first.photo.takenAt!! - t) } ?: return@map p
-            val min = (kotlin.math.abs(a.first.photo.takenAt!! - t) / 60_000L).toInt()
-            if (min > SAME_TIME_MIN) return@map p
-            val (found, _) = nearest(a.second.first, a.second.second, spots) ?: return@map p
-            // The other photo's own place first, so "Same visit as …?" and its Yes name the same thing (0.8.4 rework)
-            val ranked = rankNear(p, found, a.second).sortedBy { if (it.id == a.third.itemId) 0 else 1 }.ifEmpty { return@map p }
-            offer(p, ranked, Near(ranked.first().id, null, min, a.third.nameJa, a.third.itemId))
+            // By time: finds on the phone and named photos of the batch within the 30-minute rule, of a kind the photo
+            // can be (a cover or card photo a card's, anything else never a card's), closest first
+            val cards = p.kind == PhotoKind.MANHOLE || p.kind == PhotoBundle.CARD
+            fun fits(id: String) = byId[id]?.let { it.type in NEAR_TYPES && (if (cards) isCard(it.type) else !isCard(it.type)) } == true
+            val visits = (finds.map { it.itemId to kotlin.math.abs(it.at - t) } +
+                named.filter { it.uri != p.uri }.map { it.chosen!!.itemId!! to kotlin.math.abs(it.photo.takenAt!! - t) })
+                .filter { (id, dt) -> dt <= window && fits(id) }
+                .sortedBy { it.second }.distinctBy { it.first }
+            val visitCands = visits.mapNotNull { (id, _) -> byId[id]?.let { Cand(it.id, it.nameJa, it.nameRomaji, Why.VISIT) } }
+            // The places where the batch's photo nearest in time was (its position, else its place's)
+            val a = anchors.filter { it.first.uri != p.uri }.minByOrNull { kotlin.math.abs(it.first.photo.takenAt!! - t) }
+                ?.takeIf { kotlin.math.abs(it.first.photo.takenAt!! - t) <= window }
+            val there = a?.let { anc -> nearest(anc.second.first, anc.second.second, spots)?.first?.let { rankNear(p, it, anc.second) } }.orEmpty()
+                .map { Cand(it.id, it.nameJa, it.nameRomaji, Why.NEAR) }
+            val all = (visitCands + there).distinctBy { it.itemId }.ifEmpty { return@map p }
+            val first = visits.firstOrNull()
+            val near = if (first != null && visitCands.isNotEmpty()) {
+                Near(visitCands.first().itemId!!, null, (first.second / 60_000L).toInt(), visitCands.first().nameJa, visitCands.first().itemId)
+            } else {
+                // The batch's photo went to something not offered for this photo (an Ekitag): its places, by its time
+                val anc = a!!
+                Near(all.first().itemId!!, null, (kotlin.math.abs(anc.first.photo.takenAt!! - t) / 60_000L).toInt(), anc.third.nameJa, anc.third.itemId)
+            }
+            offer(p, all, near)
         }
     }
 
@@ -429,8 +496,9 @@ object AddPhotos {
         return points.minByOrNull { it.first }?.second == true
     }
 
-    private fun offer(p: P, found: List<Spot>, near: Near): P {
-        val cands = found.take(3).map { Cand(it.id, it.nameJa, it.nameRomaji, Why.NEAR) }
+    /** [found] offered first, three at most, then a cover's city cards ([Why.CITY]) it had. */
+    private fun offer(p: P, found: List<Cand>, near: Near): P {
+        val cands = (found.take(3) + p.cands.filter { it.why == Why.CITY }).distinctBy { it.itemId }
         return p.copy(cands = cands, pick = null, near = near, problem = Problem.UNSURE)
     }
 
@@ -477,7 +545,7 @@ object AddPhotos {
         data object Custom : Line
         /** "Read as クロステン十日町": the best guess is not sure. */
         data class ReadAs(val read: String) : Line
-        /** "Same visit as Kurosu Ten Tokamachi?": taken minutes from a photo of the batch that went to [cand]. */
+        /** "Same visit as Kurosu Ten Tokamachi?": taken within 30 minutes of a find of [cand], or of a batch photo of it. */
         data class SameVisit(val cand: Cand) : Line
         /** "Taken 30 m away": taken by the place guessed. */
         data class Away(val metres: Int) : Line
@@ -557,6 +625,7 @@ object AddPhotos {
         val n = p.near
         return when {
             n?.minutes != null && best?.itemId != null && n.otherId == best.itemId -> Line.SameVisit(best)
+            best?.why == Why.VISIT && best.itemId != null -> Line.SameVisit(best)
             n?.metres != null && best?.itemId != null -> Line.Away(n.metres)
             p.problem == Problem.NOT_ON_PHONE -> Line.NotInRegions
             p.problem == Problem.WEAK -> Line.Unclear
@@ -569,14 +638,35 @@ object AddPhotos {
     /**
      * One photo as Add photos read it, for the detailed log (the dev app always): what was read and what was made of
      * it, so a phone check sees why a photo landed where it did (Poco check of the rework: the log had only two lines
-     * for the whole batch). [n] counts from 1.
+     * for the whole batch). [n] counts from 1. Two short lines (Poco check of addphotos3: the long single line never showed
+     * on the Logs page): what was made of it, then the text read, line breaks and control characters as " / ".
+     * [stamp] and [cover]: what the reader saw in it ([PhotoSuggest.Read]).
      */
-    fun logLine(n: Int, total: Int, p: P): String {
+    fun logLines(n: Int, total: Int, p: P, stamp: Boolean = false, cover: Boolean = false): List<String> {
         val day = p.date?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(it)) } ?: "none"
         val offered = p.cands.take(4).joinToString { "${it.nameRomaji ?: it.nameJa} (${it.why})" }.ifEmpty { "nothing" }
-        return "Photo $n of $total: ${p.section}, picked ${p.chosen?.let { it.nameRomaji ?: it.nameJa } ?: "none"}; offered $offered; " +
-            "problem ${p.problem ?: "none"}; type ${p.kind}; day $day; screenshot ${p.screenshot}; name read ${p.read ?: p.stampRead ?: "none"}; " +
-            "text \"" + p.text.replace(Regex("[\\r\\n\\u2028\\u2029]+"), " / ").take(400) + "\""
+        val near = p.near?.let { nr -> nr.minutes?.let { "$it min from ${nr.other ?: nr.otherId}" } ?: nr.metres?.let { "$it m" } } ?: "none"
+        val text = p.text.replace(Regex("[\\p{Cntrl}\\u2028\\u2029\\u0085]+"), " / ").trim().take(LOG_TEXT)
+        return listOf(
+            "Photo $n of $total: ${p.section}, picked ${p.chosen?.let { it.nameRomaji ?: it.nameJa } ?: "none"}; offered $offered; " +
+                "problem ${p.problem ?: "none"}; type ${p.kind}; stamp $stamp; cover $cover; day $day; near $near; " +
+                "screenshot ${p.screenshot}; name read ${p.read ?: p.stampRead ?: "none"}",
+            "Photo $n of $total text: \"$text\"",
+        )
+    }
+
+    /** How much of a photo's text the log keeps. */
+    private const val LOG_TEXT = 240
+
+    /**
+     * The batch in the detailed log ([io.github.thisisartman.collectibles.debug.FileLog.d]: the dev app always, the
+     * release with Developer mode): two lines per photo ([logLines]); [looks] the reader's stamp and cover per photo.
+     */
+    fun logBatch(log: io.github.thisisartman.collectibles.debug.FileLog, ps: List<P>, looks: List<Pair<Boolean, Boolean>> = emptyList()) {
+        ps.forEachIndexed { i, p ->
+            val (stamp, cover) = looks.getOrNull(i) ?: (false to false)
+            logLines(i + 1, ps.size, p, stamp, cover).forEach { log.d("AddPhotos", it) }
+        }
     }
 
     /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */
