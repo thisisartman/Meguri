@@ -18,7 +18,7 @@
 
 - **Base moved** from `experimental/feature/auto_crop` at 8be5af9 to `experimental/release/round5` at 692a59a5; every file reference and line number re-read there; phase branches come off round5.
 - **Dropped:** the stamp family and card family (`PageFamily`, `blocks()`, the three block orders, old Task 4.1); the numbered visit plan; the Hand-out / Card / Yours tabs; "Seen on site" switch, the `cover_seen_at` column and `setCoverSeen` (Seen now comes from a photo labelled Cover); `ItemPageChoices.SINGLE_SIDED_CARD_FULL_WIDTH` (the top-by-shape rule replaces it); the Card details placeholder list.
-- **Rewritten:** Task 1.1 (adds a Sign photo kind and the full exhaustive-`when` list on round5); Task 1.2 (four item columns instead of five, plus `photo.label` and `line.colour`); Task 1.3 (backup carries the new columns); Task 2.1 (the open block gains the week row); old Task 4.2 split into the new Phase 4 and Phase 5; Task 5.2 (Card details as one packed block, two to a row); Task 6.1 (cover strip in place of the cover row; series as icons in the box); Task 7.1 (Share sits in the bottom bar).
+- **Rewritten:** Task 1.1 (adds a Sign label role and the full exhaustive-`when` list on round5); Task 1.2 (four item columns instead of five, plus `photo.label` and `line.colour`); Task 1.3 (backup carries the new columns); Task 2.1 (the open block gains the week row); old Task 4.2 split into the new Phase 4 and Phase 5; Task 5.2 (Card details as one packed block, two to a row); Task 6.1 (cover strip in place of the cover row; series as icons in the box); Task 7.1 (Share sits in the bottom bar).
 - **Added:** page frame and route (4.1 to 4.4: tabs, top by shape, box with fact lines and icon-only type marks with counts, cover strip slot, bottom bar, full page in place of the bottom sheet); Info tab blocks (5.1 Open with week row and Call, 5.2 Way there with Last confirmed, Maps, Directions, mapcode, 5.3 Ask at with a Japanese sentence and Show staff, 5.4 goshuin price wording); station Info (5.5 coloured line labels, three states); Collectibles tab (5.6 filters with counts above one grid); Photos tab (5.7 gradient label strip, Label sheet, per-place-kind defaults); links out of the box (Phase 6: address opens Google Maps, city page, type-mark lists, line page states, roadside names without Michi-no-Eki); Add photos rework (Phase 10, 0.8.4); a regression check for the photo editor (10.3).
 - **Owner to confirm** points are collected at the end; each is also marked where it bites.
 
@@ -66,7 +66,7 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 - Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemKindsTest.kt` (create), `ui/PlacePhotoSlotsTest.kt`, `data/AutoCoverTest.kt` (extend)
 
 **Interfaces:**
-- Produces: `ItemType.PLACE_CARD`, `ItemType.FERRY_STAMP` (appended, stored by name, no SQL); `PhotoKind.BACK = "back"`, `PhotoKind.SIGN = "sign"` (a station's sign, the Round 5 station default label); `fun photoKinds(type: ItemType, group: CollectibleGroup? = CollectibleGroups.of(type)): List<String>`; `fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean` in `data/CollectibleGroups.kt`.
+- Produces: `ItemType.PLACE_CARD`, `ItemType.FERRY_STAMP` (appended, stored by name, no SQL); `PhotoKind.BACK = "back"`, `PhotoKind.SIGN = "sign"` (a station's sign: only a label role, one of the station default labels in Task 5.7, never an empty photo square of its own); `fun photoKinds(type: ItemType, group: CollectibleGroup? = CollectibleGroups.of(type)): List<String>`; `fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean` in `data/CollectibleGroups.kt`.
 - Name: "Place card" for now (`PLACE_CARD`), or the cards' official or common name if one exists (spec, later decisions).
 
 - [ ] **Step 1: Write the failing tests**
@@ -84,7 +84,7 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
     assertFalse(PhotoKind.BACK in photoKinds(ItemType.FERRY_STAMP))
     assertEquals(PhotoKind.STAMP, photoKinds(ItemType.PLACE_CARD).first())
 }
-@Test fun aStationHasASignSquare() { assertTrue(PhotoKind.SIGN in photoKinds(ItemType.EKI_STAMP)) }
+@Test fun aSignIsALabelNotASquare() { assertFalse(PhotoKind.SIGN in photoKinds(ItemType.EKI_STAMP)) }
 @Test fun aBackOrASignIsNeverTheDisplayPicture() {
     assertFalse(AutoCover.makesCover(ItemType.PLACE_CARD, PhotoKind.BACK))
     assertFalse(AutoCover.makesCover(ItemType.EKI_STAMP, PhotoKind.SIGN))
@@ -95,7 +95,7 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 - [ ] **Step 2: RUN TESTS `*ItemKindsTest*`** — expected FAIL (unresolved `PLACE_CARD`).
 - [ ] **Step 3: Add the kinds, the two photo kinds, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (PLACE_CARD as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). Callers that know a CUSTOM item's category pass `CollectibleGroups.of(customType)`. Colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales.
 - [ ] **Step 4: RUN TESTS `*ItemKindsTest* *PlacePhotoSlotsTest* *AutoCoverTest* *BookKindsTest* *BookGroupsTest* *PlacesTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Place cards and ferry stamps as kinds; a Back photo on every card, a Sign photo at stations"`
+- [ ] **Step 5: Commit** — `git commit -m "Place cards and ferry stamps as kinds; a Back photo on every card, a Sign label for stations"`
 
 ### Task 1.2: Schema v12: item, photo and line columns, and the `item_detail` table
 
@@ -287,7 +287,7 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
 
 **Interfaces:**
 - Consumes: `Places.placeOf`, `Places.kindOfRows`, `Places.stationThings`, `isCardKind` (1.1).
-- Produces: `sealed interface PageOf { data class APlace(val place: Place) ; data class One(val row: ItemRow, val at: Place?) }`; `enum class Tab { INFO, COLLECTIBLES, PHOTOS }`; `fun pageOf(place: Place, openId: String?): PageOf` (a place holding several collectibles, or a station, is `APlace`; a place with one collectible, or a page opened for one collectible from a grid, is `One`); `fun tabs(p: PageOf): List<Tab>` (APlace: INFO, COLLECTIBLES, PHOTOS; One: INFO, PHOTOS); `fun collectiblesTabName(p: PageOf.APlace): CollectiblesName` naming the middle tab after what the place holds (station: "Collectibles" as drawn in Round 5; **Owner to confirm** whether it reads "Stamps and Ekitags" per place as the spec's example says); `fun openingTab(p: PageOf, collected: Boolean): Tab` = INFO for now (**Owner to confirm**: with Visit/Yours retired, which tab opens before and after collecting; Round 5 opens every page on Info).
+- Produces: `sealed interface PageOf { data class APlace(val place: Place) ; data class One(val row: ItemRow, val at: Place?) }`; `enum class Tab { INFO, COLLECTIBLES, PHOTOS }`; `fun pageOf(place: Place, openId: String?): PageOf` (every place is `APlace` with three tabs, however many collectibles it holds: a station, a roadside station, a museum or temple with one stamp; `One` is a page opened for one collectible from a grid, or a collectible with no place page of its own, such as a card whose hand-out spot is only an address); `fun tabs(p: PageOf): List<Tab>` (APlace: INFO, COLLECTIBLES, PHOTOS; One: INFO, PHOTOS); `fun collectiblesTabName(p: PageOf.APlace): CollectiblesName` naming the middle tab after what the place holds (station: "Collectibles" as drawn in Round 5; **Owner to confirm** whether it reads "Stamps and Ekitags" per place as the spec's example says); `fun openingTab(p: PageOf, collected: Boolean): Tab` = INFO for now (**Owner to confirm**: with Visit/Yours retired, which tab opens before and after collecting; Round 5 opens every page on Info).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -296,6 +296,7 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
 @Test fun aStampOpenedFromTheGridHasTwoTabs() = assertEquals(listOf(INFO, PHOTOS), tabs(pageOf(tokamachi, openId = "eki-hokuhoku")))
 @Test fun aLoneCardIsOneCollectible() = assertTrue(pageOf(placeOf(a001), null) is PageOf.One)
 @Test fun aRoadsideStationWithACardIsAPlace() = assertTrue(pageOf(placeOf(matsudaiRoadside, a001Card), null) is PageOf.APlace)
+@Test fun aRoadsideStationWithOneStampStillHasThreeTabs() = assertEquals(listOf(INFO, COLLECTIBLES, PHOTOS), tabs(pageOf(placeOf(kurosuTenStamp), null)))
 @Test fun noTabIsCalledVisitOrYours() = Tab.entries.forEach { assertFalse(it.name in setOf("VISIT", "YOURS", "HAND_OUT", "CARD")) }
 @Test fun pagesOpenOnInfo() { assertEquals(INFO, openingTab(pageOf(tokamachi, null), false)); assertEquals(INFO, openingTab(pageOf(placeOf(a001), null), true)) }
 ```
@@ -438,7 +439,7 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 ```
 
 - [ ] **Step 2: RUN TESTS `*WayThereTest* *DirectionsTest*`** — FAIL; implement; RUN — PASS.
-- [ ] **Step 3: Check every address against the data** (spec, round 3 part 2): a JVM test over the bundled catalogue (`app/src/main/assets/catalogue/trip-niigata.csv`) that every item with an address gives a URL holding that address, and a list in the PR of items whose address and position disagree by more than 1 km (`distanceM`, `location/LocationSource.kt:129`). The list goes to the owner; nothing is changed by hand.
+- [ ] **Step 3: Check every address against the data** (spec, round 3 part 2): a JVM test over the bundled catalogue (`app/src/main/assets/catalogue/trip-niigata.csv`) that every item with an address gives a URL holding that address. Separately, a one-off script in `tools/` (online, run once by hand, not part of the unit suite) looks up each address and lists items whose address and stored position disagree by more than 1 km. The list goes in the PR for the owner; nothing is changed by hand.
 - [ ] **Step 4: Commit** — `git commit -m "Info: way there, last confirmed, the address opens Google Maps"`
 
 ### Task 5.3: Info: Ask at, with a Japanese sentence and Show staff
@@ -509,9 +510,9 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 
 **Interfaces:**
 - Produces: `fun defaultLabels(kind: PlaceKind, card: Boolean): List<String /* role */>`: station: STAMP, EKITAG, PLACE (Station), SIGN; card place: STAMP (Card), BACK, MANHOLE (Cover), PLACE (Hand-out place). Other place kinds: **Owner to confirm** (proposal: the kind's `photoKinds` order). `fun labelText(photo: Photo, type: ItemType): LabelText` (the typed `photo.label` when set, else `kindLabel(type, role)`); `fun labelChoices(kind: PlaceKind, card: Boolean, used: List<String>): List<String>`: the defaults, then labels already typed on photos at places of that kind (from `photo.label`, so a new label joins the list for next time with no extra table).
-- A typed label sets `photo.label` and keeps the role as OTHER, so slots and the display picture are untouched; picking a default sets the role and clears `label`. Picking Cover on a manhole card marks the cover Seen (Task 8.1).
+- A typed label sets `photo.label` and leaves the photo's role as it was (a Cover stays a Cover, so Seen, slots and the display picture are untouched); only the shown text changes; picking a default sets the role and clears `label`. Picking Cover on a manhole card marks the cover Seen (Task 8.1).
 
-- [ ] **Step 1: Write the failing tests** — station defaults in order; card place defaults; a typed "Platform sign" joins `labelChoices` for stations only; `labelText` prefers `photo.label`.
+- [ ] **Step 1: Write the failing tests** — station defaults in order; card place defaults; a typed "Platform sign" joins `labelChoices` for stations only; `labelText` prefers `photo.label`; typing a label on a Cover photo keeps its role COVER and the item Seen.
 - [ ] **Step 2: RUN TESTS `*PhotoLabelsTest* *PlacePhotoSlotsTest*`** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: RUN TESTS `*`**; `assembleDebug`. **Commit** — `git commit -m "Photos tab: a label on each photo, defaults per place, your own labels"`; open PR 5.
 
