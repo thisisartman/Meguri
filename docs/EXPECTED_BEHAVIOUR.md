@@ -902,7 +902,13 @@ Photos picked with "From your photos" in New collectible, or shared into Meguri.
 - **"Change"** / **"Name it"** (rows in Needs you)
   - Does: opens the row's sheet.
 - **"Download …"** / **"Update …"** (a name in a region not on the phone): opens Catalogue.
-- **"Put back"** (Skipped): the photo returns to its group.
+- **How a stamp photo gets a name** (owner rule, 2026-12-23; `AddPhotos.build`, `ReadName.clear`, `AddPhotos.placeByPosition`)
+  - From its text only on a clear read: a name on the phone printed in full on it. Full and half width, katakana and hiragana, spaces and line breaks are evened out, and 10 reads as テン (クロス10 and クロステン). A station's name needs 駅 after it, except a station's name of two kanji or more on a photo with a stamp's shape (十日町 on Tokamachi Station's stamp).
+  - Never from part of a name, a close name, a kana slip or a look-alike letter. 道の駅スチン, "Kurosu 10", るるさとるの駅 and no text at all offer nothing from the text.
+  - Otherwise by where and when it was taken: the places of its kind by its own position ("Taken 30 m away"), or the place of another photo in the batch taken within 15 minutes ("Same visit as Kurosu Ten Tokamachi?"). These are asked under Needs you, never added without a Yes. Order: roadside stations first when the text looks like a roadside stamp (道の駅 or a national road), then stamps before cards, then the nearest.
+  - Nothing fits: "No name read" under Needs you, with Name it. Nothing unrelated is offered.
+  - Cards by their number and Ekitag screenshots are named as before.
+- **"Put back"** (Skipped): the photo returns to its group. The note at the top keeps counting the photos still skipped ("Skipped 4 photos.") and goes only when none is.
 - **Sheet: "Skip"**: leaves the photo out; it moves to Skipped, and the note at the top counts the photos skipped now ("Skipped 3 photos."). **"Done"**: keeps the answers; the row moves to the group they lead to. Back with changes asks "Discard changes?".
 - **Sheet: "Search your regions"**: the sheet moves above the keyboard and the results scroll into view, so they can be tapped with the keyboard open.
 - **"Add N photos"** (pinned)

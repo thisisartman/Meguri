@@ -146,7 +146,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
     var sheet by remember { mutableStateOf<String?>(null) }
     var custom by remember { mutableStateOf<String?>(null) }
     // "Skipped N photos." after a Skip, counted from the list as it is now (Poco check: it said 1 after 5 skips)
-    var skipNote by remember { mutableStateOf(false) }
+    var skipNote by remember { mutableStateOf(AddPhotos.SkipNote()) }
     var confirm by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -180,8 +180,8 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                     Text(stringResource(R.string.addp_reading, st.read.coerceIn(1, st.total.coerceAtLeast(1)), st.total), style = MaterialTheme.typography.bodySmall)
                     LinearProgressIndicator(progress = { if (st.total == 0) 0f else st.read.toFloat() / st.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
                 }
-                val skippedNow = photos.orEmpty().count { it.skipped }
-                if (skipNote && skippedNow > 0) pluralStringResource(R.plurals.addp_skipped_n, skippedNow, skippedNow).let {
+                val skippedNow = skipNote.shown(photos.orEmpty())
+                if (skippedNow != null) pluralStringResource(R.plurals.addp_skipped_n, skippedNow, skippedNow).let {
                     Spacer(Modifier.height(8.dp))
                     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -218,7 +218,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                         Thumb(p, 40)
                         Spacer(Modifier.width(12.dp))
                         Text(nameOf(p.chosen, ja) ?: p.read ?: stringResource(R.string.addp_photo), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = { vm.updateAddPhoto(p.uri) { it.copy(skipped = false) }; skipNote = false }) { Text(stringResource(R.string.addp_put_back)) }
+                        TextButton(onClick = { vm.updateAddPhoto(p.uri) { it.copy(skipped = false) }; skipNote = skipNote.putBack(skipped.size - 1) }) { Text(stringResource(R.string.addp_put_back)) }
                     }
                 }
             }
@@ -250,8 +250,8 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
         else androidx.compose.runtime.key(uri) {
             OnePhotoSheet(p, rowsNow, st.before, ja, lineOf,
                 onClose = { sheet = null },
-                onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null; skipNote = false },
-                onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; skipNote = true },
+                onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null },
+                onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; skipNote = skipNote.skipped() },
                 onPicked = vm::addPhotosLoad,
                 onCustom = { sheet = null; custom = uri })
         }

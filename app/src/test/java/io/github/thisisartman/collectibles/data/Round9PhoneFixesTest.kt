@@ -57,7 +57,8 @@ class Round9PhoneFixesTest {
         val kurosu = stamp("k", "クロステン十日町")
         assertEquals(listOf("kurosu"), kurosu.cands.map { it.itemId })
         assertEquals(listOf("kurosu"), stamp("k2", "道の駅\nクロステン十日町").cands.map { it.itemId })
-        assertEquals(listOf("kurosu"), stamp("k3", "適の駅\n十日町\nROUTE 117").cands.map { it.itemId })
+        // Only part of the name read is no clear read (owner, 2026-12-23)
+        assertTrue(stamp("k3", "適の駅\n十日町\nROUTE 117").cands.isEmpty())
         val toka = stamp("t", "JR東日本\n十日町駅")
         assertEquals(listOf("toka"), toka.cands.map { it.itemId })
         // All start on Stamp, none ticked
@@ -104,7 +105,7 @@ class Round9PhoneFixesTest {
         assertEquals(4, apart[1].near?.minutes)
     }
 
-    @Test fun `offers by position are ranked by the photo's own evidence`() {
+    @Test fun `offers by position are ranked by kind and distance, never by part of a name read`() {
         // Taken at Matsudai, the photo itself placed there
         val lat = 37.132250; val lng = 138.613760
         // Nothing read: stamps, the railway station first as before, and no card for a stamp
@@ -114,11 +115,11 @@ class Round9PhoneFixesTest {
         val road = AddPhotos.placeByPosition(listOf(stamp("r", "国道253号", lat = lat, lng = lng)), spots).single()
         assertEquals(listOf("furusato", "matsudai"), road.cands.map { it.itemId })
         assertEquals("furusato", road.near?.itemId)
-        // Too little of a name read to offer it by text (ふるさ), but enough to put that place first
+        // Part of a name read (ふるさ) changes nothing: as with nothing read (owner, 2026-12-23)
         val partRead = stamp("f", "ふるさ", lat = lat, lng = lng)
         assertTrue(partRead.cands.isEmpty())
         val part = AddPhotos.placeByPosition(listOf(partRead), spots).single()
-        assertEquals(listOf("furusato", "matsudai"), part.cands.map { it.itemId })
+        assertEquals(listOf("matsudai", "furusato"), part.cands.map { it.itemId })
         // A photo that is not a stamp and lies by the card's cover: the card is offered for its cover
         val cover = AddPhotos.withLook(AddPhotos.build(SharedPhoto("c", lat, lng, at), "", false, null, known), cover = true, preview = null)
         assertTrue(AddPhotos.placeByPosition(listOf(cover), spots).single().cands.any { it.itemId == "a001" })
@@ -134,11 +135,10 @@ class Round9PhoneFixesTest {
     }
 
     @Test fun `クロス10 and クロステン read alike`() {
-        assertEquals(listOf("kurosu"), ReadName.within("クロステン十日町", known, setOf(ItemType.ROADSIDE_STATION)).map { it.id })
-        assertTrue(ReadName.shared("クロステン", "道の駅 クロス10十日町") >= 5)
-        assertEquals(0, ReadName.shared("", "道の駅 クロス10十日町"))
-        // Without a roadside look, four characters at least: 十日町 alone is also a town and a station
-        assertTrue(ReadName.roadsideNear("十日町", known, threeWithKanji = false).isEmpty())
-        assertEquals(listOf("kurosu"), ReadName.roadsideNear("十日町", known).map { it.id })
+        assertEquals(listOf("kurosu"), ReadName.clear("クロステン十日町", known, setOf(ItemType.ROADSIDE_STATION)).map { it.id })
+        assertEquals(listOf("kurosu"), ReadName.clear("クロス１０十日町", known, setOf(ItemType.ROADSIDE_STATION)).map { it.id })
+        // Part of the name is nothing: クロス10 alone, or 十日町 alone (also a town and a station)
+        assertTrue(ReadName.clear("クロス10", known, setOf(ItemType.ROADSIDE_STATION)).isEmpty())
+        assertTrue(ReadName.clear("十日町", known, setOf(ItemType.ROADSIDE_STATION)).isEmpty())
     }
 }
