@@ -1,36 +1,50 @@
 # Item Pages Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Owner's build method (spec, 2026-12-22): one agent per task, a reviewer after each.
 
-**Goal:** Replace the one-size item sheet with a stamp family and a card family built from shared blocks, with the data, hours reading, in-app reports, card reading, Manhole GO items and picture sharing they need (target 0.8.5).
+**Goal:** One page layout for every collectible and every place (stations, roadside stations, stamps, Ekitags, goshuin, cards, Spots, the person's own categories): a top picture placed by its shape with a box of standard facts beside or under it, a slim cover strip on manhole cards, two or three tabs (Info / the place's collectibles / Photos), a fixed bottom bar, plus the data, hours reading, in-app reports, card reading, Manhole GO items and picture sharing they need (target 0.8.5). Before it, the Add photos rework ships in 0.8.4.
 
-**Architecture:** Eight phases, one issue and one PR each, each shipping on its own. Data first (schema v12, two new kinds, Back photo slot), then the hours reader and the report form (both usable on today's sheet), then the families as pure `family()`/`blocks()` rules driving `ThingSheet` in `ui/PlaceScreen.kt`, then card reading into `item_detail`, the Manhole GO items, sharing, and the building-spot research. Each rule that decides something lives in a pure Kotlin function with a JVM unit test; Compose code only arranges what those functions return.
+**Architecture:** Ten phases, one issue and one PR each, each shipping on its own. Data first (schema v12), then the hours reader and the report form (both usable on today's page), then the new page frame as pure rules (`ui/ItemPage.kt`, `ui/ItemBox.kt`) driving one Compose page that replaces `PlaceScreen`'s hero, header, chips/tiles and the `ThingSheet` bottom sheet, then the tabs' contents, the links out of the box, card reading into `item_detail`, the Manhole GO items, sharing and the building-spot research. Every rule that decides something lives in a pure Kotlin function with a JVM unit test; Compose code only arranges what those functions return.
 
 **Tech Stack:** Kotlin, Jetpack Compose (Material 3), Room (schema export in `app/schemas`), Hilt, ML Kit Japanese text recognition, JUnit 4 unit tests under `app/src/test/java/io/github/thisisartman/collectibles/`, Python 3 pack tools under `tools/`.
 
-**Spec:** `docs/superpowers/specs/2026-12-21-item-pages-design.md` (branch `experimental/docs/item_pages_design`). The code paths below were read on `experimental/feature/auto_crop` at 8be5af9; building starts after collectible groups and auto-crop merge into `testing`. Paths are relative to `app/src/main/java/io/github/thisisartman/collectibles/` unless they start with `app/`, `docs/` or `tools/`.
+**Spec:** `docs/superpowers/specs/2026-12-21-item-pages-design.md` (branch `experimental/docs/item_pages_design`), all sections including "Owner's later decisions" (rounds 1 to 5, Add photos, photo editor). Mockups: `Documents/Claude/Projects/Personal/Side Quests/Collectibles Tracker/Design/Item pages rounds 2026-12-22/Round 1` … `Round 5` (Round 5 Pages.png and Round 5 Cover ABC.png are the latest drawings; their notes explain Directions, mapcode, Last confirmed, Ask at, card number and lot).
+
+**Which spec lines win:** where the spec contradicts itself, the later decision wins. "Tabs" (rounds 2 and 2b: Info / collectibles / Photos) and "Visit part" (no numbering) supersede the Hand-out / Card / Yours tabs and the numbered visit plan in "Card page layout" and "One layout for every collectible". "One layout for every collectible" supersedes "Families", "Order" and the stamp family. The Round 5 cover decision (option C, a strip on every tab) supersedes "Move it up … designer to decide" and the Round 5 Pages drawing, which still shows option A. "Seen set by a Cover photo" supersedes the Manhole GO "Seen on site" mark.
+
+**Code base:** paths and names were read on `experimental/release/round5` at 692a59a5 (worktree `C:/Users/info_ithrue.com/ux-sweep/meguri-round5`): schema v11, collectible groups and auto-crop already in. Building starts from that branch. Paths are relative to `app/src/main/java/io/github/thisisartman/collectibles/` unless they start with `app/`, `docs/` or `tools/`.
+
+## Changes from the previous version (2026-12-21)
+
+- **Base moved** from `experimental/feature/auto_crop` at 8be5af9 to `experimental/release/round5` at 692a59a5; every file reference and line number re-read there; phase branches come off round5.
+- **Dropped:** the stamp family and card family (`PageFamily`, `blocks()`, the three block orders, old Task 4.1); the numbered visit plan; the Hand-out / Card / Yours tabs; "Seen on site" switch, the `cover_seen_at` column and `setCoverSeen` (Seen now comes from a photo labelled Cover); `ItemPageChoices.SINGLE_SIDED_CARD_FULL_WIDTH` (the top-by-shape rule replaces it); the Card details placeholder list.
+- **Rewritten:** Task 1.1 (adds a Sign photo kind and the full exhaustive-`when` list on round5); Task 1.2 (four item columns instead of five, plus `photo.label` and `line.colour`); Task 1.3 (backup carries the new columns); Task 2.1 (the open block gains the week row); old Task 4.2 split into the new Phase 4 and Phase 5; Task 5.2 (Card details as one packed block, two to a row); Task 6.1 (cover strip in place of the cover row; series as icons in the box); Task 7.1 (Share sits in the bottom bar).
+- **Added:** page frame and route (4.1 to 4.4: tabs, top by shape, box with fact lines and icon-only type marks with counts, cover strip slot, bottom bar, full page in place of the bottom sheet); Info tab blocks (5.1 Open with week row and Call, 5.2 Way there with Last confirmed, Maps, Directions, mapcode, 5.3 Ask at with a Japanese sentence and Show staff, 5.4 goshuin price wording); station Info (5.5 coloured line labels, three states); Collectibles tab (5.6 filters with counts above one grid); Photos tab (5.7 gradient label strip, Label sheet, per-place-kind defaults); links out of the box (Phase 6: address opens Google Maps, city page, type-mark lists, line page states, roadside names without Michi-no-Eki); Add photos rework (Phase 10, 0.8.4); a regression check for the photo editor (10.3).
+- **Owner to confirm** points are collected at the end; each is also marked where it bites.
 
 ## Global Constraints
 
-- Both locales for every string: `app/src/main/res/values/strings.xml` and `app/src/main/res/values-ja/strings.xml`, added in the same commit.
-- Wording plain and short, in Meguri's own words; never "get", "got", "have", "things" or "chip" in UI text.
-- Offline: nothing is fetched when a page is viewed. Everything shown comes from region packs, bundled data or the person's own data.
+- Both locales for every string: `app/src/main/res/values/strings.xml` and `app/src/main/res/values-ja/strings.xml`, added in the same commit; escape apostrophes in `strings.xml`.
+- Wording plain and short, in Meguri's own words; never "chip", "get", "got", "have" or "things" in UI text. Type marks, filters and labels are called by what they are ("Station stamp", "filter", "label").
+- Offline: nothing is fetched when a page is viewed. Everything shown comes from region packs, bundled data or the person's own data. Opening Google Maps (address, Directions) hands off to another app; nothing is read back.
+- Back returns to where you came from, everywhere (spec, Add photos round 1): a page opened from a box fact, a type mark, a grid square, a line label or an Add photos result returns there on Back, with its scroll and tab kept.
 - Existing data is kept: migrations only add (no NOT NULL, no DEFAULT on added columns, nothing dropped); backup/restore, Add from a backup, and CSV export/import carry every new field.
-- Phones and tablets: every block works in the phone sheet and in the wide layout (`ui/WideLayout.kt`, `ui/WidePages.kt`).
+- Phones and tablets: every block works on the phone page and in the wide layout (`ui/WideLayout.kt`, `ui/WidePages.kt`; `PlaceScreen(inSheet = true)` today).
 - Each PR adds its own lines under `CHANGELOG.md` `## [Unreleased]` (`### New` / `### Improved` / `### Fixed`) and updates `docs/APP_GUIDE.md`.
 - Tests run inside the shared build lock, one Gradle run at a time. Command, written once here and called **RUN TESTS `<filter>`** in the tasks (run from the repo root):
   `python -c "import sys,subprocess;sys.path.insert(0,r'C:/Users/info_ithrue.com/.claude/jobs/61d24de6/tmp');from buildlock import BuildLock;l=BuildLock('item-pages');l.__enter__();r=subprocess.call(['gradlew.bat','-Dorg.gradle.jvmargs=-Xmx2g','--max-workers=1',':app:testDebugUnitTest','--tests',sys.argv[1]]);l.__exit__();sys.exit(r)" "<filter>"`
   Before each PR, run the same with filter `*` and `assembleDebug` added, and read the result.
-- Commits: plain messages, no Claude attribution and no Co-Authored-By lines. Never force-push; never push to `testing` or `main`. One branch per phase from `testing` (`experimental/feature/item_pages_<n>_<name>`), one PR per phase, each linked to its issue.
-- Mockup-gated tasks (marked **[MOCKUP]**) are built to the spec's proposals, with the choice kept in one named place so the mockup round can flip it.
+- Commits: plain messages, no Claude attribution and no Co-Authored-By lines. Never force-push; never push to `testing` or `main`. One branch per phase from `experimental/release/round5` (`experimental/feature/item_pages_<n>_<name>`), one PR per phase, each linked to its issue; the owner's yes and every check passed before a merge.
+- Points marked **Owner to confirm** are built to the drawing or proposal named in the task, with the choice kept in one named constant or function so a later answer flips it in one place.
 
 ## Review Focus
 
-1. **An older backup restores.** A v11 backup (no `item_detail` table, no new item columns) restores and merges with every item, find and photo, and the new fields empty. Test in Task 1.3.
-2. **A catalogue reload keeps what is the person's.** Reloading a pack keeps a `building_spot` the person typed and every `item_detail` row from a card read; a pack's hand-out status clears when the pack no longer says it. Test in Task 1.2.
-3. **Hours that cannot be read.** Hours text the reader can't parse still shows as written, and the Call button shows whenever there is a phone number; with neither hours nor phone, the block hides. Test in Task 2.1 (pure `OpenBlock.of`).
-4. **A report with gaps or odd text.** An item with no code, place or address, and a note with commas, quotes and line breaks, still gives one valid subject line (no line breaks) and a body with every field labelled. Test in Task 3.1.
-5. **Noisy or repeated card reads.** An empty or noisy read writes no detail rows; reading the same card again replaces that card's earlier read rows (the latest `read_at` wins) and never touches catalogue rows. Test in Task 5.1 and Task 5.2.
+1. **An older backup restores.** A v11 backup (no `item_detail` table, no new item, photo or line columns) restores and merges with every item, find and photo, and the new fields empty. Test in Task 1.3.
+2. **A catalogue reload keeps what is the person's.** Reloading a pack keeps a `building_spot` the person typed, every `item_detail` row from a card read and every photo label; a pack's hand-out status clears when the pack no longer says it. Test in Task 1.2.
+3. **Hours that cannot be read.** Hours text the reader can't parse still shows as written with no week row, and Call shows whenever there is a phone number; with neither hours nor phone, the Open block hides. Test in Task 2.1.
+4. **A report with gaps or odd text.** An item with no code, place or address, and a note with commas, quotes and line breaks, still gives one valid subject line and a body with every field labelled. Test in Task 3.1.
+5. **The top and the box for every kind.** Each kind (station, roadside station, station stamp, Ekitag, goshuin, manhole card, dam card, place card, Spot, custom) gets the right tabs, top layout and box lines; a box line with nothing to show is left out; counts on the type marks match the Collectibles grid. Tests in Tasks 4.1 to 4.3 and 5.6.
+6. **Noisy or repeated card reads.** An empty or noisy read writes no detail rows; reading the same card again replaces that card's earlier read rows and never touches catalogue rows. Tests in Tasks 7.1 and 7.2.
 
 ---
 
@@ -38,19 +52,22 @@
 
 Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need".
 
-### Task 1.1: Two new kinds and the Back photo slot
+### Task 1.1: Two new kinds, the Back and Sign photo kinds
 
 **Files:**
-- Modify: `data/Entities.kt` (enum `ItemType`, `PhotoKind`, `AutoCover.makesCover`)
-- Modify: `data/CollectibleGroups.kt` (`CollectibleGroups.of(type)`)
-- Modify: `ui/FindPhotos.kt:74` (`photoKinds`)
-- Modify: every exhaustive `when` over `ItemType` that the compiler flags. Known: `alerts/AlertNotifier.kt`, `alerts/AlertSettings.kt`, `data/PhotoBundle.kt`, `data/StampRoute.kt`, `ui/AlertsSection.kt`, `ui/BookKinds.kt`, `ui/BookScreen.kt`, `ui/CollectionCheck.kt`, `ui/CollectionDeck.kt`, `ui/CustomTypes.kt`, `ui/Format.kt`, `ui/ItemEdit.kt`, `ui/MainViewModel.kt`, `ui/MapScreen.kt`, `ui/Marks.kt`, `ui/NewItemScreen.kt`, `ui/NotebookScreen.kt`, `ui/Places.kt`, `ui/QuickCollect.kt`, `ui/Theme.kt`, `ui/ThingDetails.kt` (`placeLabel`), `ui/TripReportScreen.kt`
+- Modify: `data/Entities.kt` (enum `ItemType` line 13, `object PhotoKind` line 40, `AutoCover.makesCover` line 56)
+- Modify: `data/CollectibleGroups.kt` (`CollectibleGroups.of(type)` line 21)
+- Modify: `ui/FindPhotos.kt` (`photoKinds` line 75, `kindLabel` line 105, `sameKind`)
+- Modify: `ui/ThingDetails.kt` (`placeLabel` line 199, `Facts` hours label `when`)
+- Modify: `ui/Places.kt` (`kindOf` line 170: PLACE_CARD alone is a place of kind OTHER, FERRY_STAMP is OTHER until a ferry place kind is asked for)
+- Modify: every other exhaustive `when` over `ItemType` that the compiler flags (round5 list to check: `alerts/AlertNotifier.kt`, `alerts/AlertSettings.kt`, `data/PhotoBundle.kt`, `data/StampRoute.kt`, `ui/AlertsSection.kt`, `ui/BookKinds.kt`, `ui/BookScreen.kt`, `ui/CollectionCheck.kt`, `ui/CollectionDeck.kt`, `ui/CustomTypes.kt`, `ui/Format.kt`, `ui/ItemEdit.kt`, `ui/MainViewModel.kt`, `ui/MapScreen.kt`, `ui/Marks.kt`, `ui/NewItemScreen.kt`, `ui/NotebookScreen.kt`, `ui/QuickCollect.kt`, `ui/Theme.kt`, `ui/TripReportScreen.kt`, `ui/CategoryPill.kt` (`PickerMark`), `data/AddPhotos.kt`)
 - Create: `app/src/main/res/drawable/ic_type_place_card.xml`, `app/src/main/res/drawable/ic_type_ferry.xml` (from `tools/icons`, same style as `ic_type_dam`)
-- Modify: both `strings.xml` (kind names, Back slot name)
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemKindsTest.kt` (create), `app/src/test/java/io/github/thisisartman/collectibles/ui/PlacePhotoSlotsTest.kt` (extend)
+- Modify: both `strings.xml` (kind names, "Back", "Sign")
+- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemKindsTest.kt` (create), `ui/PlacePhotoSlotsTest.kt`, `data/AutoCoverTest.kt` (extend)
 
 **Interfaces:**
-- Produces: `ItemType.PLACE_CARD`, `ItemType.FERRY_STAMP` (appended at the end, stored by name, so no SQL); `PhotoKind.BACK = "back"`; `fun photoKinds(type: ItemType, group: CollectibleGroup? = CollectibleGroups.of(type)): List<String>`; `fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean` in `data/CollectibleGroups.kt` (true when the effective group is CARDS).
+- Produces: `ItemType.PLACE_CARD`, `ItemType.FERRY_STAMP` (appended, stored by name, no SQL); `PhotoKind.BACK = "back"`, `PhotoKind.SIGN = "sign"` (a station's sign, the Round 5 station default label); `fun photoKinds(type: ItemType, group: CollectibleGroup? = CollectibleGroups.of(type)): List<String>`; `fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean` in `data/CollectibleGroups.kt`.
+- Name: "Place card" for now (`PLACE_CARD`), or the cards' official or common name if one exists (spec, later decisions).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -58,43 +75,47 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 @Test fun newKindsSitInTheirGroups() {
     assertEquals(CollectibleGroup.CARDS, CollectibleGroups.of(ItemType.PLACE_CARD))
     assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.of(ItemType.FERRY_STAMP))
-    assertEquals(ItemType.entries.size - 2, ItemType.entries.indexOf(ItemType.PLACE_CARD)) // appended, older names keep their place
+    assertEquals(ItemType.entries.size - 2, ItemType.entries.indexOf(ItemType.PLACE_CARD)) // appended
 }
 @Test fun everyCardKindHasABackSlot() {
     listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD).forEach { assertTrue(PhotoKind.BACK in photoKinds(it)) }
-    assertTrue(PhotoKind.BACK in photoKinds(ItemType.CUSTOM, CollectibleGroup.CARDS))   // a category of your own in Cards
+    assertTrue(PhotoKind.BACK in photoKinds(ItemType.CUSTOM, CollectibleGroup.CARDS))
     assertFalse(PhotoKind.BACK in photoKinds(ItemType.CUSTOM, CollectibleGroup.STAMPS))
     assertFalse(PhotoKind.BACK in photoKinds(ItemType.FERRY_STAMP))
-    assertEquals(PhotoKind.STAMP, photoKinds(ItemType.PLACE_CARD).first())               // the front stays first
+    assertEquals(PhotoKind.STAMP, photoKinds(ItemType.PLACE_CARD).first())
 }
-@Test fun aBackIsNeverTheDisplayPicture() {
-    assertTrue(AutoCover.makesCover(ItemType.PLACE_CARD, PhotoKind.STAMP))
+@Test fun aStationHasASignSquare() { assertTrue(PhotoKind.SIGN in photoKinds(ItemType.EKI_STAMP)) }
+@Test fun aBackOrASignIsNeverTheDisplayPicture() {
     assertFalse(AutoCover.makesCover(ItemType.PLACE_CARD, PhotoKind.BACK))
+    assertFalse(AutoCover.makesCover(ItemType.EKI_STAMP, PhotoKind.SIGN))
     assertTrue(AutoCover.makesCover(ItemType.FERRY_STAMP, PhotoKind.STAMP))
 }
 ```
 
 - [ ] **Step 2: RUN TESTS `*ItemKindsTest*`** — expected FAIL (unresolved `PLACE_CARD`).
-- [ ] **Step 3: Add the kinds, `PhotoKind.BACK`, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (PLACE_CARD behaves as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). Call sites of `photoKinds` that know the item's category pass `CollectibleGroups.of(customType)` for CUSTOM items. Add colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales. The Back square shows on the item page through the existing `ItemPhotos` slots.
-- [ ] **Step 4: RUN TESTS `*ItemKindsTest* *PlacePhotoSlotsTest* *BookKindsTest* *BookGroupsTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Place cards and ferry stamps as kinds; a Back photo on every card"`
+- [ ] **Step 3: Add the kinds, the two photo kinds, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (PLACE_CARD as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). Callers that know a CUSTOM item's category pass `CollectibleGroups.of(customType)`. Colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales.
+- [ ] **Step 4: RUN TESTS `*ItemKindsTest* *PlacePhotoSlotsTest* *AutoCoverTest* *BookKindsTest* *BookGroupsTest* *PlacesTest*`** — expected PASS.
+- [ ] **Step 5: Commit** — `git commit -m "Place cards and ferry stamps as kinds; a Back photo on every card, a Sign photo at stations"`
 
-### Task 1.2: Schema v12: item fields and the `item_detail` table
+### Task 1.2: Schema v12: item, photo and line columns, and the `item_detail` table
 
 **Files:**
-- Modify: `data/Entities.kt` (`Item`, new entity `ItemDetail`)
-- Modify: `data/CollectiblesDb.kt` (`VERSION = 12`, `SQL_11_12`, `MIGRATION_11_12`, `MIGRATIONS`, `entities`)
-- Modify: `data/CollectionDao.kt` (detail queries)
+- Modify: `data/Entities.kt` (`Item` line 93, `Photo` line 177, `Line`, new entity `ItemDetail`)
+- Modify: `data/CollectiblesDb.kt` (`VERSION = 12` at line 29, `SQL_11_12`, `MIGRATION_11_12`, `MIGRATIONS`, `entities`)
+- Modify: `data/CollectionDao.kt` (detail queries; `photoLabels(placeKinds)` query)
 - Modify: `data/Csv.kt` (`CatalogRow`: new optional columns, `toItem` rules), `data/CatalogAndBackup.kt` (`catalogRowChanges`)
-- Create: `app/schemas/io.github.thisisartman.collectibles.data.CollectiblesDb/12.json` (Room export from the build)
+- Create: `app/schemas/io.github.thisisartman.collectibles.data.CollectiblesDb/12.json` (Room export)
 - Modify: `app/src/androidTest/java/io/github/thisisartman/collectibles/data/MigrationTest.kt` (v11 to v12 case)
 - Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemPagesSchemaTest.kt` (create, style of `PhotoFilterSchemaTest`)
 
 **Interfaces:**
-- Produces, on `Item` (all nullable, after `lineName`): `buildingSpot: String?` (`building_spot`), `handoutStatus: String?` (`handout_status`: `"suspended"` or `"ended"`), `handoutSince: String?` (`handout_since`, ISO `yyyy-MM-dd`), `officialText: String?` (`official_text`), `coverSeenAt: Long?` (`cover_seen_at`).
-- Produces: `@Entity(tableName = "item_detail") data class ItemDetail(id: String, itemId: String /* item_id, FK item CASCADE, indexed */, labelKey: String?, rawLabel: String?, value: String, source: String /* "catalogue" | "card" */, side: String? /* "front" | "back" */, seq: Int, readAt: Long?)`. Exactly one of `labelKey`, `rawLabel` is set.
-- Produces in `CollectionDao`: `fun details(itemId: String): Flow<List<ItemDetail>>`, `suspend fun allDetails(): List<ItemDetail>`, `suspend fun insertDetails(rows: List<ItemDetail>)`, `suspend fun deleteDetails(itemId: String, source: String)`, `suspend fun deleteAllDetails()`, `@Transaction suspend fun replaceDetails(itemId: String, source: String, rows: List<ItemDetail>)`.
-- Produces: pack/CSV columns `building_spot`, `handout_status`, `handout_since`, `official_text` (named apart from the existing `availability` column, which means confirmed/unconfirmed and stays as it is).
+- Produces, on `Item` (nullable, after `lineName`): `buildingSpot: String?` (`building_spot`), `handoutStatus: String?` (`handout_status`: `"suspended"` | `"ended"`), `handoutSince: String?` (`handout_since`, ISO date), `officialText: String?` (`official_text`).
+- Produces, on `Photo`: `label: String?` (`label`): a label the person typed on the Photos tab (Task 5.7); null means the label is the role's own name.
+- Produces, on `Line`: `colour: Long?` (`colour`, ARGB) for the coloured line labels (Task 5.5). **Owner to confirm** the source of line colours (operator colours from a pack column, or a bundled table); null draws the label in the neutral colour.
+- Produces: `@Entity(tableName = "item_detail") data class ItemDetail(id: String, itemId: String /* FK item CASCADE, indexed */, labelKey: String?, rawLabel: String?, value: String, source: String /* "catalogue" | "card" */, side: String? /* "front" | "back" */, seq: Int, readAt: Long?)`. Exactly one of `labelKey`, `rawLabel` is set.
+- Produces in `CollectionDao`: `details(itemId): Flow<List<ItemDetail>>`, `allDetails()`, `insertDetails(rows)`, `deleteDetails(itemId, source)`, `deleteAllDetails()`, `@Transaction replaceDetails(itemId, source, rows)`.
+- Produces: pack/CSV columns `building_spot`, `handout_status`, `handout_since`, `official_text` (apart from the existing `availability` column); line CSV column `colour`.
+- Not added: `cover_seen_at` (Seen comes from a photo with role `PhotoKind.MANHOLE`, Task 8.1); "Last confirmed" (comes from the latest find, Task 5.2).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -102,99 +123,101 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 @Test fun v12AddsNullableColumnsAndOneTable() {
     assertEquals(11 to 12, CollectiblesDb.MIGRATION_11_12.startVersion to CollectiblesDb.MIGRATION_11_12.endVersion)
     val alters = CollectiblesDb.SQL_11_12.filter { it.startsWith("ALTER") }
-    assertEquals(5, alters.size)
+    assertEquals(6, alters.size)
     assertTrue(alters.none { "NOT NULL" in it || "DEFAULT" in it })
-    listOf("building_spot" to "TEXT", "handout_status" to "TEXT", "handout_since" to "TEXT", "official_text" to "TEXT", "cover_seen_at" to "INTEGER")
-        .forEach { (c, t) -> assertTrue(c, alters.any { "`$c` $t" in it }) }
+    listOf("building_spot", "handout_status", "handout_since", "official_text", "label").forEach { c -> assertTrue(c, alters.any { "`$c` TEXT" in it }) }
+    assertTrue(alters.any { "ALTER TABLE `line` ADD COLUMN `colour` INTEGER" in it })
     assertTrue(CollectiblesDb.SQL_11_12.any { "CREATE TABLE IF NOT EXISTS `item_detail`" in it && "ON DELETE CASCADE" in it })
 }
-@Test fun theExportedV12SchemaMatchesTheMigration() { /* as PhotoFilterSchemaTest: 12.json has each column nullable and the item_detail CREATE text equals the one in SQL_11_12 */ }
+@Test fun theExportedV12SchemaMatchesTheMigration() { /* as PhotoFilterSchemaTest: 12.json has each column nullable and the item_detail CREATE equals SQL_11_12's */ }
 @Test fun aReloadKeepsWhatIsYours() {
     val mine = item.copy(buildingSpot = "改札横", handoutStatus = "suspended", handoutSince = "2026-11-07")
-    val row = catalogRow(buildingSpot = null, handoutStatus = null, availability = "confirmed")
-    val after = row.toItem(mine, "x", 2)
-    assertEquals("改札横", after.buildingSpot)          // the pack has none: yours stays
-    assertNull(after.handoutStatus)                     // a sourceless pack speaks for the row: the old status clears
+    val after = catalogRow(buildingSpot = null, handoutStatus = null, availability = "confirmed").toItem(mine, "x", 2)
+    assertEquals("改札横", after.buildingSpot)
+    assertNull(after.handoutStatus)
     assertEquals("ボックス内", catalogRow(buildingSpot = "ボックス内").toItem(mine.copy(editedAt = null), "x", 2).buildingSpot)
 }
 @Test fun aStatusChangeCountsAsAChange() { assertTrue(catalogRowChanges(item, item.copy(handoutStatus = "ended"))) }
 ```
 
 - [ ] **Step 2: RUN TESTS `*ItemPagesSchemaTest*`** — expected FAIL.
-- [ ] **Step 3: Add the columns, `ItemDetail`, `SQL_11_12` (a `List<String>` as `SQL_10_11`), the migration and the DAO queries; build once so Room writes `12.json`, and check the `CREATE TABLE` in it equals the one in `SQL_11_12`.** `toItem`: `buildingSpot = buildingSpot ?: existing?.buildingSpot`; `handoutStatus`/`handoutSince`/`officialText` follow `notes` (a row with `availability` replaces, else `?: existing`); `coverSeenAt = existing?.coverSeenAt`. Add the v11-to-v12 case to `MigrationTest` (an item row written at v11 reads back at v12 with the new fields null).
-- [ ] **Step 4: RUN TESTS `*ItemPagesSchemaTest* *CatalogTest* *CoverColumnsTest* *CollectibleGroupsTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Schema 12: building spot, hand-out status, official text, cover seen, card details"`
+- [ ] **Step 3: Add the columns, `ItemDetail`, `SQL_11_12` (a `List<String>` as `SQL_10_11`), the migration and DAO queries; build once so Room writes `12.json`.** `toItem`: `buildingSpot = buildingSpot ?: existing?.buildingSpot`; `handoutStatus`/`handoutSince`/`officialText` follow `notes` (a row with `availability` replaces, else `?: existing`). A pack reload never writes `photo.label`. Add the v11-to-v12 case to `MigrationTest`.
+- [ ] **Step 4: RUN TESTS `*ItemPagesSchemaTest* *CatalogTest* *CoverColumnsTest* *CollectibleGroupsTest* *SourcelessPackTest*`** — expected PASS.
+- [ ] **Step 5: Commit** — `git commit -m "Schema 12: building spot, hand-out status, official text, photo labels, line colours, card details"`
 
 ### Task 1.3: Backup, restore, merge and CSV carry the new data; building spot editable
 
 **Files:**
-- Modify: `data/BackupRestore.kt` (`AllRows` gains `details: List<ItemDetail>`; `readBackup`, `replaceAll` (delete details before items, insert after items), `phoneRows`, `RestoreGuard.changed`)
-- Modify: `data/BackupMerge.kt` (`Plan`/`MergeOps`: details of added items come along; details of an item on both sides are united by `id`)
-- Modify: `data/CatalogAndBackup.kt` (`itemsCsv` gains the five columns; new `detailsCsv(details: List<ItemDetail>)` written into the backup zip next to the items list)
-- Modify: `ui/ItemEdit.kt` (`ItemEditSheet`: a one-line "Where in the building" field, max two lines)
-- Modify: `docs/CSV_FORMAT.md` (four catalogue columns; `item_detail` in the backup), `docs/APP_GUIDE.md`, `CHANGELOG.md`
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/BackupMergeTest.kt`, `BackupCsvTest.kt`, `RestoreGuardTest.kt` (extend); `app/src/androidTest/.../BackupRestoreTest.kt` (v11 backup case)
+- Modify: `data/BackupRestore.kt` (`AllRows` gains `details`; `readBackup`, `replaceAll` (details deleted before items, inserted after), `phoneRows`, `RestoreGuard.changed`)
+- Modify: `data/BackupMerge.kt` (details of added items come along; details on both sides united by `id`; a photo's `label` follows the photo)
+- Modify: `data/CatalogAndBackup.kt` (`itemsCsv` gains four columns, photos list gains `label`, lines list gains `colour`; new `detailsCsv(details)` in the backup zip)
+- Modify: `ui/ItemEdit.kt` (`ItemEditSheet`: a "Where in the building" field, max two lines; the cover field at line 72 stays and is what the cover strip's edit opens, Task 8.1)
+- Modify: `docs/CSV_FORMAT.md`, `docs/APP_GUIDE.md`, `CHANGELOG.md`
+- Test: `data/BackupMergeTest.kt`, `data/BackupCsvTest.kt`, `data/RestoreGuardTest.kt` (extend); `app/src/androidTest/.../data/BackupRestoreTest.kt` (v11 case)
 
 **Interfaces:**
-- Consumes: `ItemDetail`, `CollectionDao.allDetails/insertDetails/deleteAllDetails` (Task 1.2).
+- Consumes: Task 1.2.
 - Produces: `AllRows(items, finds, photos, lines, lineStations, collectionTypes, details: List<ItemDetail> = emptyList())`.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-@Test fun theItemsListCarriesTheNewFields() { /* itemsCsv header contains building_spot, handout_status, handout_since, official_text, cover_seen_at; values round-trip through Csv.parse, null as "" */ }
-@Test fun detailsListHasOneRowPerDetail() { /* detailsCsv: header id,item_id,label_key,raw_label,value,source,side,seq,read_at; a raw label with a comma and a newline parses back unchanged */ }
+@Test fun theItemsListCarriesTheNewFields() { /* header has building_spot, handout_status, handout_since, official_text; null as ""; round-trips through Csv.parse */ }
+@Test fun photoLabelsAndLineColoursRoundTrip() { /* photos list label "看板" and lines list colour 0xFF00A0DE parse back unchanged */ }
+@Test fun detailsListHasOneRowPerDetail() { /* header id,item_id,label_key,raw_label,value,source,side,seq,read_at; a raw label with a comma and a newline parses back */ }
 @Test fun aChangedDetailStopsARestore() { assertTrue(RestoreGuard.changed(rows, rows.copyWithDetails(listOf(d1.copy(value = "x"))))) }
-@Test fun mergeBringsTheDetailsOfAnAddedItem() { /* backup has item B + 2 details; phone lacks B; plan adds B and both details */ }
-@Test fun anOlderBackupMergesWithNoDetails() { /* backup AllRows with details = emptyList(): plan has no detail ops, phone details untouched */ }
+@Test fun mergeBringsTheDetailsOfAnAddedItem() { /* backup has item B + 2 details; phone lacks B; plan adds B and both */ }
+@Test fun anOlderBackupMergesWithNoDetails() { /* details = emptyList(): no detail ops, phone details untouched */ }
 ```
 
-In `BackupRestoreTest` (androidTest): restore a v11 database file; every item, find and photo comes back and `allDetails()` is empty.
+In `BackupRestoreTest` (androidTest): restore a v11 database file; every item, find and photo comes back, `allDetails()` is empty, labels and colours null.
 
 - [ ] **Step 2: RUN TESTS `*BackupCsvTest* *BackupMergeTest* *RestoreGuardTest*`** — expected FAIL.
-- [ ] **Step 3: Implement as listed under Files.** "Where in the building" in Edit saves through the existing edit path (sets `editedAt`), so a reload leaves it alone.
+- [ ] **Step 3: Implement as listed under Files.** "Where in the building" saves through the existing edit path (sets `editedAt`).
 - [ ] **Step 4: RUN TESTS `*`** — expected PASS; then `assembleDebug`.
-- [ ] **Step 5: Commit** — `git commit -m "Backups, merges and CSV carry card details and the new item fields"`; open PR 1.
+- [ ] **Step 5: Commit** — `git commit -m "Backups, merges and CSV carry card details, photo labels and the new fields"`; open PR 1.
 
-## Phase 2: Hours reader widening
+## Phase 2: Hours reader and the week row
 
-Issue: "Hours that say to check with the place show as written, with Call".
+Issue: "Hours that say to check with the place show as written, with Call and the week's open days".
 
-### Task 2.1: Read 「営業日は施設に確認」 and fall back to raw text plus Call
+### Task 2.1: Read 「営業日は施設に確認」, the week row, and raw text plus Call
 
 **Files:**
-- Modify: `data/OpeningHours.kt` (the `approximate = true` take-list near line 175)
-- Create: `ui/OpenBlock.kt` (pure: what the Open now and call block shows)
-- Modify: `ui/ThingDetails.kt` (`Facts` uses `OpenBlock.of`)
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/OpeningHoursTest.kt` (extend), `app/src/test/java/io/github/thisisartman/collectibles/ui/OpenBlockTest.kt` (create)
+- Modify: `data/OpeningHours.kt` (the `approximate = true` take-list at line 176; a `weekDays(schedule, weekOf)` helper)
+- Create: `ui/OpenBlock.kt` (pure: what the Open block shows)
+- Modify: `ui/OpenStatus.kt` (`openLine` line 22 reads `OpenBlock.of`)
+- Modify: `ui/ThingDetails.kt` (`Facts` line 166 uses `OpenBlock.of` until Phase 5 replaces it)
+- Test: `data/OpeningHoursTest.kt` (extend), `ui/OpenBlockTest.kt` (create)
 
 **Interfaces:**
-- Produces: `data class OpenBlock(val status: OpeningHours.Status?, val approximate: Boolean, val rawText: String?, val phone: String?)` with `companion fun of(item: Item, at: LocalDateTime): OpenBlock?` — null when there are no hours, no closed days and no phone. `phone` is the dialable digits (as `Facts` does today).
+- Produces: `data class OpenBlock(val status: OpeningHours.Status?, val approximate: Boolean, val week: List<DayOpen>?, val rawText: String?, val phone: String?)` with `companion fun of(item: Item, at: LocalDateTime): OpenBlock?` (null with no hours, no closed days and no phone); `data class DayOpen(val day: DayOfWeek, val open: Boolean?, val today: Boolean)` (Mon to Sun as in the Round 5 drawing; `open = null` when that day can't be read).
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-// OpeningHoursTest: 15-100-A001, as in the catalogue
 private val a001 = "10:00～17:00（水曜、年末年始を除く。営業日は施設に確認）"
 @Test fun checkWithThePlaceIsReadAsMayVary() {
     assertEquals(Status.ClosedToday, status(a001, time = "2026-12-23T10:00"))                 // Wednesday
-    assertEquals(Status.OpenUntil(LocalTime.of(17, 0)), status(a001, time = "2026-12-24T10:00")) // Thursday
+    assertEquals(Status.OpenUntil(LocalTime.of(17, 0)), status(a001, time = "2026-12-24T10:00"))
     assertTrue(OpeningHours.parse(a001, null)!!.approximate)
-    assertEquals(Status.ClosedToday, status(a001, time = "2026-12-30T12:00"))                 // 年末年始
 }
-// OpenBlockTest
-@Test fun unreadHoursShowAsWrittenWithCall() {
+@Test fun theWeekRowMarksWednesdayClosed() {
+    val w = OpenBlock.of(item(hours = a001), at("2026-12-22T10:00"))!!.week!!
+    assertEquals(listOf(true, true, false, true, true, true, true), w.map { it.open })
+    assertTrue(w[1].today)                                                                    // Tuesday
+}
+@Test fun unreadHoursShowAsWrittenWithCallAndNoWeek() {
     val b = OpenBlock.of(item(hours = "要予約、詳しくはお問い合わせください", phone = "025-378-4101"), at)!!
-    assertNull(b.status); assertEquals("要予約、詳しくはお問い合わせください", b.rawText); assertEquals("0253784101", b.phone)
+    assertNull(b.status); assertNull(b.week); assertEquals("0253784101", b.phone)
 }
-@Test fun callShowsWithNoHours() { assertEquals("0253784101", OpenBlock.of(item(hours = null, phone = "025-378-4101"), at)!!.phone) }
 @Test fun nothingToShowHidesTheBlock() { assertNull(OpenBlock.of(item(hours = null, closed = null, phone = null), at)) }
 ```
 
-- [ ] **Step 2: RUN TESTS `*OpeningHoursTest* *OpenBlockTest*`** — expected FAIL (A001 parses to null).
-- [ ] **Step 3: Add `営業日は施設に確認|営業日は要確認|施設に確認` to the approximate take-list; implement `OpenBlock.of`; `Facts` shows the status line when present, the hours text always, and a Call button with the number beside it** (the full block layout comes in Task 4.2; here only the fallback and Call).
-- [ ] **Step 4: RUN TESTS `*OpeningHoursTest* *OpenBlockTest*`** — expected PASS; the existing catalogue sweep in `OpeningHoursTest` still passes.
-- [ ] **Step 5: Commit** — `git commit -m "Hours that say to check with the place are read, and unread hours keep Call"`; CHANGELOG (Fixed), APP_GUIDE; open PR 2.
+- [ ] **Step 2: RUN TESTS `*OpeningHoursTest* *OpenBlockTest*`** — expected FAIL.
+- [ ] **Step 3: Add `営業日は施設に確認|営業日は要確認|施設に確認` to the take-list; implement `weekDays` and `OpenBlock.of`; `Facts` shows the status, hours text always, and Call with the number.**
+- [ ] **Step 4: RUN TESTS `*OpeningHoursTest* *OpenBlockTest*`** — expected PASS; the catalogue sweep in `OpeningHoursTest` still passes.
+- [ ] **Step 5: Commit** — `git commit -m "Hours that say to check with the place are read; the week row; unread hours keep Call"`; CHANGELOG (Fixed), APP_GUIDE; open PR 2.
 
 ## Phase 3: Report form and email
 
@@ -203,25 +226,18 @@ Issue: "Report from the item page by email, in place of the GitHub forms".
 ### Task 3.1: Report content (pure) and a shared mail sender
 
 **Files:**
-- Modify: `data/CatalogueReport.kt` (drop `url`; keep `label`; add report kinds, issues and the mail text)
-- Modify: `ui/Feedback.kt` (move the mail-app intent code out of `Feedback.send` into `fun sendMail(context: Context, subject: String, body: String, attachments: List<File> = emptyList()): Boolean`; `Feedback.send` calls it)
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/CatalogueReportTest.kt` (rewrite), `app/src/test/java/io/github/thisisartman/collectibles/ui/FeedbackTest.kt` (still passes)
+- Modify: `data/CatalogueReport.kt` (drop `url` and `Kind`'s GitHub templates; keep `label`; add report kinds, issues and the mail text)
+- Modify: `ui/Feedback.kt` (the mail intent code in `Feedback.send` line 70 moves into `fun sendMail(context, subject, body, attachments = emptyList()): Boolean`; `send` calls it)
+- Test: `data/CatalogueReportTest.kt` (rewrite), `ui/FeedbackTest.kt` (still passes)
 
 **Interfaces:**
-- Produces:
-  - `enum class ReportKind { AVAILABILITY, CORRECTION, ADD }`
-  - `enum class ReportIssue(val kind: ReportKind)` — AVAILABILITY: `OUT_OF_STOCK` (out of stock or hand-out ended), `HOURS_WRONG`, `NOT_HERE` (not handed out at this place), `MAP_WRONG` (the map position is wrong), `OTHER`; CORRECTION: `NAME`, `PLACE`, `HOURS`, `CODE_OR_SERIES`, `OTHER_CORRECTION`; ADD: `NEW_ITEM`, `NEW_PLACE`. The availability list is the Manhole GO set the owner picked later in the spec (it replaces the earlier list with "closed when it should be open").
-  - `sealed interface ReportWhen { object Now; data class Until(val date: LocalDate); data class Between(val from: LocalDate, val to: LocalDate) }`
-  - `data class Report(val kind: ReportKind, val issue: ReportIssue, val whenAt: ReportWhen, val note: String, val item: Item, val appVersion: String, val today: LocalDate)`
-  - `fun CatalogueReport.subject(r: Report): String` and `fun CatalogueReport.body(r: Report): String` (English field labels, fixed order, so the mailbox can be parsed)
+- Produces: `enum class ReportKind { AVAILABILITY, CORRECTION, ADD }`; `enum class ReportIssue(val kind: ReportKind)` (AVAILABILITY: `OUT_OF_STOCK`, `HOURS_WRONG`, `NOT_HERE`, `MAP_WRONG`, `OTHER`; CORRECTION: `NAME`, `PLACE`, `HOURS`, `CODE_OR_SERIES`, `OTHER_CORRECTION`; ADD: `NEW_ITEM`, `NEW_PLACE`); `sealed interface ReportWhen { object Now; data class Until(val date: LocalDate); data class Between(val from: LocalDate, val to: LocalDate) }`; `data class Report(kind, issue, whenAt, note, item, appVersion, today)`; `CatalogueReport.subject(r)`, `CatalogueReport.body(r)` (English labels, fixed order).
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-@Test fun subjectFollowsTheFixedFormat() {
-    assertEquals("Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock",
-        CatalogueReport.subject(report(issue = ReportIssue.OUT_OF_STOCK)))
-}
+@Test fun subjectFollowsTheFixedFormat() =
+    assertEquals("Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock", CatalogueReport.subject(report(issue = ReportIssue.OUT_OF_STOCK)))
 @Test fun bodyHasEveryFieldInOrder() {
     val lines = CatalogueReport.body(report(whenAt = ReportWhen.Until(LocalDate.of(2027, 1, 10)), note = "箱が空")).lines()
     assertEquals(listOf("Issue:", "When:", "Note:", "Item:", "Code:", "Place:", "Address:", "App:", "Date:"),
@@ -230,15 +246,13 @@ Issue: "Report from the item page by email, in place of the GitHub forms".
 }
 @Test fun gapsAndOddNotesStillGiveOneLineSubject() {
     val r = report(item = item.copy(code = null, placeName = null, address = null), note = "a, \"b\"\nc")
-    assertFalse('\n' in CatalogueReport.subject(r))
-    assertTrue(CatalogueReport.body(r).contains("Code: -"))
-    assertTrue(CatalogueReport.body(r).contains("a, \"b\"\nc"))   // the note is kept as typed, under its label
+    assertFalse('\n' in CatalogueReport.subject(r)); assertTrue(CatalogueReport.body(r).contains("Code: -"))
 }
 @Test fun noPositionOfTheReporterIsSent() { assertFalse(Regex("""\d+\.\d{4,}""").containsMatchIn(CatalogueReport.body(report()).substringBefore("Item:"))) }
 ```
 
 - [ ] **Step 2: RUN TESTS `*CatalogueReportTest*`** — expected FAIL.
-- [ ] **Step 3: Implement the types, `subject`, `body` and `sendMail`.** `To` is `Feedback.TO`. Subject name part is `code ?: nameJa`, place part is `placeName ?: municipality ?: ""`, trimmed and line breaks replaced by spaces. The ADD body carries the item's map position, as the GitHub form did.
+- [ ] **Step 3: Implement.** `To` is `Feedback.TO`; subject name part `code ?: nameJa`, place part `placeName ?: municipality ?: ""`, line breaks as spaces. The ADD body carries the item's map position, as the GitHub form did.
 - [ ] **Step 4: RUN TESTS `*CatalogueReportTest* *FeedbackTest*`** — expected PASS.
 - [ ] **Step 5: Commit** — `git commit -m "Reports as a ready email: fixed subject and body"`
 
@@ -246,272 +260,544 @@ Issue: "Report from the item page by email, in place of the GitHub forms".
 
 **Files:**
 - Create: `ui/ReportSheet.kt` (`ModalBottomSheet` with the guarded-discard pattern of `FeedbackSheet`)
-- Modify: `ui/PlaceScreen.kt` (`ThingMenu` ~line 1005: the three items open the sheet; the tile path ~line 389: `onTellCatalogue` opens the sheet with `ReportKind.AVAILABILITY`)
-- Modify: `ui/StationTiles.kt` (dialog text and button wording, `tile_tell_catalogue` reworded to report)
-- Modify: both `strings.xml`, `ui/WhatsNew.kt` (the 0.6 line that points at the ⋮ menu stays; add nothing there), `CHANGELOG.md`, `docs/APP_GUIDE.md`
+- Modify: `ui/PlaceScreen.kt` (`ThingMenu` line 1017: the three report items open the sheet; the station tile's `onTellCatalogue` at lines 399–402 opens it with `ReportKind.AVAILABILITY`)
+- Modify: `ui/StationTiles.kt` (the tile's report wording)
+- Modify: both `strings.xml`, `CHANGELOG.md`, `docs/APP_GUIDE.md`
 
 **Interfaces:**
-- Consumes: `ReportKind`, `ReportIssue`, `ReportWhen`, `Report`, `CatalogueReport.subject/body`, `sendMail` (Task 3.1).
-- Produces: `@Composable fun ReportSheet(item: Item, kind: ReportKind, onDismiss: () -> Unit)`.
+- Consumes: Task 3.1. Produces: `@Composable fun ReportSheet(item: Item, kind: ReportKind, onDismiss: () -> Unit)`; the bottom bar's Report (flag icon, Task 4.4) opens it with `AVAILABILITY`.
 
-- [ ] **Step 1: Write the failing test** — in `CatalogueReportTest`: `@Test fun eachKindListsOnlyItsIssues() { assertEquals(5, ReportIssue.entries.count { it.kind == ReportKind.AVAILABILITY }); ReportKind.entries.forEach { k -> assertTrue(ReportIssue.entries.any { it.kind == k }) } }` and a source check: `assertFalse(File("src/main/java/io/github/thisisartman/collectibles/ui/PlaceScreen.kt").readText().contains("github.com"))` (same for `StationTiles.kt`).
-- [ ] **Step 2: RUN TESTS `*CatalogueReportTest*`** — expected FAIL (PlaceScreen still links to GitHub).
-- [ ] **Step 3: Build the sheet** — issue as a radio list; When as Now (default) / Until a date / From–to dates via the existing `DateDialog`; an optional note (one field, 300 characters); Send calls `sendMail` and closes; when no mail app exists, a short line says so and the sheet stays. Log `vm.log.i("Report", "Sent the <kind> report")` only after `sendMail` returns true.
+- [ ] **Step 1: Write the failing test** — in `CatalogueReportTest`: five AVAILABILITY issues, every kind has an issue; a source check that `ui/PlaceScreen.kt` and `ui/StationTiles.kt` no longer contain `github.com` or `CatalogueReport.url`.
+- [ ] **Step 2: RUN TESTS `*CatalogueReportTest*`** — expected FAIL.
+- [ ] **Step 3: Build the sheet** — issue as a radio list; When: Now (default) / Until a date / From–to via `DateDialog` (`ui/AddPhotosScreen.kt:457`); an optional note (300 characters); Send calls `sendMail` and closes; no mail app: a short line says so and the sheet stays. Log `vm.log.i("Report", "Sent the <kind> report")` only after `sendMail` returns true.
 - [ ] **Step 4: RUN TESTS `*`** — expected PASS; `assembleDebug`.
 - [ ] **Step 5: Commit** — `git commit -m "Report availability, a correction or a new place from the item page by email"`; open PR 3.
 
-## Phase 4: Page families and their blocks
+## Phase 4: The page frame (one layout for every collectible)
 
-Issue: "Item pages: a stamp page and a card page".
+Issue: "Item pages: one page for every collectible and place, with tabs".
 
-### Task 4.1: Families and block order (pure)
+Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line 538 or `PlaceHero` line 641, `PlaceHeader` line 671, chips `ThingChip` line 738 or `StationTiles`), and a single thing opens over it as `ThingSheet` (line 802) in a `ModalBottomSheet` (line 485). The new frame replaces all of these. Kept as they are: `PhotoSection`/`photoSections`, the photo actions (`actionsFor`, `thingActions`, `pick`, `collect`, `collectOn`, `camera`), `TidyBubble`, `rememberTidyNotNow`, `WhichTagSheet` and `LineAsk`, `CoverPage`/`CoverImage` (the full-size viewer), `stationSquares` (`ui/StationTiles.kt:90`).
+
+### Task 4.1: Page shape, tabs and opening tab (pure)
 
 **Files:**
 - Create: `ui/ItemPage.kt` (pure rules only)
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/ui/ItemPageTest.kt`
+- Test: `ui/ItemPageTest.kt` (create)
 
 **Interfaces:**
-- Consumes: `isCardKind(type, group)` (Task 1.1).
-- Produces:
-  - `enum class PageFamily { STAMP, CARD }`; `enum class Block { CARD, CARD_DETAILS, WHERE_IN_BUILDING, OPEN_AND_CALL, GETTING_THERE, PHOTOS_AND_FINDS, HAND_OUT_PLACE /* folded heading holding WHERE_IN_BUILDING, OPEN_AND_CALL, GETTING_THERE */, REPORT }`
-  - `fun family(type: ItemType, group: CollectibleGroup?): PageFamily`
-  - `fun blocks(family: PageFamily, collected: Boolean, digital: Boolean): List<Block>`
-
-- [ ] **Step 1: Write the failing tests** (expected lists are the spec's Order section)
-
-```kotlin
-@Test fun stampOrder() = assertEquals(listOf(WHERE_IN_BUILDING, OPEN_AND_CALL, GETTING_THERE, PHOTOS_AND_FINDS, REPORT), blocks(STAMP, false, false))
-@Test fun digitalHasNoOpenNow() = assertFalse(OPEN_AND_CALL in blocks(STAMP, false, digital = true))
-@Test fun cardBeforeCollecting() = assertEquals(listOf(CARD, OPEN_AND_CALL, WHERE_IN_BUILDING, GETTING_THERE, CARD_DETAILS, REPORT), blocks(CARD, false, false))
-@Test fun cardOnceCollected() = assertEquals(listOf(CARD, CARD_DETAILS, PHOTOS_AND_FINDS, HAND_OUT_PLACE, REPORT), blocks(CARD, true, false))
-@Test fun familiesByKindAndGroup() {
-    listOf(ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.GOSHUIN, ItemType.PLACE, ItemType.FERRY_STAMP, ItemType.EKITAG)
-        .forEach { assertEquals(it.name, STAMP, family(it, CollectibleGroups.of(it))) }
-    listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD).forEach { assertEquals(CARD, family(it, CollectibleGroups.of(it))) }
-    assertEquals(CARD, family(ItemType.CUSTOM, CollectibleGroup.CARDS)); assertEquals(STAMP, family(ItemType.CUSTOM, CollectibleGroup.OWN))
-}
-```
-
-- [ ] **Step 2: RUN TESTS `*ItemPageTest*`** — expected FAIL.
-- [ ] **Step 3: Implement.** `digital` is true when the effective group is `DIGITAL`.
-- [ ] **Step 4: RUN TESTS `*ItemPageTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Item page families and their block order"`
-
-### Task 4.2: The blocks, and `ThingSheet` arranged by family **[MOCKUP: empty "Where in the building"; card block without a back]**
-
-**Files:**
-- Create: `ui/ItemBlocks.kt` (one `@Composable` per block; each returns without drawing when it has nothing)
-- Modify: `ui/PlaceScreen.kt` (`ThingSheet` ~line 790: header and Collect row stay; the rest is `blocks(...)` mapped to composables)
-- Modify: `ui/ThingDetails.kt` (`Facts` split into the Open now and call and Getting there blocks; `placeLines`, `FactRow` reused)
-- Modify: `ui/StationTiles.kt` only if the stamp tile no longer opens `ThingSheet` (it should still: station page stays as built)
-- Modify: `ui/WidePages.kt` (the wide sheet uses the same composables)
-- Modify: both `strings.xml`, `CHANGELOG.md`, `docs/APP_GUIDE.md`
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/ui/ItemPageTest.kt` (extend)
-
-**Interfaces:**
-- Consumes: `family`, `blocks`, `Block` (4.1); `OpenBlock.of` (2.1); `ReportSheet` (3.2); `PhotoKind.BACK`, `Item.buildingSpot` (Phase 1).
-- Produces: `object ItemPageChoices { const val EMPTY_SPOT_ASKS = true; const val SINGLE_SIDED_CARD_FULL_WIDTH = true }` — the two mockup-round switches; `fun cardSides(photos: List<Photo>, catalogueUri: String?): CardSides` with `data class CardSides(val front: String?, val back: String?, val fromCatalogue: Boolean)`; `fun spotLine(item: Item): SpotLine?` with `sealed interface SpotLine { data class Text(val text: String); object AskToAdd }`.
+- Consumes: `Places.placeOf`, `Places.kindOfRows`, `Places.stationThings`, `isCardKind` (1.1).
+- Produces: `sealed interface PageOf { data class APlace(val place: Place) ; data class One(val row: ItemRow, val at: Place?) }`; `enum class Tab { INFO, COLLECTIBLES, PHOTOS }`; `fun pageOf(place: Place, openId: String?): PageOf` (a place holding several collectibles, or a station, is `APlace`; a place with one collectible, or a page opened for one collectible from a grid, is `One`); `fun tabs(p: PageOf): List<Tab>` (APlace: INFO, COLLECTIBLES, PHOTOS; One: INFO, PHOTOS); `fun collectiblesTabName(p: PageOf.APlace): CollectiblesName` naming the middle tab after what the place holds (station: "Collectibles" as drawn in Round 5; **Owner to confirm** whether it reads "Stamps and Ekitags" per place as the spec's example says); `fun openingTab(p: PageOf, collected: Boolean): Tab` = INFO for now (**Owner to confirm**: with Visit/Yours retired, which tab opens before and after collecting; Round 5 opens every page on Info).
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-@Test fun cardUsesYourPhotosFrontAndBack() {
-    val s = cardSides(listOf(photo("f", PhotoKind.STAMP), photo("b", PhotoKind.BACK)), catalogueUri = "file:c.jpg")
-    assertEquals("f" to "b", s.front to s.back); assertFalse(s.fromCatalogue)
-}
-@Test fun beforeCollectingTheCatalogueCardShows() { assertEquals(CardSides("file:c.jpg", null, true), cardSides(emptyList(), "file:c.jpg")) }
-@Test fun aBackAloneStillShows() { assertEquals("b", cardSides(listOf(photo("b", PhotoKind.BACK)), null).back) }
-@Test fun emptySpotAsksToAddWhileTheProposalStands() { assertEquals(SpotLine.AskToAdd, spotLine(item.copy(buildingSpot = null))) }
-@Test fun spotTextIsTrimmedToTwoLines() { assertEquals("改札横\n北口", (spotLine(item.copy(buildingSpot = "改札横\n北口\n三行目")) as SpotLine.Text).text) }
+@Test fun aStationIsAPlaceWithThreeTabs() = assertEquals(listOf(INFO, COLLECTIBLES, PHOTOS), tabs(pageOf(tokamachi, null)))
+@Test fun aStampOpenedFromTheGridHasTwoTabs() = assertEquals(listOf(INFO, PHOTOS), tabs(pageOf(tokamachi, openId = "eki-hokuhoku")))
+@Test fun aLoneCardIsOneCollectible() = assertTrue(pageOf(placeOf(a001), null) is PageOf.One)
+@Test fun aRoadsideStationWithACardIsAPlace() = assertTrue(pageOf(placeOf(matsudaiRoadside, a001Card), null) is PageOf.APlace)
+@Test fun noTabIsCalledVisitOrYours() = Tab.entries.forEach { assertFalse(it.name in setOf("VISIT", "YOURS", "HAND_OUT", "CARD")) }
+@Test fun pagesOpenOnInfo() { assertEquals(INFO, openingTab(pageOf(tokamachi, null), false)); assertEquals(INFO, openingTab(pageOf(placeOf(a001), null), true)) }
 ```
 
 - [ ] **Step 2: RUN TESTS `*ItemPageTest*`** — expected FAIL.
-- [ ] **Step 3: Build the blocks** to the spec's Blocks section: Where in the building (text, or "Not known yet, add it" opening Edit when `EMPTY_SPOT_ASKS`, else hidden); Open now and call (status line, hours and closed days under it, Call button with the number, side by side; raw text when unread); Getting there (place name for card hand-out places, address, Directions with distance, as today); The card (front large; back beside it on tablets and under it on phones; tap swaps, hold opens full screen; catalogue picture from `CardPictures` before collection, else the kind's icon; one side full width when `SINGLE_SIDED_CARD_FULL_WIDTH`); Card details (placeholder list of catalogue fields `code`, `series`, `release_date`, `cover` until Phase 5 fills `item_detail`); Your photos and finds (today's `ItemPhotos` and `CollectionRow` list); Hand-out place (one folded heading, closed by default, holding the three place blocks); Report (opens `ReportSheet`). Hours and Call are never placed below photos on a stamp page.
-- [ ] **Step 4: RUN TESTS `*`** — expected PASS; `assembleDebug`; check by hand on a phone and on a tablet emulator: a station stamp, a manhole card before and after collecting, an Ekitag, a custom card category.
-- [ ] **Step 5: Commit** — `git commit -m "Stamp and card pages built from shared blocks"`; open PR 4.
+- [ ] **Step 3: Implement.** Keep `openingTab` and `collectiblesTabName` as the one place a later owner answer changes.
+- [ ] **Step 4: RUN TESTS `*ItemPageTest* *PlacesTest* *PlaceFocusTest*`** — expected PASS.
+- [ ] **Step 5: Commit** — `git commit -m "Item pages: places and single collectibles, their tabs"`
 
-## Phase 5: Card reading of printed fields and backs
+### Task 4.2: Top picture by shape (pure)
+
+**Files:**
+- Modify: `ui/ItemPage.kt`
+- Test: `ui/ItemPageTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `enum class TopLayout { SIDE, WIDE, EMPTY }`; `fun topLayout(widthPx: Int?, heightPx: Int?): TopLayout`; `const val SIDE_MAX_FRACTION = 0.5f`. Rule (round 1, owner: "anything that goes beyond 50% of the width gets fit into the top as a wide image"): the picture is drawn at the box's height (the drawn top box is 200 dp tall); if its width at that height fits in half the screen it is SIDE (picture left, box right), else WIDE (picture across the top, full width, box below). No picture: EMPTY (an empty slot with "Add a photo").
+- Produces: `fun topPicture(p: PageOf, rows: List<ItemRow>, cards: Set<String>, context): String?` reusing `Places.picture` (`ui/Places.kt:200`) for places and today's `ThingSheet` choice (`t.photoUri`, else the manhole card's catalogue picture from `CardPictures`) for one collectible.
+
+- [ ] **Step 1: Write the failing tests**
+
+```kotlin
+@Test fun portraitCardRoundStampSquareTagAndTallPageSitBeside() {
+    listOf(600 to 860, 800 to 800, 500 to 500, 600 to 900).forEach { (w, h) -> assertEquals("$w x $h", SIDE, topLayout(w, h, screenDp = 360, boxDp = 200)) }
+}
+@Test fun theMatsudaiOvalGoesWide() = assertEquals(WIDE, topLayout(1600, 700, screenDp = 360, boxDp = 200))
+@Test fun noPictureIsAnEmptySlot() = assertEquals(EMPTY, topLayout(null, null, 360, 200))
+```
+
+- [ ] **Step 2: RUN TESTS `*ItemPageTest*`** — expected FAIL.
+- [ ] **Step 3: Implement** (signature with `screenDp` and `boxDp` so the tablet's wider page reuses it). A cut-out wide picture shows on no background for now; a tap or the expand button opens it full size (`FullscreenPhoto`, as `ThingSheet` does today).
+- [ ] **Step 4: RUN TESTS `*ItemPageTest* *PlacePictureTest*`** — expected PASS.
+- [ ] **Step 5: Commit** — `git commit -m "Item pages: the top picture beside the box or across the top, by its shape"`
+
+### Task 4.3: The box: fact lines and icon-only type marks with counts (pure)
+
+**Files:**
+- Create: `ui/ItemBox.kt` (pure)
+- Test: `ui/ItemBoxTest.kt` (create)
+
+**Interfaces:**
+- Produces: `sealed interface BoxLine { data class Collected(val day: Long); data class Tag(val text: String, val icon: TagIcon); data class Location(val city: String?, val prefecture: String?); data class Price(val yen: Int); data class Series(val badge: String, val code: String) }`; `fun boxLines(p: PageOf, finds: List<FindWithPhotos>, lines: List<Line>, ja: Boolean): List<BoxLine>`. Lines, top to bottom under the name: when collected (only when collected); one tag or note line (station: its lines; a station stamp: its line; a manhole card: the series badge and code, `Series`; else the hand-out status tag from Task 8.1 or the first note); the location (city and prefecture only); goshuin: the price, only when there is one. A line with nothing to show is left out.
+- Location fallback: hand-added and several Niigata stations have no `municipality` (Round 4 "Region and lists" note); the city is then read from the name or left out, never blank.
+- Produces: `data class TypeMark(val key: String, val placeKind: Boolean, val icon: Int, val colour: Long, val collected: Int, val toCollect: Int)`; `fun typeMarks(p: PageOf, rows: List<ItemRow>): List<TypeMark>`: the place kind first (rounded square: station, roadside, museum, shrine, dam, city), then each kind of collectible there (circles: station stamp, Ekitag, manhole card, dam card, roadside stamp, goshuin …). A manhole card handed out at a roadside station gives roadside | manhole; a lone manhole card gives only the manhole circle (no "card" word); a goshuin gives what it has, nothing more. Counts: `collected` drawn in colour top right and `toCollect` in grey bottom right, only when there is more than one of that kind; they count the same things as the Collectibles grid (`Places.stationThings` on a station).
+- Series icons: **Owner to confirm** how the series badge sits beside the box's fixed lines (Round 5 draws "第1弾" as a green badge on the tag line, built so).
+
+- [ ] **Step 1: Write the failing tests**
+
+```kotlin
+@Test fun aStationStampBox() {
+    assertEquals(listOf(Collected::class, Tag::class, Location::class), boxLines(stampPage, finds, lines, false).map { it::class })
+}
+@Test fun aGoshuinWithoutPriceLeavesThePriceLineOut() = assertTrue(boxLines(goshuin(costYen = null), finds, lines, false).none { it is BoxLine.Price })
+@Test fun aGoshuinWithPriceShowsIt() = assertEquals(500, (boxLines(goshuin(costYen = 500), finds, lines, false).single { it is BoxLine.Price } as BoxLine.Price).yen)
+@Test fun noCityStillGivesALocation() = assertEquals("十日町", (boxLines(stationNoMunicipality, finds, lines, true).single { it is BoxLine.Location } as BoxLine.Location).city)
+@Test fun tokamachiMarks() {
+    val m = typeMarks(pageOf(tokamachi, null), rows)
+    assertEquals(listOf("station", "EKI_STAMP", "EKITAG"), m.map { it.key }); assertTrue(m[0].placeKind)
+    assertEquals(2 to 0, m[1].collected to m[1].toCollect)
+}
+@Test fun aCardAtARoadsideStation() = assertEquals(listOf("roadside", "MANHOLE_CARD"), typeMarks(pageOf(placeOf(matsudaiRoadside, a001Card), "a001"), rows).map { it.key })
+@Test fun aLoneManholeCardHasOnlyItsCircle() = assertEquals(listOf("MANHOLE_CARD"), typeMarks(pageOf(placeOf(a001), null), rows).map { it.key })
+@Test fun marksCountWhatTheGridShows() { /* sum of counts on Tokamachi's circles == collectibleGrid(tokamachi).size (Task 5.6) */ }
+```
+
+- [ ] **Step 2: RUN TESTS `*ItemBoxTest*`** — expected FAIL.
+- [ ] **Step 3: Implement.** Icons and colours from `ui/Marks.kt`, `ui/Theme.kt`, `spotIcon` (`ui/Places.kt:19`). Price comes from the latest find's `costYen` (**Owner to confirm**: the price as what you paid per find, or a new listed price on the item, which would need a pack column).
+- [ ] **Step 4: RUN TESTS `*ItemBoxTest*`** — expected PASS.
+- [ ] **Step 5: Commit** — `git commit -m "Item pages: the box's fact lines and type marks with counts"`
+
+### Task 4.4: The page in Compose, its route, and the bottom bar
+
+**Files:**
+- Create: `ui/ItemPageScreen.kt` (top bar, top picture and box, cover strip slot, tabs, bottom bar; tab bodies come in Phase 5)
+- Modify: `ui/PlaceScreen.kt` (`PlaceScreen` becomes a thin wrapper that calls `ItemPageScreen`; `FixedHeroPage`, `PlaceHero`, `PlaceHeader`, `ThingChip`, `ThingSheet`'s layout and the `ModalBottomSheet` at line 485 go; `ThingMenu` (line 1017) moves into the top bar's ⋮ with Edit and Remove)
+- Modify: `ui/WideLayout.kt` (`WideRoutes`, line 290: add `ITEM = "item/{id}"`), `ui/App.kt` (composable for `ITEM` beside `PLACE` at line 455; the existing `NavHostController.openItem(id)` at line 82, today `openPlace(id, open = id)`, navigates to `item/{id}` instead; check each caller still wants the collectible's own page), `ui/WidePages.kt` (the wide sheet hosts the same page)
+- Modify: `ui/PlaceScreen.kt` lines 139–144: `Places.FindFocus.takeAsk(openArg)` now navigates to `item/{id}` for that collectible instead of opening `sheetFor`; Back returns to the place page
+- Modify: both `strings.xml`, `CHANGELOG.md`, `docs/APP_GUIDE.md`
+- Test: `ui/WideRoutesTest.kt`, `ui/PlaceFocusTest.kt` (extend), `ui/ItemPageTest.kt` (extend)
+
+**Interfaces:**
+- Consumes: 4.1 to 4.3; `ReportSheet` (3.2).
+- Produces: `@Composable fun ItemPageScreen(vm, id, openArg, onBack, inSheet)`; `enum class BarAction { COLLECT, CALL, SHARE, ADD_PHOTO, REPORT }`; `fun barActions(p: PageOf, collected: Boolean, hasPhone: Boolean): List<BarAction>`: not collected: Call (when there is a number), Report, Collect; collected: Share, Add photo, Report (spec layout 2; Round 5 draws Share, Add photo and the flag). On a place page "collected" means any of its collectibles is.
+
+- [ ] **Step 1: Write the failing tests**
+
+```kotlin
+@Test fun barBeforeAndAfterCollecting() {
+    assertEquals(listOf(CALL, REPORT, COLLECT), barActions(one(a001), collected = false, hasPhone = true))
+    assertEquals(listOf(SHARE, ADD_PHOTO, REPORT), barActions(one(a001), collected = true, hasPhone = true))
+    assertEquals(listOf(REPORT, COLLECT), barActions(one(ekitag), false, hasPhone = false))
+}
+@Test fun itemRouteIsAWidePageSheet() = assertEquals(RouteSheet.SIDE, WideRoutes.sheetOf(WideRoutes.ITEM))   // as PLACE (ui/WideLayout.kt:318)
+@Test fun aFindRowOpensTheCollectiblesOwnPage() { /* Places.FindFocus.ask("a001"); the place page navigates to item/a001 once, not again on return */ }
+```
+
+- [ ] **Step 2: RUN TESTS `*ItemPageTest* *WideRoutesTest* *PlaceFocusTest*`** — expected FAIL.
+- [ ] **Step 3: Build the frame** to Round 5: top bar with Back, the title (place name, or "<station> stamp" / card code for one collectible), the map icon (shows the item on the map, `nav.openMap` as today) and ⋮; the top picture by `topLayout` with the expand button; the box (name with a ">" that opens Info and scrolls to it; fact lines; type marks); the cover strip slot (filled in Task 8.1); tabs (Info, the collectibles tab, Photos); a fixed bottom bar from `barActions`. Collect keeps today's paths (`collect`, `collectOn` with the calendar, `camera` on hold). Hours and Call never sit below photos: Photos is its own tab. Keep `TipHost(TipId.PLACE …)` and `tourTarget(TourStep.PLACE/PHOTO)` on the new places so the tour still finds them (`ui/Tour.kt`).
+- [ ] **Step 4: RUN TESTS `*`** — expected PASS; `assembleDebug`. A phone and tablet pass by hand is an open gap for the owner (no phone in this plan's runs): Tokamachi Station, its Hokuhoku stamp, an Ekitag, A001 before and after collecting, Hakusan Shrine goshuin, a custom card category.
+- [ ] **Step 5: Commit** — `git commit -m "Item pages: one page with the top box, tabs and the bottom bar"`; open PR 4.
+
+## Phase 5: The tabs
+
+Issue: "Item pages: Info, collectibles and Photos tabs".
+
+### Task 5.1: Info: Open (week row and Call)
+
+**Files:**
+- Create: `ui/InfoBlocks.kt` (one `@Composable` per Info block; each returns without drawing when it has nothing)
+- Modify: `ui/ThingDetails.kt` (`Facts` retired from the item page; `FactRow` and `placeLines` reused)
+- Test: `ui/OpenBlockTest.kt` (extend)
+
+**Interfaces:**
+- Consumes: `OpenBlock.of` (2.1). Produces: `@Composable fun OpenSection(block: OpenBlock)`: "Open now, until 17:00" (or closed), the week row Mon to Sun with today marked, the hours text under it, and a full-width Call button with the number. An Ekitag (digital group) has no Open block.
+
+- [ ] **Step 1: Write the failing test** — `@Test fun anEkitagHasNoOpenBlock() { assertNull(OpenBlock.forPage(one(ekitag), at)) }`.
+- [ ] **Step 2: RUN TESTS `*OpenBlockTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Info: open now, the week and Call"`
+
+### Task 5.2: Info: Way there (Last confirmed, address to Maps, Directions, mapcode)
+
+**Files:**
+- Create: `ui/WayThere.kt` (pure `lastConfirmed` + the block)
+- Modify: `ui/Directions.kt` (add `fun openAddress(context, item)`: Google Maps search for `item.address` with `placeQuery` as the fallback query, `https://www.google.com/maps/search/?api=1&query=…`)
+- Test: `ui/WayThereTest.kt` (create), `ui/DirectionsTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `data class LastConfirmed(val what: Int /* string res: stamp/card still handed out */, val day: Long, val source: Source)` with `enum class Source { YOUR_VISIT }`; `fun lastConfirmed(row: ItemRow, finds: List<FindWithPhotos>): LastConfirmed?` (the latest find's day: "Card still handed out, Nov 2026 / Your visit, 6 Nov 2026"). Other sources are research (Task 9.1); when one is used, the second line names it.
+- Produces: `fun addressUrl(item: Item): String?`.
+- The block: Last confirmed on top; the hand-out place name and address with a round Maps button (address and button both open Google Maps at the place); Directions (today's `openDirections`, line 30); "Mapcode for car navigation" with Copy (Task 8.2; the row hides until it exists). On cards the whole Info part about the place sits under one "Hand-out place" heading.
+- Directions as explained to the owner (Round 5 note): it routes to the exact hand-out spot. Today `openDirections` sends a name search (`placeQuery`) and falls back to the stored position only when that fails. Kept as is; **Owner to confirm** whether Directions should route to the stored position instead.
+
+- [ ] **Step 1: Write the failing tests**
+
+```kotlin
+@Test fun lastConfirmedIsYourLatestVisit() = assertEquals(day("2026-11-06"), lastConfirmed(a001Row, listOf(find("2026-11-06"), find("2026-04-01")))!!.day)
+@Test fun nothingCollectedNothingConfirmed() = assertNull(lastConfirmed(a001Row, emptyList()))
+@Test fun theAddressOpensMapsAtTheAddress() = assertEquals("https://www.google.com/maps/search/?api=1&query=" + Uri.encode("新潟県新潟市中央区古町通七番町995-7"), addressUrl(a001))
+@Test fun noAddressFallsBackToThePlace() = assertTrue(addressUrl(a001.copy(address = null))!!.contains(Uri.encode(placeQuery(a001))))
+```
+
+- [ ] **Step 2: RUN TESTS `*WayThereTest* *DirectionsTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Check every address against the data** (spec, round 3 part 2): a JVM test over the bundled catalogue (`app/src/main/assets/catalogue/trip-niigata.csv`) that every item with an address gives a URL holding that address, and a list in the PR of items whose address and position disagree by more than 1 km (`distanceM`, `location/LocationSource.kt:129`). The list goes to the owner; nothing is changed by hand.
+- [ ] **Step 4: Commit** — `git commit -m "Info: way there, last confirmed, the address opens Google Maps"`
+
+### Task 5.3: Info: Ask at, with a Japanese sentence and Show staff
+
+**Files:**
+- Create: `ui/AskAt.kt` (pure sentence pick + the block + the full-screen Show view)
+- Test: `ui/AskAtTest.kt` (create)
+
+**Interfaces:**
+- Produces: `data class StaffLine(val ja: String, val meaning: Int /* string res */)`; `fun staffLine(type: ItemType, group: CollectibleGroup?): StaffLine?`: manhole card マンホールカードをください ("A manhole card, please"); stamps スタンプはどこですか？ ("Where is the stamp?"); goshuin 御朱印をお願いします ("A goshuin, please"). Dam, place and ferry cards: **Owner to confirm** the sentence (proposal: ダムカードをください, and for place cards the card's name + をください); until answered they get no sentence.
+- The block: where to ask (`Item.buildingSpot`, with the edit pencil opening `ItemEditSheet`); "Show staff" with the sentence, its meaning under it, Copy (clipboard) and Show (the sentence full screen in large type to turn the phone to the staff). Empty spot: Round 5 draws "(to add)" with the pencil; **Owner to confirm** (spec's open point: hide, or "Not known yet, add it"); kept in `AskAtChoices.EMPTY_SPOT_ASKS = true`.
+
+- [ ] **Step 1: Write the failing tests** — the three given sentences by kind; `staffLine(DAM_CARD, CARDS)` null while unconfirmed; an Ekitag gets none.
+- [ ] **Step 2: RUN TESTS `*AskAtTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Info: ask at, with a sentence to show the staff"`
+
+### Task 5.4: Info: goshuin price and the kind's own facts
+
+**Files:**
+- Modify: `ui/InfoBlocks.kt`
+- Test: `ui/ItemBoxTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `fun priceRow(row: ItemRow, finds: List<FindWithPhotos>): PriceRow` with `sealed interface PriceRow { data class Known(val yen: Int); object Unknown }`. Missing price wording (Round 5, picked over leaving the row out): the Price row reads "Unknown" with "Add price" beside it, as "Date unavailable" with "Add date" elsewhere; the box leaves the price line out. Add price sets the latest find's cost (today's `CollectionRow` `onCost`, `ui/ThingDetails.kt:234`). EN "Unknown" / "Add price"; JA 「不明」/「金額を追加」.
+- The Info tab also holds, per kind: a goshuin's office (`item_office`) and when written; a station stamp's line and station; the full official name once for a roadside station (Task 6.5); "Official hand-out text" folded (Task 8.1).
+
+- [ ] **Step 1: Write the failing tests** — `priceRow` Known(500) / Unknown; a goshuin with no finds is Unknown and offers no Add price until collected.
+- [ ] **Step 2: RUN TESTS `*ItemBoxTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Info: a missing goshuin price reads Unknown, with Add price"`
+
+### Task 5.5: Station Info: line labels in colour, three states
+
+**Files:**
+- Create: `ui/LineLabels.kt` (pure states + the row of labels)
+- Modify: `ui/PlaceScreen.kt` logic moved from lines 281–288 (`hereLines`, `lineLabel`) into `LineLabels`
+- Test: `ui/LineLabelsTest.kt` (create)
+
+**Interfaces:**
+- Produces: `enum class LineState { OPENS, NOTHING_HERE, NOT_KNOWN }`; `data class LineLabel(val line: Line, val state: LineState, val colour: Long?)`; `fun lineLabels(placeIds: Set<String>, lines: List<Line>, stations: List<LineStation>, confirmedEmpty: Set<String>): List<LineLabel>`. Option A (round 4): each line through the station as a label in its colour, side by side. OPENS (colour, arrow): opens the line page (`nav.openLine`, `LineScreen` in `ui/BookScreen.kt:427`). NOTHING_HERE (grey, no arrow): confirmed nothing collectible on that line at this station; does nothing on tap. NOT_KNOWN: stays in colour and opens the line page, where the station reads "Not known yet".
+- No per-line sections ("stamps 2, 1 per line" is gone). The collectibles are one grid on the Collectibles tab (5.6).
+- `confirmedEmpty`: **Owner to confirm / research** the source; round5 has no data for "this line holds nothing here" (Round 5's Omiya Kawagoe and Saikyo lines were made up). Until a source exists the set is empty, so no line is muted.
+
+- [ ] **Step 1: Write the failing tests** — Tokamachi gives JR Iiyama and Hokuhoku, both OPENS, in `line.seq` order; a line in `confirmedEmpty` is NOTHING_HERE; null colour draws neutral.
+- [ ] **Step 2: RUN TESTS `*LineLabelsTest* *StationPairTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Station Info: line labels in colour; a line with nothing here does nothing"`
+
+### Task 5.6: Collectibles tab: filters with counts above one grid
+
+**Files:**
+- Create: `ui/CollectiblesTab.kt` (pure filter + grid)
+- Modify: `ui/StationTiles.kt` (`stationSquares` line 90 feeds the grid; `StationTiles` line 122 retired from the page, its tile actions (take, choose, collect, collect on, none here, add tag) moved onto grid squares and the collectible's own page)
+- Test: `ui/CollectiblesTabTest.kt` (create), `ui/StationSquaresTest.kt` (still passes)
+
+**Interfaces:**
+- Produces: `fun collectibleGrid(place: Place): List<ItemRow>` (everything collectable at the place, as `Places.stationThings` orders it); `fun filtered(grid: List<ItemRow>, kind: String?): List<ItemRow>`; `data class FilterLine(val text: FilterText, val clearable: Boolean)`. No filter: every kind icon in colour with its counts and "All 4 shown"; one filter on: that icon ringed, the others grey, the line says what is shown ("2 Ekitags") and a round cross clears it (Round 4 and Round 5 drawings). A square opens the collectible's own page (`item/{id}`, Task 4.4); Back returns to the tab.
+
+- [ ] **Step 1: Write the failing tests** — Tokamachi grid has its 2 stamps and 2 Ekitags; filter EKITAG gives 2; clearing gives all; the filter icons are the circles of `typeMarks` (4.3) with the same counts.
+- [ ] **Step 2: RUN TESTS `*CollectiblesTabTest* *StationSquaresTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Collectibles tab: filters with counts above one grid"`
+
+### Task 5.7: Photos tab: label strip, Label sheet, per-place defaults
+
+**Files:**
+- Create: `ui/PhotoLabels.kt` (pure defaults and label text + the Label sheet)
+- Modify: `ui/FindPhotos.kt` (`ItemPhotos` line 144 draws a dark gradient strip at the foot of each photo with its label in white; tapping the label opens the Label sheet, tapping the photo opens it full size)
+- Modify: `ui/MainViewModel.kt` (`setPhotoLabel(photoId, role, label)`; `setPhotoKind` line 493 stays for built-in labels)
+- Test: `ui/PhotoLabelsTest.kt` (create)
+
+**Interfaces:**
+- Produces: `fun defaultLabels(kind: PlaceKind, card: Boolean): List<String /* role */>`: station: STAMP, EKITAG, PLACE (Station), SIGN; card place: STAMP (Card), BACK, MANHOLE (Cover), PLACE (Hand-out place). Other place kinds: **Owner to confirm** (proposal: the kind's `photoKinds` order). `fun labelText(photo: Photo, type: ItemType): LabelText` (the typed `photo.label` when set, else `kindLabel(type, role)`); `fun labelChoices(kind: PlaceKind, card: Boolean, used: List<String>): List<String>`: the defaults, then labels already typed on photos at places of that kind (from `photo.label`, so a new label joins the list for next time with no extra table).
+- A typed label sets `photo.label` and keeps the role as OTHER, so slots and the display picture are untouched; picking a default sets the role and clears `label`. Picking Cover on a manhole card marks the cover Seen (Task 8.1).
+
+- [ ] **Step 1: Write the failing tests** — station defaults in order; card place defaults; a typed "Platform sign" joins `labelChoices` for stations only; `labelText` prefers `photo.label`.
+- [ ] **Step 2: RUN TESTS `*PhotoLabelsTest* *PlacePhotoSlotsTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: RUN TESTS `*`**; `assembleDebug`. **Commit** — `git commit -m "Photos tab: a label on each photo, defaults per place, your own labels"`; open PR 5.
+
+## Phase 6: Where the box leads
+
+Issue: "Item pages: the box's facts lead somewhere; roadside names".
+
+### Task 6.1: The location opens a city page
+
+**Files:**
+- Create: `ui/CityScreen.kt` (pure `cityRows` + the page), route `CITY = "city/{prefecture}/{city}"` in `WideRoutes` (`RouteSheet.SIDE` in `sheetOf`) and `ui/App.kt`
+- Test: `ui/CityScreenTest.kt` (create), `ui/WideRoutesTest.kt`
+
+**Interfaces:**
+- Produces: `fun cityRows(rows: List<ItemRow>, prefecture: String, city: String): List<Place>` (everything collected and collectible in that city, grouped by `Places.group`, with the kind marks of 4.3 as filters on top and "8 of 12 collected", as Round 4 "Region and lists" draws). Items with no `municipality` count by the city read from the name (Round 4 note); a dam card counts by the dam's city, not where it is handed out.
+
+- [ ] **Step 1: Write the failing tests** — Tokamachi: 8 of 12; Tokamachi Station (no municipality, added by hand) is in it; Back returns to the item (nav test).
+- [ ] **Step 2: RUN TESTS `*CityScreenTest* *WideRoutesTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "The city in the box opens everything in that city"`
+
+### Task 6.2: A type mark opens the list of that kind
+
+**Files:**
+- Modify: `ui/BookKinds.kt` (`KindScreen` line 244 gains a Collected / Not collected / All filter, opening on Collected when entered from a type mark)
+- Test: `ui/BookKindsTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `fun kindList(key: String, rows: List<ItemRow>, show: KindShow): List<ItemRow>` with `enum class KindShow { COLLECTED, NOT_COLLECTED, ALL }`, newest first; each row's circle counts the stamps at that station.
+- **Owner to confirm**: the spec still says this flow is "to be worked out"; built to the Round 4 "Region and lists" drawing (tap the stamp circle: "Station stamps", Collected first). The place-kind square opens the list of that place kind (stations, roadside stations).
+
+- [ ] **Step 1: Write the failing tests** — 31 stamps at 27 stations from the fixture, newest first; NOT_COLLECTED excludes collected.
+- [ ] **Step 2: RUN TESTS `*BookKindsTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "A type mark opens every collectible of that kind"`
+
+### Task 6.3: The line page shows what each station has
+
+**Files:**
+- Modify: `ui/BookScreen.kt` (`LineScreen` line 427)
+- Test: `ui/BookPagesTest.kt` (extend) or `ui/LineLabelsTest.kt`
+
+**Interfaces:**
+- Produces: `fun stationState(station: ItemRow?, kinds: List<TypeMark>, confirmedEmpty: Boolean): StationState` with `sealed interface StationState { data class Has(val marks: List<TypeMark>); object NotKnown; object NothingToCollect }`. Line page (Round 5): stations in line order with a dot each; under each name the kind icons (colour when collected, grey when not), or "Not known yet", or "Nothing to collect"; the station the page was opened from reads "This station"; a station with collectibles opens it; stations in another prefecture stay folded at the foot. Stations not in the app's line data (Round 5 used ja.wikipedia's 飯山線 list) are research for the pack, not this task.
+
+- [ ] **Step 1: Write the failing tests** — the three states; "This station" mark by id.
+- [ ] **Step 2: RUN TESTS** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Line page: what each station has, or not known yet"`
+
+### Task 6.4: Every other fact leads somewhere
+
+**Files:**
+- Modify: `ui/ItemPageScreen.kt`, `ui/ItemBox.kt`
+- Test: `ui/ItemBoxTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `fun factTarget(line: BoxLine): FactTarget?` with `sealed interface FactTarget { object InfoTab; data class City(...); data class Line(val id: String); data class Kind(val key: String); object Finds }`: the collected day opens the finds on Info; a line tag opens the line page; the location opens the city page; the box's ">" opens Info and scrolls to it; the address (Info) opens Google Maps (5.2).
+
+- [ ] **Step 1: Write the failing tests** — each line maps to its target; a line with no target is not drawn as tappable.
+- [ ] **Step 2: RUN TESTS `*ItemBoxTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Each fact in the box leads somewhere useful"`
+
+### Task 6.5: Roadside station names without Michi-no-Eki
+
+**Files:**
+- Modify: `ui/Format.kt` (`displayName` line 15 / `tileLabel` line 22: titles, boxes and lists go through `TileName.short` line 25 for ROADSIDE_STATION; `Places.name` line 185 already uses `tileLabel`)
+- Modify: every list or title that calls `displayName` for a roadside station (search `displayName(` in `ui/BookScreen.kt`, `ui/BookKinds.kt`, `ui/NearbyViews.kt`, `ui/Timeline.kt`, `ui/Search.kt` result rows)
+- Test: `ui/TileNameTest.kt`, `ui/SearchTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `fun Item.shownName(japanese: Boolean): String` (roadside: without 道の駅 / Michi-no-Eki; others as `displayName`); `fun Item.officialName(): String?` (the full name, 道の駅まつだいふるさと会館, shown once on Info).
+
+- [ ] **Step 1: Write the failing tests** — "Matsudai Furusato Kaikan" in EN and まつだいふるさと会館 in JA; search for "michi-no-eki matsudai" and for "まつだいふるさと会館" both find it; no other kind changes.
+- [ ] **Step 2: RUN TESTS `*TileNameTest* *SearchTest* *FormatTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: RUN TESTS `*`**; `assembleDebug`. **Commit** — `git commit -m "Roadside stations named without Michi-no-Eki; the full name once on Info"`; open PR 6.
+
+## Phase 7: Card reading and Card details
 
 Issue: "Keep and show what Meguri reads off a card, front and back".
 
-### Task 5.1: Parse card text into detail pairs (pure)
+### Task 7.1: Parse card text into detail pairs (pure)
 
 **Files:**
 - Create: `data/CardFields.kt`
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/CardFieldsTest.kt` (OCR text strings as input; reuse any real card text already in `CardCodeTest`/`PhotoRecutTest`)
+- Test: `data/CardFieldsTest.kt` (reuse real card text from `CardCodeTest` and `PhotoRecutTest`)
 
 **Interfaces:**
 - Consumes: `CardCode.findAll`, `CoverCoords.parse`.
-- Produces: `object CardFields { val MANHOLE_KEYS = listOf("code", "series", "lot", "cover_lat", "cover_lng", "release_date"); val DAM_KEYS = listOf("dam_name", "river", "dam_type", "height_m", "crest_length_m", "capacity", "completed", "purpose", "operator"); data class Field(val labelKey: String?, val rawLabel: String?, val value: String, val side: String); fun front(text: String, type: ItemType): List<Field>; fun back(text: String, type: ItemType): List<Field> }`. Dam keys map from printed labels (`河川名`→river, `型式`→dam_type, `堤高`→height_m, `堤頂長`→crest_length_m, `総貯水容量`→capacity, `竣工`/`完成`→completed, `目的`→purpose, `管理者`→operator); any other card's back gives `rawLabel` + value per `label：value` or `label value` line, as printed.
+- Produces: `object CardFields { val MANHOLE_KEYS = listOf("code", "series", "lot", "cover_lat", "cover_lng", "release_date"); val DAM_KEYS = listOf("dam_name", "river", "dam_type", "height_m", "crest_length_m", "capacity", "completed", "purpose", "operator"); data class Field(val labelKey: String?, val rawLabel: String?, val value: String, val side: String); fun front(text: String, type: ItemType): List<Field>; fun back(text: String, type: ItemType): List<Field> }`. Dam keys from printed labels (河川名, 型式, 堤高, 堤頂長, 総貯水容量, 竣工/完成, 目的, 管理者); other backs keep the printed label.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-@Test fun manholeFrontGivesCodeAndCover() {
-    val f = CardFields.front("15-100-A001\n37°54'49.2\"N 139°03'42.8\"E\n01 / 001", ItemType.MANHOLE_CARD)
+@Test fun manholeFrontGivesCodeCoverAndLot() {
+    val f = CardFields.front("15-100-A001\n37°54'49.2\"N 139°03'42.8\"E\n11-1-1-1", ItemType.MANHOLE_CARD)
     assertEquals("15-100-A001", f.single { it.labelKey == "code" }.value)
     assertEquals(37.913667, f.single { it.labelKey == "cover_lat" }.value.toDouble(), 1e-5)
+    assertEquals("11-1-1-1", f.single { it.labelKey == "lot" }.value)
 }
-@Test fun damBackUsesFixedKeys() {
-    val f = CardFields.back("河川名：信濃川水系魚野川\n型式：重力式コンクリート\n堤高：48.0m\n堤頂長：200.0m", ItemType.DAM_CARD)
-    assertEquals(listOf("river", "dam_type", "height_m", "crest_length_m"), f.map { it.labelKey })
-}
-@Test fun otherBacksKeepTheLabelAsPrinted() {
-    val f = CardFields.back("標高　1,778m\n山頂駅：八海山ロープウェー", ItemType.PLACE_CARD)
-    assertEquals(listOf("標高", "山頂駅"), f.map { it.rawLabel }); assertTrue(f.all { it.labelKey == null })
-}
+@Test fun damBackUsesFixedKeys() = assertEquals(listOf("river", "dam_type", "height_m", "crest_length_m"),
+    CardFields.back("河川名：信濃川水系魚野川\n型式：重力式コンクリート\n堤高：48.0m\n堤頂長：200.0m", ItemType.DAM_CARD).map { it.labelKey })
+@Test fun otherBacksKeepTheLabelAsPrinted() = assertEquals(listOf("標高", "山頂駅"), CardFields.back("標高　1,778m\n山頂駅：八海山ロープウェー", ItemType.PLACE_CARD).map { it.rawLabel })
 @Test fun noiseGivesNothing() { assertTrue(CardFields.back("", ItemType.DAM_CARD).isEmpty()); assertTrue(CardFields.back("@@ ~~ ||", ItemType.PLACE_CARD).isEmpty()) }
 ```
 
-- [ ] **Step 2: RUN TESTS `*CardFieldsTest*`** — expected FAIL.
-- [ ] **Step 3: Implement.** A line counts only when both label and value hold a letter or digit; at most 30 fields per side.
-- [ ] **Step 4: RUN TESTS `*CardFieldsTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Read the printed fields off a card, front and back"`
+- [ ] **Step 2: RUN TESTS `*CardFieldsTest*`** — FAIL; implement (a line counts only when label and value hold a letter or digit; at most 30 fields a side); RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Read the printed fields off a card, front and back"`
 
-### Task 5.2: Store reads when a card photo is added; show read and catalogue values **[MOCKUP: read values vs catalogue]**
+### Task 7.2: Store reads; Card details as one packed block
 
 **Files:**
-- Modify: `photo/CardUpright.kt` (keep the whole read text: `var text: String? = null; private set`, set beside `code`)
-- Modify: `data/CollectionRepository.kt` (after `insertPhoto` in the gallery/tile/scan path ~line 375–410 and in `recutPhoto`: STAMP-role card photo → `CardFields.front(upright.text)`; BACK-role photo → read with `PhotoText.read` on the cut card at 0° and 180°, keeping the read with more fields → `CardFields.back`; then `dao.replaceDetails(itemId, "card", rows)` only when rows are not empty)
-- Modify: `ui/ItemBlocks.kt` (Card details block reads `dao.details(itemId)`; labels from keys in both locales, raw labels as printed)
-- Create: `ui/CardDetailsRows.kt` (pure merge)
-- Modify: both `strings.xml` (one string per key in `MANHOLE_KEYS` and `DAM_KEYS`, plus "read from your card")
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/ui/CardDetailsRowsTest.kt`
+- Modify: `photo/CardUpright.kt` (keep the whole read text beside `code`: `var text: String? = null; private set`)
+- Modify: `data/CollectionRepository.kt` (after `insertPhoto` in the add path at lines 393–409 and in `recutPhoto` line 955: a STAMP-role card photo → `CardFields.front`; a BACK-role photo → `PhotoText.read` at 0° and 180°, the read with more fields → `CardFields.back`; `dao.replaceDetails(itemId, "card", rows)` only when rows are not empty)
+- Create: `ui/CardDetailsRows.kt` (pure merge) and the Card details block in `ui/InfoBlocks.kt`
+- Modify: both `strings.xml` (one string per key; "Card number", "Lot", "Theme", "Released", "City", "Read from your card")
+- Test: `ui/CardDetailsRowsTest.kt` (create)
 
 **Interfaces:**
-- Consumes: `CardFields` (5.1), `ItemDetail`, `CollectionDao.replaceDetails` (1.2).
-- Produces: `object CardDetailsChoices { const val SHOW_BOTH_WHEN_DIFFERENT = true }`; `data class DetailRow(val labelKey: String?, val rawLabel: String?, val value: String, val catalogueValue: String?, val fromCard: Boolean)`; `fun detailRows(item: Item, details: List<ItemDetail>): List<DetailRow>` — catalogue fields come from `Item` (`code`, `series`, `releaseDate`, `coverLat/coverLng`), card rows from `details`.
+- Produces: `data class DetailRow(val labelKey: String?, val rawLabel: String?, val value: String, val catalogueValue: String?, val fromCard: Boolean)`; `fun detailRows(item: Item, details: List<ItemDetail>): List<DetailRow>`; `fun packed(rows: List<DetailRow>): List<List<DetailRow>>` (two to a row).
+- Card details (round 4/5): one block under one title, packed two to a row: series (with its badge) and released; theme and city; card number and lot (the lot with the small "read from your card" mark). Not one row each. On Info first for manhole cards, before the hand-out place.
+- **Owner to confirm**: "theme" has no column (Round 5 drew "Bridges"); proposal: a pack column `theme`, row left out until then. **Owner to confirm**: what card number and lot mean. Round 5 explains card number as "the code printed at the top right of the card, 15-100-A001 (our reading, not yet confirmed: 15 Niigata Prefecture, 100 Niigata City, A001 the city's first design)" and lot as "the number read from your card; printed in lots of 2,000, what the marks mean still to confirm". The help text stays out of the app until confirmed.
+- **Owner to confirm** (spec's open point): a read value that differs from the catalogue shows both (proposal, built: the read value with the catalogue value under it) or replaces; kept in `CardDetailsChoices.SHOW_BOTH_WHEN_DIFFERENT = true`.
 
-- [ ] **Step 1: Write the failing tests**
+- [ ] **Step 1: Write the failing tests** — a different read shows both and keeps the catalogue; an equal read shows once; the latest read wins; raw labels in printed order after keyed rows; `packed` of 6 rows gives 3 rows of 2, a 7th sits alone.
+- [ ] **Step 2: RUN TESTS `*CardDetailsRowsTest*`** — FAIL; implement (no catalogue field on `Item` is ever written from a read; the cover from a read is still used only where the item has none, `ui/ScanCard.kt:302`); RUN — PASS.
+- [ ] **Step 3: RUN TESTS `*`**; `assembleDebug`. **Commit** — `git commit -m "Card details in one block: what Meguri read off your card, beside the catalogue"`; open PR 7.
 
-```kotlin
-@Test fun aDifferentReadShowsBothAndKeepsTheCatalogue() {
-    val r = detailRows(item.copy(code = "15-100-A001"), listOf(detail("code", "15-100-A007", readAt = 5))).single { it.labelKey == "code" }
-    assertEquals("15-100-A007", r.value); assertEquals("15-100-A001", r.catalogueValue); assertTrue(r.fromCard)
-}
-@Test fun anEqualReadShowsOnce() { assertNull(detailRows(item.copy(code = "15-100-A001"), listOf(detail("code", "15-100-A001"))).single { it.labelKey == "code" }.catalogueValue) }
-@Test fun theLatestReadWins() { assertEquals("B", detailRows(item, listOf(detail("river", "A", readAt = 1), detail("river", "B", readAt = 2))).single().value) }
-@Test fun rawLabelsKeepTheirPrintedOrder() { /* seq 0,1,2 with rawLabel come out in seq order after the keyed rows */ }
-```
+## Phase 8: Manhole GO items
 
-- [ ] **Step 2: RUN TESTS `*CardDetailsRowsTest*`** — expected FAIL.
-- [ ] **Step 3: Implement as listed under Files.** No catalogue field on `Item` is ever written from a read. The cover from a read is still only used where the item has none (today's Scan behaviour, `ui/ScanCard.kt:302`).
-- [ ] **Step 4: RUN TESTS `*`** — expected PASS; `assembleDebug`; check on a phone with a manhole card front and a dam card back.
-- [ ] **Step 5: Commit** — `git commit -m "Card details: what Meguri read off your card, beside the catalogue"`; open PR 5.
+Issue: "Card pages: the cover strip, hand-out status, mapcode, official text, nearby cards".
 
-## Phase 6: Manhole GO items
-
-Issue: "Card pages: hand-out status, the cover, mapcode, official text, series badge, nearby cards".
-
-### Task 6.1: Status tag, series badge, official text, cover block with Seen on site
+### Task 8.1: Cover strip, Seen from a Cover photo, status tag, official text
 
 **Files:**
-- Create: `ui/CardHeader.kt` (pure text helpers)
-- Modify: `ui/ItemBlocks.kt` (status tag and series badge in the header; Official information folded under Hand-out place; cover row in Card details: your MANHOLE-role photo when there is one, coordinates, "Show the cover", a "Seen on site" switch)
-- Modify: `ui/MainViewModel.kt` (`fun setCoverSeen(itemId: String, seen: Boolean)` → `coverSeenAt = now or null`)
-- Modify: `ui/PlaceScreen.kt` / the nav that opens the map — "Show the cover" opens the map focused on `coverLat/coverLng` through `MeguriMap`'s `focusOn`; find how `ui/NearbyScreen.kt:871` sets `placeAt` and pass the cover there the same way
-- Modify: both `strings.xml`
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/ui/CardHeaderTest.kt`
+- Create: `ui/CoverStrip.kt` (pure state + the strip), `ui/CardHeader.kt` (pure text helpers)
+- Modify: `ui/ItemPageScreen.kt` (the strip between the top box and the tabs, on every tab, manhole cards only)
+- Modify: `ui/InfoBlocks.kt` ("Official hand-out text" folded at the end of Hand-out place, only when present)
+- Test: `ui/CoverStripTest.kt`, `ui/CardHeaderTest.kt` (create)
 
 **Interfaces:**
-- Consumes: `Item.handoutStatus/handoutSince/officialText/coverSeenAt` (1.2).
+- Produces: `data class CoverStrip(val photoUri: String?, val lat: Double?, val lng: Double?, val seen: Boolean)`; `fun coverStrip(item: Item, photos: List<Photo>): CoverStrip?` (manhole cards only; `seen` when any photo has role `PhotoKind.MANHOLE`, the Cover label; `photoUri` that photo). The strip (Round 5 option C): cover photo, "Cover", a green "Seen", the position in degrees, and Show (opens the map at the cover: `MeguriMap`'s `focusOn` as `ui/NearbyScreen.kt:892` sets `placeAt`). Unknown position: one line "Cover position unknown" with Add. No "Seen on site" switch anywhere.
+- Where the strip leads (edit for a wrong position, small map with the pin): **Owner to confirm**; proposal: a tap on the strip opens a Cover sheet with the small map, the position, "Read from the card", Show the cover, Directions to the cover (`openCoverDirections`, `ui/Directions.kt:43`) and the edit button opening `ItemEditSheet`'s cover field (`ui/ItemEdit.kt:72`).
 - Produces: `fun statusTag(item: Item, ja: Boolean): String?`; `fun seriesBadge(series: String?, ja: Boolean): String?`.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
+@Test fun aCoverPhotoMarksItSeen() = assertTrue(coverStrip(a001, listOf(photo("c", PhotoKind.MANHOLE)))!!.seen)
+@Test fun noCoverPhotoNotSeen() = assertFalse(coverStrip(a001, listOf(photo("f", PhotoKind.STAMP)))!!.seen)
+@Test fun onlyManholeCardsHaveAStrip() = assertNull(coverStrip(damCard, emptyList()))
+@Test fun unknownPositionStillShowsTheStrip() = assertNull(coverStrip(a001.copy(coverLat = null, coverLng = null), emptyList())!!.lat)
 @Test fun suspendedWithItsDate() = assertEquals("Hand-out suspended since 7 Nov", statusTag(item.copy(handoutStatus = "suspended", handoutSince = "2026-11-07"), false))
-@Test fun endedWithoutDate() = assertEquals("Hand-out ended", statusTag(item.copy(handoutStatus = "ended"), false))
-@Test fun unknownStatusShowsNothing() = assertNull(statusTag(item.copy(handoutStatus = "maybe"), false))
 @Test fun seriesBadge() { assertEquals("第1弾", seriesBadge("01", true)); assertEquals("Series 1", seriesBadge("01", false)); assertNull(seriesBadge("特別版", false)) }
 ```
 
-- [ ] **Step 2: RUN TESTS `*CardHeaderTest*`** — expected FAIL.
-- [ ] **Step 3: Implement.** The tag replaces today's Japanese status note where the pack gives `handout_status` (the note still shows when it does not). Official text shows exactly as stored, folded, only when present.
-- [ ] **Step 4: RUN TESTS `*CardHeaderTest*`** — expected PASS.
-- [ ] **Step 5: Commit** — `git commit -m "Card pages: hand-out status, series badge, official text and the cover"`
+- [ ] **Step 2: RUN TESTS `*CoverStripTest* *CardHeaderTest*`** — FAIL; implement; RUN — PASS. The status tag replaces today's Japanese note where the pack gives `handout_status`.
+- [ ] **Step 3: Commit** — `git commit -m "Manhole cards: the cover strip on every tab, Seen from a Cover photo"`
 
-### Task 6.2: Mapcode in Getting there (research first)
+### Task 8.2: Mapcode in Way there (research first)
 
 **Files:**
 - Create: `data/Mapcode.kt` (only if Step 1 finds an open algorithm)
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/data/MapcodeTest.kt`
+- Test: `data/MapcodeTest.kt`
 
 **Interfaces:**
-- Produces: `object Mapcode { fun of(lat: Double, lng: Double): String? }` — null outside Japan.
+- Produces: `object Mapcode { fun of(lat: Double, lng: Double): String? }` (null outside Japan). What it is (Round 5 note, for the APP_GUIDE): a short number code Japanese car navigation accepts in place of an address ("15 123 456*78"), worked out on the phone from the item's position; Copy puts it on the clipboard.
 
-- [ ] **Step 1: Research, offline-computable and licensed.** Japanese car navigation uses DENSO's Japan mapcode; the international Mapcode Foundation code (Apache 2.0) is a different system. Find which one Manhole GO shows, whether an open, licence-compatible algorithm or reference implementation exists for it, and its trademark terms. Record the answer in the PR. If there is none, stop this task, leave Getting there without mapcode, and report it to the owner.
-- [ ] **Step 2: Write the failing test** with three reference points taken from the official converter (keep their source in a comment): `assertEquals("<reference>", Mapcode.of(37.922414, 139.045026))`; `assertNull(Mapcode.of(51.5, -0.1))`.
-- [ ] **Step 3: RUN TESTS `*MapcodeTest*`** — expected FAIL; implement; RUN again — expected PASS.
-- [ ] **Step 4: Show it in Getting there beside Directions (tap copies it, with a short "Copied" line).**
-- [ ] **Step 5: Commit** — `git commit -m "Mapcode for car navigation beside Directions"`
+- [ ] **Step 1: Research, offline-computable and licensed.** Japanese car navigation uses DENSO's Japan mapcode; the Mapcode Foundation code (Apache 2.0) is a different system. Find which one Manhole GO shows, whether a licence-compatible algorithm exists, and its trademark terms. Record it in the PR. If none, stop: the mapcode row stays hidden; report to the owner.
+- [ ] **Step 2: Write the failing test** with three reference points from the official converter (source in a comment); `assertNull(Mapcode.of(51.5, -0.1))`.
+- [ ] **Step 3: RUN TESTS `*MapcodeTest*`** — FAIL; implement; RUN — PASS. Show it in Way there with Copy and a short "Copied" line.
+- [ ] **Step 4: Commit** — `git commit -m "Mapcode for car navigation in Way there"`
 
-### Task 6.3: Nearby cards
+### Task 8.3: Nearby cards
 
 **Files:**
-- Create: `ui/NearbyCards.kt` (pure pick + a small row of tiles)
-- Modify: `ui/ItemBlocks.kt` (last block on card pages, above Report)
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/ui/NearbyCardsTest.kt`
+- Create: `ui/NearbyCards.kt` (pure pick + a small row of tiles), shown last on a card's Info tab
+- Test: `ui/NearbyCardsTest.kt`
 
 **Interfaces:**
-- Consumes: `distanceM(aLat, aLng, bLat, bLng)` in `location/LocationSource.kt:129`.
-- Produces: `fun nearbyCards(item: Item, all: List<ItemRow>, max: Int = 6, withinM: Double = 20_000.0): List<Pair<ItemRow, Double>>`.
+- Consumes: `distanceM` (`location/LocationSource.kt:129`). Produces: `fun nearbyCards(item: Item, all: List<ItemRow>, max: Int = 6, withinM: Double = 20_000.0): List<Pair<ItemRow, Double>>`. A tile opens that card's page; Back returns.
 
-- [ ] **Step 1: Write the failing tests** — measured from the card's place, not the phone; excludes itself; card family only; nearest first; an item with no position gives an empty list.
-- [ ] **Step 2: RUN TESTS `*NearbyCardsTest*`** — expected FAIL; implement; RUN — expected PASS.
-- [ ] **Step 3: Commit** — `git commit -m "Card pages: nearby cards from this card's place"`; CHANGELOG, APP_GUIDE; RUN TESTS `*`; open PR 6.
+- [ ] **Step 1: Write the failing tests** — measured from the card's place, not the phone; excludes itself; card kinds only; nearest first; no position gives an empty list.
+- [ ] **Step 2: RUN TESTS `*NearbyCardsTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Card pages: nearby cards from this card's place"`; CHANGELOG, APP_GUIDE; RUN TESTS `*`; open PR 8.
 
-## Phase 7: Share as a picture
+## Phase 9: Share as a picture, and sources
 
-Issue: link to #212 ("Share a find as an image, with templates", 0.9); this is its single plain template.
+Issue: link to #212 ("Share a find as an image, with templates", 0.9) for 9.2; "Where in the building and Last confirmed: sources" for 9.1 and 9.3.
 
-### Task 7.1: Share button on a collected item's page
+### Task 9.1: Research sources for Where in the building and Last confirmed
 
 **Files:**
-- Create: `ui/ShareFind.kt` (the picture and the share intent; not `ui/ShareScreen.kt`, which handles shares coming in)
-- Modify: `ui/ItemBlocks.kt` / `ui/PlaceScreen.kt` (`ThingSheet` header: Share icon when collected and a photo exists)
-- Modify: both `strings.xml`, `CHANGELOG.md`, `docs/APP_GUIDE.md`
-- Test: `app/src/test/java/io/github/thisisartman/collectibles/ui/ShareFindTest.kt`
+- Modify: `tools/trip-catalog/README.md` (sources, terms, coverage by kind)
+
+- [ ] **Step 1: Survey** the sources the catalogue already uses (behind `niigata-stations.json`, `niigata-ekitag.json`, manhole card hand-out pages, dam card pages) and station and operator pages, for where the stamp or card is inside the place, and for a dated "still handed out" note (Last confirmed beyond your own visits, spec round 4). Only sources whose terms allow reuse go further.
+- [ ] **Step 2: Count coverage** per kind for Niigata and Tokyo; write the table in the README and the PR.
+- [ ] **Step 3: Commit** — `git commit -m "Where in the building and last confirmed: sources and coverage"`
+
+### Task 9.2: Share from the bottom bar
+
+**Files:**
+- Create: `ui/ShareFind.kt` (not `ui/ShareScreen.kt`, which handles shares coming in)
+- Modify: `ui/ItemPageScreen.kt` (`BarAction.SHARE`)
+- Test: `ui/ShareFindTest.kt`
 
 **Interfaces:**
-- Produces: `data class ShareCaption(val title: String, val code: String?, val place: String?, val day: String)`; `fun shareCaption(item: Item, collectedAt: Long, ja: Boolean): ShareCaption`; `fun renderShare(context: Context, photoUri: String, caption: ShareCaption): File` (writes `cacheDir/shared/find/find.jpg`, as `Feedback.send` uses `cacheDir/shared`); `fun shareFind(context: Context, file: File)` (FileProvider authority `packageName + ".files"`, `ACTION_SEND`, `image/jpeg`).
+- Produces: `data class ShareCaption(val title: String, val code: String?, val place: String?, val day: String)`; `fun shareCaption(item, collectedAt, ja)` (uses `shownName`, 6.5); `fun renderShare(context, photoUri, caption): File` (`cacheDir/shared/find/find.jpg`); `fun shareFind(context, file)` (FileProvider `packageName + ".files"`, `ACTION_SEND`, `image/jpeg`). On a place page Share uses the place's picture and name.
 
-- [ ] **Step 1: Write the failing tests** — `shareCaption` gives the display name in the app's language, the code only for cards, place `placeName ?: municipality`, day in the app's date format; nothing about the phone's position.
-- [ ] **Step 2: RUN TESTS `*ShareFindTest*`** — expected FAIL; implement; RUN — expected PASS.
-- [ ] **Step 3: Render** the photo (cover photo, else first card or stamp photo) with a plain band under it holding the caption; long side 1600 px; JPEG 90.
-- [ ] **Step 4: RUN TESTS `*`**; `assembleDebug`; check the share sheet on a phone.
-- [ ] **Step 5: Commit** — `git commit -m "Share a collected item as a picture"`; open PR 7.
+- [ ] **Step 1: Write the failing tests** — caption in the app's language, code only for cards, place `placeName ?: municipality`, nothing about the phone's position.
+- [ ] **Step 2: RUN TESTS `*ShareFindTest*`** — FAIL; implement (cover photo, else first card or stamp photo; a plain band under it; long side 1600 px; JPEG 90); RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Share a collected item as a picture"`
 
-## Phase 8: Building-spot sources and the pack column
-
-Issue: "Where in the building: find sources and fill the packs".
-
-### Task 8.1: Research sources and report coverage
+### Task 9.3: Pack columns through the tools
 
 **Files:**
-- Modify: `tools/trip-catalog/README.md` (sources found, licence or terms of each, coverage by kind)
-
-- [ ] **Step 1: Survey** the sources the catalogue already uses (stamp sites behind `niigata-stations.json`, `niigata-ekitag.json`, the manhole card hand-out pages, dam card pages) and the station and operator pages, for text that says where the stamp or card is inside the place. Note each source's terms; only sources whose terms allow reuse go further.
-- [ ] **Step 2: Count coverage** per kind for Niigata and Tokyo: items with a spot / items in the pack. Write the table in the README and in the PR.
-- [ ] **Step 3: Commit** — `git commit -m "Where in the building: sources and coverage"`
-
-### Task 8.2: Pack column through the tools
-
-**Files:**
-- Modify: `tools/trip-catalog/make_catalog.py` (and the per-source scripts the survey picked) to write `building_spot`, `handout_status`, `handout_since`, `official_text`
-- Modify: `tools/packs/make_packs.py` (keeps the four columns; an older catalogue without them still builds)
+- Modify: `tools/trip-catalog/make_catalog.py` (and the scripts 9.1 picked) to write `building_spot`, `handout_status`, `handout_since`, `official_text`; line `colour` if the owner confirms a source (1.2)
+- Modify: `tools/packs/make_packs.py` (keeps the columns; an older catalogue still builds)
 - Modify: `tools/trip-catalog/trip-niigata.csv`, `app/src/main/assets/catalogue/trip-niigata.csv` (regenerated)
-- Test: a `python -m unittest` test beside `make_packs.py` (`tools/packs/test_make_packs.py`, create) and `app/src/test/java/io/github/thisisartman/collectibles/data/RegionPacksTest.kt` (extend)
+- Test: `tools/packs/test_make_packs.py` (create), `data/RegionPacksTest.kt` (extend)
 
-- [ ] **Step 1: Write the failing tests** — Python: a catalogue CSV without the new columns builds the same packs as before (same checksums); one with them carries them through unchanged. Kotlin: a pack row with `building_spot` imports it; an older pack row without the column leaves an existing spot alone.
-- [ ] **Step 2: Run** `python -m unittest tools/packs/test_make_packs.py` and RUN TESTS `*RegionPacksTest*` — expected FAIL; implement; run both — expected PASS.
-- [ ] **Step 3: Regenerate** the catalogue and packs; read `git diff --stat` and spot-check five rows.
-- [ ] **Step 4: Commit** — `git commit -m "Packs carry where in the building, hand-out status and official text"`; CHANGELOG, APP_GUIDE, `docs/CSV_FORMAT.md`; RUN TESTS `*`; open PR 8.
+- [ ] **Step 1: Write the failing tests** — a catalogue without the new columns builds the same packs (same checksums); one with them carries them; a pack row with `building_spot` imports it; an older row leaves an existing spot alone.
+- [ ] **Step 2: Run** `python -m unittest tools/packs/test_make_packs.py` and RUN TESTS `*RegionPacksTest*` — FAIL; implement; both PASS.
+- [ ] **Step 3: Regenerate**; read `git diff --stat`; spot-check five rows.
+- [ ] **Step 4: Commit** — `git commit -m "Packs carry where in the building, hand-out status and official text"`; CHANGELOG, APP_GUIDE, `docs/CSV_FORMAT.md`; RUN TESTS `*`; open PR 9.
+
+## Phase 10: Add photos screen and the photo editor (0.8.4, ships before Phase 4)
+
+Issue: "Add photos: say plainly what will happen to each photo". Not item pages; in this plan because the spec records the decisions here. Branch from round5; its own PR; owner: "it deserves being reworked properly". The mockup round is done (round 2 decision, option B).
+
+### Task 10.1: Groups by what will happen, plain rows
+
+**Files:**
+- Modify: `data/AddPhotos.kt` (a pure `outcome(p, rows): Outcome` with `enum class Outcome { NEEDS_YOU, NEW, ADDS_PHOTOS, SKIPPED }`)
+- Modify: `ui/AddPhotosScreen.kt` (`AddPhotosScreen` line 110: sections "Needs you" / "New" / "Adds photos", their headers pinned while scrolling (`stickyHeader`); rows plain, no button-looking status icon on rows where a tap does nothing (the icon beside "New" rows goes); row ticks go, Skip moves into the photo's sheet (`OnePhotoSheet` line 492); `GroupCard` line 385 and `nearText` line 373 lose `addp_already` and `addp_why_near_time` in favour of one plain line per row saying what will happen)
+- Modify: both `strings.xml` (retire `addp_ticked`, `addp_ticked_desc`, `addp_check`, `addp_check_sub`, `addp_ready`, `addp_ready_sub`, `addp_already`, `addp_why_near_time`; add the three group names and one line per outcome; keep "Done")
+- Test: `data/AddPhotosTest.kt`, `data/AddPhotosOwnerCasesTest.kt` (extend)
+
+**Interfaces:**
+- Produces: `fun outcome(p: AddPhotos.P, byId: Map<String, ItemRow>): Outcome`; `fun rowLine(p, outcome): RowLine` (e.g. "Adds 2 photos to Tokamachi Station stamp", "New: Matsudai Furusato Kaikan", "Pick what this is"). Exact EN/JA row wording: drafted in the PR for the owner's yes before merge.
+
+- [ ] **Step 1: Write the failing tests** — a photo of an already collected item is ADDS_PHOTOS; a sure match not collected is NEW; an unsure or unread one is NEEDS_YOU; no outcome's line contains "min from your" or "Already collected"; a source check that `AddPhotosScreen.kt` no longer uses `addp_why_near_time` or `addp_already`.
+- [ ] **Step 2: RUN TESTS `*AddPhotosTest* *AddPhotosOwnerCasesTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Add photos: grouped by what will happen, plain rows, Skip in the sheet"`
+
+### Task 10.2: Stamp names only from a clear read; the screen stays as the result list
+
+**Files:**
+- Modify: `data/PhotoSuggest.kt`, `data/ReadName.kt` (offer a stamp name only when the read text is clear; else match by the photo's own position and time, or the same visit as other photos; nothing fits: NEEDS_YOU with a quick search)
+- Modify: `ui/AddPhotosScreen.kt` (after Add the screen does not close: `FinishedScreen` at line 134 becomes the result list; a tap on a result opens that item's page (`nav.openItem`, Task 4.4, or `openPlace` until Phase 4 lands); Back returns to the list; "Done" closes)
+- Modify: `ui/App.kt` (`WideRoutes.ADD_PHOTOS` composable at line 512: `onFinished` no longer navigates to the Book)
+- Test: `data/PhotoSuggestTest.kt`, `data/Round10PhoneFixesTest.kt` (extend)
+
+- [ ] **Step 1: Write the failing tests** — garbled text near 十日町 offers no name and falls to NEEDS_YOU when position and time match nothing; a clear 道の駅まつだいふるさと会館 read still offers it; a photo with no clear read taken within the same visit as a matched photo takes that visit's place.
+- [ ] **Step 2: RUN TESTS `*PhotoSuggestTest* *Round10PhoneFixesTest* *AddPhotosTest*`** — FAIL; implement; RUN — PASS.
+- [ ] **Step 3: Commit** — `git commit -m "Add photos: no names from unclear reads; results stay, Back returns to them"`
+
+### Task 10.3: Photo editor: Circle, Square and Free only (check)
+
+Already built on round5: `photo/EditFrame.kt:16-17` has `CIRCLE`, `SQUARE` and Free as a switch (`OVAL` is Circle with Free, `FREE` is Square with Free), and `ui/PhotoEdit.kt` shows no separate Oval control or string. This task only guards it.
+
+**Files:**
+- Test: `photo/EditFrameTest.kt` (extend)
+
+- [ ] **Step 1: Write the test** — the editor's shape choices are exactly Circle and Square plus the Free switch (`EditFrame.of(round, free)` round-trips all four states); a source check that `values/strings.xml` and `values-ja/strings.xml` hold no "Oval"/楕円 shape label; a many-sided stamp's plan (`StampShape`) opens in Circle.
+- [ ] **Step 2: RUN TESTS `*EditFrameTest* *EditShapeTest*`** — expected PASS (a FAIL means something regressed: fix it in this task).
+- [ ] **Step 3: Commit** — `git commit -m "Photo editor: guard Circle, Square and Free as the only shapes"`; CHANGELOG, APP_GUIDE; RUN TESTS `*`; open PR 10.
 
 ---
 
+## Owner to confirm (collected)
+
+1. Which tab a page opens on before and after collecting (built: Info always, as Round 5 draws). Task 4.1.
+2. The middle tab's name on a place: "Collectibles" (Round 5) or what the place holds ("Stamps and Ekitags"). Task 4.1.
+3. Series badge placement beside the box's fixed lines (built: on the tag line, as drawn). Task 4.3.
+4. Goshuin price: what you paid on the latest find (built) or a listed price on the item (needs a pack column). Tasks 4.3, 5.4.
+5. Directions: keep today's name search (built) or route to the stored position, as the Round 5 note described. Task 5.2.
+6. Ask at sentence for dam, place and ferry cards (built: none until given). Task 5.3.
+7. An empty Where in the building: "(to add)" with the pencil (built, Round 5) or hidden. Task 5.3.
+8. Line colours: their source (pack column or bundled table). Task 1.2, 5.5.
+9. "Nothing collectable on this line here": its source (built: none muted until there is one). Tasks 5.5, 6.3.
+10. Photo label defaults for place kinds other than stations and card places. Task 5.7.
+11. The type-mark list flow (built to Round 4 "Region and lists": Collected / Not collected / All). Task 6.2.
+12. Card details: a `theme` column; what card number and lot mean before any help text; read values that differ from the catalogue: show both (built) or replace. Task 7.2.
+13. Where the cover strip leads (built: a Cover sheet with the small map, position, Show, Directions and edit). Task 8.1.
+14. Add photos row wording, EN and JA, before merge. Task 10.1.
+
 ## Self-review notes
 
-- **Spec coverage:** Families and Digital without open-now (4.1); every block (4.2, 2.1, 5.2, 6.x); the three orders (4.1); card details sources and read rules (5.1, 5.2); Report availability and the other two forms plus the station tile (3.1, 3.2); data changes, packs, backup and CSV (1.2, 1.3, 8.2); new kinds and Back on every card (1.1); building spot editable now and sourced later (1.3, 8.x); Manhole GO items (6.1–6.3, report reasons in 3.1); share (7.1).
-- **Not mapped to code:** a catalogue *cover photo* source (no pack has cover photos and nothing may be fetched at view time, so the cover block uses your own MANHOLE-role photo until a pack column exists); mapcode depends on Task 6.2's research; "later by availability reports" fills the spot only once reports reach the catalogue by hand; map filters by status are left for later, as the spec says.
-- **Mockup-gated:** Task 4.2 (empty spot; card block without a back) and Task 5.2 (read vs catalogue); each choice sits in `ItemPageChoices` or `CardDetailsChoices`.
+- **Spec coverage:** one layout for every collectible, tabs, top by shape, box and type marks (4.1–4.4); visit part without numbering (5.1–5.3); wide pictures full width, cut-out on no background (4.2); round 3 box facts, links and filters (4.3, 5.6, 6.1–6.4); stations' lines and one grid (5.5, 5.6); addresses to Google Maps with a data check (5.2); naming (6.5); round 4 lines, filters, photo labels, Directions/mapcode explained, goshuin price, card details packed, cover editable, Seen from a Cover photo, Last confirmed and Ask at (5.2–5.7, 7.2, 8.1, 8.2); round 5 cover strip (8.1); data, backup, CSV (Phase 1, 9.3); hours (2.1); reports (Phase 3); card reading (Phase 7); Manhole GO items (Phase 8, report reasons in 3.1); share (9.2); building spot and Last confirmed sources (9.1); Add photos (10.1, 10.2); photo editor (10.3).
+- **Not mapped to code:** a catalogue cover photo source (none in any pack; the strip uses your Cover photo); mapcode depends on 8.2's research; map filters by status are later, as the spec says; looks (colour, polish) come later (spec).
+- **Order:** Phase 10 ships in 0.8.4 first; Phases 1–3 can land before the page frame; Phases 5–8 need Phase 4.
