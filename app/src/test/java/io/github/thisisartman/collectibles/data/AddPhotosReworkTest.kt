@@ -101,13 +101,11 @@ class AddPhotosReworkTest {
 
     @Test fun `the detailed log has two short lines per photo, what was made of it and the text read`() {
         val p = shot("a", "kurosu", sure = false, read = "クロステン十日町").copy(text = "道の駅\nクロステン十日町\r\n2026\u000b" + "あ".repeat(500))
-        val (line, text) = AddPhotos.logLines(2, 6, p, stamp = true, cover = false)
-        assertTrue(line, line.startsWith("Photo 2 of 6: CHECK"))
-        assertTrue(line, line.contains("offered Kurosu (CLOSE)"))
-        assertTrue(line, line.contains("problem UNSURE"))
-        assertTrue(line, line.contains("stamp true; cover false"))
-        assertTrue(text, text.startsWith("Photo 2 of 6 text: \"道の駅 / クロステン十日町 / 2026 / あ"))
-        assertTrue(text, text.length < 300)
+        val (line, text) = AddPhotos.logLines(2, 6, p)
+        assertEquals("Photo 2/6: needs you, Kurosu?, close name, 12-22 13:00, stamp", line)
+        // the text read, cut to 40 characters
+        assertTrue(text, text.startsWith("Photo 2/6 read \"道の駅 / クロステン十日町 / 2026 / あ"))
+        assertEquals(40, text.substringAfter("\"").removeSuffix("\"").length)
         assertFalse(line + text, (line + text).any { it.isISOControl() })
     }
 

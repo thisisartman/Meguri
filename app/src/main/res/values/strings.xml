@@ -946,6 +946,7 @@
     <string name="addp_cand_picked">Picked by you</string>
     <string name="addp_cand_near">Taken nearby</string>
     <string name="addp_cand_city">City on the cover matches</string>
+    <string name="addp_cand_visit">Same visit</string>
     <plurals name="addp_line_more"><item quantity="one">%1$s and %2$d more photo</item><item quantity="other">%1$s and %2$d more photos</item></plurals>
     <plurals name="addp_title"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
     <plurals name="addp_add"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>

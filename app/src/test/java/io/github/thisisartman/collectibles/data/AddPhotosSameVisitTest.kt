@@ -61,15 +61,16 @@ class AddPhotosSameVisitTest {
         assertEquals(AddPhotos.Line.ReadAs("十日町"), AddPhotos.needsLine(AddPhotos.placeByPosition(listOf(p), spots).single()))
     }
 
-    @Test fun `a cover taken within 30 minutes of a card's find is offered that card first`() {
+    @Test fun `a cover taken within 30 minutes of a card's find is that card's, no question`() {
         val p = AddPhotos.placeByPosition(listOf(cover("c", "十日町", at(22, 11, 20))), spots, day22).single()
         assertEquals("c001", p.cands.first().itemId)
         assertEquals(AddPhotos.Why.VISIT, p.cands.first().why)
-        assertEquals(AddPhotos.Line.SameVisit(p.cands.first()), AddPhotos.needsLine(p))
         assertEquals(3, p.near?.minutes)
         // the city's other cards stay offered after it, once each
         assertEquals(listOf("c001", "a001", "b001"), p.cands.map { it.itemId })
-        assertNull(p.pick)
+        assertEquals(0, p.pick)
+        assertNull(p.problem)
+        assertEquals(AddPhotos.Section.READY, p.section)
     }
 
     @Test fun `a card or a cover gets no station from its text, a stamp still does`() {
@@ -138,7 +139,7 @@ class AddPhotosSameVisitTest {
         )
         val photos = listOf(Photo("p1", "f2", "content://p1", PhotoKind.STAMP, at(22, 14, 22), createdAt = 0L))
         val times = AddPhotos.findTimes(finds, photos, listOf(at(22, 14)))
-        assertEquals(setOf(AddPhotos.FindTime("kurosu", at(22, 13, 41)), AddPhotos.FindTime("furusato", at(22, 14, 22))), times.toSet())
+        assertEquals(setOf(AddPhotos.FindTime("kurosu", at(22, 13, 41), own = true), AddPhotos.FindTime("furusato", at(22, 14, 22))), times.toSet())
         assertTrue(AddPhotos.findTimes(finds, photos, emptyList()).isEmpty())
     }
 
@@ -160,12 +161,13 @@ class AddPhotosSameVisitTest {
         val ps = listOf(stamp("a", "クロステン十日町", at(22, 13, 41)), stamp("b", "", at(22, 13, 45)))
         val on = java.nio.file.Files.createTempDirectory("addp-log-on").toFile()
         val logOn = FileLog(on, detailed = { true })
-        AddPhotos.logBatch(logOn, ps, listOf(true to false, false to true))
+        AddPhotos.logBatch(logOn, ps, AddPhotos.plan(ps, emptyMap()))
         val lines = logOn.readAll().lines().filter { "D/AddPhotos" in it }
         assertEquals(4, lines.size)
-        assertTrue(lines[0], lines[0].contains("Photo 1 of 2: CHECK") && lines[0].contains("stamp true; cover false"))
-        assertTrue(lines[1], lines[1].contains("Photo 1 of 2 text: \"クロステン十日町\""))
-        assertTrue(lines[2], lines[2].contains("Photo 2 of 2: CHECK") && lines[2].contains("cover true"))
+        assertTrue(lines[0], lines[0].contains("Photo 1/2: needs you, Michi-no-Eki Kurosu Ten Tokamachi?, name, 12-22 13:41, stamp"))
+        assertTrue(lines[1], lines[1].contains("Photo 1/2 read \"クロステン十日町\""))
+        assertTrue(lines[2], lines[2].contains("Photo 2/2: needs you, nothing, no text, 12-22 13:45, stamp"))
+        assertTrue(lines[3], lines[3].contains("Photo 2/2 read nothing"))
         val off = java.nio.file.Files.createTempDirectory("addp-log-off").toFile()
         val logOff = FileLog(off, detailed = { false })
         AddPhotos.logBatch(logOff, ps)

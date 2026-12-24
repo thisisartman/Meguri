@@ -95,6 +95,21 @@ object AddPhotos {
         }.getOrNull()
     }
 
+    // The status bar's clock: the first line of a screenshot's text starting with a time ("09:44")
+    private val CLOCK = Regex("^\\s*([01]?\\d|2[0-3])\\s*[:：]\\s*([0-5]\\d)(?!\\d)")
+
+    /** [day] (any time on it) at the clock read off the top of a screenshot ([text]'s first line); null when none. */
+    fun clockOn(day: Long, text: String): Long? {
+        val m = CLOCK.find(PhotoSuggest.fold(text).lineSequence().firstOrNull().orEmpty()) ?: return null
+        return Calendar.getInstance().apply {
+            timeInMillis = day
+            set(Calendar.HOUR_OF_DAY, m.groupValues[1].toInt()); set(Calendar.MINUTE, m.groupValues[2].toInt())
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+
+    private fun sameDay(a: Long, b: Long): Boolean = dayOf(a) == dayOf(b)
+
     private val STATION_RULES = setOf(PhotoSuggest.Rule.EKITAG, PhotoSuggest.Rule.STATION)
     private val STAMP_TYPES = setOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP)
 
@@ -237,6 +252,15 @@ object AddPhotos {
         cands.clear(); cands += unique
         val problemNow = if ((fromStamp || city != null) && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
+        // A screenshot with no time of its own (no EXIF, no date taken, no time in its name): the clock at the top of its
+        // screen on the tag's day (Poco check of addphotos4: the 09:44 Tokamachi screenshot was logged at 12:00)
+        val shot = if (photo.takenAt == null && tag != null) photo.copy(takenAt = clockOn(tag, text)) else photo
+        // When it was taken, if that is the tag's day; else the tag's day
+        val date = when {
+            tag == null -> shot.takenAt
+            shot.takenAt != null && sameDay(shot.takenAt, tag) -> shot.takenAt
+            else -> tag
+        }
         // A screenshot is an Ekitag even when the suggester fell back to its station-stamp rule (trial 0.8.2)
         // A card read by its code starts on its card's Card square (round 7 on the phone: no Type was chosen, since
         // "card" is not one of the item's squares; a card's Card square is its stamp kind)
@@ -245,7 +269,7 @@ object AddPhotos {
         // A stamp's text (a roadside station's, or a stamp name that led to an offer) starts on Stamp, not Other (round 9
         // on the phone)
         val kind = if (!screenshot && suggested0 == PhotoKind.OTHER && (roadside || fromStamp)) PhotoKind.STAMP else suggested0
-        return P(photo.uri, photo, screenshot, read, tag, cands, pick, kind, tag ?: photo.takenAt, problemNow,
+        return P(photo.uri, shot, screenshot, read, tag, cands, pick, kind, date, problemNow,
             placeKind = if (read != null) "STATION" else null, stampRead = stampRead, text = text)
     }
 
@@ -324,8 +348,11 @@ object AddPhotos {
      */
     fun shownProblem(p: P): Problem? = p.problem?.takeIf { it != Problem.NOT_EKITAG || p.kind == PhotoKind.EKITAG }
 
-    /** Whether a photo's date is the time it was taken (not a tag's printed day or a day picked by hand): a timed find. */
-    fun timed(p: P): Boolean = p.tagDate == null && p.date != null && p.date == p.photo.takenAt
+    /**
+     * Whether a photo's date is the time it was taken (not a tag's printed day or a day picked by hand): a timed find. A
+     * screenshot taken on its tag's day keeps its time ([build]).
+     */
+    fun timed(p: P): Boolean = p.date != null && p.date == p.photo.takenAt
 
     /** A place on the phone and where it is, for photos without a name; [coverLat]/[coverLng] a manhole card's cover. */
     data class Spot(
@@ -343,8 +370,12 @@ object AddPhotos {
      */
     const val SAME_TIME_MIN = 30
 
-    /** A find already on the phone at [at]: its own time, or the time a photo on it was taken. */
-    data class FindTime(val itemId: String, val at: Long)
+    /**
+     * A find already on the phone at [at]: its own time ([own]), or the time a photo on it was taken. A photo's time
+     * counts for the 30-minute rule, but the minutes a photo is from a find are told from the find's own time (Poco check
+     * of addphotos4: the very picture added was already on the find, so the log said "0 min").
+     */
+    data class FindTime(val itemId: String, val at: Long, val own: Boolean = false)
 
     /**
      * The times of the finds on the phone within [SAME_TIME_MIN] of any of [times] (the batch's photos): each find's own
@@ -355,7 +386,7 @@ object AddPhotos {
         val window = SAME_TIME_MIN * 60_000L
         fun near(t: Long) = times.any { kotlin.math.abs(it - t) <= window }
         val byId = finds.associateBy { it.id }
-        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!) }
+        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!, own = true) }
         val shots = photos.mapNotNull { ph ->
             val t = ph.takenAt ?: return@mapNotNull null
             val f = byId[ph.acquisitionId] ?: return@mapNotNull null
@@ -439,10 +470,10 @@ object AddPhotos {
             // can be (a cover or card photo a card's, anything else never a card's), closest first
             val cards = p.kind == PhotoKind.MANHOLE || p.kind == PhotoBundle.CARD
             fun fits(id: String) = byId[id]?.let { it.type in NEAR_TYPES && (if (cards) isCard(it.type) else !isCard(it.type)) } == true
-            val visits = (finds.map { it.itemId to kotlin.math.abs(it.at - t) } +
-                named.filter { it.uri != p.uri }.map { it.chosen!!.itemId!! to kotlin.math.abs(it.photo.takenAt!! - t) })
-                .filter { (id, dt) -> dt <= window && fits(id) }
-                .sortedBy { it.second }.distinctBy { it.first }
+            val hits = (finds.map { Hit(it.itemId, kotlin.math.abs(it.at - t), find = true, own = it.own) } +
+                named.filter { it.uri != p.uri }.map { Hit(it.chosen!!.itemId!!, kotlin.math.abs(it.photo.takenAt!! - t), find = false, own = false) })
+                .filter { it.dt <= window && fits(it.id) }
+            val visits = hits.sortedBy { it.dt }.distinctBy { it.id }.map { it.id to minutesFrom(hits.filter { h -> h.id == it.id }) }
             val visitCands = visits.mapNotNull { (id, _) -> byId[id]?.let { Cand(it.id, it.nameJa, it.nameRomaji, Why.VISIT) } }
             // The places where the batch's photo nearest in time was (its position, else its place's)
             val a = anchors.filter { it.first.uri != p.uri }.minByOrNull { kotlin.math.abs(it.first.photo.takenAt!! - t) }
@@ -452,14 +483,34 @@ object AddPhotos {
             val all = (visitCands + there).distinctBy { it.itemId }.ifEmpty { return@map p }
             val first = visits.firstOrNull()
             val near = if (first != null && visitCands.isNotEmpty()) {
-                Near(visitCands.first().itemId!!, null, (first.second / 60_000L).toInt(), visitCands.first().nameJa, visitCands.first().itemId)
+                Near(visitCands.first().itemId!!, null, first.second, visitCands.first().nameJa, visitCands.first().itemId)
             } else {
                 // The batch's photo went to something not offered for this photo (an Ekitag): its places, by its time
                 val anc = a!!
                 Near(all.first().itemId!!, null, (kotlin.math.abs(anc.first.photo.takenAt!! - t) / 60_000L).toInt(), anc.third.nameJa, anc.third.itemId)
             }
-            offer(p, all, near)
+            val offered = offer(p, all, near)
+            // A cover taken within the 30-minute rule of a find of one card, and of nothing else of its kind, is that
+            // card's, as sure as its number would be (Poco check of addphotos4: the C001 cover 26 minutes after the C001
+            // find was asked about)
+            val sure = p.kind == PhotoKind.MANHOLE && visits.size == 1 && hits.any { it.find && it.id == visits[0].first } &&
+                offered.cands.firstOrNull()?.itemId == visits[0].first
+            if (sure) offered.copy(pick = 0, problem = null) else offered
         }
+    }
+
+    /** One time a photo was taken near: of item [id], [dt] ms apart, a find's ([find]) own time ([own]) or a photo's. */
+    private data class Hit(val id: String, val dt: Long, val find: Boolean, val own: Boolean)
+
+    /**
+     * The minutes a photo is from an item's times ([hits]): from the find's own time when it has one, else from a photo
+     * taken at another moment; a photo of the very same second is this picture already on the find.
+     */
+    private fun minutesFrom(hits: List<Hit>): Int {
+        val ms = hits.filter { it.own }.minOfOrNull { it.dt }
+            ?: hits.filter { it.dt >= 1000 }.minOfOrNull { it.dt }
+            ?: hits.minOf { it.dt }
+        return (ms / 60_000L).toInt()
     }
 
     /**
@@ -640,34 +691,77 @@ object AddPhotos {
      * it, so a phone check sees why a photo landed where it did (Poco check of the rework: the log had only two lines
      * for the whole batch). [n] counts from 1. Two short lines (Poco check of addphotos3: the long single line never showed
      * on the Logs page): what was made of it, then the text read, line breaks and control characters as " / ".
-     * [stamp] and [cover]: what the reader saw in it ([PhotoSuggest.Read]).
+     * Each under [LOG_LINE] characters (Poco check of addphotos4: lines of 88 to 298 characters): the group it shows in
+     * ([outcome], else its section), what it goes to or the best guess with "?", why, when it was taken and its type;
+     * then the first [LOG_TEXT] characters read.
      */
-    fun logLines(n: Int, total: Int, p: P, stamp: Boolean = false, cover: Boolean = false): List<String> {
-        val day = p.date?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(it)) } ?: "none"
-        val offered = p.cands.take(4).joinToString { "${it.nameRomaji ?: it.nameJa} (${it.why})" }.ifEmpty { "nothing" }
-        val near = p.near?.let { nr -> nr.minutes?.let { "$it min from ${nr.other ?: nr.otherId}" } ?: nr.metres?.let { "$it m" } } ?: "none"
-        val text = p.text.replace(Regex("[\\p{Cntrl}\\u2028\\u2029\\u0085]+"), " / ").trim().take(LOG_TEXT)
+    fun logLines(n: Int, total: Int, p: P, outcome: Outcome? = null): List<String> {
+        val group = when (outcome) {
+            Outcome.NEEDS_YOU -> "needs you"
+            Outcome.NEW -> "new"
+            Outcome.ADDS -> "adds photos"
+            null -> when (p.section) {
+                Section.CHECK -> "needs you"
+                Section.READY -> "ready"
+                Section.OWN -> "new"
+                Section.SKIPPED -> "skipped"
+            }
+        }
+        val c = p.chosen ?: p.cands.firstOrNull()
+        val who = c?.let { (it.nameRomaji ?: it.nameJa).take(40) + if (p.chosen == null) "?" else "" } ?: "nothing"
+        val fmt = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US)
+        val time = when {
+            p.date == null -> "no time"
+            p.tagDate != null && p.date == p.tagDate -> fmt.format(java.util.Date(p.date)).take(5) + " tag day"
+            else -> fmt.format(java.util.Date(p.date))
+        }
+        val text = p.text.replace(Regex("[\\p{Cntrl}\\u2028\\u2029\\u0085]+"), " / ").replace(Regex("\\s+"), " ").trim().take(LOG_TEXT)
         return listOf(
-            "Photo $n of $total: ${p.section}, picked ${p.chosen?.let { it.nameRomaji ?: it.nameJa } ?: "none"}; offered $offered; " +
-                "problem ${p.problem ?: "none"}; type ${p.kind}; stamp $stamp; cover $cover; day $day; near $near; " +
-                "screenshot ${p.screenshot}; name read ${p.read ?: p.stampRead ?: "none"}",
-            "Photo $n of $total text: \"$text\"",
+            "Photo $n/$total: $group, $who, ${logReason(p, c)}, $time, ${p.kind}".take(LOG_LINE),
+            if (text.isEmpty()) "Photo $n/$total read nothing" else "Photo $n/$total read \"$text\"",
         )
     }
 
-    /** How much of a photo's text the log keeps. */
-    private const val LOG_TEXT = 240
+    /** Why a photo goes where it does, in a few words, for [logLines]. */
+    private fun logReason(p: P, c: Cand?): String {
+        val nr = p.near
+        return when {
+            c == null -> when (p.problem) {
+                Problem.NOT_ON_PHONE -> "not on phone"
+                Problem.WEAK -> "hard to read"
+                else -> if (p.text.isBlank()) "no text" else "no name read"
+            }
+            c.why == Why.CODE -> "card no."
+            c.why == Why.NAME -> "name"
+            c.why == Why.CLOSE -> "close name"
+            c.why == Why.ALSO_HAS -> "in its name"
+            c.why == Why.READ || c.why == Why.CUSTOM -> "custom"
+            c.why == Why.PICKED -> "picked"
+            c.why == Why.CITY -> "city on cover"
+            nr?.minutes != null -> "visit ${nr.minutes} min"
+            nr?.metres != null -> "${nr.metres} m away"
+            else -> c.why.name.lowercase()
+        }
+    }
+
+    /** How long a log line may be, and how much of a photo's text the log keeps. */
+    const val LOG_LINE = 99
+    const val LOG_TEXT = 40
 
     /**
      * The batch in the detailed log ([io.github.thisisartman.collectibles.debug.FileLog.d]: the dev app always, the
-     * release with Developer mode): two lines per photo ([logLines]); [looks] the reader's stamp and cover per photo.
+     * release with Developer mode): two lines per photo ([logLines]), in the groups the review shows ([rows]).
      */
-    fun logBatch(log: io.github.thisisartman.collectibles.debug.FileLog, ps: List<P>, looks: List<Pair<Boolean, Boolean>> = emptyList()) {
-        ps.forEachIndexed { i, p ->
-            val (stamp, cover) = looks.getOrNull(i) ?: (false to false)
-            logLines(i + 1, ps.size, p, stamp, cover).forEach { log.d("AddPhotos", it) }
-        }
+    fun logBatch(log: io.github.thisisartman.collectibles.debug.FileLog, ps: List<P>, rows: List<Row> = emptyList()) {
+        val outcome = rows.flatMap { r -> r.group.shots.map { it.uri to r.outcome } }.toMap()
+        ps.forEachIndexed { i, p -> logLines(i + 1, ps.size, p, outcome[p.uri]).forEach { log.d("AddPhotos", it) } }
     }
+
+    /**
+     * Whether a row that needs you says "No name read": only when nothing was read that the sheet shows (Poco check of
+     * addphotos4: the C001 cover's row said it while its sheet said Read 十日町).
+     */
+    fun saysNoName(p: P): Boolean = p.read == null && p.stampRead == null
 
     /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */
     fun canSayYes(p: P): Boolean = p.section == Section.CHECK && p.cands.firstOrNull()?.inList == true

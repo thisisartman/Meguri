@@ -748,7 +748,8 @@ class MainViewModel @Inject constructor(
             var reads: List<io.github.thisisartman.collectibles.data.PhotoSuggest.Read> = emptyList()
             val found = arrayOfNulls<io.github.thisisartman.collectibles.data.PhotoSuggest.Suggestion>(list.size)
             runCatching {
-                repo.readAndSuggest(list, known, onRead = { n -> _addPhotos.value = _addPhotos.value?.copy(read = n) }, onReads = { reads = it }) { i, _, s -> found[i] = s }
+                // No Share line per photo: Add photos writes its own two (Poco check of addphotos4)
+                repo.readAndSuggest(list, known, onRead = { n -> _addPhotos.value = _addPhotos.value?.copy(read = n) }, onReads = { reads = it }, logEach = false) { i, _, s -> found[i] = s }
             }.onFailure { log.w("AddPhotos", "Could not read the photos: $it") }
             val built = list.mapIndexed { i, uri ->
                 val photo = runCatching { repo.readShared(uri) }.getOrNull()?.copy(uri = uri.toString())
@@ -787,10 +788,12 @@ class MainViewModel @Inject constructor(
             }.onFailure { log.w("AddPhotos", "Could not place a read name: $it") }
             log.i("AddPhotos", "Read ${list.size} photos in ${System.currentTimeMillis() - t0} ms: " +
                 shots.groupingBy { it.section }.eachCount().entries.joinToString { "${it.key} ${it.value}" })
-            // Then one detailed line per photo, last so the Logs page opens on them (Poco check of the rework)
-            io.github.thisisartman.collectibles.data.AddPhotos.logBatch(log, shots, list.indices.map { i -> reads.getOrNull(i).let { (it?.stamp == true) to (it?.cover == true) } })
             // Every item offered too, so Yes or a pick shows New or Adds photos rightly from the start
             val before = addPhotosBefore(shots.flatMap { p -> p.cands.mapNotNull { it.itemId } }.toSet())
+            // Then two short lines per photo in the groups the screen shows, last so the Logs page opens on them (Poco
+            // check of addphotos4)
+            runCatching { io.github.thisisartman.collectibles.data.AddPhotos.plan(shots, before) }.getOrNull()
+                .let { io.github.thisisartman.collectibles.data.AddPhotos.logBatch(log, shots, it.orEmpty()) }
             if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate, before)
         }
     }

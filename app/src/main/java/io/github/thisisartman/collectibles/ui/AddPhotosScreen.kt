@@ -472,7 +472,9 @@ private fun ReviewRow(
     val shownItem = (if (needs) best?.itemId else p.chosen?.itemId)?.let { byId[it]?.item }
     val title = when {
         !needs -> nameOf(p.chosen, ja).orEmpty()
-        r.line is AddPhotos.Line.SameVisit -> stringResource(R.string.addp_no_name)
+        // Something read but no name from it: the photo's kind, nothing about reading (Poco check of addphotos4)
+        r.line is AddPhotos.Line.SameVisit -> if (AddPhotos.saysNoName(p)) stringResource(R.string.addp_no_name)
+            else kindWord(AddPhotos.count(p.kind, shownItem?.type))
         best?.inList == true -> stringResource(R.string.addp_ask, nameOf(best, ja).orEmpty())
         else -> p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name)
     }
@@ -712,7 +714,9 @@ private fun OnePhotoSheet(
                                 AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_cand_also, m.part.orEmpty())
                                 AddPhotos.Why.READ, AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_line_custom)
                                 AddPhotos.Why.PICKED -> stringResource(R.string.addp_cand_picked)
-                                AddPhotos.Why.VISIT -> lineText(AddPhotos.Line.SameVisit(m), ja)
+                                // Taken for sure (a cover by its card's find): no question
+                                AddPhotos.Why.VISIT -> if (p.chosen == m) stringResource(R.string.addp_cand_visit)
+                                    else lineText(AddPhotos.Line.SameVisit(m), ja)
                                 AddPhotos.Why.CITY -> stringResource(R.string.addp_cand_city)
                                 AddPhotos.Why.NEAR -> AddPhotos.needsLine(p.copy(cands = listOf(m) + p.cands.filter { it != m }))
                                     .takeIf { it is AddPhotos.Line.SameVisit || it is AddPhotos.Line.Away }?.let { lineText(it, ja) }

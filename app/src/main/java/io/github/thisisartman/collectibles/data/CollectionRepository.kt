@@ -481,7 +481,9 @@ class CollectionRepository @Inject constructor(
         uris: List<android.net.Uri>, known: List<PhotoSuggest.Known>, onRead: (done: Int) -> Unit = {},
         // Every photo as read, before the suggestions: Add photos needs whether each is a screenshot
         onReads: (List<PhotoSuggest.Read>) -> Unit = {},
-        each: (index: Int, text: String, suggestion: PhotoSuggest.Suggestion?) -> Unit,
+        // A line per photo with what was read; Add photos writes its own instead
+        logEach: Boolean = true,
+        each:(index: Int, text: String, suggestion: PhotoSuggest.Suggestion?) -> Unit,
     ) {
         val t0 = now()
         val reads = mutableListOf<PhotoSuggest.Read>()
@@ -498,7 +500,7 @@ class CollectionRepository @Inject constructor(
         val found = PhotoSuggest.suggestAll(reads, known)
         // What was read off each photo, in the detailed log (the dev app always): a later phone check can see why a photo
         // found nothing (round 10: Tokamachi Station's stamp said No name found, and nothing showed what was read)
-        reads.forEachIndexed { i, r ->
+        if (logEach) reads.forEachIndexed { i, r ->
             log.d("Share", "Photo ${i + 1}: stamp ${r.stamp}, cover ${r.cover}, screenshot ${r.screenshot}, rule ${found[i]?.rule}; read \"" +
                 r.text.replace(Regex("[\\r\\n\\u2028\\u2029]+"), " / ").take(400) + "\"")
         }
