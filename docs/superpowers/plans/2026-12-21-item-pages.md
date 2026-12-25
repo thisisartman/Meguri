@@ -652,7 +652,7 @@ Issue: "Card pages: the cover strip, hand-out status, mapcode, official text, ne
 
 **Interfaces:**
 - Produces: `data class CoverStrip(val photoUri: String?, val lat: Double?, val lng: Double?, val seen: Boolean)`; `fun coverStrip(item: Item, photos: List<Photo>): CoverStrip?` (manhole cards only; `seen` when any photo has role `PhotoKind.MANHOLE`, the Cover label; `photoUri` that photo). The strip (Round 5 option C): cover photo, "Cover", a green "Seen", the position in degrees, and Show (opens the map at the cover: `MeguriMap`'s `focusOn` as `ui/NearbyScreen.kt:892` sets `placeAt`). Unknown position: one line "Cover position unknown" with Add. No "Seen on site" switch anywhere.
-- Where the strip leads (edit for a wrong position, small map with the pin): **Owner to confirm**; proposal: a tap on the strip opens a Cover sheet with the small map, the position, "Read from the card", Show the cover, Directions to the cover (`openCoverDirections`, `ui/Directions.kt:43`) and the edit button opening `ItemEditSheet`'s cover field (`ui/ItemEdit.kt:72`).
+- Where the strip leads (owner, 2026-12-26): a tap opens a short Cover sheet, about one square picture tall, never the Photos tab: on the left the cover photo if there is one, else the generic cover icon; beside it a few lines: where the cover is, and Directions to the cover (`openCoverDirections`, `ui/Directions.kt:43`). Nothing more (no map, no long sheet); a wrong position is still fixed from `ItemEditSheet`'s cover field (`ui/ItemEdit.kt:72`).
 - Produces: `fun statusTag(item: Item, ja: Boolean): String?`; `fun seriesBadge(series: String?, ja: Boolean): String?`.
 
 - [ ] **Step 1: Write the failing tests**
