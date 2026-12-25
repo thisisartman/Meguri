@@ -43,7 +43,15 @@ object AddPhotos {
      */
     data class Near(val itemId: String, val metres: Int?, val minutes: Int? = null, val other: String? = null, val otherId: String? = null)
 
-    enum class Section { CHECK, READY, OWN, SKIPPED }
+    /** ALREADY: the picture is in Meguri already ([Already]) and Add photos leaves it out. */
+    enum class Section { CHECK, READY, OWN, SKIPPED, ALREADY }
+
+    /**
+     * A picked photo that is in Meguri already (owner, 2026-12-26), on item [itemId]: the same file (its name and size,
+     * as Meguri keeps them for every photo it adds, [SamePhoto]), or, [byLook], a copy that looks the same
+     * ([PictureLook]: saved again, sent through a chat app, shrunk).
+     */
+    data class Already(val itemId: String, val byLook: Boolean)
 
     /** One photo with what Meguri read and what the person chose. [date] is the day it counts as collected. */
     data class P(
@@ -63,15 +71,38 @@ object AddPhotos {
          * ([placeByPosition]): the photo's own text first (round 9 on the phone).
          */
         val text: String = "",
+        /** In Meguri already: shown as Already added and left out of Add, unless [addAnyway]. */
+        val already: Already? = null,
+        /** Add anyway, from the photo's sheet: the photo is then like any other. */
+        val addAnyway: Boolean = false,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
+        /** Whether the photo shows as Already added and is left out of Add. */
+        val leftOut: Boolean get() = already != null && !addAnyway
         val section: Section get() = when {
             skipped -> Section.SKIPPED
+            leftOut -> Section.ALREADY
             chosen?.itemId != null -> Section.READY
             chosen != null -> Section.OWN
             else -> Section.CHECK
         }
-        val key: String get() = chosen?.let { it.itemId ?: "own:${it.nameJa}" } ?: "photo:$uri"
+        // Each photo already added is a row of its own, never one with the item's other photos
+        val key: String get() = if (leftOut) "already:$uri" else chosen?.let { it.itemId ?: "own:${it.nameJa}" } ?: "photo:$uri"
+    }
+
+    /** A photo already on an item, as [alreadyIn] compares it: its file's name and size, and its look when known. */
+    data class Stored(val itemId: String, val name: String?, val size: Long?, val look: Long? = null)
+
+    /**
+     * Whether a picked photo is in Meguri already (owner, 2026-12-26): first by its source, the file's [name] and [size]
+     * as the gallery gives them, which Meguri keeps for every photo it adds ([SamePhoto]); then by its [look]
+     * ([PictureLook]), so a copy saved again or shrunk is still known. The first match wins; null when none.
+     */
+    fun alreadyIn(name: String?, size: Long?, look: Long?, stored: List<Stored>): Already? {
+        stored.firstOrNull { name != null && size != null && it.name == name && it.size == size }?.let { return Already(it.itemId, byLook = false) }
+        if (look == null) return null
+        return stored.filter { it.look != null && PictureLook.same(look, it.look) }
+            .minByOrNull { PictureLook.apart(look, it.look!!) }?.let { Already(it.itemId, byLook = true) }
     }
 
     data class Group(val key: String, val section: Section, val shots: List<P>)
@@ -575,8 +606,12 @@ object AddPhotos {
     /**
      * What happens to a row: it needs you (an answer, or Skip, before it counts), it is New (something not collected
      * yet, or a new custom spot), or it adds photos to something already collected (to a find it has, or as a new visit).
+     * ALREADY: the picture is in Meguri already and is not added (owner, 2026-12-26); last, so its group is at the foot.
      */
-    enum class Outcome { NEEDS_YOU, NEW, ADDS }
+    enum class Outcome { NEEDS_YOU, NEW, ADDS, ALREADY }
+
+    /** Whether Add puts a row's photos in: New and Adds photos only, never one that needs you or is already added. */
+    fun adds(row: Row): Boolean = row.outcome == Outcome.NEW || row.outcome == Outcome.ADDS
 
     /**
      * An item as it is before the batch is added: its kind, its latest find and that find's photos (for the 30-minute
@@ -608,6 +643,8 @@ object AddPhotos {
         data object Unclear : Line
         /** Nothing to go on. */
         data object Unknown : Line
+        /** "Already added": the picture is in Meguri already, on the item [P.already] names. */
+        data object Already : Line
     }
 
     /** A row of the review: its photos, what happens to them, its line, and the picture that stays when there is one. */
@@ -633,6 +670,7 @@ object AddPhotos {
             val first = g.shots.first()
             when (g.section) {
                 Section.CHECK -> Row(g, Outcome.NEEDS_YOU, needsLine(first))
+                Section.ALREADY -> Row(g, Outcome.ALREADY, Line.Already)
                 Section.OWN -> Row(g, Outcome.NEW, Line.Custom)
                 else -> {
                     val id = first.chosen!!.itemId!!
@@ -693,22 +731,26 @@ object AddPhotos {
      * on the Logs page): what was made of it, then the text read, line breaks and control characters as " / ".
      * Each under [LOG_LINE] characters (Poco check of addphotos4: lines of 88 to 298 characters): the group it shows in
      * ([outcome], else its section), what it goes to or the best guess with "?", why, when it was taken and its type;
-     * then the first [LOG_TEXT] characters read.
+     * then the first [LOG_TEXT] characters read. The type is the one the photo's sheet shows ([typeWord]), with [type]
+     * the kind of the item picked (round 11 on the phone: A001's card photo, Card in its sheet, was logged as "stamp").
      */
-    fun logLines(n: Int, total: Int, p: P, outcome: Outcome? = null): List<String> {
+    fun logLines(n: Int, total: Int, p: P, outcome: Outcome? = null, type: ItemType? = null): List<String> {
         val group = when (outcome) {
             Outcome.NEEDS_YOU -> "needs you"
             Outcome.NEW -> "new"
             Outcome.ADDS -> "adds photos"
+            Outcome.ALREADY -> "already added"
             null -> when (p.section) {
                 Section.CHECK -> "needs you"
                 Section.READY -> "ready"
                 Section.OWN -> "new"
                 Section.SKIPPED -> "skipped"
+                Section.ALREADY -> "already added"
             }
         }
         val c = p.chosen ?: p.cands.firstOrNull()
         val who = c?.let { (it.nameRomaji ?: it.nameJa).take(40) + if (p.chosen == null) "?" else "" } ?: "nothing"
+        val why = p.already?.takeIf { p.leftOut }?.let { if (it.byLook) "same look" else "same file" } ?: logReason(p, c)
         val fmt = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US)
         val time = when {
             p.date == null -> "no time"
@@ -717,7 +759,7 @@ object AddPhotos {
         }
         val text = p.text.replace(Regex("[\\p{Cntrl}\\u2028\\u2029\\u0085]+"), " / ").replace(Regex("\\s+"), " ").trim().take(LOG_TEXT)
         return listOf(
-            "Photo $n/$total: $group, $who, ${logReason(p, c)}, $time, ${p.kind}".take(LOG_LINE),
+            "Photo $n/$total: $group, $who, $why, $time, ${typeWord(p, type)}".take(LOG_LINE),
             if (text.isEmpty()) "Photo $n/$total read nothing" else "Photo $n/$total read \"$text\"",
         )
     }
@@ -749,12 +791,54 @@ object AddPhotos {
     const val LOG_TEXT = 40
 
     /**
-     * The batch in the detailed log ([io.github.thisisartman.collectibles.debug.FileLog.d]: the dev app always, the
-     * release with Developer mode): two lines per photo ([logLines]), in the groups the review shows ([rows]).
+     * A photo's type as its sheet's Type shows it, in English for the log: with an item picked, the type the sheet starts
+     * on ([kindFor]) named as the item's page names it ([io.github.thisisartman.collectibles.ui.kindLabel]: a stamp on a
+     * manhole card is its "card"); with none, the type as picked. Kept in step with those labels by AddPhotosLogTest.
      */
-    fun logBatch(log: io.github.thisisartman.collectibles.debug.FileLog, ps: List<P>, rows: List<Row> = emptyList()) {
+    fun typeWord(p: P, type: ItemType?): String {
+        if (type == null) return when (p.kind) {
+            PhotoKind.EKITAG -> "ekitag"
+            PhotoKind.STAMP -> "stamp"
+            PhotoKind.MANHOLE -> "manhole cover"
+            PhotoKind.GOSHUIN -> "goshuin"
+            PhotoBundle.CARD -> "card"
+            PhotoKind.PLACE -> "location"
+            else -> "other"
+        }
+        return when (kindFor(type, p.kind, false, p.screenshot)) {
+            PhotoKind.STAMP -> when (type) {
+                ItemType.EKI_STAMP, ItemType.EKITAG -> "station stamp"
+                ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> "card"
+                ItemType.GOSHUIN -> "goshuin"
+                ItemType.CUSTOM -> "the collectible"
+                ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE -> "stamp"
+            }
+            PhotoKind.GOSHUIN -> "goshuin"
+            PhotoKind.EKITAG -> "ekitag"
+            PhotoKind.MANHOLE -> "manhole cover"
+            PhotoKind.PLACE -> when (type) {
+                ItemType.EKI_STAMP, ItemType.EKITAG -> "station photo"
+                ItemType.GOSHUIN -> "shrine or temple"
+                else -> "location"
+            }
+            PhotoBundle.CARD -> "card"
+            else -> "other"
+        }
+    }
+
+    /**
+     * The batch in the detailed log ([io.github.thisisartman.collectibles.debug.FileLog.d]: the dev app always, the
+     * release with Developer mode): two lines per photo ([logLines]), in the groups the review shows ([rows]), each
+     * photo's type by the item picked for it ([typeOf]).
+     */
+    fun logBatch(
+        log: io.github.thisisartman.collectibles.debug.FileLog, ps: List<P>, rows: List<Row> = emptyList(),
+        typeOf: (String) -> ItemType? = { null },
+    ) {
         val outcome = rows.flatMap { r -> r.group.shots.map { it.uri to r.outcome } }.toMap()
-        ps.forEachIndexed { i, p -> logLines(i + 1, ps.size, p, outcome[p.uri]).forEach { log.d("AddPhotos", it) } }
+        ps.forEachIndexed { i, p ->
+            logLines(i + 1, ps.size, p, outcome[p.uri], p.chosen?.itemId?.let(typeOf)).forEach { log.d("AddPhotos", it) }
+        }
     }
 
     /**
@@ -784,8 +868,8 @@ object AddPhotos {
         fun shown(ps: List<P>): Int? = ps.count { it.skipped }.takeIf { on && it > 0 }
     }
 
-    /** The photos Add puts in: every photo in New and Adds photos; none that still need you, none skipped. */
-    fun addCount(rows: List<Row>): Int = rows.filter { it.outcome != Outcome.NEEDS_YOU }.sumOf { it.photos }
+    /** The photos Add puts in: every photo in New and Adds photos; none that still need you, none skipped, none already added. */
+    fun addCount(rows: List<Row>): Int = rows.filter(::adds).sumOf { it.photos }
 
     /** A row after Add: the item its photos went to (a custom spot's new id too), to open its page. */
     data class Added(val row: Row, val itemId: String)

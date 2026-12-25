@@ -891,12 +891,16 @@ Controls:
 Photos picked with "From your photos" in New collectible, or shared into Meguri. Reworked for 0.8.4 (owner, 2026-12-23, mockup round 2 option B and Flow). Rows are grouped by what will happen (`data/AddPhotos.kt`, `plan`).
 - **"Stop adding"** (✕, TalkBack) and Back
   - Does: closes. While reading, or with anything to add, it asks "Stop adding?" first.
-- **Group names** ("Needs you", "New", "Adds photos", "Skipped")
+- **Group names** ("Needs you", "New", "Adds photos", "Already added", "Skipped")
   - Does: nothing on tap; each stays pinned at the top while its rows scroll.
   - New holds only things not collected yet and new custom spots. A photo of something already collected is always under Adds photos: "To the 22 Dec 2026 find" within the 30-minute rule, else "New visit, 23 Dec 2026". "Cover photo stays" shows only on Adds photos rows whose item already has a picture.
 - **A row**
   - Does: opens its sheet ("This photo"). There is no tick: every row in New and Adds photos is added.
   - Kind marks (rounded square, circle) are labels: nothing on tap.
+- **Already added** (owner rule, 2026-12-26; `AddPhotos.alreadyIn`, `CollectionRepository.alreadyAdded`, `data/PictureLook.kt`)
+  - A photo already on something in Meguri is shown in its own group, after Adds photos, and is not added. Each is a plain row: the picture, the name of the thing it is on and "Already added", with no button. The Add count leaves these out.
+  - Known first by its source: the file's name and size as the gallery gives them, which Meguri keeps for every photo it adds. Else by its look: a 64-bit difference hash of the picture shrunk to 9 by 8 grey squares, the same picture when at most 5 bits differ, so a copy saved again, sent through a chat app or made smaller is still known. A stored photo is compared by its picture before any cut, else its copy; a picture too flat to tell has no look. The looks of stored photos are kept in the cache folder and worked out again when it is cleared or after a restore; nothing new is stored in the database or the backup.
+  - A row opens its sheet: "Already added to Tokamachi-shi A001", "It is left out of Add." and **"Add anyway"**. Add anyway makes it like any other photo: the row moves to the group its answers lead to, and the full sheet shows. Skip still wins, and Put back brings it back as Already added.
 - **"Yes"** (rows in Needs you whose best guess is on the phone)
   - Does: takes the best guess; the row moves to New or Adds photos and the Add button counts it.
 - **"Change"** / **"Name it"** (rows in Needs you)
@@ -909,20 +913,20 @@ Photos picked with "From your photos" in New collectible, or shared into Meguri.
   - Otherwise by where and when it was taken: the places of its kind by its own position ("Taken 30 m away"). Else by time, within the 30-minute rule: a find already on the phone, or a named photo of the batch, closest in time first ("Same visit as Kurosu Ten Tokamachi?"). The time is the photo's EXIF DateTimeOriginal, else the gallery's date taken. A stamp or other photo goes only by stamps and places, a cover or card only by cards. These are asked under Needs you, never added without a Yes, with one exception: a manhole cover taken within the 30-minute rule of a find of one card on the phone, and of nothing else of its kind, is that card's, as sure as its number would be. It goes straight to Adds photos ("To the 22 Dec 2026 find"), and its sheet says "Same visit" under the card. A screenshot's time is its EXIF time, else the gallery's date taken, else a time in its file name (Screenshot_20261222-094412; a Pixel's PXL_ name is UTC), else the clock at the top of its screen on the tag's day. A screenshot taken on its tag's day counts at that time; taken on another day, it counts on the tag's day. Order: roadside stations first when the text looks like a roadside stamp (道の駅 or a national road), then stamps before cards, then the nearest.
   - A cover with its city printed on it (十日町 on the C001 cover) is also offered that city's manhole cards ("City on the cover matches"), after any card found within 30 minutes of it.
   - Nothing fits: "No name read" under Needs you, with Name it. Nothing unrelated is offered. A row asking "Same visit as …?" is titled "No name read" only when nothing was read that the sheet shows; when text was read but gave no name (十日町 on a cover), the row is titled by the photo's kind ("Manhole cover") and the sheet keeps "Read 十日町".
-  - Dev builds (and Developer mode) write two short lines per photo in Logs, each under 100 characters: the group it shows in, what it goes to (or the best guess with "?"), why ("card no.", "name", "visit 26 min", "30 m away", "no name read"), when it was taken and its type; then the first 40 characters read. The minutes from a find are counted from the find's own time, not from the same picture already on it. Add photos writes no Share line per photo.
+  - Dev builds (and Developer mode) write two short lines per photo in Logs, each under 100 characters: the group it shows in, what it goes to (or the best guess with "?"), why ("card no.", "name", "visit 26 min", "30 m away", "no name read", "same file", "same look"), when it was taken and its type as its sheet shows it (a stamp photo on a manhole card is "card"); then the first 40 characters read. The two lines of a photo are always in that order, also in a log read sorted by its text: each log line is stamped at least a millisecond after the one before. The minutes from a find are counted from the find's own time, not from the same picture already on it. Add photos writes no Share line, neither per photo nor the summary.
   - Cards by their number and Ekitag screenshots are named as before.
 - **"Put back"** (Skipped): the photo returns to its group. The note at the top keeps counting the photos still skipped ("Skipped 4 photos.") and goes only when none is.
 - **Sheet: "Skip"**: leaves the photo out; it moves to Skipped, and the note at the top counts the photos skipped now ("Skipped 3 photos."). **"Done"**: keeps the answers; the row moves to the group they lead to. Back with changes asks "Discard changes?".
 - **Sheet: "Search your regions"**: the sheet moves above the keyboard and the results scroll into view, so they can be tapped with the keyboard open.
 - **"Add N photos"** (pinned)
-  - Does: adds every photo in New and Adds photos; Needs you rows not answered are left out. Disabled with nothing to add ("Nothing to add").
+  - Does: adds every photo in New and Adds photos; Needs you rows not answered and Already added rows are left out. Disabled with nothing to add ("Nothing to add").
   - Then: the screen stays as "Added N photos", with the same groups.
 - **After Add: a row** (with an arrow)
   - Does: opens that item's page. Back from the page returns to this list at the same scroll place.
 - **After Add: "Done"**, the cross and Back
   - Do: close the list and return to where Add photos was opened. There is no "Open My Book".
 - Haptic: none.
-- Status: Owner rule (2026-12-23) for the grouping, the rows without ticks and the list after Add; the rest as built, to confirm.
+- Status: Owner rule (2026-12-23) for the grouping, the rows without ticks and the list after Add; owner rule (2026-12-26) for Already added; the rest as built, to confirm.
 
 ## Share (`ui/ShareScreen.kt`, "Add N photos")
 Photos shared into Meguri from another app, or from Settings' review.

@@ -161,6 +161,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
     val needs = rows.filter { it.outcome == AddPhotos.Outcome.NEEDS_YOU }
     val fresh = rows.filter { it.outcome == AddPhotos.Outcome.NEW }
     val adds = rows.filter { it.outcome == AddPhotos.Outcome.ADDS }
+    val already = rows.filter { it.outcome == AddPhotos.Outcome.ALREADY }
     val skipped = photos.orEmpty().filter { it.skipped }
     val count = AddPhotos.addCount(rows)
     val stop = { if (reading || count > 0) confirm = true else { vm.endAddPhotos(); onClose() } }
@@ -211,6 +212,26 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                 groupHeader(R.string.addp_g_adds, adds.sumOf { it.photos }, null)
                 items(adds, key = { "a:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }) }
             }
+            // Photos in Meguri already (owner, 2026-12-26): plain rows, left out of Add; a row's sheet offers Add anyway
+            if (already.isNotEmpty()) {
+                groupHeader(R.string.addp_g_already, already.size, Color.Unspecified)
+                items(already, key = { "d:" + it.group.key }) { r ->
+                    val p = r.first
+                    val on = p.already?.itemId?.let { byId[it]?.item }
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { sheet = p.uri }.heightIn(min = 56.dp).padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Thumb(p, 40)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(on?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: stringResource(R.string.addp_photo),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Explain(lineText(r.line, ja))
+                        }
+                    }
+                }
+            }
             if (skipped.isNotEmpty()) {
                 groupHeader(R.string.addp_skipped, skipped.size, Color.Unspecified)
                 items(skipped, key = { "s:" + it.uri }) { p ->
@@ -253,7 +274,9 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                 onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null },
                 onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; skipNote = skipNote.skipped() },
                 onPicked = vm::addPhotosLoad,
-                onCustom = { sheet = null; custom = uri })
+                onCustom = { sheet = null; custom = uri },
+                // Add anyway: the photo is then like any other, and the sheet stays open to check it
+                onAnyway = { vm.updateAddPhoto(uri) { it.copy(addAnyway = true) } })
         }
     }
     custom?.let { uri ->
@@ -407,6 +430,7 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
     AddPhotos.Line.NotInRegions -> stringResource(R.string.addp_line_not_in_regions)
     AddPhotos.Line.Unclear -> stringResource(R.string.addp_line_unclear)
     AddPhotos.Line.Unknown -> stringResource(R.string.addp_line_unknown)
+    AddPhotos.Line.Already -> stringResource(R.string.addp_g_already)
 }
 
 /** The place's kind as a rounded square, for the place an item of [type] is at; null for a thing with no place. */
@@ -623,7 +647,7 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
 private fun OnePhotoSheet(
     p: AddPhotos.P, rows: List<ItemRow>, before: Map<String, AddPhotos.Before>, ja: Boolean, lineOf: Map<String, String>,
     onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit, onSkip: () -> Unit, onCustom: () -> Unit,
-    onPicked: (String) -> Unit = {},
+    onPicked: (String) -> Unit = {}, onAnyway: () -> Unit = {},
 ) {
     var dateOpen by remember { mutableStateOf(false) }
     var date by remember { mutableStateOf(p.date) }
@@ -681,97 +705,118 @@ private fun OnePhotoSheet(
                             color = if (p.date == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                     }
                 }
-                will?.takeIf { it.outcome != AddPhotos.Outcome.NEEDS_YOU }?.let { w ->
+                // In Meguri already (owner, 2026-12-26): where it is, and Add anyway; nothing else until then
+                if (p.leftOut) {
+                    val on = p.already?.itemId?.let { id -> rows.firstOrNull { it.item.id == id }?.item }
                     Spacer(Modifier.height(12.dp))
-                    val item = w.itemId?.let { id -> rows.firstOrNull { it.item.id == id }?.item }
-                    val name = item?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: nameOf(answered.chosen, ja).orEmpty()
-                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            KindMarks(item?.type, item, kind, answered.placeKind.takeIf { item == null })
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp)) {
                             Text(
-                                when {
-                                    w.line == AddPhotos.Line.Custom -> stringResource(R.string.addp_will_custom, name)
-                                    w.outcome == AddPhotos.Outcome.ADDS -> lineText(w.line, ja).let { stringResource(R.string.addp_will_adds, name, it) }
-                                    else -> stringResource(R.string.addp_will_new, name)
-                                },
-                                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                on?.let { stringResource(R.string.addp_already_on, if (ja) it.nameJa else it.nameRomaji ?: it.nameJa) }
+                                    ?: stringResource(R.string.addp_g_already),
+                                style = MaterialTheme.typography.titleSmall,
                             )
+                            Explain(stringResource(R.string.addp_already_sub))
                         }
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.addp_what), style = MaterialTheme.typography.titleSmall)
-                if (cands.isEmpty()) Explain(stringResource(R.string.addp_none))
-                cands.forEachIndexed { i, m ->
-                    Row(Modifier.fillMaxWidth().clickable { pick = i }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(pick == i, { pick = i })
-                        Column {
-                            Text(nameOf(m, ja).orEmpty())
-                            val why = when (m.why) {
-                                AddPhotos.Why.NAME -> stringResource(R.string.addp_cand_name)
-                                AddPhotos.Why.CLOSE -> stringResource(R.string.addp_cand_close)
-                                AddPhotos.Why.CODE -> stringResource(R.string.addp_cand_code)
-                                AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_cand_also, m.part.orEmpty())
-                                AddPhotos.Why.READ, AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_line_custom)
-                                AddPhotos.Why.PICKED -> stringResource(R.string.addp_cand_picked)
-                                // Taken for sure (a cover by its card's find): no question
-                                AddPhotos.Why.VISIT -> if (p.chosen == m) stringResource(R.string.addp_cand_visit)
-                                    else lineText(AddPhotos.Line.SameVisit(m), ja)
-                                AddPhotos.Why.CITY -> stringResource(R.string.addp_cand_city)
-                                AddPhotos.Why.NEAR -> AddPhotos.needsLine(p.copy(cands = listOf(m) + p.cands.filter { it != m }))
-                                    .takeIf { it is AddPhotos.Line.SameVisit || it is AddPhotos.Line.Away }?.let { lineText(it, ja) }
-                                    ?: stringResource(R.string.addp_cand_near)
+                    Spacer(Modifier.height(16.dp))
+                    Row {
+                        Spacer(Modifier.weight(1f))
+                        Button(onClick = onAnyway) { Text(stringResource(R.string.addp_add_anyway)) }
+                    }
+                } else {
+                    will?.takeIf { it.outcome != AddPhotos.Outcome.NEEDS_YOU }?.let { w ->
+                        Spacer(Modifier.height(12.dp))
+                        val item = w.itemId?.let { id -> rows.firstOrNull { it.item.id == id }?.item }
+                        val name = item?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: nameOf(answered.chosen, ja).orEmpty()
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                KindMarks(item?.type, item, kind, answered.placeKind.takeIf { item == null })
+                                Text(
+                                    when {
+                                        w.line == AddPhotos.Line.Custom -> stringResource(R.string.addp_will_custom, name)
+                                        w.outcome == AddPhotos.Outcome.ADDS -> lineText(w.line, ja).let { stringResource(R.string.addp_will_adds, name, it) }
+                                        else -> stringResource(R.string.addp_will_new, name)
+                                    },
+                                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
                             }
-                            Explain(why)
                         }
                     }
-                }
-                // Search the phone's own list
-                OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.addp_search)) }, singleLine = true,
-                    leadingIcon = { Icon(Icons.Filled.Search, null) }, modifier = Modifier.fillMaxWidth())
-                val hits = remember(query, rows) {
-                    if (query.isBlank()) emptyList()
-                    else rows.map { it to it.item.searchScore(query) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(5).map { it.first }
-                }
-                androidx.compose.runtime.LaunchedEffect(hits) { if (hits.isNotEmpty()) resultsAt.bringIntoView() }
-                Column(Modifier.bringIntoViewRequester(resultsAt)) {
-                    hits.forEach { r ->
-                        Row(Modifier.fillMaxWidth().clickable {
-                            val at = cands.indexOfFirst { it.itemId == r.item.id }
-                            if (at >= 0) pick = at
-                            else { cands = cands + AddPhotos.Cand(r.item.id, r.item.nameJa, r.item.nameRomaji, AddPhotos.Why.PICKED); pick = cands.lastIndex }
-                            query = ""
-                        }.heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.addp_what), style = MaterialTheme.typography.titleSmall)
+                    if (cands.isEmpty()) Explain(stringResource(R.string.addp_none))
+                    cands.forEachIndexed { i, m ->
+                        Row(Modifier.fillMaxWidth().clickable { pick = i }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(pick == i, { pick = i })
                             Column {
-                                Text(if (ja) r.item.nameJa else r.item.nameRomaji ?: r.item.nameJa)
-                                Explain(listOfNotNull(stringResource(r.item.type.pluralLabel()), lineOf[r.item.id]).joinToString(sep()))
+                                Text(nameOf(m, ja).orEmpty())
+                                val why = when (m.why) {
+                                    AddPhotos.Why.NAME -> stringResource(R.string.addp_cand_name)
+                                    AddPhotos.Why.CLOSE -> stringResource(R.string.addp_cand_close)
+                                    AddPhotos.Why.CODE -> stringResource(R.string.addp_cand_code)
+                                    AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_cand_also, m.part.orEmpty())
+                                    AddPhotos.Why.READ, AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_line_custom)
+                                    AddPhotos.Why.PICKED -> stringResource(R.string.addp_cand_picked)
+                                    // Taken for sure (a cover by its card's find): no question
+                                    AddPhotos.Why.VISIT -> if (p.chosen == m) stringResource(R.string.addp_cand_visit)
+                                        else lineText(AddPhotos.Line.SameVisit(m), ja)
+                                    AddPhotos.Why.CITY -> stringResource(R.string.addp_cand_city)
+                                    AddPhotos.Why.NEAR -> AddPhotos.needsLine(p.copy(cands = listOf(m) + p.cands.filter { it != m }))
+                                        .takeIf { it is AddPhotos.Line.SameVisit || it is AddPhotos.Line.Away }?.let { lineText(it, ja) }
+                                        ?: stringResource(R.string.addp_cand_near)
+                                }
+                                Explain(why)
                             }
                         }
                     }
-                }
-                if (p.screenshot) TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    kindChips.forEach { (k, label) ->
-                        val icon = thingIcon(pickedType, k) ?: if (k == PhotoKind.PLACE) placeIcon(pickedType, null, null) else null
-                        FilterChip(kind == k, { kind = k; kindChosen = true }, { Text(label) },
-                            leadingIcon = { Icon(painterResource(icon ?: R.drawable.ic_add_photo), null, Modifier.size(18.dp)) })
+                    // Search the phone's own list
+                    OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.addp_search)) }, singleLine = true,
+                        leadingIcon = { Icon(Icons.Filled.Search, null) }, modifier = Modifier.fillMaxWidth())
+                    val hits = remember(query, rows) {
+                        if (query.isBlank()) emptyList()
+                        else rows.map { it to it.item.searchScore(query) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(5).map { it.first }
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                CollectedRow(date, ja) { dateOpen = true }
-                Explain(stringResource(when {
-                    date == null -> R.string.addp_no_date
-                    date == p.tagDate -> R.string.addp_from_tag
-                    date == p.photo.takenAt -> R.string.addp_from_photo
-                    else -> R.string.addp_by_you
-                }))
-                Spacer(Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.addp_skip)) }
-                    Spacer(Modifier.weight(1f))
-                    Button(onClick = { onDone(answered) }) { Text(stringResource(R.string.addp_done)) }
+                    androidx.compose.runtime.LaunchedEffect(hits) { if (hits.isNotEmpty()) resultsAt.bringIntoView() }
+                    Column(Modifier.bringIntoViewRequester(resultsAt)) {
+                        hits.forEach { r ->
+                            Row(Modifier.fillMaxWidth().clickable {
+                                val at = cands.indexOfFirst { it.itemId == r.item.id }
+                                if (at >= 0) pick = at
+                                else { cands = cands + AddPhotos.Cand(r.item.id, r.item.nameJa, r.item.nameRomaji, AddPhotos.Why.PICKED); pick = cands.lastIndex }
+                                query = ""
+                            }.heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column {
+                                    Text(if (ja) r.item.nameJa else r.item.nameRomaji ?: r.item.nameJa)
+                                    Explain(listOfNotNull(stringResource(r.item.type.pluralLabel()), lineOf[r.item.id]).joinToString(sep()))
+                                }
+                            }
+                        }
+                    }
+                    if (p.screenshot) TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        kindChips.forEach { (k, label) ->
+                            val icon = thingIcon(pickedType, k) ?: if (k == PhotoKind.PLACE) placeIcon(pickedType, null, null) else null
+                            FilterChip(kind == k, { kind = k; kindChosen = true }, { Text(label) },
+                                leadingIcon = { Icon(painterResource(icon ?: R.drawable.ic_add_photo), null, Modifier.size(18.dp)) })
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    CollectedRow(date, ja) { dateOpen = true }
+                    Explain(stringResource(when {
+                        date == null -> R.string.addp_no_date
+                        date == p.tagDate -> R.string.addp_from_tag
+                        date == p.photo.takenAt -> R.string.addp_from_photo
+                        else -> R.string.addp_by_you
+                    }))
+                    Spacer(Modifier.height(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.addp_skip)) }
+                        Spacer(Modifier.weight(1f))
+                        Button(onClick = { onDone(answered) }) { Text(stringResource(R.string.addp_done)) }
+                    }
                 }
             }
         }

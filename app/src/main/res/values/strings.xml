@@ -917,6 +917,11 @@
     <string name="addp_g_needs">Needs you</string>
     <string name="addp_g_new">New</string>
     <string name="addp_g_adds">Adds photos</string>
+    <!-- A photo that is in Meguri already (owner, 2026-12-26): its group and row line, its sheet, and the way to add it all the same -->
+    <string name="addp_g_already">Already added</string>
+    <string name="addp_already_on">Already added to %1$s</string>
+    <string name="addp_already_sub">It is left out of Add.</string>
+    <string name="addp_add_anyway">Add anyway</string>
     <string name="addp_line_day">%1$s, %2$s</string>
     <string name="addp_line_to_find">To the %1$s find</string>
     <string name="addp_line_to_latest">To your latest find</string>

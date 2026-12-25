@@ -166,7 +166,7 @@ class AddPhotosPoco4Test {
         assertEquals(6, lines.size)
         assertTrue(lines.joinToString("\n"), lines.all { it.length < 100 })
         assertEquals("Photo 1/3: needs you, Michi-no-Eki Matsudai Furusato Kaikan?, visit 10 min, 12-22 14:32, stamp", lines[0])
-        assertEquals("Photo 2/3: ready, Tokamachi-shi C001, visit 26 min, 12-22 11:43, manhole", lines[2])
+        assertEquals("Photo 2/3: ready, Tokamachi-shi C001, visit 26 min, 12-22 11:43, manhole cover", lines[2])
         assertTrue(lines[4], lines[4].endsWith("12-22 09:44, ekitag"))
         assertEquals(40, lines[1].substringAfter("\"").removeSuffix("\"").length)
         // in the screen's groups once planned

@@ -17,6 +17,7 @@ import io.github.thisisartman.collectibles.data.RailGraph
 import io.github.thisisartman.collectibles.data.SavedTrip
 import io.github.thisisartman.collectibles.data.legsFor
 import io.github.thisisartman.collectibles.data.TripStore
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
@@ -745,6 +746,11 @@ class MainViewModel @Inject constructor(
             // so every read name looked new and was offered as a custom spot (Poco, 2026-12-08: Yahiko's Ekitag)
             val known = io.github.thisisartman.collectibles.data.PhotoSuggest.known(rowsOrNull.filterNotNull().first().map { it.item })
             val t0 = System.currentTimeMillis()
+            // Which photos are in Meguri already (owner, 2026-12-26), worked out while the photos are read
+            val already = async {
+                runCatching { repo.alreadyAdded(list) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; log.w("AddPhotos", "Could not check for photos already added: $it") }
+                    .getOrDefault(emptyMap())
+            }
             var reads: List<io.github.thisisartman.collectibles.data.PhotoSuggest.Read> = emptyList()
             val found = arrayOfNulls<io.github.thisisartman.collectibles.data.PhotoSuggest.Suggestion>(list.size)
             runCatching {
@@ -758,7 +764,7 @@ class MainViewModel @Inject constructor(
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
                     stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
                     .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
-            }
+            }.let { ps -> val inMeguri = already.await(); ps.map { p -> inMeguri[p.uri]?.let { p.copy(already = it) } ?: p } }
             // Photos without a name: the place they were taken at, from their position or the batch's other photos
             // (owner, 2026-12-22); worked out on the phone, positions go nowhere
             val items = rowsOrNull.value.orEmpty().map { it.item }
@@ -792,8 +798,10 @@ class MainViewModel @Inject constructor(
             val before = addPhotosBefore(shots.flatMap { p -> p.cands.mapNotNull { it.itemId } }.toSet())
             // Then two short lines per photo in the groups the screen shows, last so the Logs page opens on them (Poco
             // check of addphotos4)
-            runCatching { io.github.thisisartman.collectibles.data.AddPhotos.plan(shots, before) }.getOrNull()
-                .let { io.github.thisisartman.collectibles.data.AddPhotos.logBatch(log, shots, it.orEmpty()) }
+            // each with the type its sheet shows, by the item picked (round 11: A001's Card photo was logged as "stamp")
+            val typeById = items.associate { it.id to it.type }
+            runCatching { io.github.thisisartman.collectibles.data.AddPhotos.plan(shots, before, typeOf = typeById::get) }.getOrNull()
+                .let { io.github.thisisartman.collectibles.data.AddPhotos.logBatch(log, shots, it.orEmpty(), typeOf = { id -> before[id]?.type ?: typeById[id] }) }
             if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate, before)
         }
     }
@@ -853,7 +861,8 @@ class MainViewModel @Inject constructor(
         var inList = 0; var custom = 0; var photos = 0
         val added = mutableListOf<io.github.thisisartman.collectibles.data.AddPhotos.Added>()
         for (row in rows) {
-            if (row.outcome == io.github.thisisartman.collectibles.data.AddPhotos.Outcome.NEEDS_YOU) continue
+            // Only New and Adds photos: never a row that needs you, or a photo already in Meguri (owner, 2026-12-26)
+            if (!io.github.thisisartman.collectibles.data.AddPhotos.adds(row)) continue
             val first = row.first
             val c = first.chosen ?: continue
             val itemId = c.itemId ?: run {

@@ -19,6 +19,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Manhole covers photographed at a slant come out as circles: Meguri finds the cover's oval rim and stretches it back to round before cutting
 - Oval stamps, such as the Matsudai Furusato Kaikan roadside station stamp, are cut as ovals. An oval on white paper stays an oval; on anything else it is a round thing seen at a slant and is made round
 - A stamp page photographed at a slant, with all its edges in view, is flattened by its edges first, so a round stamp on it comes out round
+- Add photos: a photo already in Meguri shows under "Already added" and is not added, also a copy saved again, sent through a chat app or made smaller. Its sheet says where it is, with "Add anyway" to add it all the same. A different photo of the same stamp is added as usual
 - Photo editor: three buttons, Circle, Square and Free. Free puts handles on the shape you chose: on Square it moves each corner, on Circle it stretches the circle into an oval. Place the oval on the rim: a cover comes out as a circle, a stamp keeps its oval. A rare many-sided stamp is fitted inside a circle
 
 ### Improved
@@ -30,7 +31,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: a manhole cover is never offered a station from its text. A photo of many colours is never taken for a stamp, and a cover with its city printed on it is offered that city's cards
 - Add photos: a manhole cover taken within 30 minutes of a find of one card goes straight to Adds photos, "To the 22 Dec 2026 find", as a card's number does. A row that asks "Same visit as …?" no longer says "No name read" when text was read
 - Add photos: an Ekitag screenshot taken on its tag's day keeps its time (09:44), not noon. With no time saved in the photo, the time in its file name or the clock at the top of its screen is used
-- Add photos: in dev builds, Logs shows two short lines per photo, what was made of it and the text read
+- Add photos: in dev builds, Logs shows two short lines per photo, always in this order: what was made of it, with the type its sheet shows (a card photo says card), then the text read. Add photos writes no Share lines
 - Add photos: a station name that is not on the phone says "Not in your regions yet", with the region's download or update when Meguri knows the region
 - Add photos: a stamp photo is named from its text only when a name on the phone is printed on it in full. Part of a name, a close name or a misread is no longer offered: 道の駅スチン, a misread of Kurosu Ten's stamp, was offered Michi-no-Eki Chichibu. Such a photo is offered the place it was taken at, by its position or the batch's other photos, under Needs you, or says "No name read" with Name it
 - Add photos: after Put back the note at the top keeps counting the photos still skipped ("Skipped 4 photos."); it went away after one Put back
@@ -46,7 +47,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: a station stamp that shows its station's name without 駅, such as 十日町 on Tokamachi Station's stamp, is offered that station under Needs you. A name in a line (飯山線) or a prefecture (新潟県) is not taken for a station
 - Add photos: Meguri keeps turning a stamp photo until it reads a name it can place, so a misread name no longer stops the reading early
 - Add photos: the reason beside each match agrees with where the photo sits. A card found by its number says "Card number matches"; "Read from the photo" shows the name found, not "No name found"
-- Dev app: the log records what Meguri read off each photo, to help check why a photo found nothing. Add photos also writes one line per photo with its group, what it was offered, its type, day and the text read, last in the batch, so Logs opens on them
+- Dev app: the log records what Meguri read off each photo shared into Meguri, to help check why a photo found nothing. Add photos writes its own lines, last in the batch, so Logs opens on them
 - Add photos: the note after Skip counts the photos skipped ("Skipped 5 photos."); it said "Skipped 1 photo." after five skips
 - Add photos: a roadside station's stamp is counted as a stamp with the roadside mark, never as a station stamp
 - Station page: a tile's line name wraps to a second line instead of being cut ("Hokuhoku Li…" under Tokamachi's tiles)
@@ -72,7 +73,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: "Not an Ekitag screenshot" no longer shows on ordinary photos, only on one you marked as an Ekitag
 - Unclassified finds: the link question names your spot, then the catalogue station in Japanese and English once each ("Link “Tokamachi Station” to 十日町駅 (Tokamachi Station)?"); it said the English name twice
 - Add photos: an Ekitag read as 十日町駅 is only ever Tokamachi; it was offered as Muikamachi Station, a close match. A loose match goes under Needs you
-- Add photos: a weak read such as "ミい駅" is no longer ticked as a new spot. Any read name becomes a spot only on your tap, and a name a kana slip away from a station on the phone (まつたい for まつだい) is offered as that station
+- Add photos: a weak read such as "ミい駅" is no longer made a new spot by itself. Any read name becomes a spot only on your tap, and a name a kana slip away from a station on the phone (まつたい for まつだい) is offered as that station
 - Search on Nearby: tapping a place such as Tokamachi moves the map; while the keyboard was closing the move could find no room and did nothing
 - Timeline: each find opens its own item. The Matsudai roadside station, Tokamachi's card A001 and Matsudai Station's stamp, all at one spot, each opened the station page; now a Timeline row for the roadside station or the card opens its own card over the page
 - Add photos: an Ekitag screenshot is filed as the station's Ekitag, also when its file does not look like a screenshot (the "スタンプ獲得" screen); it was added as a second station stamp

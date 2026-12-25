@@ -891,6 +891,10 @@
     <string name="addp_g_needs">要確認</string>
     <string name="addp_g_new">新規</string>
     <string name="addp_g_adds">記録に追加</string>
+    <string name="addp_g_already">追加済み</string>
+    <string name="addp_already_on">%1$sに追加済み</string>
+    <string name="addp_already_sub">追加には入りません。</string>
+    <string name="addp_add_anyway">それでも追加</string>
     <string name="addp_line_day">%1$s、%2$s</string>
     <string name="addp_line_to_find">%1$sの記録へ</string>
     <string name="addp_line_to_latest">最新の記録へ</string>
