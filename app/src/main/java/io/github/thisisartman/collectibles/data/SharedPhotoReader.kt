@@ -39,8 +39,12 @@ object SharedPhotoReader {
             exif(cr, MediaStore.setRequireOriginal(uri))?.let { (a, b, t) -> lat = a; lng = b; if (taken == null) taken = t }
         }
         if (taken == null) taken = runCatching {
-            cr.query(uri, arrayOf(MediaStore.Images.Media.DATE_TAKEN), null, null, null)
-                ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null }
+            cr.query(uri, arrayOf(MediaStore.Images.Media.DATE_TAKEN, MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
+                ?.use { c ->
+                    if (!c.moveToFirst()) null
+                    // A screenshot (PNG, no EXIF) without a date taken: the time in its name (Poco check of addphotos4)
+                    else (if (!c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null) ?: nameMillis(c.getString(1))
+                }
         }.getOrNull()
         // Some apps write 0,0 for "no position"; a GPS block emptied by the gallery reads as NaN (S23 + Google Photos, 2026-11-08)
         if ((lat == 0.0 && lng == 0.0) || lat?.isFinite() == false || lng?.isFinite() == false) { lat = null; lng = null }
@@ -59,6 +63,22 @@ object SharedPhotoReader {
             )
         }
     }.onFailure { android.util.Log.w("Share", "Could not read $uri: $it") }.getOrNull()
+
+    // "Screenshot_20261222-094412", "Screenshot_2026-12-22-09-44-12", "IMG_20261222_094412": a date and time in a name
+    private val NAME_TIME = Regex("(20\\d{2})[-_.]?(\\d{2})[-_.]?(\\d{2})[-_ T]?(\\d{2})[-_.:]?(\\d{2})[-_.:]?(\\d{2})")
+
+    /**
+     * The time in a file's name, read in [zone]; a Pixel's PXL_ name is in UTC. Null when the name has none or it is not
+     * a real time.
+     */
+    fun nameMillis(name: String?, zone: ZoneId = ZoneId.systemDefault()): Long? {
+        val n = name ?: return null
+        val m = NAME_TIME.find(n) ?: return null
+        val (y, mo, d, h, mi, s) = m.destructured
+        val local = runCatching { LocalDateTime.of(y.toInt(), mo.toInt(), d.toInt(), h.toInt(), mi.toInt(), s.toInt()) }.getOrNull() ?: return null
+        val z = if (n.startsWith("PXL_"))ZoneOffset.UTC else zone
+        return local.atZone(z).toInstant().toEpochMilli()
+    }
 
     /** EXIF's "2026:11:07 14:03:22" with its offset ("+09:00") when there is one, else read in [zone]. Null if unreadable. */
     fun exifMillis(dateTime: String?, offset: String?, zone: ZoneId = ZoneId.systemDefault()): Long? {

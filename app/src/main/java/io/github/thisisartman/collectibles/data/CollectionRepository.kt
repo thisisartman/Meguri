@@ -481,7 +481,9 @@ class CollectionRepository @Inject constructor(
         uris: List<android.net.Uri>, known: List<PhotoSuggest.Known>, onRead: (done: Int) -> Unit = {},
         // Every photo as read, before the suggestions: Add photos needs whether each is a screenshot
         onReads: (List<PhotoSuggest.Read>) -> Unit = {},
-        each: (index: Int, text: String, suggestion: PhotoSuggest.Suggestion?) -> Unit,
+        // A line per photo with what was read; Add photos writes its own instead
+        logEach: Boolean = true,
+        each:(index: Int, text: String, suggestion: PhotoSuggest.Suggestion?) -> Unit,
     ) {
         val t0 = now()
         val reads = mutableListOf<PhotoSuggest.Read>()
@@ -498,9 +500,9 @@ class CollectionRepository @Inject constructor(
         val found = PhotoSuggest.suggestAll(reads, known)
         // What was read off each photo, in the detailed log (the dev app always): a later phone check can see why a photo
         // found nothing (round 10: Tokamachi Station's stamp said No name found, and nothing showed what was read)
-        reads.forEachIndexed { i, r ->
+        if (logEach) reads.forEachIndexed { i, r ->
             log.d("Share", "Photo ${i + 1}: stamp ${r.stamp}, cover ${r.cover}, screenshot ${r.screenshot}, rule ${found[i]?.rule}; read \"" +
-                r.text.replace("\n", " / ").take(400) + "\"")
+                r.text.replace(Regex("[\\r\\n\\u2028\\u2029]+"), " / ").take(400) + "\"")
         }
         found.forEachIndexed { i, s -> each(i, reads[i].text, s) }
         val rules = found.filterNotNull().map { it.rule }
@@ -599,6 +601,18 @@ class CollectionRepository @Inject constructor(
         val word = AddPhotos.count(kind, dao.item(itemId)?.type).name.lowercase().replace('_', ' ')
         log.i(tag, "Old $word photo for item $itemId (photo copied: $ok)")
         return ok
+    }
+
+    /** An item as it is before Add photos adds to it ([AddPhotos.plan]): its latest find and that find's photos. */
+    /** The finds on the phone within the 30-minute rule of any of [times] ([AddPhotos.findTimes]). */
+    suspend fun findTimes(times: List<Long>): List<AddPhotos.FindTime> =
+        if (times.isEmpty()) emptyList()
+        else kotlinx.coroutines.withContext(Dispatchers.IO) { AddPhotos.findTimes(dao.allFinds(), dao.allPhotos(), times) }
+
+    suspend fun addPhotosBefore(itemId: String, cover: String?): AddPhotos.Before? {
+        val item = dao.item(itemId) ?: return null
+        val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
+        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover)
     }
 
     /**

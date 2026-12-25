@@ -71,16 +71,16 @@ class Round6PhoneFixesTest {
         )
         // The unrolled top of the oval with stray marks, and its bottom line
         val text = "ミ\n道の駅まつだい\nふるさと会館 ・\n国道253号 越後松代棚田の里"
-        val got = ReadName.within(text, known, setOf(ItemType.ROADSIDE_STATION))
+        val got = ReadName.clear(text, known, setOf(ItemType.ROADSIDE_STATION))
         assertEquals(listOf("matsudai"), got.map { it.id })
         val p = AddPhotos.build(SharedPhoto("m"), text, false, null, known)
         assertTrue(p.cands.any { it.itemId == "matsudai" })
         assertNull(p.pick)
         assertEquals(AddPhotos.Section.CHECK, p.section)
         // Katakana read as hiragana, a lost dakuten: still found
-        assertEquals(listOf("kurosu"), ReadName.within("くろす10十日町", known, setOf(ItemType.ROADSIDE_STATION)).map { it.id })
+        assertEquals(listOf("kurosu"), ReadName.clear("くろす10十日町", known, setOf(ItemType.ROADSIDE_STATION)).map { it.id })
         // Two characters are too few to go on
-        assertTrue(ReadName.within("十日", known, setOf(ItemType.ROADSIDE_STATION, ItemType.MANHOLE_CARD)).isEmpty())
+        assertTrue(ReadName.clear("十日", known, setOf(ItemType.ROADSIDE_STATION, ItemType.MANHOLE_CARD)).isEmpty())
     }
 
     @Test fun `a link offer names the catalogue station in Japanese and English once each`() {

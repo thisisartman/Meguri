@@ -3,8 +3,8 @@ package io.github.thisisartman.collectibles.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,20 +18,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -39,6 +48,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,7 +81,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.thisisartman.collectibles.R
 import io.github.thisisartman.collectibles.data.AddPhotos
+import io.github.thisisartman.collectibles.data.Item
 import io.github.thisisartman.collectibles.data.ItemRow
+import io.github.thisisartman.collectibles.data.ItemType
+import io.github.thisisartman.collectibles.data.PhotoBundle
 import io.github.thisisartman.collectibles.data.PhotoKind
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -102,148 +116,143 @@ fun FromYourPhotosCard(onPick: () -> Unit) {
 }
 
 /**
- * Add photos (owner, 2026-12-06; the add-photos mockup): the photos picked are read on the phone, then shown in
- * sections ([AddPhotos.groups]). Nothing is added until the pinned button. A tap on a photo opens it to change
- * what it is, its type or its date, or to skip it.
+ * Add photos (owner, 2026-12-06; reworked for 0.8.4, owner 2026-12-23, round 2 option B and Flow): the photos picked
+ * are read on the phone, then shown grouped by what will happen ([AddPhotos.plan]): Needs you, New, Adds photos, the
+ * group names pinned while scrolling. No row ticks: every row in New and Adds photos is added; a photo is left out
+ * with Skip in its sheet. Rows that need you are answered in place (Yes, Change, Name it) or skipped. After Add the
+ * screen stays as the list of what was added: a row opens its item's page, Back returns here, Done closes it.
  */
 @Composable
-fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Unit, onBook: () -> Unit, onCatalogue: (() -> Unit)? = null) {
+fun AddPhotosScreen(
+    vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Unit, onOpenItem: (String) -> Unit, onCatalogue: (() -> Unit)? = null,
+) {
+    val state by vm.addPhotos.collectAsStateWithLifecycle()
+    val st = state ?: return
+    if (st.phase == AddPhotosState.Phase.RESULT) AddedList(vm, st, onClose = { vm.endAddPhotos(); onFinished() }, onOpenItem = onOpenItem)
+    else Review(vm, st, onClose, onCatalogue)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, onCatalogue: (() -> Unit)?) {
     val ja = isJapanese()
     val context = LocalContext.current
-    val state by vm.addPhotos.collectAsStateWithLifecycle()
-    val rows by vm.rows.collectAsStateWithLifecycle()
-    val byId = remember(rows) { rows.associateBy { it.item.id } }
+    val rowsNow by vm.rows.collectAsStateWithLifecycle()
+    val byId = remember(rowsNow) { rowsNow.associateBy { it.item.id } }
     val lineStations by vm.lineStations.collectAsStateWithLifecycle()
     val allLines by vm.lines.collectAsStateWithLifecycle()
     // A station's stamps and Ekitags told apart by their line (owner, 2026-12-22)
-    val lineOf = remember(rows, lineStations, allLines, ja) { StationLineLabel.labels(rows, lineStations, allLines, ja) }
-    var unticked by remember { mutableStateOf(setOf<String>()) }
+    val lineOf = remember(rowsNow, lineStations, allLines, ja) { StationLineLabel.labels(rowsNow, lineStations, allLines, ja) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var custom by remember { mutableStateOf<String?>(null) }
-    var note by remember { mutableStateOf<String?>(null) }
+    // "Skipped N photos." after a Skip, counted from the list as it is now (Poco check: it said 1 after 5 skips)
+    var skipNote by remember { mutableStateOf(AddPhotos.SkipNote()) }
     var confirm by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf<MainViewModel.AddPhotosResult?>(null) }
     val scope = rememberCoroutineScope()
-    // The pointing bubble shows the first 3 times the review has photos to check (owner's hint rule)
+    // The pointing bubble shows the first 3 times the review has photos that need you (owner's hint rule)
     val prefs = remember { context.getSharedPreferences("tips", android.content.Context.MODE_PRIVATE) }
     var tipCounted by remember { mutableStateOf(false) }
     var tip by remember { mutableStateOf(prefs.getInt("addp_tip", 0) < 3) }
 
-    val result = done
-    if (result != null) { FinishedScreen(result, onDone = onFinished, onBook = onBook); return }
-    val st = state ?: return
     val photos = st.shots
-    val reading = photos == null
-    val gs = AddPhotos.groups(photos.orEmpty())
-    val check = gs.filter { it.section == AddPhotos.Section.CHECK }
-    val ready = gs.filter { it.section == AddPhotos.Section.READY }
-    val own = gs.filter { it.section == AddPhotos.Section.OWN }
+    val reading = st.phase == AddPhotosState.Phase.READING
+    val rows = remember(photos, st.before, byId) { st.rows(typeOf = { byId[it]?.item?.type }) }
+    val needs = rows.filter { it.outcome == AddPhotos.Outcome.NEEDS_YOU }
+    val fresh = rows.filter { it.outcome == AddPhotos.Outcome.NEW }
+    val adds = rows.filter { it.outcome == AddPhotos.Outcome.ADDS }
     val skipped = photos.orEmpty().filter { it.skipped }
-    val ticked = (ready + own).filter { it.key !in unticked }
-    val stop = { if (reading || ticked.isNotEmpty()) confirm = true else { vm.endAddPhotos(); onClose() } }
+    val count = AddPhotos.addCount(rows)
+    val stop = { if (reading || count > 0) confirm = true else { vm.endAddPhotos(); onClose() } }
     BackHandler(enabled = sheet == null && custom == null, onBack = stop)
-    fun name(c: AddPhotos.Cand?) = c?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa }
-    val toggle = { k: String -> unticked = if (k in unticked) unticked - k else unticked + k }
+    val typeOf = { id: String? -> id?.let { byId[it]?.item?.type } }
+    val yes = { p: AddPhotos.P -> vm.updateAddPhoto(p.uri) { AddPhotos.answerYes(it, typeOf(it.cands.firstOrNull()?.itemId)) } }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 96.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp)) {
-                IconButton(onClick = stop) { Icon(Icons.Filled.Close, stringResource(R.string.addp_close_desc)) }
-                Spacer(Modifier.width(4.dp))
-                Text(pluralStringResource(R.plurals.addp_title, st.total, st.total), style = MaterialTheme.typography.headlineSmall)
-            }
-            if (reading) {
-                Text(stringResource(R.string.addp_reading, st.read.coerceIn(1, st.total.coerceAtLeast(1)), st.total), style = MaterialTheme.typography.bodySmall)
-                LinearProgressIndicator(progress = { if (st.total == 0) 0f else st.read.toFloat() / st.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
-            } else Explain(stringResource(R.string.addp_ticked))
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (ready.size + own.size > 0) CountChip(stringResource(R.string.addp_n_ready, ready.size + own.size), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
-                if (check.isNotEmpty()) CountChip(stringResource(R.string.addp_n_check, check.size), Color(0xFF4A3A22), ORANGE)
-            }
-            note?.let {
-                Spacer(Modifier.height(10.dp))
-                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Spacer(Modifier.width(8.dp))
-                        Text(it, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp)) {
+                    IconButton(onClick = stop) { Icon(Icons.Filled.Close, stringResource(R.string.addp_close_desc)) }
+                    Spacer(Modifier.width(4.dp))
+                    Text(pluralStringResource(R.plurals.addp_title, st.total, st.total), style = MaterialTheme.typography.headlineSmall)
+                }
+                if (reading) {
+                    Text(stringResource(R.string.addp_reading, st.read.coerceIn(1, st.total.coerceAtLeast(1)), st.total), style = MaterialTheme.typography.bodySmall)
+                    LinearProgressIndicator(progress = { if (st.total == 0) 0f else st.read.toFloat() / st.total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+                }
+                val skippedNow = skipNote.shown(photos.orEmpty())
+                if (skippedNow != null) pluralStringResource(R.plurals.addp_skipped_n, skippedNow, skippedNow).let {
+                    Spacer(Modifier.height(8.dp))
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Spacer(Modifier.width(8.dp))
+                            Text(it, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
-            if (check.isNotEmpty()) {
-                Section(stringResource(R.string.addp_check), stringResource(R.string.addp_check_sub), ORANGE)
-                if (tip) {
+            if (needs.isNotEmpty()) {
+                groupHeader(R.string.addp_g_needs, needs.size, ORANGE)
+                if (tip) item {
                     if (!tipCounted) { tipCounted = true; prefs.edit().putInt("addp_tip", prefs.getInt("addp_tip", 0) + 1).apply() }
                     InfoBubble(stringResource(R.string.addp_tip)) { tip = false }
                 }
-                check.forEach { g ->
-                    GroupCard(g, false, byId, ja, onPhoto = { sheet = it }, onCustom = { custom = it }, onRegion = onCatalogue, regionUpdate = st.regionUpdate) { sheet = g.shots.first().uri }
+                items(needs, key = { "n:" + it.group.key }) { r ->
+                    ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }, onYes = { yes(r.first) },
+                        onCustom = { custom = r.first.uri }, onRegion = onCatalogue, regionUpdate = st.regionUpdate)
                 }
             }
-            if (ready.isNotEmpty()) {
-                Section(stringResource(R.string.addp_ready), stringResource(R.string.addp_ready_sub))
-                ready.forEach { g -> GroupCard(g, g.key !in unticked, byId, ja, onPhoto = { sheet = it }) { toggle(g.key) } }
+            if (fresh.isNotEmpty()) {
+                groupHeader(R.string.addp_g_new, fresh.sumOf { it.photos }, GREEN)
+                items(fresh, key = { "w:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }) }
             }
-            if (own.isNotEmpty()) {
-                Section(stringResource(R.string.addp_own), stringResource(R.string.addp_own_sub))
-                own.forEach { g -> GroupCard(g, g.key !in unticked, byId, ja, onPhoto = { sheet = it }) { toggle(g.key) } }
+            if (adds.isNotEmpty()) {
+                groupHeader(R.string.addp_g_adds, adds.sumOf { it.photos }, null)
+                items(adds, key = { "a:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }) }
             }
             if (skipped.isNotEmpty()) {
-                Section(stringResource(R.string.addp_skipped), stringResource(R.string.addp_skipped_sub))
-                skipped.forEach { p ->
+                groupHeader(R.string.addp_skipped, skipped.size, Color.Unspecified)
+                items(skipped, key = { "s:" + it.uri }) { p ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Thumb(p, 40)
                         Spacer(Modifier.width(12.dp))
-                        Text(name(p.chosen) ?: p.read ?: stringResource(R.string.addp_photo), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = { vm.updateAddPhoto(p.uri) { it.copy(skipped = false) } }) { Text(stringResource(R.string.addp_put_back)) }
+                        Text(nameOf(p.chosen, ja) ?: p.read ?: stringResource(R.string.addp_photo), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { vm.updateAddPhoto(p.uri) { it.copy(skipped = false) }; skipNote = skipNote.putBack(skipped.size - 1) }) { Text(stringResource(R.string.addp_put_back)) }
                     }
                 }
             }
-            if (!reading && gs.isEmpty()) {
+            if (!reading && rows.isEmpty()) item {
                 Spacer(Modifier.height(24.dp))
                 Text(stringResource(R.string.addp_all_skipped), style = MaterialTheme.typography.titleSmall)
                 Explain(stringResource(R.string.addp_all_skipped_sub))
             }
         }
-        // The action stays on screen (owner's rule: key actions pinned)
+        // The action stays on screen (owner's rule: key actions pinned); it counts the photos it adds
         Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
             Button(
                 onClick = {
                     adding = true
-                    scope.launch { done = vm.commitAddPhotos(ticked); adding = false }
+                    scope.launch { vm.commitAddPhotos(rows); adding = false }
                 },
-                enabled = !reading && ticked.isNotEmpty() && !adding,
+                enabled = !reading && count > 0 && !adding,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 52.dp),
             ) {
                 if (adding) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text(if (ticked.isEmpty()) stringResource(R.string.addp_nothing) else pluralStringResource(R.plurals.addp_add, ticked.size, ticked.size))
+                else Text(if (count == 0) stringResource(R.string.addp_nothing) else pluralStringResource(R.plurals.addp_add, count, count))
             }
         }
     }
 
-    val movedReady = stringResource(R.string.addp_moved_ready)
-    val movedOwn = stringResource(R.string.addp_moved_own)
-    val skippedOne = stringResource(R.string.addp_skipped_one)
-    val customAdded = stringResource(R.string.addp_custom_added)
     sheet?.let { uri ->
         val p = photos?.firstOrNull { it.uri == uri }
         if (p == null) sheet = null
         else androidx.compose.runtime.key(uri) {
-            OnePhotoSheet(p, rows, ja, lineOf,
+            OnePhotoSheet(p, rowsNow, st.before, ja, lineOf,
                 onClose = { sheet = null },
-                onDone = { np ->
-                    val was = p.section
-                    vm.updateAddPhoto(uri) { np }; sheet = null
-                    unticked = unticked - np.key
-                    if (np.section != was) note = when (np.section) {
-                        AddPhotos.Section.OWN -> movedOwn.format(name(np.chosen))
-                        AddPhotos.Section.READY -> movedReady.format(name(np.chosen))
-                        else -> null
-                    }
-                },
-                onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; note = skippedOne },
+                onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null },
+                onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; skipNote = skipNote.skipped() },
+                onPicked = vm::addPhotosLoad,
                 onCustom = { sheet = null; custom = uri })
         }
     }
@@ -256,8 +265,6 @@ fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Un
                 val cands = it.cands.filter { c -> c.itemId != null } + AddPhotos.Cand(null, spot, null, AddPhotos.Why.CUSTOM)
                 it.copy(cands = cands, pick = cands.lastIndex, kind = kind, placeKind = placeKind, date = date, problem = null)
             }
-            unticked = unticked - "own:$spot"
-            note = customAdded.format(spot)
         })
     }
 
@@ -270,38 +277,92 @@ fun AddPhotosScreen(vm: MainViewModel, onClose: () -> Unit, onFinished: () -> Un
     )
 }
 
+/**
+ * After Add (round 2 Flow): "Added N photos" in the same groups, each row opening its item's page. The list is kept in
+ * the view model, so Back from the page finds it at the same place; Done and the cross close it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AddedList(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, onOpenItem: (String) -> Unit) {
+    val ja = isJapanese()
+    val rowsNow by vm.rows.collectAsStateWithLifecycle()
+    val byId = remember(rowsNow) { rowsNow.associateBy { it.item.id } }
+    BackHandler(onBack = onClose)
+    val added = st.added.orEmpty()
+    val fresh = added.filter { it.row.outcome == AddPhotos.Outcome.NEW }
+    val adds = added.filter { it.row.outcome == AddPhotos.Outcome.ADDS }
+    val list = rememberLazyListState(st.scrollIndex, st.scrollOffset)
+    val open = { a: AddPhotos.Added ->
+        vm.addPhotosOpening(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+        onOpenItem(a.itemId)
+    }
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp)) {
+                    IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.addp_close_list)) }
+                    Spacer(Modifier.width(4.dp))
+                    Text(pluralStringResource(R.plurals.addp_added, st.photosAdded, st.photosAdded), style = MaterialTheme.typography.headlineSmall)
+                }
+            }
+            if (fresh.isNotEmpty()) {
+                groupHeader(R.string.addp_g_new, fresh.sumOf { it.row.photos }, GREEN)
+                items(fresh, key = { "w:" + it.itemId }) { a -> AddedRow(a, byId, ja) { open(a) } }
+            }
+            if (adds.isNotEmpty()) {
+                groupHeader(R.string.addp_g_adds, adds.sumOf { it.row.photos }, null)
+                items(adds, key = { "a:" + it.itemId }) { a -> AddedRow(a, byId, ja) { open(a) } }
+            }
+        }
+        Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
+            Button(onClick = onClose, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.addp_done))
+            }
+        }
+    }
+}
+
+/** A group's name and how many photos it holds, pinned while its rows scroll under it; [color] null for the gold one. */
+@OptIn(ExperimentalFoundationApi::class)
+private fun LazyListScope.groupHeader(title: Int, n: Int, color: Color?) = stickyHeader(key = "h:$title") {
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(top = 14.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            color = when (color) { null -> MaterialTheme.colorScheme.primary; Color.Unspecified -> MaterialTheme.colorScheme.onSurfaceVariant; else -> color })
+        Text(n.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun nameOf(c: AddPhotos.Cand?, ja: Boolean): String? = c?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa }
+
 @Composable
 private fun Explain(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = color)
 }
 
 @Composable
-private fun Thumb(p: AddPhotos.P, size: Int, flag: Boolean = false, onClick: (() -> Unit)? = null) {
-    Box {
-        Box(
-            Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF4F2EE))
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) {
-            PhotoThumb(p.preview ?: p.uri, size.dp, fallback = { Icon(Icons.Filled.Image, null, Modifier.size((size / 2).dp), tint = Color.Gray) })
-        }
-        if (flag) Box(
-            Modifier.align(Alignment.TopEnd).padding(2.dp).size(20.dp).clip(CircleShape).background(ORANGE),
-            contentAlignment = Alignment.Center,
-        ) { Text("?", color = Color(0xFF2A2010), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) }
+private fun Thumb(p: AddPhotos.P, size: Int, onClick: (() -> Unit)? = null) {
+    Box(
+        Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF4F2EE))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        PhotoThumb(p.preview ?: p.uri, size.dp, fallback = { Icon(Icons.Filled.Image, null, Modifier.size((size / 2).dp), tint = Color.Gray) })
     }
 }
 
 @Composable
 private fun InfoBubble(text: String, onDismiss: () -> Unit) {
     val bg = MaterialTheme.colorScheme.inverseSurface
-    Column {
+    Column(Modifier.padding(bottom = 4.dp)) {
         Surface(shape = RoundedCornerShape(12.dp), color = bg) {
             Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.TouchApp, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.inverseOnSurface)
                 Spacer(Modifier.width(8.dp))
                 Text(text, color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium)
-                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.addp_got_it), tint = MaterialTheme.colorScheme.inverseOnSurface) }
+                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.addp_tip_hide), tint = MaterialTheme.colorScheme.inverseOnSurface) }
             }
         }
         Canvas(Modifier.padding(start = 30.dp).size(width = 20.dp, height = 10.dp)) {
@@ -310,127 +371,194 @@ private fun InfoBubble(text: String, onDismiss: () -> Unit) {
     }
 }
 
-@Composable
-private fun CountChip(text: String, bg: Color, fg: Color) {
-    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(bg).padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Text(text, color = fg, style = MaterialTheme.typography.labelLarge)
-    }
-}
-
-@Composable
-private fun Section(title: String, explain: String, color: Color = MaterialTheme.colorScheme.onSurface) {
-    Spacer(Modifier.height(18.dp))
-    Text(title, style = MaterialTheme.typography.titleSmall, color = color)
-    Explain(explain)
-    Spacer(Modifier.height(8.dp))
-}
-
 /** "24 May 2026" (owner's date form); 2026年5月24日 in Japanese. */
 internal fun addpDay(ms: Long, ja: Boolean): String =
     SimpleDateFormat(if (ja) "yyyy年M月d日" else "d MMM yyyy", if (ja) Locale.JAPANESE else Locale.ENGLISH).format(Date(ms))
 
-/** "1 card", "2 station stamps": by the photos' type and the item picked ([AddPhotos.count]). */
+/** "Stamp", "Manhole cover": what a row's photos are, by their type and the item picked ([AddPhotos.count]). */
 @Composable
-private fun kindCount(kind: String, type: io.github.thisisartman.collectibles.data.ItemType?, n: Int): String = pluralStringResource(
-    when (AddPhotos.count(kind, type)) {
-        AddPhotos.Count.EKITAG -> R.plurals.addp_kn_ekitag
-        AddPhotos.Count.STATION_STAMP -> R.plurals.addp_kn_stamp
-        AddPhotos.Count.STAMP -> R.plurals.addp_kn_stamp_any
-        AddPhotos.Count.CARD -> R.plurals.addp_kn_card
-        AddPhotos.Count.COVER -> R.plurals.addp_kn_cover
-        AddPhotos.Count.GOSHUIN -> R.plurals.addp_kn_goshuin
-        AddPhotos.Count.PHOTO -> R.plurals.addp_kn_other
-    }, n, n,
+private fun kindWord(count: AddPhotos.Count): String = stringResource(
+    when (count) {
+        AddPhotos.Count.EKITAG -> R.string.addp_k_ekitag
+        AddPhotos.Count.STATION_STAMP -> R.string.addp_k_stamp
+        AddPhotos.Count.STAMP -> R.string.photo_kind_stamp
+        AddPhotos.Count.CARD -> R.string.kind_card
+        AddPhotos.Count.COVER -> R.string.kind_manhole
+        AddPhotos.Count.GOSHUIN -> R.string.addp_k_goshuin
+        AddPhotos.Count.PHOTO -> R.string.addp_photo
+    },
 )
 
-/** The grey line under a card's name: type and count, then the date or dates. */
+/** The row's one plain line ([AddPhotos.Line]); [withDay] false after Add, where the find is already made. */
 @Composable
-private fun noteFor(g: AddPhotos.Group, ja: Boolean, type: io.github.thisisartman.collectibles.data.ItemType?): String {
-    val t = kindCount(g.shots.first().kind, type, g.shots.size)
-    return when (val d = AddPhotos.dates(g)) {
-        AddPhotos.Dates.None -> stringResource(R.string.addp_l_undated, t)
-        is AddPhotos.Dates.One -> stringResource(R.string.addp_l_collected, t, addpDay(d.day, ja))
-        is AddPhotos.Dates.Same -> stringResource(if (d.all) R.string.addp_l_all else R.string.addp_l_both, t, addpDay(d.day, ja))
-        is AddPhotos.Dates.Two -> stringResource(R.string.addp_l_two, t, addpDay(d.first, ja), addpDay(d.second, ja))
-        is AddPhotos.Dates.OneUndated -> stringResource(R.string.addp_l_one_undated, t, addpDay(d.day, ja))
-        is AddPhotos.Dates.Many -> stringResource(R.string.addp_l_dates, t, d.days)
+private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true): String = when (line) {
+    is AddPhotos.Line.Kind -> {
+        val what = if (line.more == 0) kindWord(line.count)
+        else pluralStringResource(R.plurals.addp_line_more, line.more, kindWord(line.count), line.more)
+        if (withDay && line.day != null) stringResource(R.string.addp_line_day, what, addpDay(line.day, ja)) else what
+    }
+    is AddPhotos.Line.ToFind -> line.day?.let { stringResource(R.string.addp_line_to_find, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_to_latest)
+    is AddPhotos.Line.NewVisit -> line.day?.let { stringResource(R.string.addp_line_new_visit, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_new_visit_undated)
+    AddPhotos.Line.Custom -> stringResource(R.string.addp_line_custom)
+    is AddPhotos.Line.ReadAs -> stringResource(R.string.addp_line_read_as, line.read)
+    is AddPhotos.Line.SameVisit -> stringResource(R.string.addp_line_same_visit, nameOf(line.cand, ja).orEmpty())
+    is AddPhotos.Line.Away -> stringResource(R.string.addp_line_away, line.metres)
+    AddPhotos.Line.Close -> stringResource(R.string.addp_line_close)
+    AddPhotos.Line.NotInRegions -> stringResource(R.string.addp_line_not_in_regions)
+    AddPhotos.Line.Unclear -> stringResource(R.string.addp_line_unclear)
+    AddPhotos.Line.Unknown -> stringResource(R.string.addp_line_unknown)
+}
+
+/** The place's kind as a rounded square, for the place an item of [type] is at; null for a thing with no place. */
+private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = when (type) {
+    ItemType.EKI_STAMP, ItemType.EKITAG -> R.drawable.ic_type_station
+    ItemType.ROADSIDE_STATION -> R.drawable.ic_type_roadside
+    ItemType.MUSEUM_STAMP -> R.drawable.ic_type_museum
+    ItemType.DAM_CARD -> R.drawable.ic_type_dam
+    ItemType.GOSHUIN -> goshuinIcon(item?.nameJa.orEmpty())
+    ItemType.PLACE -> spotIcon(item?.spotKind())
+    null -> placeKind?.let { k -> runCatching { PlaceKind.valueOf(k) }.getOrNull() }?.let { spotIcon(it) }
+    else -> null
+}
+
+/** The collectible as a circle, by the photo's type ([kind]) and the item's [type]; none for a plain photo. */
+private fun thingIcon(type: ItemType?, kind: String): Int? = when (kind) {
+    PhotoKind.STAMP -> when (type) {
+        ItemType.MANHOLE_CARD -> R.drawable.ic_type_manhole
+        ItemType.DAM_CARD -> R.drawable.ic_type_card
+        ItemType.GOSHUIN -> R.drawable.ic_type_goshuin
+        else -> R.drawable.ic_type_stamp
+    }
+    PhotoBundle.CARD -> R.drawable.ic_type_card
+    PhotoKind.MANHOLE -> R.drawable.ic_type_manhole
+    PhotoKind.EKITAG -> R.drawable.ic_type_ekitag
+    PhotoKind.GOSHUIN -> R.drawable.ic_type_goshuin
+    else -> null
+}
+
+/**
+ * The kind marks as on the item pages (round 2): the place as a rounded square, a thin divider, the collectible as a
+ * circle. Small, filled faintly and without an outline, so they read as labels and never as buttons.
+ */
+@Composable
+private fun KindMarks(type: ItemType?, item: Item?, kind: String, placeKind: String?) {
+    val color = item?.let { colorOf(it) } ?: type?.let { LocalTypeColors.current.of(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant
+    val place = placeIcon(type, item, placeKind)
+    val thing = thingIcon(type, kind)
+    if (place == null && thing == null) return
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 6.dp)) {
+        place?.let { Mark(it, color, RoundedCornerShape(5.dp)) }
+        if (place != null && thing != null) Box(Modifier.padding(horizontal = 5.dp).size(width = 1.dp, height = 12.dp).background(MaterialTheme.colorScheme.outlineVariant))
+        thing?.let { Mark(it, color, CircleShape) }
     }
 }
 
 @Composable
-private fun problemText(p: AddPhotos.P): String? = when (AddPhotos.shownProblem(p)) {
-    AddPhotos.Problem.NOT_EKITAG -> stringResource(R.string.addp_why_not_ekitag)
-    AddPhotos.Problem.NO_MATCH -> stringResource(R.string.addp_why_no_match)
-    AddPhotos.Problem.NO_TEXT -> stringResource(R.string.addp_why_no_text)
-    AddPhotos.Problem.UNSURE -> nearText(p) ?: if (p.cands.firstOrNull()?.why == AddPhotos.Why.CLOSE) stringResource(R.string.addp_why_close) else stringResource(R.string.addp_why_unsure)
-    AddPhotos.Problem.NOT_ON_PHONE -> stringResource(R.string.addp_why_not_on_phone)
-    AddPhotos.Problem.WEAK -> stringResource(R.string.addp_why_weak)
-    null -> null
-}
-
-/** Why a photo without a name is offered its place: "Taken 30 m from Tokamachi Station" (owner, 2026-12-22). */
-@Composable
-private fun nearText(p: AddPhotos.P): String? {
-    val n = p.near ?: return null
-    val ja = isJapanese()
-    val place = p.cands.firstOrNull { it.itemId == n.itemId }?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: return null
-    return when {
-        n.metres != null -> stringResource(R.string.addp_why_near, n.metres, place)
-        AddPhotos.saysMinutes(n) -> stringResource(R.string.addp_why_near_time, n.minutes ?: 0, n.other.orEmpty())
-        else -> null
+private fun Mark(icon: Int, color: Color, shape: androidx.compose.ui.graphics.Shape) {
+    Box(Modifier.size(18.dp).clip(shape).background(color.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), null, Modifier.size(12.dp), tint = color)
     }
 }
 
+/** A row of the review: picture, name, kind marks and one plain line; rows that need you are answered in place. */
 @Composable
-private fun GroupCard(
-    g: AddPhotos.Group, on: Boolean, byId: Map<String, ItemRow>, ja: Boolean,
-    onPhoto: (String) -> Unit, onCustom: ((String) -> Unit)? = null,
-    onRegion: (() -> Unit)? = null, regionUpdate: Map<String, Boolean> = emptyMap(), onTick: () -> Unit,
+private fun ReviewRow(
+    r: AddPhotos.Row, byId: Map<String, ItemRow>, ja: Boolean, onOpen: () -> Unit, onYes: (() -> Unit)? = null,
+    onCustom: (() -> Unit)? = null, onRegion: (() -> Unit)? = null, regionUpdate: Map<String, Boolean> = emptyMap(),
 ) {
-    val first = g.shots.first()
-    val isCheck = g.section == AddPhotos.Section.CHECK
-    val c = first.chosen
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Row(Modifier.padding(12.dp), verticalAlignment = if (isCheck) Alignment.Top else Alignment.CenterVertically) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                g.shots.take(3).forEach { s -> Thumb(s, 56, flag = isCheck) { onPhoto(s.uri) } }
-            }
+    val p = r.first
+    val needs = r.outcome == AddPhotos.Outcome.NEEDS_YOU
+    val best = p.cands.firstOrNull()
+    val shownItem = (if (needs) best?.itemId else p.chosen?.itemId)?.let { byId[it]?.item }
+    val title = when {
+        !needs -> nameOf(p.chosen, ja).orEmpty()
+        // Something read but no name from it: the photo's kind, nothing about reading (Poco check of addphotos4)
+        r.line is AddPhotos.Line.SameVisit -> if (AddPhotos.saysNoName(p)) stringResource(R.string.addp_no_name)
+            else kindWord(AddPhotos.count(p.kind, shownItem?.type))
+        best?.inList == true -> stringResource(R.string.addp_ask, nameOf(best, ja).orEmpty())
+        else -> p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name)
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onOpen),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = if (needs) Alignment.Top else Alignment.CenterVertically) {
+            Thumb(p, 56)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    c?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: first.read ?: first.stampRead ?: stringResource(R.string.addp_no_name),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(noteFor(g, ja, c?.itemId?.let { byId[it]?.item?.type }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (g.section == AddPhotos.Section.OWN) Explain(stringResource(R.string.addp_custom_line), GREEN)
-                if (c?.itemId != null && byId[c.itemId]?.collected == true) Explain(stringResource(R.string.addp_already), GREEN)
-                if (isCheck) problemText(first)?.let { Explain(it, ORANGE) }
-                // A name read clearly, in a region not on the phone or out of date: that region's download (owner, 2026-12-22)
-                val region = first.region
-                if (isCheck && first.problem == AddPhotos.Problem.NOT_ON_PHONE && region != null && onRegion != null) {
-                    val label = prefectureName(region, ja)
-                    TextButton(onClick = onRegion, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                        Text(stringResource(if (regionUpdate[region] == true) R.string.addp_region_update else R.string.addp_region_download, label))
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                    KindMarks(shownItem?.type, shownItem, p.kind, p.placeKind.takeIf { p.chosen?.itemId == null && p.chosen != null })
+                    Explain(lineText(r.line, ja))
+                }
+                r.cover?.let { CoverStays(it) }
+                if (needs) {
+                    // A name read clearly, in a region not on the phone or out of date: that region's download (owner, 2026-12-22)
+                    val region = p.region
+                    if (p.problem == AddPhotos.Problem.NOT_ON_PHONE && region != null && onRegion != null) {
+                        TextButton(onClick = onRegion, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                            Text(stringResource(if (regionUpdate[region] == true) R.string.addp_region_update else R.string.addp_region_download, prefectureName(region, ja)))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                        if (onYes != null && AddPhotos.canSayYes(p)) {
+                            FilledTonalButton(onClick = onYes, contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.heightIn(min = 40.dp)) {
+                                Icon(Icons.Filled.Check, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.addp_yes))
+                            }
+                            OutlinedButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.heightIn(min = 40.dp)) {
+                                Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.addp_change))
+                            }
+                        } else {
+                            OutlinedButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.heightIn(min = 40.dp)) {
+                                Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.addp_name_it))
+                            }
+                        }
+                    }
+                    if (p.screenshot && onCustom != null && !AddPhotos.canSayYes(p)) {
+                        TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
                     }
                 }
-                if (isCheck && first.screenshot && onCustom != null) {
-                    TextButton(onClick = { onCustom(first.uri) }, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
-                }
             }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).then(
-                    if (on) Modifier.background(MaterialTheme.colorScheme.primary)
-                    else Modifier.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                ).clickable(onClick = onTick),
-                contentAlignment = Alignment.Center,
-            ) { if (on) Icon(Icons.Filled.Check, stringResource(R.string.addp_ticked_desc), tint = MaterialTheme.colorScheme.onPrimary) }
         }
     }
 }
 
+/** "Cover photo stays", with the picture it keeps. */
+@Composable
+private fun CoverStays(uri: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+        Box(Modifier.size(22.dp).clip(RoundedCornerShape(4.dp))) { PhotoThumb(uri, 22.dp) }
+        Spacer(Modifier.width(6.dp))
+        Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(4.dp))
+        Explain(stringResource(R.string.addp_cover_stays))
+    }
+}
+
+/** A row of the list after Add: the item's page opens on tap, so it shows the arrow that says so. */
+@Composable
+private fun AddedRow(a: AddPhotos.Added, byId: Map<String, ItemRow>, ja: Boolean, onOpen: () -> Unit) {
+    val p = a.row.first
+    val item = byId[a.itemId]?.item
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpen).heightIn(min = 64.dp).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Thumb(p, 48)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(item?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: nameOf(p.chosen, ja).orEmpty(), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                KindMarks(item?.type, item, p.kind, p.placeKind)
+                Explain(lineText(a.row.line, ja, withDay = false))
+            }
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 // With no item picked (owner, 2026-12-22): a stamp of any kind (a station's, a roadside station's, a museum's), a
-// cover, an Ekitag, a goshuin; once an item is picked the chips are its own squares
+// cover, an Ekitag, a goshuin; once an item is picked the types are its own squares
 private val KINDS = listOf(
     PhotoKind.EKITAG to R.string.addp_k_ekitag, PhotoKind.STAMP to R.string.photo_kind_stamp,
     PhotoKind.MANHOLE to R.string.kind_manhole,
@@ -486,12 +614,16 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
     ) { DatePicker(state, title = { Text(stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
 }
 
-/** One photo: what was read, "What is it?", its type and its date (the mockup's step 3). */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * One photo (round 1 "Add photos sheet", plainer words): what was read, a line on what will happen that follows the
+ * answers, "What is it?" with the best guess first, Search your regions, Type with icons, Collected, Skip and Done.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun OnePhotoSheet(
-    p: AddPhotos.P, rows: List<ItemRow>, ja: Boolean, lineOf: Map<String, String>, onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit,
-    onSkip: () -> Unit, onCustom: () -> Unit,
+    p: AddPhotos.P, rows: List<ItemRow>, before: Map<String, AddPhotos.Before>, ja: Boolean, lineOf: Map<String, String>,
+    onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit, onSkip: () -> Unit, onCustom: () -> Unit,
+    onPicked: (String) -> Unit = {},
 ) {
     var dateOpen by remember { mutableStateOf(false) }
     var date by remember { mutableStateOf(p.date) }
@@ -509,18 +641,27 @@ private fun OnePhotoSheet(
         if (pick == lastPick) return@LaunchedEffect
         lastPick = pick
         typeOf(pick)?.let { t -> kind = AddPhotos.kindFor(t, kind, kindChosen, p.screenshot) }
+        // Its finds, so the line at the top says whether it adds to a find you have (Poco check: C001 said New find)
+        pick?.let { cands.getOrNull(it)?.itemId }?.let(onPicked)
     }
     val pickedType = typeOf(pick)
-    // The Types the picked item has squares for, named as its page names them; with none picked, the usual four
+    // The Types the picked item has squares for, named as its page names them; with none picked, the usual ones
     val kindChips: List<Pair<String, String>> = if (pickedType != null) {
         (photoKinds(pickedType) + PhotoKind.OTHER).distinct().map { it to stringResource(kindLabel(pickedType, it)) }
-    } else (KINDS.take(2) + (io.github.thisisartman.collectibles.data.PhotoBundle.CARD to R.string.kind_card) + KINDS.drop(2)).map { (k, label) -> k to stringResource(label) }
+    } else (KINDS.take(2) + (PhotoBundle.CARD to R.string.kind_card) + KINDS.drop(2)).map { (k, label) -> k to stringResource(label) }
     // Back or a tap outside asks before dropping a change (owner, 2026-12-07, trial board 4B), as New collectible does
     var askDiscard by remember { mutableStateOf(false) }
     val changed = date != p.date || pick != p.pick || kind != startKind || cands != p.cands
     val close = { if (changed) askDiscard = true else onClose() }
+    val answered = p.copy(cands = cands, pick = pick, kind = kind, date = date, problem = if (pick?.let { cands.getOrNull(it) } != null) null else p.problem)
+    // What will happen, from the same plan as the review's groups, following the answers
+    val will = remember(answered, before, rows) {
+        AddPhotos.plan(listOf(answered), before, typeOf = { id -> rows.firstOrNull { it.item.id == id }?.item?.type }).firstOrNull()
+    }
+    // Search results sit above the keyboard and come into view as you type (Poco check: they were under it)
+    val resultsAt = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     BackHandler(onBack = close)
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = close)) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = close).imePadding()) {
         Surface(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().clickable(enabled = false) {},
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -535,40 +676,65 @@ private fun OnePhotoSheet(
                         Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
                             color = if ((p.read ?: p.stampRead) == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                        // The same day the card shows: the tag's date, else the photo's own (trial 0.8.2)
+                        // The same day the row shows: the tag's date, else the photo's own (trial 0.8.2)
                         Text(p.date?.let { addpDay(it, ja) } ?: stringResource(R.string.addp_date_none), style = MaterialTheme.typography.titleMedium,
                             color = if (p.date == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(if (p.screenshot) R.string.addp_screenshot else R.string.addp_photo), style = MaterialTheme.typography.labelMedium, color = GREEN)
+                    }
+                }
+                will?.takeIf { it.outcome != AddPhotos.Outcome.NEEDS_YOU }?.let { w ->
+                    Spacer(Modifier.height(12.dp))
+                    val item = w.itemId?.let { id -> rows.firstOrNull { it.item.id == id }?.item }
+                    val name = item?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa } ?: nameOf(answered.chosen, ja).orEmpty()
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            KindMarks(item?.type, item, kind, answered.placeKind.takeIf { item == null })
+                            Text(
+                                when {
+                                    w.line == AddPhotos.Line.Custom -> stringResource(R.string.addp_will_custom, name)
+                                    w.outcome == AddPhotos.Outcome.ADDS -> lineText(w.line, ja).let { stringResource(R.string.addp_will_adds, name, it) }
+                                    else -> stringResource(R.string.addp_will_new, name)
+                                },
+                                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.addp_what), style = MaterialTheme.typography.titleSmall)
-                Explain(stringResource(if (cands.isEmpty()) R.string.addp_none else R.string.addp_best))
+                if (cands.isEmpty()) Explain(stringResource(R.string.addp_none))
                 cands.forEachIndexed { i, m ->
                     Row(Modifier.fillMaxWidth().clickable { pick = i }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(pick == i, { pick = i })
                         Column {
-                            Text(if (ja) m.nameJa else m.nameRomaji ?: m.nameJa)
+                            Text(nameOf(m, ja).orEmpty())
                             val why = when (m.why) {
-                                AddPhotos.Why.NAME -> stringResource(R.string.addp_why_name)
-                                AddPhotos.Why.CLOSE -> stringResource(R.string.addp_why_close)
-                                AddPhotos.Why.CODE -> stringResource(R.string.addp_why_code)
-                                AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_why_also, m.part.orEmpty())
-                                AddPhotos.Why.READ -> stringResource(R.string.addp_read_from)
-                                AddPhotos.Why.PICKED -> stringResource(R.string.addp_why_picked)
-                                AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_add_custom)
-                                AddPhotos.Why.NEAR -> nearText(p) ?: stringResource(R.string.addp_why_unsure)
+                                AddPhotos.Why.NAME -> stringResource(R.string.addp_cand_name)
+                                AddPhotos.Why.CLOSE -> stringResource(R.string.addp_cand_close)
+                                AddPhotos.Why.CODE -> stringResource(R.string.addp_cand_code)
+                                AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_cand_also, m.part.orEmpty())
+                                AddPhotos.Why.READ, AddPhotos.Why.CUSTOM -> stringResource(R.string.addp_line_custom)
+                                AddPhotos.Why.PICKED -> stringResource(R.string.addp_cand_picked)
+                                // Taken for sure (a cover by its card's find): no question
+                                AddPhotos.Why.VISIT -> if (p.chosen == m) stringResource(R.string.addp_cand_visit)
+                                    else lineText(AddPhotos.Line.SameVisit(m), ja)
+                                AddPhotos.Why.CITY -> stringResource(R.string.addp_cand_city)
+                                AddPhotos.Why.NEAR -> AddPhotos.needsLine(p.copy(cands = listOf(m) + p.cands.filter { it != m }))
+                                    .takeIf { it is AddPhotos.Line.SameVisit || it is AddPhotos.Line.Away }?.let { lineText(it, ja) }
+                                    ?: stringResource(R.string.addp_cand_near)
                             }
-                            Explain(if (m.inList) why else stringResource(R.string.addp_custom_suffix, why))
+                            Explain(why)
                         }
                     }
                 }
-                // Search the phone's own list (the mockup's OpenStreetMap search page is not built yet)
-                OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.addp_search)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                if (query.isNotBlank()) {
-                    val hits = remember(query, rows) {
-                        rows.map { it to it.item.searchScore(query) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(5).map { it.first }
-                    }
+                // Search the phone's own list
+                OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.addp_search)) }, singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Search, null) }, modifier = Modifier.fillMaxWidth())
+                val hits = remember(query, rows) {
+                    if (query.isBlank()) emptyList()
+                    else rows.map { it to it.item.searchScore(query) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(5).map { it.first }
+                }
+                androidx.compose.runtime.LaunchedEffect(hits) { if (hits.isNotEmpty()) resultsAt.bringIntoView() }
+                Column(Modifier.bringIntoViewRequester(resultsAt)) {
                     hits.forEach { r ->
                         Row(Modifier.fillMaxWidth().clickable {
                             val at = cands.indexOfFirst { it.itemId == r.item.id }
@@ -586,9 +752,12 @@ private fun OnePhotoSheet(
                 if (p.screenshot) TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
-                Explain(stringResource(R.string.addp_type_sub))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    kindChips.forEach { (k, label) -> FilterChip(kind == k, { kind = k; kindChosen = true }, { Text(label) }) }
+                    kindChips.forEach { (k, label) ->
+                        val icon = thingIcon(pickedType, k) ?: if (k == PhotoKind.PLACE) placeIcon(pickedType, null, null) else null
+                        FilterChip(kind == k, { kind = k; kindChosen = true }, { Text(label) },
+                            leadingIcon = { Icon(painterResource(icon ?: R.drawable.ic_add_photo), null, Modifier.size(18.dp)) })
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 CollectedRow(date, ja) { dateOpen = true }
@@ -602,10 +771,7 @@ private fun OnePhotoSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.addp_skip)) }
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = {
-                        val chosen = pick?.let { cands.getOrNull(it) }
-                        onDone(p.copy(cands = cands, pick = pick, kind = kind, date = date, problem = if (chosen != null) null else p.problem))
-                    }) { Text(stringResource(R.string.addp_done)) }
+                    Button(onClick = { onDone(answered) }) { Text(stringResource(R.string.addp_done)) }
                 }
             }
         }
@@ -614,7 +780,7 @@ private fun OnePhotoSheet(
     if (askDiscard) DiscardChangesDialog(onDiscard = { askDiscard = false; onClose() }, onKeep = { askDiscard = false })
 }
 
-/** "Add as a custom spot": name, type, what the place is, date; Save puts it in Ready, uncategorised. */
+/** "Add as a custom spot": name, type, what the place is, date; Save puts it in New as a new custom spot. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, onSave: (String, String, String, Long?) -> Unit) {
@@ -624,7 +790,7 @@ private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, on
     var placeKind by remember { mutableStateOf(p.placeKind ?: PlaceKind.STATION.name) }
     var date by remember { mutableStateOf(p.date) }
     var dateOpen by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose)) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose).imePadding()) {
         Surface(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().clickable(enabled = false) {},
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -657,22 +823,4 @@ private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, on
         }
     }
     if (dateOpen) DateDialog(date, onClose = { dateOpen = false }) { date = it }
-}
-
-@Composable
-private fun FinishedScreen(r: MainViewModel.AddPhotosResult, onDone: () -> Unit, onBook: () -> Unit) {
-    BackHandler(onBack = onDone)
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Filled.CheckCircle, null, Modifier.size(56.dp), tint = GREEN)
-        Spacer(Modifier.height(16.dp))
-        val items = r.inList + r.custom
-        Text(pluralStringResource(R.plurals.addp_added, items, items), style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(12.dp))
-        if (r.inList > 0) Text(pluralStringResource(R.plurals.addp_in_regions, r.inList, r.inList))
-        if (r.custom > 0) Text(pluralStringResource(R.plurals.addp_customs, r.custom, r.custom))
-        Text(pluralStringResource(R.plurals.addp_photos, r.photos, r.photos), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onDone, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.addp_done)) }
-        TextButton(onClick = onBook) { Text(stringResource(R.string.addp_open_book)) }
-    }
 }
