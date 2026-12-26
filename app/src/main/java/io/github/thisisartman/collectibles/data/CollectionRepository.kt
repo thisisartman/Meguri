@@ -609,34 +609,43 @@ class CollectionRepository @Inject constructor(
     /**
      * The picked photos that are in Meguri already ([AddPhotos.alreadyIn], owner 2026-12-26), by address: the same file
      * by the name and size the gallery gives, as kept for every photo added; else a picture on an item that looks the
-     * same ([PictureLook]), each stored photo by its picture before any cut, else its copy. Photos whose file is gone
-     * count by name and size only.
+     * same ([PictureLook]): each stored photo by its picture before any cut and by its copy as shown
+     * ([AddPhotos.lookAddresses]). Photos whose file is gone count by name and size only. Every picked photo's look
+     * comes back too, so copies of one picture in the batch count as one ([AddPhotos.placeByPosition]).
      */
-    suspend fun alreadyAdded(uris: List<android.net.Uri>): Map<String, AddPhotos.Already> = kotlinx.coroutines.withContext(Dispatchers.IO) {
-        if (uris.isEmpty()) return@withContext emptyMap()
+    suspend fun alreadyAdded(uris: List<android.net.Uri>): AddPhotos.InMeguri = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (uris.isEmpty()) return@withContext AddPhotos.InMeguri()
+        val t0 = now()
+        val picked = uris.associate { it.toString() to looks.of(it.toString()) }
+        val pickedLooks = picked.mapNotNull { (u, l) -> l?.let { u to it } }.toMap()
         val itemOf = dao.allFinds().associate { it.id to it.itemId }
         val photos = dao.allPhotos().filter { itemOf[it.acquisitionId] != null }
-        if (photos.isEmpty()) return@withContext emptyMap()
+        if (photos.isEmpty()) return@withContext AddPhotos.InMeguri(looks = pickedLooks)
         val stored0 = photos.map { AddPhotos.Stored(itemOf[it.acquisitionId]!!, it.displayName, it.sizeBytes) }
         val out = LinkedHashMap<String, AddPhotos.Already>()
-        val rest = mutableListOf<android.net.Uri>()
+        val rest = mutableListOf<String>()
         for (u in uris) {
             val info = pickedInfo(u)
             val hit = AddPhotos.alreadyIn(info.displayName, info.sizeBytes, null, stored0)
-            if (hit != null) out[u.toString()] = hit else rest += u
+            if (hit != null) out[u.toString()] = hit else rest += u.toString()
         }
         if (rest.isNotEmpty()) {
-            val t0 = now()
-            val pictures = photos.filter { !it.missing }.associate { it.id to (it.originalUri ?: it.contentUri) }
-            val stored = looks.stored(pictures)
-            val withLooks = photos.filter { !it.missing }.map { AddPhotos.Stored(itemOf[it.acquisitionId]!!, null, null, stored[it.id]) }
-            for (u in rest) {
-                val look = looks.of(u.toString()) ?: continue
-                AddPhotos.alreadyIn(null, null, look, withLooks)?.let { out[u.toString()] = it }
+            val addresses = photos.flatMap { AddPhotos.lookAddresses(it) }
+            val stored = looks.stored(addresses)
+            val withLooks = AddPhotos.storedLooks(photos, itemOf, stored)
+            log.d("AddPhotos", "Looks of ${uris.size} picked and ${addresses.size} stored pictures in ${now() - t0} ms; " +
+                "${stored.count { it.value == null }} stored and ${picked.count { it.value == null }} picked could not be read")
+            // One line per photo for the next phone check: the nearest stored look, and how many bits apart
+            for ((i, u) in uris.map { it.toString() }.withIndex()) {
+                if (u !in rest) { log.d("AddPhotos", "Look ${i + 1}/${uris.size}: same file"); continue }
+                val look = picked[u]
+                if (look == null) { log.d("AddPhotos", "Look ${i + 1}/${uris.size}: could not be read"); continue }
+                AddPhotos.alreadyIn(null, null, look, withLooks)?.let { out[u] = it }
+                val near = AddPhotos.nearestLook(look, withLooks)
+                log.d("AddPhotos", "Look ${i + 1}/${uris.size}: " + (near?.let { "nearest ${it.first}, ${it.second} bits apart" } ?: "no stored look"))
             }
-            log.d("AddPhotos", "Looks of ${rest.size} picked and ${pictures.size} stored photos in ${now() - t0} ms")
         }
-        out
+        AddPhotos.InMeguri(out, pickedLooks)
     }
 
     /** An item as it is before Add photos adds to it ([AddPhotos.plan]): its latest find and that find's photos. */

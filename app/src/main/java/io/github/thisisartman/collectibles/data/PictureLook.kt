@@ -32,6 +32,22 @@ object PictureLook {
         return bits
     }
 
+    /** The long side a picture is read at for its look, at least: every pixel then counts in [of]'s squares. */
+    const val READ_SIDE = 256
+
+    /**
+     * The step a picture [w] by [h] is read at for its look: the largest power of two that keeps its long side at least
+     * [READ_SIDE], so the decoder reads it small by its own averaging (JPEG and WebP alike) and [of] averages every pixel
+     * read. A picture read straight down to a few dozen pixels (as 0.8.4's first build did) was thinned differently for
+     * a JPEG from the gallery than for Meguri's own WebP, so the very same picture came out more than [SAME] bits apart
+     * on paper's near-even squares (Poco, 2026-12-27).
+     */
+    fun sampleSize(w: Int, h: Int): Int {
+        var s = 1
+        while (maxOf(w, h) / (s * 2) >= READ_SIDE) s *= 2
+        return s
+    }
+
     /** How many bits two looks differ in. */
     fun apart(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)
 

@@ -749,7 +749,7 @@ class MainViewModel @Inject constructor(
             // Which photos are in Meguri already (owner, 2026-12-26), worked out while the photos are read
             val already = async {
                 runCatching { repo.alreadyAdded(list) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; log.w("AddPhotos", "Could not check for photos already added: $it") }
-                    .getOrDefault(emptyMap())
+                    .getOrDefault(io.github.thisisartman.collectibles.data.AddPhotos.InMeguri())
             }
             var reads: List<io.github.thisisartman.collectibles.data.PhotoSuggest.Read> = emptyList()
             val found = arrayOfNulls<io.github.thisisartman.collectibles.data.PhotoSuggest.Suggestion>(list.size)
@@ -764,7 +764,7 @@ class MainViewModel @Inject constructor(
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
                     stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
                     .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
-            }.let { ps -> val inMeguri = already.await(); ps.map { p -> inMeguri[p.uri]?.let { p.copy(already = it) } ?: p } }
+            }.let { ps -> val inMeguri = already.await(); ps.map { p -> p.copy(already = inMeguri.already[p.uri], look = inMeguri.looks[p.uri]) } }
             // Photos without a name: the place they were taken at, from their position or the batch's other photos
             // (owner, 2026-12-22); worked out on the phone, positions go nowhere
             val items = rowsOrNull.value.orEmpty().map { it.item }
