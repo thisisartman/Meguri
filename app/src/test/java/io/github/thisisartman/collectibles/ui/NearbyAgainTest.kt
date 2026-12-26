@@ -12,8 +12,9 @@ class NearbyAgainTest {
     }
 
     @Test fun `the plain list goes to full height, and full stays full`() {
-        assertEquals(Step.FULL, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = false, full = false))
-        assertEquals(Step.NONE, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = false, full = true))
+        assertEquals(Step.SEARCH, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = false, full = false))
+        // Full height (the hold's) is no longer where taps end: search opens there too
+        assertEquals(Step.SEARCH, NearbyAgain.step(stowed = false, placeOpen = false, searchUp = false, full = true))
     }
 
     @Test fun `a stowed sheet comes back up before anything else`() {

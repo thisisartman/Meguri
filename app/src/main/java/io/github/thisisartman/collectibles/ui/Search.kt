@@ -26,6 +26,21 @@ fun <T> rankSearch(items: List<T>, query: String, score: (T) -> Int, distance: (
         .sortedWith(compareByDescending<Triple<T, Int, Double>> { it.second }.thenBy { it.third })
         .map { it.first }
 
+/**
+ * Nearby's search list: every match of [kind] (null for all), best first, then nearest. No cap (owner, 2026-12-20): the
+ * 8 nearest of 29 equal "Tokyo 23" matches hid Tokyo 23-ku A001 from a phone in Niigata; the list scrolls.
+ */
+fun searchList(
+    rows: List<io.github.thisisartman.collectibles.data.ItemRow>,
+    query: String,
+    kind: io.github.thisisartman.collectibles.data.ItemType?,
+    distance: (io.github.thisisartman.collectibles.data.ItemRow) -> Double?,
+): List<io.github.thisisartman.collectibles.data.ItemRow> {
+    val q = query.trim()
+    if (q.isEmpty()) return emptyList()
+    return rankSearch(rows.filter { kind == null || it.item.type == kind }, q, { it.item.searchScore(q) }, distance)
+}
+
 /** The name with the typed text in bold where it appears as written (ignoring case); otherwise plain. */
 fun boldMatch(name: String, query: String): androidx.compose.ui.text.AnnotatedString {
     val q = query.trim()

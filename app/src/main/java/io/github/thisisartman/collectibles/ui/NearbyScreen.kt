@@ -234,10 +234,7 @@ fun NearbyScreen(
     val matchKinds = remember(matches) { matches.map { it.first.item.type }.distinct().sortedBy { it.ordinal } }
     val shown = remember(inTab, matches, kind, searchKind, byName, here, ja, query) {
         if (query.isNotBlank()) {
-            // Best match first, then nearest
-            matches.filter { searchKind == null || it.first.item.type == searchKind }
-                .sortedWith(compareByDescending<Pair<ItemRow, Int>> { it.second }.thenBy { vm.distanceTo(it.first) ?: Double.MAX_VALUE })
-                .map { it.first }
+            searchList(rows, query, searchKind) { vm.distanceTo(it) }
         } else {
             val k = inTab.filter { kind == null || it.item.type == kind }
             // Places where you found nothing go last
@@ -424,7 +421,7 @@ fun NearbyScreen(
         else if (!searchFocused && query.isEmpty()) { raisedFrom?.let { wideStop = it }; raisedFrom = null }
     }
     // Nearby tapped again on Nearby (owner, 2026-12-02): stowed comes back, a place goes back to the list, a search
-    // steps aside (as Back does), else the sheet goes to full height. Each tick acts once, as focusSearch
+    // steps aside (as Back does), else search opens (owner, 2026-12-15). Each tick acts once, as focusSearch
     var againDone by rememberSaveable { mutableIntStateOf(nearbyAgain) }
     LaunchedEffect(nearbyAgain) {
         if (nearbyAgain > againDone) {
@@ -437,8 +434,11 @@ fun NearbyScreen(
                 NearbyAgain.Step.RAISE -> if (wide != null) wideStop = SheetStop.HALF else phoneStowed = false
                 NearbyAgain.Step.LEAVE_PLACE -> leavePlace()
                 NearbyAgain.Step.CLOSE_SEARCH -> clearSearch()
-                NearbyAgain.Step.FULL -> if (wide != null) wideStop = SheetStop.FULL else runCatching { sheet.bottomSheetState.expand() }
-                NearbyAgain.Step.NONE -> Unit
+                NearbyAgain.Step.SEARCH -> {
+                    // The list's search bar, as + → Search (one-handed upright shows the bar first, #306)
+                    if (wide != null && wide.oneHanded && wide.portrait) searchOpen = true
+                    kotlinx.coroutines.delay(250); runCatching { focusRequester.requestFocus() }
+                }
             }
         }
     }
@@ -936,7 +936,7 @@ fun NearbyScreen(
                     androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = if (atBottom) 480.dp else 320.dp), reverseLayout = atBottom) {
                         // Each row: type icon, the name with the typed part in bold, the Japanese name and prefecture,
                         // the state; distance with an arrow on the right (map-app study, 2026-11-07)
-                        items(shown.take(8), key = { "s-" + it.item.id }) { r ->
+                        items(shown, key = { "s-" + it.item.id }) { r ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 60.dp)
                                     .tapShape { focus.clearFocus(); listOpen = false; if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) }

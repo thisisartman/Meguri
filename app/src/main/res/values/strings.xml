@@ -492,12 +492,14 @@
     <string name="photo_edit_straighten">Straighten</string>
     <string name="photo_edit_reset">Reset</string>
     <string name="photo_edit_auto">Auto-crop</string>
+    <string name="photo_edit_card_says">The card says %1$s</string>
     <string name="photo_edit_auto_none">Couldn\'t find a card, stamp or cover to crop.</string>
     <string name="photo_edit_circle">Circle</string>
     <string name="photo_edit_square">Square</string>
     <string name="photo_edit_free">Free</string>
     <string name="photo_edit_corner_handle">Corner: drag to move</string>
     <string name="photo_edit_filter">Boost image</string>
+    <string name="photo_boost_on">Boost image on</string>
     <string name="photo_edit_title">Edit Photo</string>
     <string name="photo_edit_frame">Crop frame</string>
     <string name="photo_edit_move_left">Move left</string>
@@ -579,7 +581,7 @@
     <string name="add_new_kind_note">It becomes a category of its own, with its own place in My Book.</string>
     <string name="add_save_photo">Photo</string>
     <string name="scan_reading">Reading the card…</string>
-    <string name="scan_unavailable">The scanner isn\'t available on this phone (it needs Google Play services). Add the photo from the collectible\'s page instead.</string>
+    <string name="scan_unavailable">The camera couldn\'t open. Add the photo from the collectible\'s page instead.</string>
     <string name="scan_no_match">Which card is this?</string>
     <string name="scan_found">Code %1$s</string>
     <string name="scan_unknown_code">Read as %1$s, which isn\'t in Meguri. A digit may have been misread: type the code, or pick the card by hand.</string>
@@ -723,7 +725,7 @@
     <string name="privacy_exact">Backups, the safety copies Meguri keeps before a restore or import, and the Trip Report CSV hold exact positions and times. Share them with care.</string>
     <string name="privacy_cards">Card Pictures, when you tap Download: the card codes</string>
     <string name="privacy_directions">Directions open Google Maps with the place. A Google Maps link pasted or shared into Trip is opened once to see where it leads</string>
-    <string name="privacy_play">Position for alerts and the card scanner run through Google Play services on this phone</string>
+    <string name="privacy_play">Position for alerts and reading cards run through Google Play services on this phone</string>
     <string name="photo_cover_auto">The first photo is shown until you choose one.</string>
     <string name="photo_cover_keep">Keep as cover photo</string>
     <string name="check_no_prefecture">No prefecture</string>

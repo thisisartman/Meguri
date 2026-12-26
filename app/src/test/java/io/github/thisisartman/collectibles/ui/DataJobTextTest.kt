@@ -126,4 +126,13 @@ class DataJobTextTest {
             assertTrue(k, ja.getValue(k).contains("毎週のバックアップ"))
         }
     }
+
+    @Test fun fileNameCutInTheMiddle() {
+        val name = "meguri-backup-photos-20261214-1804.zip"
+        val cut = DataJobText.middle(name, 20)
+        assertEquals(20, cut.length)
+        assertTrue(cut.startsWith("meguri-bac"))
+        assertTrue(cut.endsWith("-1804.zip"))
+        assertEquals("short.zip", DataJobText.middle("short.zip", 20))
+    }
 }

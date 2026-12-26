@@ -485,12 +485,14 @@
     <string name="photo_edit_straighten">傾き補正</string>
     <string name="photo_edit_reset">リセット</string>
     <string name="photo_edit_auto">自動で切り抜く</string>
+    <string name="photo_edit_card_says">カードの表記：%1$s</string>
     <string name="photo_edit_auto_none">切り抜くカード・スタンプ・マンホールが見つかりませんでした。</string>
     <string name="photo_edit_circle">円形</string>
     <string name="photo_edit_square">正方形</string>
     <string name="photo_edit_free">自由</string>
     <string name="photo_edit_corner_handle">四隅：ドラッグして移動</string>
     <string name="photo_edit_filter">画像を補正</string>
+    <string name="photo_boost_on">画像を補正済み</string>
     <string name="photo_edit_title">写真を編集</string>
     <string name="photo_edit_frame">切り抜き枠</string>
     <string name="photo_edit_move_left">左へ移動</string>
@@ -568,7 +570,7 @@
     <string name="add_new_kind_note">独立したカテゴリーとして、コレクションに加わります。</string>
     <string name="add_save_photo">写真</string>
     <string name="scan_reading">カードを読み取り中…</string>
-    <string name="scan_unavailable">この端末ではスキャナーを使えません（Google Play開発者サービスが必要）。アイテムのページから写真を追加してください。</string>
+    <string name="scan_unavailable">カメラを開けませんでした。アイテムのページから写真を追加してください。</string>
     <string name="scan_no_match">どのカードですか？</string>
     <string name="scan_found">コード %1$s</string>
     <string name="scan_unknown_code">%1$s と読み取りましたが、Meguriにありません。数字を読み違えたかもしれません。コードを入力するか、手で選んでください。</string>
@@ -704,7 +706,7 @@
     <string name="privacy_exact">バックアップ、復元や読み込みの前にMeguriが残す控え、トリップレポートのCSVには、正確な位置と日時が入っています。共有するときはご注意ください。</string>
     <string name="privacy_cards">「ダウンロード」を押したときのカード画像：カード番号</string>
     <string name="privacy_directions">経路はGoogleマップで場所を開きます。トリップに貼った・共有したGoogleマップのリンクは、行き先を調べるために一度開きます</string>
-    <string name="privacy_play">通知のための現在地とカードスキャンは、スマホのGoogle Playサービスを使います</string>
+    <string name="privacy_play">通知のための現在地とカードの読み取りは、スマホのGoogle Playサービスを使います</string>
     <string name="photo_cover_auto">選ぶまでは最初の写真を表示します。</string>
     <string name="photo_cover_keep">カバー写真のままにする</string>
     <string name="check_no_prefecture">都道府県なし</string>

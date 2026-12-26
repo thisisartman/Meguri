@@ -119,7 +119,7 @@ private enum class Frame { CIRCLE, SQUARE, FREE }
  */
 private class AutoCut(val frame: Frame, val crop: EditRect? = null, val quad: FloatArray? = null) {
     companion object {
-        fun find(full: Bitmap, role: String, cleanable: Boolean): AutoCut? {
+        fun find(full: Bitmap, role: String, cleanable: Boolean, card: Boolean = false): AutoCut? {
             val w = full.width.toFloat(); val h = full.height.toFloat()
             val whole = EditRect.of(w, h)
             fun cover(): AutoCut? = runCatching { CoverCrop.find(full) }.getOrNull()?.let { c ->
@@ -136,6 +136,8 @@ private class AutoCut(val frame: Frame, val crop: EditRect? = null, val quad: Fl
             fun card(): AutoCut? = runCatching { CardTrim.corners(full).first }.getOrNull()
                 ?.let { EditQuad.clamp(it, w, h) }?.takeIf { EditQuad.isConvex(it) }?.let { AutoCut(Frame.FREE, quad = it) }
             return when {
+                // By what the photo is (owner, 2026-12-16): a card's photo is found as a card first
+                card && role != PhotoKind.MANHOLE && role != PhotoKind.PLACE -> card() ?: cover()
                 role == PhotoKind.MANHOLE -> cover() ?: card()
                 cleanable || role == PhotoKind.GOSHUIN -> stamp() ?: card()
                 else -> card()
@@ -236,6 +238,8 @@ private fun frameSide(w: Float, h: Float) = min(w, h) * 0.86f
 fun PhotoEditScreen(
     photo: Photo, cleanable: Boolean = false, onCancel: () -> Unit, onSave: (PhotoEdit, (Boolean) -> Unit) -> Unit,
     opening: EditStart = EditStart.NONE,
+    /** The photo is of a manhole or dam card: Auto finds the card first, a warp makes it clear, and its print is read. */
+    card: Boolean = false,
 ) {
     // The edit is kept when the phone turns, and Back or Cancel with a change asks first (ergonomics review, finding 5)
     var turns by rememberSaveable(photo.id) { mutableStateOf(0) }
@@ -273,6 +277,18 @@ fun PhotoEditScreen(
         var fromOriginal by remember(photo.id) { mutableStateOf(false) }
         var failed by remember(photo.id) { mutableStateOf(false) }
         val cover = photo.role == PhotoKind.MANHOLE
+        // What the card's print says (owner, 2026-12-16: "extracting data from them"): its town and code
+        var cardSays by remember(photo.id) { mutableStateOf<String?>(null) }
+        LaunchedEffect(photo.id, card) {
+            if (!card || cover) return@LaunchedEffect
+            cardSays = withContext(Dispatchers.IO) {
+                runCatching {
+                    io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { r ->
+                        io.github.thisisartman.collectibles.photo.CardLook.reading(r.read(context, photo.contentUri.let { u -> if (PhotoStore.isApp(u)) android.net.Uri.fromFile(PhotoStore.file(context, u)) else android.net.Uri.parse(u) }).text)
+                    }
+                }.getOrNull()
+            }
+        }
 
         LaunchedEffect(photo.id) {
             withContext(Dispatchers.IO) {
@@ -380,7 +396,7 @@ fun PhotoEditScreen(
             val s = b ?: return
             autoBusy = true; autoNone = false
             scope.launch {
-                val cut = withContext(Dispatchers.Default) { AutoCut.find(s, photo.role, cleanable) }
+                val cut = withContext(Dispatchers.Default) { AutoCut.find(s, photo.role, cleanable, card) }
                 autoBusy = false
                 if (cut == null) { autoNone = true; return@launch }
                 // The find ran on the photo as it is, so the turn and the straightening start again
@@ -471,6 +487,7 @@ fun PhotoEditScreen(
             val edit = PhotoEdit(
                 turns, if (q != null) 0f else degrees, EditGeometry.toShares(c, fw, fh), circle, fromOriginal,
                 quad = q, clean = if (cleanable || filter || photo.cleaned != null) filter else null,
+                enhance = card && q != null && photo.role != PhotoKind.MANHOLE,
                 memory = EditMemory(
                     turns, if (q != null) 0f else degrees, frame.name, EditGeometry.toShares(crop, fw, fh),
                     if (quad.size == EditQuad.SIZE) EditQuad.toShares(quad, fw, fh) else null,
@@ -594,6 +611,12 @@ fun PhotoEditScreen(
                 stringResource(R.string.photo_edit_auto_none), color = Color.LightGray, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
+            cardSays?.let {
+                Text(
+                    stringResource(R.string.photo_edit_card_says, it), color = Color.White, style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
             // Straighten, for every photo (owner, 2026-11-28: it was missing for photos with no original); off while Free's corners are off a rectangle, since that shape straightens itself
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Straighten, contentDescription = stringResource(R.string.photo_edit_straighten), tint = Color.White)

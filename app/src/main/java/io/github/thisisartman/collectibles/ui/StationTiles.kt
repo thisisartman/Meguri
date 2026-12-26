@@ -67,6 +67,8 @@ data class StationTile(
     val stationPhoto: Boolean = false,
     /** An Ekitag whose line is not set yet: a small Which line? under it opens its page, where it is asked. */
     val needsLine: Boolean = false,
+    /** Its photo has Boost image on: a small mark in the corner (owner, 2026-12-18). */
+    val boosted: Boolean = false,
 )
 
 private val BIG = 96.dp
@@ -166,6 +168,7 @@ private fun Tile(t: StationTile, onOpen: (StationTile) -> Unit, onCollect: (Stat
                     Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.state_collected), tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp)),
                 )
+                if (t.boosted && t.pictureUri != null) BoostBadge(Modifier.align(Alignment.BottomEnd).padding(4.dp))
                 // The day, small, on the picture; no word for it (owner, 2026-12-15)
                 t.dayMs?.let { d ->
                     Text(

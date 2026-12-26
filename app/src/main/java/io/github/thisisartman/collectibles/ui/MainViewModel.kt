@@ -81,8 +81,14 @@ class MainViewModel @Inject constructor(
     val work: SettingsWork,
 ) : ViewModel() {
 
-    // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08)
-    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() } } }
+    // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08); photos tidied, then the
+    // photos already in the book cut as new ones are, off the main thread (owner, 2026-12-18)
+    init {
+        viewModelScope.launch {
+            runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() }
+            runCatching { repo.recutPhotos("${io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME} (${io.github.thisisartman.collectibles.BuildConfig.VERSION_CODE})") }
+        }
+    }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
     val rowsOrNull: StateFlow<List<ItemRow>?> = repo.itemRows().stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -185,7 +191,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val id = repo.logFindFromPhoto(row.item.id, uri)
             emit(Logged(id, name, System.currentTimeMillis()))
-            repo.attachFromGallery(context, id, uri, kind)
+            repo.attachFromGallery(context, id, uri, kind, review = true)
         }
     }
 
@@ -342,8 +348,15 @@ class MainViewModel @Inject constructor(
     }
 
     fun attachPhoto(findId: String, info: PhotoInfo) {
-        viewModelScope.launch { repo.attachPhoto(findId, info) }
+        viewModelScope.launch { repo.attachPhoto(findId, info, review = true) }
     }
+
+    /** A photo just added that the app cut, to look over in the edit screen (owner, 2026-12-16); null when none. */
+    val reviewPhoto = repo.review
+
+    fun reviewDone() { repo.review.value = null }
+
+    suspend fun photoAndType(photoId: String) = repo.photoAndType(photoId)
 
     fun retryPosition(findId: String) = repo.retryPosition(findId)
 
@@ -362,7 +375,7 @@ class MainViewModel @Inject constructor(
     }
     fun addGalleryPhoto(context: android.content.Context, findId: String, uri: android.net.Uri, kind: String) {
         log.d("Photo", "Gallery photo picked for find $findId, kind $kind")
-        viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind) }
+        viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind, review = true) }
     }
     fun setPhotoKind(photoId: String, kind: String) { viewModelScope.launch { repo.setPhotoKind(photoId, kind) } }
     fun removeItem(itemId: String, alsoItem: Boolean, onDone: () -> Unit = {}) {
@@ -509,7 +522,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val findId = repo.logFind(row.item.id, Via.MANUAL)
             emit(Logged(findId, name, System.currentTimeMillis()))
-            repo.attachFromGallery(context.applicationContext, findId, uri, kind, original = original)
+            repo.attachFromGallery(context.applicationContext, findId, uri, kind, original = original, review = true)
             onDone(findId)
         }
     }

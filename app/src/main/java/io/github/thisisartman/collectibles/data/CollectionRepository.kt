@@ -349,8 +349,8 @@ class CollectionRepository @Inject constructor(
 
 
     /**
-     * The kind the next camera photo for a find gets (#54). Held in memory only: if Android stops the app while the
-     * camera is open, the photo is still attached, as "other", and its kind can be changed on the item page.
+     * The kind the next camera photo for a find gets (#54). Also kept on disk ([kindPrefs]) until the photo lands:
+     * Android may stop the app while the camera is open, and the photo still gets the kind asked for.
      */
     private val nextKind = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -371,6 +371,7 @@ class CollectionRepository @Inject constructor(
     suspend fun attachFromGallery(
         context: android.content.Context, findId: String, picked: android.net.Uri, kind: String,
         name: String? = null, size: Long? = null, cutStamps: Boolean = true, original: android.net.Uri? = null,
+        review: Boolean = false,
     ): Boolean =
         kotlinx.coroutines.withContext(Dispatchers.IO) {
             // A file from a photo file (#188) has no picker details: its own name and size are kept, to spot it again
@@ -386,9 +387,10 @@ class CollectionRepository @Inject constructor(
             // Filed by what the picture shows, not only by what it was filed as (2026-11-27): a card is the card, a screenshot an Ekitag
             val camera = hasCameraExif(picked)
             val folder = pickedFolder(picked)
+            val upright = io.github.thisisartman.collectibles.photo.CardUpright()
             val sorted = io.github.thisisartman.collectibles.photo.PhotoStore.importSorted(context, picked, id, decide = { bmp ->
                 sort(item?.type, kind, bmp, info.displayName, folder, camera, cutStamps)
-            }, ekitagTitle = title)
+            }, ekitagTitle = title, turnCard = upright::turn)
             val uri = sorted?.uri
             if (uri == null) {
                 sorted?.originalUri?.let { io.github.thisisartman.collectibles.photo.PhotoStore.delete(context, it) }
@@ -402,6 +404,7 @@ class CollectionRepository @Inject constructor(
             val kept = original?.let { io.github.thisisartman.collectibles.photo.PhotoStore.importOriginal(context, it, id) } ?: sorted.originalUri
             if (original != null) log.d("Photo", "Scan original kept: ${kept != null}")
             insertPhoto(id, findId, info.copy(uri = uri), kept)
+            if (review) offerReview(id, d.kind, d.crop, sorted.originalUri != null || original != null, upright, item?.code)
             true
         }
 
@@ -410,12 +413,14 @@ class CollectionRepository @Inject constructor(
         type: ItemType?, kind: String, bmp: android.graphics.Bitmap, name: String?, path: String?, camera: Boolean, cutStamps: Boolean,
     ): io.github.thisisartman.collectibles.photo.PhotoSort.Decision {
         val sort = io.github.thisisartman.collectibles.photo.PhotoSort
-        val card = if (sort.checksCard(type, kind)) runCatching { io.github.thisisartman.collectibles.photo.CardTrim.detect(bmp) }.getOrNull() else null
+        // The card is looked for once; its corners go with the decision, so the cut doesn't look again (2026-12-18)
+        val found = if (sort.checksCard(type, kind)) runCatching { io.github.thisisartman.collectibles.photo.CardTrim.corners(bmp) }.getOrNull() else null
         val shot = sort.isScreenshot(name, path, bmp.width, bmp.height, camera)
         // A stamp item's photo given no kind: a clear stamp on paper makes it the stamp (#221)
         val stamp = cutStamps && !shot && sort.checksStamp(type, kind) &&
             io.github.thisisartman.collectibles.photo.StampCrop.plan(bmp) != null
-        return sort.decide(type, kind, io.github.thisisartman.collectibles.photo.PhotoSort.Facts(card, shot, stamp), cutStamps)
+        val d = sort.decide(type, kind, io.github.thisisartman.collectibles.photo.PhotoSort.Facts(found?.second, shot, stamp), cutStamps)
+        return if (d.crop == io.github.thisisartman.collectibles.photo.PhotoSort.Crop.CARD) d.copy(cardCorners = found?.first?.toList()) else d
     }
 
     /** Whether the picture says which camera took it (EXIF make or model); a screenshot doesn't. */
@@ -657,6 +662,184 @@ class CollectionRepository @Inject constructor(
     }
 
     /**
+     * Once, and again after every restore (owner, 2026-12-16, on their backup): photos already in the book put where
+     * they belong. An Ekitag screenshot on a station stamp is dropped when it is a copy of an Ekitag picture already
+     * there ([io.github.thisisartman.collectibles.photo.PhotoTidy.isCopy], or the same file as one dropped), else moved
+     * to an Ekitag of its own at the station, found on the same day, whose line its page asks. A photo kept as Other
+     * that shows a card, a cover or a stamp is filed as that and cut, through the edit (its original kept, so the cut
+     * can be undone in the edit screen). What was done, for the log; null when it had run already.
+     */
+    suspend fun tidyPhotos(): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val tidy = io.github.thisisartman.collectibles.photo.PhotoTidy
+        val store = io.github.thisisartman.collectibles.photo.PhotoStore
+        val prefs = context.getSharedPreferences(tidy.PREFS, android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean(tidy.DONE, false)) return@withContext null
+        val items = dao.allItems().associateBy { it.id }
+        val finds = dao.allFinds().associateBy { it.id }
+        val photos = dao.allPhotos()
+        fun itemOf(p: Photo) = finds[p.acquisitionId]?.let { items[it.itemId] }
+        fun thumb(p: Photo) = runCatching { store.load(context, p.contentUri, 128)?.let { b -> tidy.thumb(b).also { b.recycle() } } }.getOrNull()
+        fun hash(p: Photo) = runCatching {
+            if (!store.isApp(p.contentUri)) null
+            else java.security.MessageDigest.getInstance("SHA-256").digest(store.file(context, p.contentUri).readBytes()).joinToString("") { "%02x".format(it) }
+        }.getOrNull()
+        var dropped = 0; var moved = 0; var sorted = 0
+        // Ekitag screenshots on station stamps: copies first, by look, then by file, so the order of the book doesn't matter
+        val tags = photos.filter { it.role == PhotoKind.EKITAG && itemOf(it)?.type == ItemType.EKITAG }
+            .mapNotNull { p -> thumb(p)?.let { t -> itemOf(p)!! to t } }.toMutableList()
+        val onStamps = photos.filter { it.role == PhotoKind.EKITAG && itemOf(it)?.type == ItemType.EKI_STAMP }
+        val droppedFiles = mutableSetOf<String>()
+        val rest = mutableListOf<Photo>()
+        for (p in onStamps) {
+            val station = itemOf(p) ?: continue
+            val t = thumb(p) ?: continue
+            if (tags.any { (tag, u) -> tidy.isCopy(tidy.diff(t, u), tidy.sameStation(tag, station)) }) {
+                hash(p)?.let { droppedFiles += it }
+                removePhoto(p.id); dropped++
+                log.i("Photo", "Tidy: Ekitag screenshot ${p.id} on the ${station.id} stamp is a copy of a tag's picture, dropped")
+            } else rest += p
+        }
+        for (p in rest) {
+            val station = itemOf(p) ?: continue
+            val find = finds[p.acquisitionId] ?: continue
+            if (hash(p)?.let { it in droppedFiles } == true) {
+                removePhoto(p.id); dropped++
+                log.i("Photo", "Tidy: Ekitag screenshot ${p.id} on the ${station.id} stamp is the same file as one dropped, dropped")
+                continue
+            }
+            val t = thumb(p)
+            // A second copy of this screenshot on another stamp drops against the tag made now
+            if (t != null && tags.any { (tag, u) -> tidy.isCopy(tidy.diff(t, u), tidy.sameStation(tag, station)) }) {
+                removePhoto(p.id); dropped++
+                continue
+            }
+            val tagId = addOwnTag(station, null, null, null)
+            val tagFind = find.copy(id = newId(), itemId = tagId, createdAt = now())
+            db.withTransaction { dao.insertFind(tagFind); dao.movePhoto(p.id, tagFind.id) }
+            dao.item(tagId)?.let { tag -> if (t != null) tags += tag to t }
+            moved++
+            log.i("Photo", "Tidy: Ekitag screenshot ${p.id} moved off the ${station.id} stamp to a tag of its own, $tagId")
+        }
+        // Photos kept as Other, filed by what they show and cut as they would be on the way in
+        for (p in photos.filter { it.role == PhotoKind.OTHER && !it.missing }) {
+            val item = itemOf(p) ?: continue
+            val bmp = runCatching { store.load(context, p.contentUri, 1600) }.getOrNull() ?: continue
+            val w = bmp.width.toFloat(); val h = bmp.height.toFloat()
+            val card = io.github.thisisartman.collectibles.photo.PhotoSort.isCardType(item.type)
+            val plan: Pair<String, io.github.thisisartman.collectibles.photo.PhotoEdit>? = runCatching {
+                val whole = io.github.thisisartman.collectibles.photo.EditRect(0f, 0f, 1f, 1f)
+                fun cut(kind: String, crop: io.github.thisisartman.collectibles.photo.EditRect, circle: Boolean = false, quad: List<Float>? = null, clean: Boolean? = null, enhance: Boolean = false) =
+                    kind to io.github.thisisartman.collectibles.photo.PhotoEdit(0, 0f, crop, circle, false, quad = quad, clean = clean, enhance = enhance)
+                when {
+                    card -> {
+                        val corners = io.github.thisisartman.collectibles.photo.CardTrim.corners(bmp)
+                        if (corners.second == io.github.thisisartman.collectibles.photo.CardTrim.Result.OK && corners.first != null) {
+                            val q = io.github.thisisartman.collectibles.photo.EditQuad.clamp(corners.first!!, w, h)
+                            cut(PhotoKind.STAMP, whole, quad = io.github.thisisartman.collectibles.photo.EditQuad.toShares(q, w, h), enhance = true)
+                        } else io.github.thisisartman.collectibles.photo.CoverCrop.find(bmp)?.let { c ->
+                            val r = c.r * 1.03f
+                            cut(PhotoKind.MANHOLE, io.github.thisisartman.collectibles.photo.EditRect(
+                                ((c.cx - r) / w).coerceAtLeast(0f), ((c.cy - r) / h).coerceAtLeast(0f),
+                                ((c.cx + r) / w).coerceAtMost(1f), ((c.cy + r) / h).coerceAtMost(1f)), circle = true)
+                        }
+                    }
+                    item.type != ItemType.PLACE && io.github.thisisartman.collectibles.data.PhotoBundle.cropsStamp(item.type, PhotoKind.STAMP) ->
+                        io.github.thisisartman.collectibles.photo.StampCrop.plan(bmp)?.let { s ->
+                            val b = s.square
+                            cut(if (item.type == ItemType.GOSHUIN) PhotoKind.GOSHUIN else PhotoKind.STAMP,
+                                io.github.thisisartman.collectibles.photo.EditRect(b.left, b.top, b.right, b.bottom),
+                                circle = s.shape == io.github.thisisartman.collectibles.photo.StampShape.Shape.ROUND, clean = s.clean)
+                        }
+                    else -> null
+                }
+            }.getOrNull()
+            bmp.recycle()
+            if (plan == null) continue
+            dao.setPhotoRole(p.id, plan.first)
+            editPhoto(p.id, plan.second)
+            sorted++
+            log.i("Photo", "Tidy: Other photo ${p.id} on ${item.id} filed as ${plan.first} and cut")
+        }
+        prefs.edit().putBoolean(tidy.DONE, true).apply()
+        "dropped $dropped, moved $moved, sorted $sorted".also { log.i("Photo", "Tidy: $it") }
+    }
+
+    /**
+     * Once after each update and again after a restore (owner, 2026-12-18): photos already in the book cut as a photo
+     * coming in is now, through the import's own cut ([io.github.thisisartman.collectibles.photo.PhotoRecut]). One
+     * photo at a time, off the main thread; a photo edited by hand is never touched, and one the app isn't sure of
+     * stays as it is. [version] is the app's version. What was done, for the log; null when it had run already.
+     */
+    suspend fun recutPhotos(version: String): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val recut = io.github.thisisartman.collectibles.photo.PhotoRecut
+        val prefs = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, android.content.Context.MODE_PRIVATE)
+        // Once per version of the app and of the card finder, so a new finder looks again at photos it left
+        val key = recut.key(version)
+        if (!recut.due(prefs.getString(recut.RAN, null), key)) return@withContext null
+        // Photos left by a pass for this key that stopped halfway are not looked at again; a new key looks again
+        if (prefs.getString(recut.LOOKED_FOR, null) != key) prefs.edit().putString(recut.LOOKED_FOR, key).remove(recut.LOOKED).commit()
+        val looked = prefs.getStringSet(recut.LOOKED, null).orEmpty().toMutableSet()
+        val items = dao.allItems().associateBy { it.id }
+        val finds = dao.allFinds().associateBy { it.id }
+        val t0 = System.currentTimeMillis()
+        var cut = 0; var left = 0
+        for (p in dao.allPhotos()) {
+            if (p.id in looked) continue
+            val item = finds[p.acquisitionId]?.let { items[it.itemId] } ?: continue
+            if (recutSource(p, item.type) == null) continue
+            if (recutPhoto(p.id, item)) cut++
+            else {
+                left++
+                looked += p.id
+                prefs.edit().putStringSet(recut.LOOKED, looked.toSet()).apply()
+            }
+            kotlinx.coroutines.yield()
+        }
+        prefs.edit().putString(recut.RAN, key).apply()
+        "cut $cut, left $left in ${System.currentTimeMillis() - t0} ms".also { log.i("Photo", "Photos already in the book: $it") }
+    }
+
+    private fun recutSource(p: Photo, type: ItemType): io.github.thisisartman.collectibles.photo.PhotoRecut.Source? {
+        val store = io.github.thisisartman.collectibles.photo.PhotoStore
+        return io.github.thisisartman.collectibles.photo.PhotoRecut.source(
+            p, type, p.originalUri?.let { store.exists(context, it) } == true, store.exists(context, p.contentUri),
+        )
+    }
+
+    /**
+     * One photo of [item] cut by [recutPhotos], as it is now (an edit saved meanwhile is left alone), under the backup
+     * lock as an edit is; its original kept first. Whether it was cut.
+     */
+    private suspend fun recutPhoto(photoId: String, item: Item): Boolean = backup.lock.withLock {
+        val store = io.github.thisisartman.collectibles.photo.PhotoStore
+        val recut = io.github.thisisartman.collectibles.photo.PhotoRecut
+        val p = dao.photo(photoId) ?: return@withLock false
+        val s = recutSource(p, item.type) ?: return@withLock false
+        val upright = io.github.thisisartman.collectibles.photo.CardUpright()
+        var decision: io.github.thisisartman.collectibles.photo.PhotoSort.Decision? = null
+        val uri = store.recut(
+            context, s.uri, p.id,
+            // As on the way in, the photo's kind given: the app's own copy, so no screenshot by its shape
+            decide = { bmp ->
+                sort(item.type, p.role, bmp, p.displayName, p.relativePath, camera = true, cutStamps = true)
+                    .takeIf { recut.fits(p.role, it) }.also { decision = it }
+            },
+            turnCard = upright::turn,
+            keep = { d -> io.github.thisisartman.collectibles.photo.PhotoSort.sure(d.crop, true, upright.code, item.code) },
+        )
+        if (uri == null) {
+            log.d("Photo", "Photos already in the book: ${p.id} (${p.role}) left, ${decision?.crop ?: "no cut"}" + (upright.code?.let { ", card reads $it" } ?: ""))
+            return@withLock false
+        }
+        s.keepFirst?.let { dao.setPhotoOriginal(p.id, it) }
+        dao.setPhotoUri(p.id, uri)
+        val after = recut.applied(p, s, uri)
+        if (p.contentUri != uri && p.contentUri != after.originalUri) store.delete(context, p.contentUri)
+        log.i("Photo", "Photos already in the book: ${p.id} (${p.role}) cut ${decision?.crop}, original kept now ${s.keepFirst != null}")
+        true
+    }
+
+    /**
      * Once (owner, 2026-12-08): every Ekitag picture made again as the stamp at 80% on a pale wash of its ink
      * ([io.github.thisisartman.collectibles.photo.EkitagArt.crop]), from its kept screenshot, or from the picture as it
      * is when none was kept (that picture then stays as its original). Pictures edited by hand are left alone. The
@@ -683,17 +866,48 @@ class CollectionRepository @Inject constructor(
         done
     }
 
+    /**
+     * A photo just added by hand that the app cuts (a card, a stamp, a goshuin, a cover), to show in the edit screen
+     * (owner, 2026-12-16: auto-crop, then "adjust the corners in case it's not perfectly aligned"). An Ekitag stays
+     * instant. Null when there is none to show.
+     */
+    val review = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /**
+     * Instant when the app is sure, as an Ekitag is (owner, 2026-12-16): a card cut flat whose code was read and is this
+     * card's, a stamp cut by its shape, a cover cut as a circle. Anything the app cuts but couldn't ([cut] false), or a
+     * card that reads as another card or not at all, opens in the edit screen.
+     */
+    private fun offerReview(
+        photoId: String, kind: String, crop: io.github.thisisartman.collectibles.photo.PhotoSort.Crop, cut: Boolean,
+        upright: io.github.thisisartman.collectibles.photo.CardUpright? = null, itemCode: String? = null,
+    ) {
+        if (crop == io.github.thisisartman.collectibles.photo.PhotoSort.Crop.EKITAG) return
+        if (kind != PhotoKind.STAMP && kind != PhotoKind.GOSHUIN && kind != PhotoKind.MANHOLE) return
+        val sure = io.github.thisisartman.collectibles.photo.PhotoSort.sure(crop, cut, upright?.code, itemCode)
+        log.i("Photo", "Added $photoId as $kind, cut $crop: ${if (sure) "kept as cut" else "opened to check"}" + (upright?.let { ", card reads ${it.code ?: "nothing"}" } ?: ""))
+        if (!sure) review.value = photoId
+    }
+
+    /** The photo to show in the edit screen and its thing's type. */
+    suspend fun photoAndType(photoId: String): Pair<io.github.thisisartman.collectibles.data.Photo, ItemType?>? =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            dao.photo(photoId)?.let { p -> p to dao.itemOfFind(p.acquisitionId)?.type }
+        }
+
     /** A camera photo: Meguri keeps its own copy (#79); if the copy fails, the photo points at the gallery and a later start copies it. */
-    suspend fun attachPhoto(findId: String, photo: PhotoInfo) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+    suspend fun attachPhoto(findId: String, photo: PhotoInfo, review: Boolean = false) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val id = newId()
         // Sorted like a gallery pick (2026-11-27): a card photographed for the cover slot goes to the card, uncut
-        val type = dao.itemOfFind(findId)?.type
+        val thing = dao.itemOfFind(findId)
+        val type = thing?.type
         val asked = nextKind[findId] ?: savedKind(findId) ?: PhotoKind.OTHER
         val source = android.net.Uri.parse(photo.uri)
         val camera = hasCameraExif(source)
+        val upright = io.github.thisisartman.collectibles.photo.CardUpright()
         val sorted = io.github.thisisartman.collectibles.photo.PhotoStore.importSorted(context, source, id, decide = { bmp ->
             sort(type, asked, bmp, photo.displayName, photo.relativePath, camera, cutStamps = true)
-        })
+        }, turnCard = upright::turn)
         val uri = sorted?.uri
         if (uri == null) sorted?.originalUri?.let { io.github.thisisartman.collectibles.photo.PhotoStore.delete(context, it) }
         // A photo that couldn't be read keeps the kind asked for; the copy is tried again later
@@ -702,6 +916,7 @@ class CollectionRepository @Inject constructor(
             nextKind[findId] = d.kind
         }
         insertPhoto(id, findId, if (uri != null) photo.copy(uri = uri) else photo, sorted?.originalUri?.takeIf { uri != null })
+        if (review && uri != null) sorted.decision.let { offerReview(id, it.kind, it.crop, sorted.originalUri != null, upright, thing?.code) }
     }
 
     private suspend fun insertPhoto(id: String, findId: String, photo: PhotoInfo, originalUri: String? = null) {
