@@ -141,6 +141,10 @@ data class CatalogRow(
         // Yours, not the catalogue's: a reload keeps them
         customTypeId = existing?.customTypeId,
         noneHereAt = existing?.noneHereAt,
+        placeKind = existing?.placeKind,
+        subTypeId = existing?.subTypeId,
+        // An Ekitag's line from the catalogue (a station with several operators' tags) when you have not picked one
+        lineName = existing?.lineName ?: lineNameJa.takeIf { type == ItemType.EKITAG },
         coverPhotoId = existing?.coverPhotoId,
         editedAt = existing?.editedAt,
         // The pair together: the catalogue's when it has one, else the one you already had (from a scan, say)

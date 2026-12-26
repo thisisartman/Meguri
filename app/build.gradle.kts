@@ -26,7 +26,10 @@ val appStage = "alpha"
 
 android {
     namespace = "io.github.thisisartman.collectibles"
-    compileSdk = 37
+    // Compose 2026.12 needs the Android 37.1+ APIs to compile against; targetSdk and minSdk stay as they are
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         // Permanent since real data went in (issue #14). Changing it would make a new app and strand the data.
@@ -135,7 +138,6 @@ dependencies {
     // Geofencing only (PRD FR-12); everything else uses Android's own LocationManager
     implementation(libs.play.services.location)
     // Scan a card (M7, M8): edge-finding scanner and Japanese text reading, both through Play services (small)
-    implementation(libs.mlkit.doc.scanner)
     implementation(libs.mlkit.text.ja)
 
     implementation(libs.hilt.android)
@@ -147,7 +149,7 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.okhttp.tls)
     // The real org.json for JVM unit tests (Android's copy is only a stub there)
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // A real SQLite on the JVM, for checking merges against the app's own schema (#209)
     testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
     // room-testing needs serialization 1.8; the test APK has to match the app, which got 1.7.3 through navigation

@@ -22,8 +22,15 @@ object DevMode {
         log?.i("DevMode", if (on) "Developer mode on: detailed log" else "Developer mode off" + if (BuildConfig.DEBUG) " (the dev build keeps the detailed log)" else "")
     }
 
-    /** Whether the detailed log is written now: always in the dev build, else only with developer mode on. */
-    fun detailed(context: Context): Boolean = detailed(BuildConfig.DEBUG, on(context))
+    /**
+     * Whether the detailed log is written now: always in the dev app, the debug build and the dev copy of the release
+     * build alike (round 10 on the phone: the dev copy wrote no detailed log, so a check could not see what a photo
+     * read), else only with developer mode on.
+     */
+    fun detailed(context: Context): Boolean = detailed(devApp(BuildConfig.DEBUG, BuildConfig.APPLICATION_ID), on(context))
+
+    /** The dev app: the debug build, or any build under the dev app's name (its id ends in .dev). */
+    internal fun devApp(debugBuild: Boolean, applicationId: String): Boolean = debugBuild || applicationId.endsWith(".dev")
 
     internal fun detailed(debugBuild: Boolean, devModeOn: Boolean): Boolean = debugBuild || devModeOn
 }

@@ -72,6 +72,7 @@ fun TimelineScreen(
     val rows by vm.rows.collectAsStateWithLifecycle()
     val byId = remember(rows) { rows.associateBy { it.item.id } }
     val finds by remember { vm.findsBetween(0L, Long.MAX_VALUE) }.collectAsState(emptyList())
+    val times by vm.findTimes.collectAsStateWithLifecycle()
     val days = remember(finds, byId) {
         TimelineDays.byDay(
             finds.mapNotNull { f -> val at = f.find.acquiredAt ?: return@mapNotNull null; byId[f.find.itemId]?.let { Triple(at, f.find, it) } },
@@ -111,13 +112,17 @@ fun TimelineScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(dateText(day.start), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                        Text(pluralStringResource(R.plurals.timeline_count, day.entries.size, day.entries.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // The one count, as Trip report and My book give it (2026-12-22)
+                        val n = TripReport.countOn(times, day.start)
+                        Text(pluralStringResource(R.plurals.timeline_count, n, n), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 itemsIndexed(day.entries, key = { _, e -> e.second.id }) { i, (at, find, row) ->
                     // The very last find ends the line at its middle
                     val end = if (lastDay && i == day.entries.lastIndex) 0.5f else 1f
                     TimelineRow(row, if (TripReport.hasTime(find)) time.format(Date(at)) else null, ja, Modifier.timelineLine(line, 0f, end).timelineDot(line)) {
+                        // A find opens its own item, also at a place shared with others (owner, 2026-12-22)
+                        Places.FindFocus.ask(row.item.id)
                         open(BookPage.Item(row.item.id))
                     }
                 }

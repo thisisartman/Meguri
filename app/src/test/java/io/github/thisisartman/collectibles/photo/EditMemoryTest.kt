@@ -22,7 +22,7 @@ class EditMemoryTest {
     @Test fun `nothing saved or a line it can't read opens as before`() {
         assertNull(EditMemory.decode(null))
         assertNull(EditMemory.decode(""))
-        assertNull(EditMemory.decode("2;0;0;FREE;0,0,1,1;-"))
+        assertNull(EditMemory.decode("3;0;0;FREE;0,0,1,1;-"))
         assertNull(EditMemory.decode("1;0;0;FREE;0,0,1;-"))
         assertNull(EditMemory.decode("1;x;0;FREE;0,0,1,1;-"))
         // A crop with no size

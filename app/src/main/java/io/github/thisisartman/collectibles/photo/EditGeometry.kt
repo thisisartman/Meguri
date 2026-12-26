@@ -33,6 +33,13 @@ data class PhotoEdit(
     val quad: List<Float>? = null, val clean: Boolean? = null,
     /** The edit screen's state as saved ([EditMemory.encode]), so it opens there next time. */
     val memory: String? = null,
+    /** A card's corners warped flat: made clear ([CardLook.enhance]) as a card is on the way in. */
+    val enhance: Boolean = false,
+    /**
+     * Oval (2026-12-22): cut to the oval inside the crop or the [quad]. With [circle] too (a cover), the quad is warped
+     * to a square, so a cover seen at a slant comes out round; else an oval stamp keeps its oval.
+     */
+    val oval: Boolean = false,
 )
 
 /**

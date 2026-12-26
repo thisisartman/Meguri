@@ -226,7 +226,7 @@
     <string name="a11y_photo_kind">Photo: %1$s. Tap to change or remove.</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_open">More options</string>
-    <string name="nearby_search">Search stamps and cards</string>
+    <string name="nearby_search">Search places, stamps and cards</string>
     <string name="nearby_search_clear">Clear search</string>
     <string name="nearby_recenter">My location</string>
     <string name="item_photos">Photos</string>
@@ -263,7 +263,6 @@
     <string name="collection_color">Colour</string>
     <string name="collection_icon">Icon</string>
     <string name="collection_has_cost">Note what I paid</string>
-    <string name="collection_new">New category</string>
     <string name="more_my_collections">Categories</string>
     <string name="quantity_times">×%1$d</string>
     <string name="find_edit_title">This find</string>
@@ -331,6 +330,17 @@
     <string name="trip_report_share_image">Share image</string>
     <string name="trip_report_share_csv">Share CSV</string>
     <string name="trip_report_more">+%1$d more</string>
+    <!-- Finds of the day with no time (Collection check, a notebook page with no date), counted on one line -->
+    <string name="trip_report_caught_up">Caught up: %1$d</string>
+    <!-- Station repair (2026-12-22): a station you added yourself that the catalogue has -->
+    <string name="repair_link_title">Link “%1$s” to %2$s?</string>
+    <string name="repair_link_text">Its finds and photos move to the catalogue’s station.</string>
+    <string name="repair_link_yes">Link</string>
+    <string name="repair_link_no">Keep apart</string>
+    <!-- Station repair: photos of a station with several lines that were saved as one find -->
+    <string name="repair_lines_title">Which line is each?</string>
+    <string name="repair_lines_text">These photos were saved as one find. Pick the line of each photo: each becomes its own find, at the time of its photo.</string>
+    <string name="repair_lines_leave">Leave as is</string>
     <string name="trip_report_kind">%1$s ×%2$d</string>
     <string name="trip_report_day">%1$s, %2$s</string>
     <string name="trip_report_footer">Meguri</string>
@@ -477,6 +487,14 @@
     <string name="kind_your_own">your own</string>
     <plurals name="kind_lines"><item quantity="one">%d line</item><item quantity="other">%d lines</item></plurals>
     <plurals name="kind_prefectures"><item quantity="one">%d prefecture</item><item quantity="other">%d prefectures</item></plurals>
+    <string name="book_n_of">%1$d of %2$d</string>
+    <string name="book_n_collected">%d collected</string>
+    <string name="book_none_yet">None yet</string>
+    <plurals name="book_categories"><item quantity="one">%d category</item><item quantity="other">%d categories</item></plurals>
+    <string name="book_group_summary">%1$d collected, %2$d in the catalogue</string>
+    <string name="search_places">Places</string>
+    <string name="search_prefecture">prefecture</string>
+    <string name="search_station_in">station in %s</string>
     <string name="kind_next">Next: %s</string>
     <string name="timeline_title">Timeline</string>
     <string name="timeline_empty">Nothing collected yet. Each find keeps the day it was collected.</string>
@@ -493,12 +511,14 @@
     <string name="photo_edit_straighten">Straighten</string>
     <string name="photo_edit_reset">Reset</string>
     <string name="photo_edit_auto">Auto-crop</string>
+    <string name="photo_edit_card_says">The card says %1$s</string>
     <string name="photo_edit_auto_none">Couldn\'t find a card, stamp or cover to crop.</string>
     <string name="photo_edit_circle">Circle</string>
     <string name="photo_edit_square">Square</string>
     <string name="photo_edit_free">Free</string>
     <string name="photo_edit_corner_handle">Corner: drag to move</string>
     <string name="photo_edit_filter">Boost image</string>
+    <string name="photo_boost_on">Boost image on</string>
     <string name="photo_edit_title">Edit Photo</string>
     <string name="photo_edit_frame">Crop frame</string>
     <string name="photo_edit_move_left">Move left</string>
@@ -580,7 +600,7 @@
     <string name="add_new_kind_note">It becomes a category of its own, with its own place in My Book.</string>
     <string name="add_save_photo">Photo</string>
     <string name="scan_reading">Reading the card…</string>
-    <string name="scan_unavailable">The scanner isn\'t available on this phone (it needs Google Play services). Add the photo from the collectible\'s page instead.</string>
+    <string name="scan_unavailable">The camera couldn\'t open. Add the photo from the collectible\'s page instead.</string>
     <string name="scan_no_match">Which card is this?</string>
     <string name="scan_found">Code %1$s</string>
     <string name="scan_unknown_code">Read as %1$s, which isn\'t in Meguri. A digit may have been misread: type the code, or pick the card by hand.</string>
@@ -644,7 +664,6 @@
         <item quantity="one">It has %1$d collectible. To remove the category, remove the collectible first: open it, then More options, Remove collectible.</item>
         <item quantity="other">It has %1$d collectibles. To remove the category, remove them first: open each, then More options, Remove collectible.</item>
     </plurals>
-    <string name="cat_empty">No categories of your own yet.</string>
     <string name="cat_save">Save</string>
     <string name="about_dev_mode">Developer mode</string>
     <string name="about_dev_mode_sub">Logs every tap, page, import, backup and scan, so a problem can be traced. Open them in Help &amp; About, then Logs.</string>
@@ -698,7 +717,7 @@
     <string name="credit_ekikara">Manhole card list and card pictures. Pictures © GKP and each city</string>
     <string name="credit_mlit_dams">Dam card list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">Roadside station list. 出典：国土交通省ウェブサイト</string>
-    <string name="credit_wikidata">Positions of some dams</string>
+    <string name="credit_wikidata">Positions of some dams, and the list of cities, towns and villages for place search</string>
     <string name="credit_gsi">Shrine and temple map symbols. 出典：国土地理院</string>
     <string name="credit_noto">Map labels</string>
     <string name="credit_mplus">Names on Ekitag pictures</string>
@@ -725,7 +744,7 @@
     <string name="privacy_exact">Backups, the safety copies Meguri keeps before a restore or import, and the Trip Report CSV hold exact positions and times. Share them with care.</string>
     <string name="privacy_cards">Card Pictures, when you tap Download: the card codes</string>
     <string name="privacy_directions">Directions open Google Maps with the place. A Google Maps link pasted or shared into Trip is opened once to see where it leads</string>
-    <string name="privacy_play">Position for alerts and the card scanner run through Google Play services on this phone</string>
+    <string name="privacy_play">Position for alerts and reading cards run through Google Play services on this phone</string>
     <string name="photo_cover_auto">The first photo is shown until you choose one.</string>
     <string name="photo_cover_keep">Keep as cover photo</string>
     <string name="check_no_prefecture">No prefecture</string>
@@ -757,9 +776,7 @@
     <string name="regions_mobile_data">uses mobile data</string>
     <string name="regions_with_map">Offline map (%1$s)</string>
     <string name="regions_download">Download (%1$s)</string>
-    <string name="regions_on_phone">Downloaded</string>
-    <string name="regions_on_phone_no_map">Downloaded, no map</string>
-    <string name="regions_on_phone_plain">Downloaded</string>
+    <string name="regions_on_phone_plain">On this phone</string>
     <plurals name="regions_partial">
         <item quantity="one">Part of it is on this phone: %d download is missing</item>
         <item quantity="other">Part of it is on this phone: %d downloads are missing</item>
@@ -849,58 +866,28 @@
     <string name="addp_choose">Choose photos</string>
     <string name="addp_or_type">Or type it in</string>
     <string name="addp_reading">Reading %1$d of %2$d</string>
-    <string name="addp_ticked">Ticked ones are added.</string>
-    <string name="addp_ticked_desc">Ticked</string>
-    <string name="addp_n_ready">%d ready</string>
-    <string name="addp_n_check">%d to check</string>
-    <string name="addp_check">Check these</string>
-    <string name="addp_check_sub">Not sure, so not ticked.</string>
-    <string name="addp_ready">Ready</string>
-    <string name="addp_ready_sub">Sure matches.</string>
-    <string name="addp_own">Ready, uncategorised</string>
-    <string name="addp_own_sub">Read, but not in your region list yet. Added as a custom spot where it belongs. A later update may add it to the list.</string>
     <string name="addp_skipped">Skipped</string>
-    <string name="addp_skipped_sub">Not added.</string>
     <string name="addp_put_back">Put back</string>
     <string name="addp_all_skipped">Every photo is skipped.</string>
     <string name="addp_all_skipped_sub">Put one back, or close to stop.</string>
-    <string name="addp_tip">Tap a photo to fix it</string>
-    <string name="addp_got_it">Got it</string>
-    <string name="addp_no_name">Photo without a name</string>
-    <string name="addp_custom_line">Custom, not in the region list</string>
-    <string name="addp_already">Already collected. The photos are added to it.</string>
-    <string name="addp_why_not_ekitag">Not an Ekitag screenshot</string>
-    <string name="addp_why_no_match">Read, but no match found</string>
-    <string name="addp_why_no_text">No text found</string>
-    <string name="addp_why_unsure">Not sure which one</string>
-    <string name="addp_nothing">Nothing ticked</string>
+    <string name="addp_tip">Tap a photo to change it</string>
+    <string name="addp_no_name">No name read</string>
+    <string name="addp_nothing">Nothing to add</string>
     <string name="addp_stop_title">Stop adding?</string>
     <string name="addp_stop_text">Nothing has been added yet.</string>
     <string name="addp_stop">Stop</string>
     <string name="addp_keep">Keep going</string>
     <string name="addp_close_desc">Stop adding</string>
-    <string name="addp_moved_ready">%s moved to Ready.</string>
-    <string name="addp_moved_own">%s moved to Ready, uncategorised.</string>
-    <string name="addp_skipped_one">Skipped 1 photo.</string>
-    <string name="addp_custom_added">%s added as a custom spot, in Ready, uncategorised.</string>
     <string name="addp_this_photo">This photo</string>
-    <string name="addp_read_from">Read from the photo</string>
+    <string name="addp_read_from">Read</string>
     <string name="addp_no_name_found">No name found</string>
     <string name="addp_date_none">Date unavailable</string>
-    <string name="addp_screenshot">Ekitag screenshot</string>
     <string name="addp_photo">Photo</string>
     <string name="addp_search">Search your regions</string>
     <string name="addp_what">What is it?</string>
-    <string name="addp_best">Best match first.</string>
     <string name="addp_none">No match in your regions.</string>
     <string name="addp_add_custom">Add as a custom spot</string>
-    <string name="addp_why_name">Name matches</string>
-    <string name="addp_why_close">Close match, check it</string>
-    <string name="addp_why_also">Also has %s in its name</string>
-    <string name="addp_why_picked">Picked by you</string>
-    <string name="addp_custom_suffix">%s. Custom, not in the region list</string>
     <string name="addp_type">Type</string>
-    <string name="addp_type_sub">Decides which square the photo fills.</string>
     <string name="addp_k_ekitag">Ekitag</string>
     <string name="addp_k_stamp">Station stamp</string>
     <string name="addp_k_goshuin">Goshuin</string>
@@ -926,24 +913,50 @@
     <string name="addp_pk_dam">Dam</string>
     <string name="addp_pk_other">Spot</string>
     <string name="addp_save">Save</string>
-    <string name="addp_open_book">Open My Book</string>
-    <string name="addp_l_collected">%1$s, collected %2$s</string>
-    <string name="addp_l_both">%1$s, both %2$s</string>
-    <string name="addp_l_all">%1$s, all %2$s</string>
-    <string name="addp_l_two">%1$s, %2$s and %3$s</string>
-    <string name="addp_l_one_undated">%1$s, %2$s and one without a date</string>
-    <string name="addp_l_dates">%1$s, %2$d dates</string>
-    <string name="addp_l_undated">%1$s, date unavailable</string>
+    <!-- Add photos grouped by what will happen (0.8.4 rework, owner 2026-12-23) -->
+    <string name="addp_g_needs">Needs you</string>
+    <string name="addp_g_new">New</string>
+    <string name="addp_g_adds">Adds photos</string>
+    <!-- A photo that is in Meguri already (owner, 2026-12-26): its group and row line, its sheet, and the way to add it all the same -->
+    <string name="addp_g_already">Already added</string>
+    <string name="addp_already_on">Already added to %1$s</string>
+    <string name="addp_already_sub">It is left out of Add.</string>
+    <string name="addp_add_anyway">Add anyway</string>
+    <string name="addp_line_day">%1$s, %2$s</string>
+    <string name="addp_line_to_find">To the %1$s find</string>
+    <string name="addp_line_to_latest">To your latest find</string>
+    <string name="addp_line_new_visit">New visit, %1$s</string>
+    <string name="addp_line_new_visit_undated">New visit</string>
+    <string name="addp_line_custom">New custom spot</string>
+    <string name="addp_line_read_as">Read as %1$s</string>
+    <string name="addp_line_same_visit">Same visit as %1$s?</string>
+    <string name="addp_line_away">Taken %1$d m away</string>
+    <string name="addp_line_close">Close name</string>
+    <string name="addp_line_not_in_regions">Not in your regions yet</string>
+    <string name="addp_line_unclear">Hard to read</string>
+    <string name="addp_line_unknown">Not sure what it is</string>
+    <string name="addp_ask">%1$s?</string>
+    <string name="addp_yes">Yes</string>
+    <string name="addp_name_it">Name it</string>
+    <string name="addp_cover_stays">Cover photo stays</string>
+    <string name="addp_close_list">Close</string>
+    <string name="addp_tip_hide">Hide tip</string>
+    <string name="addp_will_new">New find: %1$s</string>
+    <string name="addp_will_custom">New custom spot: %1$s</string>
+    <string name="addp_will_adds">%1$s: %2$s</string>
+    <string name="addp_cand_name">Name matches</string>
+    <string name="addp_cand_close">Closest name</string>
+    <string name="addp_cand_code">Card number matches</string>
+    <string name="addp_cand_also">%s in its name too</string>
+    <string name="addp_cand_picked">Picked by you</string>
+    <string name="addp_cand_near">Taken nearby</string>
+    <string name="addp_cand_city">City on the cover matches</string>
+    <string name="addp_cand_visit">Same visit</string>
+    <plurals name="addp_line_more"><item quantity="one">%1$s and %2$d more photo</item><item quantity="other">%1$s and %2$d more photos</item></plurals>
     <plurals name="addp_title"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
-    <plurals name="addp_add"><item quantity="one">Add %d item</item><item quantity="other">Add %d items</item></plurals>
-    <plurals name="addp_added"><item quantity="one">Added %d item</item><item quantity="other">Added %d items</item></plurals>
-    <plurals name="addp_in_regions"><item quantity="one">%d in your regions</item><item quantity="other">%d in your regions</item></plurals>
-    <plurals name="addp_customs"><item quantity="one">%d custom spot</item><item quantity="other">%d custom spots</item></plurals>
-    <plurals name="addp_photos"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
-    <plurals name="addp_kn_ekitag"><item quantity="one">%d Ekitag</item><item quantity="other">%d Ekitags</item></plurals>
-    <plurals name="addp_kn_stamp"><item quantity="one">%d station stamp</item><item quantity="other">%d station stamps</item></plurals>
-    <plurals name="addp_kn_goshuin"><item quantity="one">%d goshuin</item><item quantity="other">%d goshuin</item></plurals>
-    <plurals name="addp_kn_other"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
+    <plurals name="addp_add"><item quantity="one">Add %d photo</item><item quantity="other">Add %d photos</item></plurals>
+    <plurals name="addp_skipped_n"><item quantity="one">Skipped %d photo.</item><item quantity="other">Skipped %d photos.</item></plurals>
+    <plurals name="addp_added"><item quantity="one">Added %d photo</item><item quantity="other">Added %d photos</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">Tap to collect, hold for the camera</string>
     <string name="place_collected_on">Collected %1$s</string>
@@ -1015,4 +1028,15 @@
     <string name="trip_stop_chip">Stop</string>
     <string name="trip_if_stop">if you stop</string>
     <string name="trip_link_replaced">The link replaced the trip</string>
+    <!-- Unclassified finds on My Book (owner, 2026-12-22): the station repair's questions as a quiet list -->
+    <string name="book_unclassified">Unclassified finds</string>
+    <string name="unclassified_text">Choose for each one. Nothing changes until you do.</string>
+    <plurals name="unclassified_lines">
+        <item quantity="one">Pick the line for %d photo</item>
+        <item quantity="other">Pick the line for %d photos</item>
+    </plurals>
+    <string name="unclassified_done">All sorted.</string>
+    <!-- Add photos (owner, 2026-12-22) -->
+    <string name="addp_region_download">Download %1$s</string>
+    <string name="addp_region_update">Update %1$s</string>
 </resources>

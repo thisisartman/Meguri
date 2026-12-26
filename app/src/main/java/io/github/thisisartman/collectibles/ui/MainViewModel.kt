@@ -17,6 +17,7 @@ import io.github.thisisartman.collectibles.data.RailGraph
 import io.github.thisisartman.collectibles.data.SavedTrip
 import io.github.thisisartman.collectibles.data.legsFor
 import io.github.thisisartman.collectibles.data.TripStore
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
@@ -29,8 +30,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 /** Where distances are measured from, and whether it is live. */
@@ -79,13 +84,97 @@ class MainViewModel @Inject constructor(
     val log: io.github.thisisartman.collectibles.debug.FileLog,
     /** Long work started from Settings or the onboarding; the app frame shows its messages. */
     val work: SettingsWork,
+    /** Region packs: Add photos says whether a region with a name read is a download or an update. */
+    private val packs: io.github.thisisartman.collectibles.data.RegionPacks,
 ) : ViewModel() {
 
-    // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08)
-    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() } } }
+    // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08); photos tidied, then the
+    // photos already in the book cut as new ones are, off the main thread (owner, 2026-12-18)
+    // Before init: the repair below sets it
+    private val _repair = MutableStateFlow<CollectionRepository.RepairQuestions?>(null)
+    val repair: StateFlow<CollectionRepository.RepairQuestions?> = _repair.asStateFlow()
+    /** How many rows Unclassified finds on My book has; its row is hidden at 0 (owner, 2026-12-22). */
+    val unclassifiedCount: StateFlow<Int> = _repair.map { q -> q?.let { io.github.thisisartman.collectibles.data.Unclassified.entries(it.links, it.regroups).size } ?: 0 }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    // Before init too: the station passes run under it
+    private val passLock = kotlinx.coroutines.sync.Mutex()
+
+    init {
+        viewModelScope.launch {
+            runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() }; runCatching { repo.tidyPhotos() }
+            stationPasses()
+            runCatching { repo.recutPhotos("${io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME} (${io.github.thisisartman.collectibles.BuildConfig.VERSION_CODE})") }
+        }
+        // A catalogue update, a region removed or a restore: the passes again and their questions refreshed, so
+        // Unclassified finds and the new totals show without opening the app again (round 6 on the phone)
+        viewModelScope.launch {
+            io.github.thisisartman.collectibles.data.CatalogueChanges.count.drop(1).conflate().collect {
+                // A queue of regions downloads one after another: a moment's wait runs the passes once for several
+                kotlinx.coroutines.delay(500)
+                stationPasses()
+            }
+        }
+    }
+
+    /**
+     * Finds from before stations had a stamp per operator (2026-12-22): what is sure now, the rest asked. The stations
+     * split first: the repair asks which operator only where it knows there are several. Each pass does its work once;
+     * run again, it only refreshes the questions.
+     */
+    private suspend fun stationPasses() = passLock.withLock {
+        val split = runCatching { repo.ensureStationOperators() }.onFailure { log.w("Repair", "Station split failed: $it") }
+        if (split.isSuccess) {
+            runCatching { repo.repairStations() }.onFailure { log.w("Repair", "Station repair failed: $it") }
+        }
+        refreshRepair()
+    }
+
+    // ---- The station repair's questions (2026-12-22): a link to the catalogue's station, or which line each photo is ----
+
+    private suspend fun refreshRepair() {
+        _repair.value = runCatching { repo.repairQuestions() }.getOrNull()?.takeIf { it.links.isNotEmpty() || it.regroups.isNotEmpty() }
+    }
+
+    fun answerLink(link: io.github.thisisartman.collectibles.data.StationRepair.Link, yes: Boolean) {
+        viewModelScope.launch { runCatching { repo.answerLink(link, yes) }; refreshRepair() }
+    }
+
+    fun answerLines(regroups: List<io.github.thisisartman.collectibles.data.StationRepair.Regroup>, assign: Map<String, String>?) {
+        viewModelScope.launch { runCatching { repo.answerRegroup(regroups, assign) }; refreshRepair() }
+    }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
     val rowsOrNull: StateFlow<List<ItemRow>?> = repo.itemRows().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    // ---- Places in Nearby's search (owner, 2026-12-22): prefectures, cities and stations, offline ----
+
+    private val _placeIndex = MutableStateFlow<List<PlaceHit>>(emptyList())
+    /** Every place Nearby's search can find; empty until first made. */
+    val placeIndex: StateFlow<List<PlaceHit>> = _placeIndex.asStateFlow()
+    private var placeIndexJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * Makes [placeIndex] in the background from the start, and again as the rows change (round 6 on the phone: made
+     * only once a search began, the first search showed no Places). Each one is finished before the next starts, at
+     * most one a second while the rows change at start, so none is thrown away half made.
+     */
+    fun startPlaceIndex(context: android.content.Context) {
+        if (placeIndexJob != null) return
+        val app = context.applicationContext
+        placeIndexJob = viewModelScope.launch {
+            rowsOrNull.filterNotNull().conflate().collect { list ->
+                val made = runCatching {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        // Every municipality and prefecture in Japan from the app's own lists too, not only where the catalogue has items
+                        PlaceSearch.index(list, io.github.thisisartman.collectibles.data.Municipalities.all(app), runCatching { PrefectureAsset.all(app) }.getOrDefault(emptyList()))
+                    }
+                }
+                made.getOrNull()?.let { _placeIndex.value = it }
+                made.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it else log.w("Places", "Place list not made: $it") }
+                kotlinx.coroutines.delay(1000)
+            }
+        }
+    }
     val rows: StateFlow<List<ItemRow>> = rowsOrNull.map { it.orEmpty() }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val lines: StateFlow<List<Line>> = repo.lines().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val lineStations: StateFlow<List<LineStation>> = repo.lineStations().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -185,7 +274,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val id = repo.logFindFromPhoto(row.item.id, uri)
             emit(Logged(id, name, System.currentTimeMillis()))
-            repo.attachFromGallery(context, id, uri, kind)
+            repo.attachFromGallery(context, id, uri, kind, review = true)
         }
     }
 
@@ -208,6 +297,54 @@ class MainViewModel @Inject constructor(
     fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean, onDone: (String) -> Unit = {}) {
         viewModelScope.launch { onDone(repo.addCollectionType(name, color, icon, hasCost)) }
     }
+
+    /** Sub-categories (schema v11): Ekitag's designs and any you add under a category. */
+    val subTypes: StateFlow<List<io.github.thisisartman.collectibles.data.CollectionType>> =
+        repo.subTypes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** A sub-category under [parent] (a built-in type's name or your own category's id), as + New in Which tag? makes. */
+    fun addSubType(name: String, parent: String, icon: String, onDone: (String) -> Unit = {}) {
+        viewModelScope.launch { onDone(repo.addCollectionType(name, 0xFFE0B252, icon, hasCost = false, parentType = parent)) }
+    }
+
+    /**
+     * Which tag? saved (board 13 A): the screenshot goes on the station's tag, the same tag again, one of your own with
+     * that line and design, or a new one at [station] ([io.github.thisisartman.collectibles.data.TagChoice]).
+     */
+    /**
+     * An Ekitag screenshot at a station, filed at once (owner, 2026-12-15: keep it instant): on [ontoId], a tag here
+     * without a picture yet, else as a new tag of your own at the station. Its line and design are asked on its page.
+     */
+    fun fileTagNow(context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item, ontoId: String?, label: String) {
+        log.d("Photo", "Ekitag screenshot at ${station.id}: ${if (ontoId != null) "on its tag" else "a new tag"}")
+        viewModelScope.launch {
+            val itemId = ontoId ?: repo.addOwnTag(station, null, null, null)
+            val latest = repo.latestFindId(itemId)
+            if (latest != null) {
+                // The same tag again on another day, or hours later, is a find of its own at the screenshot's time
+                val taken = repo.readShared(uri).takenAt
+                val find = repo.findOf(itemId, taken, timed = taken != null, kind = io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+                if (find != latest) emit(Logged(find, label, System.currentTimeMillis()))
+                repo.attachFromGallery(context, find, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            } else {
+                val id = repo.logFindFromPhoto(itemId, uri)
+                emit(Logged(id, label, System.currentTimeMillis()))
+                repo.attachFromGallery(context, id, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            }
+        }
+    }
+
+    fun changeTag(itemId: String, line: String?, sub: String?, note: String?) {
+        viewModelScope.launch { repo.changeTagDetails(itemId, line, sub, note) }
+    }
+
+    /** The line an Ekitag screenshot names, of the station's [lines]; null when it names none or can't be read. */
+    suspend fun readTagLine(context: android.content.Context, uri: android.net.Uri, lines: List<io.github.thisisartman.collectibles.data.Line>) =
+        runCatching {
+            io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { r ->
+                io.github.thisisartman.collectibles.data.TagChoice.guessLine(r.read(context, uri).text, lines)
+            }
+        }.getOrNull()
 
     fun setQuantity(findId: String, quantity: Int) { viewModelScope.launch { repo.setQuantity(findId, quantity) } }
 
@@ -299,8 +436,15 @@ class MainViewModel @Inject constructor(
     }
 
     fun attachPhoto(findId: String, info: PhotoInfo) {
-        viewModelScope.launch { repo.attachPhoto(findId, info) }
+        viewModelScope.launch { repo.attachPhoto(findId, info, review = true) }
     }
+
+    /** A photo just added that the app cut, to look over in the edit screen (owner, 2026-12-16); null when none. */
+    val reviewPhoto = repo.review
+
+    fun reviewDone() { repo.review.value = null }
+
+    suspend fun photoAndType(photoId: String) = repo.photoAndType(photoId)
 
     fun retryPosition(findId: String) = repo.retryPosition(findId)
 
@@ -319,8 +463,34 @@ class MainViewModel @Inject constructor(
     }
     fun addGalleryPhoto(context: android.content.Context, findId: String, uri: android.net.Uri, kind: String) {
         log.d("Photo", "Gallery photo picked for find $findId, kind $kind")
-        viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind) }
+        viewModelScope.launch { repo.attachFromGallery(context, findId, uri, kind, review = true) }
     }
+    /**
+     * A gallery photo for something already collected (2026-12-22): on its latest find, or a find of its own at the
+     * photo's time when it was taken on another day or is a second stamp or tag hours later ([CollectionRepository.findOf]).
+     */
+    fun addItemPhoto(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri, kind: String) {
+        viewModelScope.launch {
+            val latest = repo.latestFindId(itemId)
+            val taken = repo.readShared(uri).takenAt
+            val find = repo.findOf(itemId, taken, timed = taken != null, kind = kind)
+            if (find != latest) emit(Logged(find, name, System.currentTimeMillis()))
+            log.d("Photo", "Gallery photo picked for item $itemId, kind $kind, ${if (find == latest) "its latest find" else "a find of its own"}")
+            repo.attachFromGallery(context, find, uri, kind, review = true)
+        }
+    }
+
+    /** The camera for something already collected: its latest find, or a new one now for a second stamp or tag hours later. */
+    fun cameraFind(itemId: String, name: String, kind: String, onReady: (findId: String, isNew: Boolean) -> Unit) {
+        viewModelScope.launch {
+            val latest = repo.latestFindId(itemId)
+            val find = repo.findOf(itemId, System.currentTimeMillis(), timed = true, kind = kind)
+            if (find != latest) emit(Logged(find, name, System.currentTimeMillis()))
+            nextPhotoKind(find, kind)
+            onReady(find, find != latest)
+        }
+    }
+
     fun setPhotoKind(photoId: String, kind: String) { viewModelScope.launch { repo.setPhotoKind(photoId, kind) } }
     fun removeItem(itemId: String, alsoItem: Boolean, onDone: () -> Unit = {}) {
         viewModelScope.launch { repo.removeItem(itemId, alsoItem); onDone() }
@@ -347,7 +517,9 @@ class MainViewModel @Inject constructor(
     // Route trips (#46, #60, #62): today's plan, and reading a Google Maps link
     val trip: StateFlow<SavedTrip?> = trips.trip
 
-    val railGraph: StateFlow<RailGraph> = lineStations.map { RailGraph.from(it) }
+    // Another operator's stamp counts as its station's stop, so trains change where operators meet (2026-12-22)
+    private val stationOf = rows.map { r -> RailGraph.stationsOf(r.map { it.item }) }.distinctUntilChanged()
+    val railGraph: StateFlow<RailGraph> = combine(lineStations, stationOf) { ls, s -> RailGraph.from(ls, s) }
         .flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, RailGraph(emptyMap()))
 
     /**
@@ -364,7 +536,7 @@ class MainViewModel @Inject constructor(
             }
         }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    // Trip report (#61): the days with dated finds, and one day's finds
+    // Trip report (#61): the days with finds, catch-ups too, and one day's finds; Timeline and My book count from these
     val findTimes: StateFlow<List<Long>> = repo.findTimes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     fun findsBetween(from: Long, to: Long) = repo.findsBetween(from, to)
 
@@ -466,7 +638,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val findId = repo.logFind(row.item.id, Via.MANUAL)
             emit(Logged(findId, name, System.currentTimeMillis()))
-            repo.attachFromGallery(context.applicationContext, findId, uri, kind, original = original)
+            repo.attachFromGallery(context.applicationContext, findId, uri, kind, original = original, review = true)
             onDone(findId)
         }
     }
@@ -559,9 +731,7 @@ class MainViewModel @Inject constructor(
     }
 
     // ---- Add photos (owner, 2026-12-06): many photos read, checked in a review, then added ----
-    /** The review's photos: null [shots] while they are read, [read] of [total] done. */
-    data class AddPhotosState(val total: Int, val read: Int = 0, val shots: List<io.github.thisisartman.collectibles.data.AddPhotos.P>? = null)
-    data class AddPhotosResult(val inList: Int, val custom: Int, val photos: Int)
+    // One state for the whole screen, the list after Add included ([AddPhotosState], 0.8.4 rework)
     private val _addPhotos = MutableStateFlow<AddPhotosState?>(null)
     val addPhotos: StateFlow<AddPhotosState?> = _addPhotos.asStateFlow()
     private var addPhotosJob: kotlinx.coroutines.Job? = null
@@ -576,26 +746,103 @@ class MainViewModel @Inject constructor(
             // so every read name looked new and was offered as a custom spot (Poco, 2026-12-08: Yahiko's Ekitag)
             val known = io.github.thisisartman.collectibles.data.PhotoSuggest.known(rowsOrNull.filterNotNull().first().map { it.item })
             val t0 = System.currentTimeMillis()
+            // Which photos are in Meguri already (owner, 2026-12-26), worked out while the photos are read
+            val already = async {
+                runCatching { repo.alreadyAdded(list) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; log.w("AddPhotos", "Could not check for photos already added: $it") }
+                    .getOrDefault(io.github.thisisartman.collectibles.data.AddPhotos.InMeguri())
+            }
             var reads: List<io.github.thisisartman.collectibles.data.PhotoSuggest.Read> = emptyList()
             val found = arrayOfNulls<io.github.thisisartman.collectibles.data.PhotoSuggest.Suggestion>(list.size)
             runCatching {
-                repo.readAndSuggest(list, known, onRead = { n -> _addPhotos.value = _addPhotos.value?.copy(read = n) }, onReads = { reads = it }) { i, _, s -> found[i] = s }
+                // No Share line per photo: Add photos writes its own two (Poco check of addphotos4)
+                repo.readAndSuggest(list, known, onRead = { n -> _addPhotos.value = _addPhotos.value?.copy(read = n) }, onReads = { reads = it }, logEach = false) { i, _, s -> found[i] = s }
             }.onFailure { log.w("AddPhotos", "Could not read the photos: $it") }
-            val shots = list.mapIndexed { i, uri ->
+            val built = list.mapIndexed { i, uri ->
                 val photo = runCatching { repo.readShared(uri) }.getOrNull()?.copy(uri = uri.toString())
                     ?: io.github.thisisartman.collectibles.data.SharedPhoto(uri.toString())
                 val r = reads.getOrNull(i)
-                io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known)
-            }
+                io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
+                    stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
+                    .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
+            }.let { ps -> val inMeguri = already.await(); ps.map { p -> p.copy(already = inMeguri.already[p.uri], look = inMeguri.looks[p.uri]) } }
+            // Photos without a name: the place they were taken at, from their position or the batch's other photos
+            // (owner, 2026-12-22); worked out on the phone, positions go nowhere
+            val items = rowsOrNull.value.orEmpty().map { it.item }
+            // The finds on the phone near the batch's times, for "Same visit as …?" (Poco check of addphotos3)
+            val finds = runCatching { repo.findTimes(built.mapNotNull { it.photo.takenAt }) }
+                .onFailure { log.w("AddPhotos", "Could not read the finds' times: $it") }.getOrDefault(emptyList())
+            var shots = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    io.github.thisisartman.collectibles.data.AddPhotos.placeByPosition(built, io.github.thisisartman.collectibles.data.AddPhotos.spots(items), finds)
+                }
+            }.getOrDefault(built)
+            // A clear station name not on the phone: which region has it, to download or update
+            var regionUpdate = emptyMap<String, Boolean>()
+            if (shots.any { it.problem == io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE }) runCatching {
+                val stations = repo.bundledStationPrefectures()
+                val towns = repo.towns().map { it.nameJa to it.prefecture }
+                shots = shots.map { p ->
+                    if (p.problem != io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE || p.read == null) p
+                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations, towns))
+                }
+                val index = packs.cachedIndex()
+                val installed = packs.installed.value
+                val local = items.mapNotNull { it.prefecture }.toSet()
+                regionUpdate = shots.mapNotNull { it.region }.distinct().associateWith { pref ->
+                    index != null && CatalogueRegions.baseState(index.of(pref), installed, pref in local) == RegionState.UPDATE_AVAILABLE
+                }
+            }.onFailure { log.w("AddPhotos", "Could not place a read name: $it") }
             log.i("AddPhotos", "Read ${list.size} photos in ${System.currentTimeMillis() - t0} ms: " +
                 shots.groupingBy { it.section }.eachCount().entries.joinToString { "${it.key} ${it.value}" })
-            if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots)
+            // Every item offered too, so Yes or a pick shows New or Adds photos rightly from the start
+            val before = addPhotosBefore(shots.flatMap { p -> p.cands.mapNotNull { it.itemId } }.toSet())
+            // Then two short lines per photo in the groups the screen shows, last so the Logs page opens on them (Poco
+            // check of addphotos4)
+            // each with the type its sheet shows, by the item picked (round 11: A001's Card photo was logged as "stamp")
+            val typeById = items.associate { it.id to it.type }
+            runCatching { io.github.thisisartman.collectibles.data.AddPhotos.plan(shots, before, typeOf = typeById::get) }.getOrNull()
+                .let { io.github.thisisartman.collectibles.data.AddPhotos.logBatch(log, shots, it.orEmpty(), typeOf = { id -> before[id]?.type ?: typeById[id] }) }
+            if (_addPhotos.value != null) _addPhotos.value = AddPhotosState(list.size, list.size, shots, regionUpdate, before)
         }
+    }
+
+    /** The items picked, as they are before Add: which find each photo would join, and the picture that stays. */
+    private suspend fun addPhotosBefore(ids: Set<String>): Map<String, io.github.thisisartman.collectibles.data.AddPhotos.Before> {
+        val byId = rowsOrNull.value.orEmpty().associateBy { it.item.id }
+        return ids.mapNotNull { id ->
+            val r = byId[id]
+            runCatching { repo.addPhotosBefore(id, r?.let { it.coverUri ?: it.photoUri }) }.getOrNull()?.let { id to it }
+        }.toMap()
     }
 
     fun updateAddPhoto(uri: String, change: (io.github.thisisartman.collectibles.data.AddPhotos.P) -> io.github.thisisartman.collectibles.data.AddPhotos.P) {
         val st = _addPhotos.value ?: return
-        _addPhotos.value = st.copy(shots = st.shots?.map { if (it.uri == uri) change(it) else it })
+        val now = st.change(uri, change)
+        _addPhotos.value = now
+        // An item picked in the sheet or by Yes: its finds, so the row shows New or Adds photos rightly
+        val missing = now.missing
+        if (missing.isNotEmpty()) viewModelScope.launch {
+            val more = addPhotosBefore(missing)
+            _addPhotos.value = _addPhotos.value?.let { it.copy(before = it.before + more) }
+        }
+    }
+
+    /**
+     * An item picked in a photo's sheet before Done (by search): its finds, so the sheet's top line says "To the … find"
+     * or "New visit" for something already collected (Poco check of the rework: picking C001 said "New find").
+     */
+    fun addPhotosLoad(itemId: String) {
+        val st = _addPhotos.value ?: return
+        if (itemId in st.before) return
+        viewModelScope.launch {
+            val more = addPhotosBefore(setOf(itemId))
+            _addPhotos.value = _addPhotos.value?.let { it.copy(before = it.before + more) }
+        }
+    }
+
+    /** A row of the list after Add opened: the list's place, for Back from the item's page. */
+    fun addPhotosOpening(index: Int, offset: Int) {
+        _addPhotos.value = _addPhotos.value?.opening(index, offset)
     }
 
     fun endAddPhotos() {
@@ -605,14 +852,18 @@ class MainViewModel @Inject constructor(
     }
 
     /**
-     * Adds the ticked cards: each photo goes on its item's latest find, or a new find on the photo's day (the tag's
-     * date, else when it was taken), in the square for its type. A custom spot is made first, as a Spot of your own,
-     * placed by an OpenStreetMap lookup of its name when one is found (a request only now, on the person's Add).
+     * Adds every row in New and Adds photos ([AddPhotos.plan]); rows that still need you are left out. Each photo goes
+     * on its item's latest find, or a new find on the photo's day (the tag's date, else when it was taken), in the square
+     * for its type. A custom spot is made first, as a Spot of your own, placed by an OpenStreetMap lookup of its name
+     * when one is found (a request only now, on the person's Add). The screen then stays as the list of what was added.
      */
-    suspend fun commitAddPhotos(groups: List<io.github.thisisartman.collectibles.data.AddPhotos.Group>): AddPhotosResult {
+    suspend fun commitAddPhotos(rows: List<io.github.thisisartman.collectibles.data.AddPhotos.Row>) {
         var inList = 0; var custom = 0; var photos = 0
-        for (g in groups) {
-            val first = g.shots.first()
+        val added = mutableListOf<io.github.thisisartman.collectibles.data.AddPhotos.Added>()
+        for (row in rows) {
+            // Only New and Adds photos: never a row that needs you, or a photo already in Meguri (owner, 2026-12-26)
+            if (!io.github.thisisartman.collectibles.data.AddPhotos.adds(row)) continue
+            val first = row.first
             val c = first.chosen ?: continue
             val itemId = c.itemId ?: run {
                 val hit = runCatching {
@@ -622,11 +873,12 @@ class MainViewModel @Inject constructor(
                     .also { id -> first.placeKind?.let { repo.setPlaceKind(id, it) } }
             }
             if (c.itemId == null) custom++ else inList++
-            for (s in g.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos")) photos++
+            // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day
+            for (s in row.group.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
+            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, itemId)
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
-        _addPhotos.value = null
-        return AddPhotosResult(inList, custom, photos)
+        _addPhotos.value = _addPhotos.value?.addedAs(added, photos)
     }
 
     /** Adds each group's photos to the item chosen for it. Returns photos copied and items they went to. */

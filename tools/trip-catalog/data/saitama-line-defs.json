@@ -1,0 +1,18 @@
+{
+ "about": "Input of build_saitama_lines.py: the lines with stations in Saitama that the Tokyo pass (tokyo-line-defs.json) did not reach. Keys as in tokyo-line-defs.json: 'wiki' is the ja.wikipedia article, 'table' its 駅一覧 subsection, 'op' the operator as tagged in OSM.",
+ "lines": [
+  {"line_id": "TOBU_URBAN_PARK", "line_name_ja": "東武アーバンパークライン", "line_name_romaji": "Tobu Urban Park Line", "op": "東武鉄道", "wiki": "東武野田線", "table": "駅一覧", "why": "The Noda Line, Omiya to Minami-Sakurai in Saitama; Kawama onwards is in Chiba, which has no pack."},
+  {"line_id": "TOBU_NIKKO", "line_name_ja": "東武日光線", "line_name_romaji": "Tobu Nikko Line", "op": "東武鉄道", "wiki": "東武日光線", "table": "駅一覧"},
+  {"line_id": "TOBU_OGOSE", "line_name_ja": "東武越生線", "line_name_romaji": "Tobu Ogose Line", "op": "東武鉄道", "wiki": "東武越生線", "table": "駅一覧"},
+  {"line_id": "SEIBU_CHICHIBU", "line_name_ja": "西武秩父線", "line_name_romaji": "Seibu Chichibu Line", "op": "西武鉄道", "wiki": "西武秩父線", "table": "駅一覧", "from": "吾野駅", "why": "Agano to Seibu-Chichibu: the table starts at Hanno, where its trains start; Hanno to Agano is the Ikebukuro Line."},
+  {"line_id": "SEIBU_SAYAMA", "line_name_ja": "西武狭山線", "line_name_romaji": "Seibu Sayama Line", "op": "西武鉄道", "wiki": "西武狭山線", "table": "駅一覧"},
+  {"line_id": "CHICHIBU_MAIN", "line_name_ja": "秩父鉄道秩父本線", "line_name_romaji": "Chichibu Railway Chichibu Main Line", "op": "秩父鉄道", "wiki": "秩父鉄道秩父本線", "table": "駅一覧", "drop": ["広瀬川原駅"], "why": "Without Hirosegawara, a freight yard and depot with no passenger trains."},
+  {"line_id": "NEW_SHUTTLE", "line_name_ja": "ニューシャトル", "line_name_romaji": "New Shuttle", "op": "埼玉新都市交通", "wiki": "埼玉新都市交通伊奈線", "table": "駅一覧"}
+ ],
+ "romaji": {"ソシオ流通センター駅": "Socio-Ryutsu-Center Station", "上熊谷駅": "Kami-Kumagaya Station",
+  "東行田駅": "Higashi-Gyoda Station", "武州中川駅": "Bushu-Nakagawa Station", "武州日野駅": "Bushu-Hino Station",
+  "大宮公園駅": "Omiya-Koen Station", "上長瀞駅": "Kami-Nagatoro Station", "ひろせ野鳥の森駅": "Hirose-Yacho-no-Mori Station",
+  "鉄道博物館駅": "Tetsudo-Hakubutsukan Station"},
+ "osm_names": {},
+ "extra_nodes": [{"id": 874480397, "lat": 36.0270858, "lon": 139.0967942, "tags": {"name": "武州原谷", "name:en": "Bushu-Haraya"}, "pref": "埼玉県", "why": "A passenger station and a freight yard (ja.wikipedia 武州原谷駅); its OSM node is tagged railway=yard, so the station snapshot misses it. Node read 2026-12-22."}]
+}

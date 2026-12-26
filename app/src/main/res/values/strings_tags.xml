@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which tag? (owner, 2026-12-15, board 13 A): one sheet when an Ekitag screenshot is added at a station -->
+    <string name="tag_which_title">Which tag?</string>
+    <string name="tag_line">Line</string>
+    <string name="tag_line_other">Other line</string>
+    <string name="tag_line_other_hint">Line name</string>
+    <string name="tag_line_reading">Reading the line…</string>
+    <string name="tag_design">Design</string>
+    <string name="tag_design_regular">Regular</string>
+    <string name="tag_design_new">New</string>
+    <string name="tag_design_new_title">New design</string>
+    <string name="tag_design_new_hint">Name, such as Anniversary</string>
+    <string name="tag_add">Add</string>
+    <!-- Category groups and sub-categories (boards 15 A and 17) -->
+    <string name="group_stamps">Stamps</string>
+    <string name="group_cards">Cards</string>
+    <string name="group_digital">Digital</string>
+    <string name="group_own">Your own</string>
+    <string name="cat_add">Add category</string>
+    <string name="sub_add">Add sub-category</string>
+    <string name="sub_new_title">New sub-category</string>
+    <string name="sub_edit_title">Sub-category</string>
+    <string name="sub_name_hint">Name, such as Limited edition</string>
+    <!-- Station tiles (owner, 2026-12-15, board 16) -->
+    <string name="tile_station_photo">Station photo</string>
+    <string name="tile_add_tag">Add another Ekitag</string>
+    <string name="tile_actions">Actions</string>
+    <string name="tile_collect">Collect</string>
+    <string name="tile_details">Details</string>
+    <string name="tile_tell_catalogue">Tell the catalogue</string>
+    <string name="tile_report_text">None here marks it on this phone. Tell the catalogue opens a report on GitHub.</string>
+    <!-- Owner round 2026-12-15: add sheet, instant Ekitag, line on the tag's page, folded categories -->
+    <string name="tile_add_photo">Add another photo</string>
+    <string name="tile_which_line">Which line?</string>
+    <string name="tag_line_q">%1$s?</string>
+    <string name="tag_reading">Reading the line…</string>
+    <string name="tag_yes">Yes</string>
+    <string name="tag_change">Change</string>
+    <string name="tag_pick">Pick</string>
+    <string name="cat_unfold">Show sub-categories</string>
+    <string name="cat_fold">Hide sub-categories</string>
+</resources>

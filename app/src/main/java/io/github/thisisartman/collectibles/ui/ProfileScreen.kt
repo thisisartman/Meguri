@@ -36,13 +36,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import io.github.thisisartman.collectibles.R
 import io.github.thisisartman.collectibles.data.ItemRow
+import io.github.thisisartman.collectibles.data.TripReport
 import java.util.Calendar
 
 /** Totals shown at the top of the profile page. */
 data class ProfileTotals(val finds: Int, val kinds: Int, val today: Int)
 
-/** Finds counts every collection (duplicates too); today counts what was collected or added today. */
-fun profileTotals(rows: List<ItemRow>, now: Long = System.currentTimeMillis()): ProfileTotals {
+/**
+ * Finds counts every collection (duplicates too); today counts the finds made today. With [findTimes] (every find's
+ * time) today is the one count Timeline and Trip report give ([TripReport.countOn], 2026-12-22); without, the items
+ * collected today.
+ */
+fun profileTotals(rows: List<ItemRow>, now: Long = System.currentTimeMillis(), findTimes: List<Long>? = null): ProfileTotals {
     val start = Calendar.getInstance().apply {
         timeInMillis = now
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -51,7 +56,7 @@ fun profileTotals(rows: List<ItemRow>, now: Long = System.currentTimeMillis()): 
     return ProfileTotals(
         finds = got.sumOf { it.findCount },
         kinds = got.map { it.item.type }.distinct().size,
-        today = got.count { (it.lastAt ?: 0) >= start },
+        today = findTimes?.let { TripReport.countOn(it, TripReport.dayStart(now)) } ?: got.count { (it.lastAt ?: 0) >= start },
     )
 }
 
@@ -64,7 +69,8 @@ fun profileTotals(rows: List<ItemRow>, now: Long = System.currentTimeMillis()): 
 fun BookSummary(vm: MainViewModel, nav: NavHostController) {
     val rows by vm.rows.collectAsStateWithLifecycle()
     val summaries by vm.summaries.collectAsStateWithLifecycle()
-    val totals = remember(rows) { profileTotals(rows) }
+    val times by vm.findTimes.collectAsStateWithLifecycle()
+    val totals = remember(rows, times) { profileTotals(rows, findTimes = times) }
     val pins = remember(rows) { rows.filter { it.collected }.mapNotNull { it.toPin() } }
 
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {

@@ -20,7 +20,7 @@ class WideRoutesTest {
     @Test fun `pages laid out like a phone's sit where Nearby's sheet sits`() {
         listOf(
             WideRoutes.PLACE, WideRoutes.NEW, WideRoutes.NEW_FOR_NOTEBOOK, WideRoutes.SHARE, WideRoutes.STAMPS_MATCH,
-            WideRoutes.TIMELINE, WideRoutes.TRIP_CHECK, WideRoutes.LINE, WideRoutes.CATEGORY, WideRoutes.GROUP,
+            WideRoutes.TIMELINE, WideRoutes.TRIP_CHECK, WideRoutes.LINE, WideRoutes.SHELF, WideRoutes.CATEGORY, WideRoutes.GROUP,
         ).forEach { assertEquals(it, RouteSheet.SIDE, WideRoutes.sheetOf(it)) }
     }
 

@@ -130,6 +130,9 @@ private fun Narrow(content: @Composable () -> Unit) {
 fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     val vm: MainViewModel = hiltViewModel()
     val nav = rememberNavController()
+    // Nearby's search Places, made in the background at start (round 6 on the phone: the first search had none)
+    val placeContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.startPlaceIndex(placeContext) }
     // Every page change, in the detailed log: the route and its id, line, section or key
     androidx.compose.runtime.DisposableEffect(nav) {
         val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, dest, args ->
@@ -184,6 +187,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     LaunchedEffect(hasCatalogue) { if (hasCatalogue == true && WhatsNew.shouldShow(appContext)) whatsNew = true }
     // Tablets (#151, option B): in a sheet where Nearby's sits instead (below, over the page)
     if (whatsNew && rememberWideLayout() == null) WhatsNewDialog(onDismiss = { WhatsNew.markSeen(appContext); whatsNew = false }, onMore = { WhatsNew.markSeen(appContext); whatsNew = false; MoreStart.changelog(); nav.openMore() })
+    // The station repair's questions wait on My book's Unclassified finds (owner, 2026-12-22): nothing pops up at start
     var bookMarking by remember { mutableStateOf(false) }
     // No tip over What's new or the + card (#315)
     androidx.compose.runtime.SideEffect { TipGate.whatsNew = whatsNew; TipGate.plusCard = showLog }
@@ -205,6 +209,19 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
         }
         vm.retryPosition(capture.findId)
         vm.reshowLogged(capture.findId)
+    }
+    // A photo just added for a card, a stamp, a goshuin or a cover opens cut in the edit screen, to set its corners
+    // (owner, 2026-12-16); Back keeps the cut as the app made it
+    val reviewId by vm.reviewPhoto.collectAsStateWithLifecycle()
+    var reviewing by remember { mutableStateOf<Pair<io.github.thisisartman.collectibles.data.Photo, io.github.thisisartman.collectibles.data.ItemType?>?>(null) }
+    LaunchedEffect(reviewId) { reviewing = reviewId?.let { vm.photoAndType(it) } }
+    reviewing?.let { (p, type) ->
+        PhotoEditScreen(
+            p, cleanable = type != null && io.github.thisisartman.collectibles.data.PhotoBundle.cropsStamp(type, p.role),
+            card = io.github.thisisartman.collectibles.photo.PhotoSort.isCardType(type),
+            onCancel = { reviewing = null; vm.reviewDone() },
+            onSave = { e, done -> vm.editPhoto(p.id, e, done) },
+        )
     }
     val photo = remember {
         PhotoLauncher { findId, newFind ->
@@ -448,6 +465,9 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         if (wide != null) MapScreen(vm, nav, section, kind = it.arguments?.getString("category"))
                         else Narrow { MapScreen(vm, nav, section, kind = it.arguments?.getString("category")) }
                     }
+                    composable(WideRoutes.SHELF, listOf(navArgument("key") { type = NavType.StringType })) {
+                        Sheet(vm, nav, WideRoutes.SHELF) { ShelfScreen(vm, it.arguments?.getString("key").orEmpty(), nav, onBack = { nav.popBackStack() }, inSheet = wide != null) }
+                    }
                     composable(WideRoutes.CATEGORY, listOf(navArgument("key") { type = NavType.StringType })) {
                         Sheet(vm, nav, WideRoutes.CATEGORY) { KindScreen(vm, it.arguments?.getString("key").orEmpty(), nav, onBack = { nav.popBackStack() }, inSheet = wide != null) }
                     }
@@ -493,12 +513,13 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         Sheet(vm, nav, WideRoutes.ADD_PHOTOS) {
                             AddPhotosScreen(vm,
                                 onClose = { nav.popBackStack() },
-                                // From a share there is no New collectible behind it: then only the review closes
+                                // Done after Add: back to where Add photos was opened. From a share there is no New
+                                // collectible behind it: then only the list closes
                                 onFinished = { if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack() },
-                                onBook = {
-                                    if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack()
-                                    nav.navigate(WideRoutes.BOOK) { launchSingleTop = true }
-                                })
+                                // A row of the list after Add: its item's page, and Back returns to the list (round 2 Flow)
+                                onOpenItem = { id -> nav.openItem(id) },
+                                // A region a read name is in: Catalogue, where its download shows its size first
+                                onCatalogue = { MoreStart.regions(); nav.openMore() })
                         }
                     }
                     // "Not in Meguri? Add it" on a notebook stamp (finding 33): the new item becomes that stamp's choice,
@@ -526,6 +547,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         else Page { TripReportScreen(vm, day, onBack = { nav.popBackStack() }) }
                     }
                     composable(WideRoutes.TIMELINE) { Sheet(vm, nav, WideRoutes.TIMELINE) { TimelineScreen(vm, nav, onBack = { nav.popBackStack() }) } }
+                    composable(WideRoutes.UNCLASSIFIED) { Sheet(vm, nav, WideRoutes.UNCLASSIFIED) { UnclassifiedScreen(vm, onBack = { nav.popBackStack() }) } }
                     composable(WideRoutes.TRIP_CHECK) {
                         // The route's things as today's plan has them (Already went, #46 and owner item 9)
                         val tripPlan by vm.tripPlan.collectAsStateWithLifecycle()

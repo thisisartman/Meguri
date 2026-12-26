@@ -10,7 +10,7 @@ import java.io.File
 /** #208: a cut photo's original, in the database (schema v7), in the photos folder and in backups. */
 class PhotoOriginalsTest {
     @Test fun theMigrationChainRunsToTheCurrentVersionWithNoGaps() {
-        assertEquals(10, CollectiblesDb.VERSION)
+        assertEquals(11, CollectiblesDb.VERSION)
         val steps = CollectiblesDb.MIGRATIONS.map { it.startVersion to it.endVersion }
         assertEquals((1 until CollectiblesDb.VERSION).map { it to it + 1 }, steps)
     }

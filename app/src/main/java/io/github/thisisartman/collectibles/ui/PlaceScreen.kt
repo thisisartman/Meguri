@@ -1,5 +1,9 @@
 package io.github.thisisartman.collectibles.ui
 
+import androidx.compose.foundation.gestures.draggable
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.animation.animateContentSize
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -128,14 +132,26 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
     // Grouped as on Nearby, from the same list, so the page shows the same place and the same count
     val place = remember(rows, id, openArg, sheetFor, known) { Places.placeOf(rows, listOfNotNull(sheetFor, openArg, id) + known) }
     LaunchedEffect(place) { place?.let { p -> known = p.things.map { it.item.id } } }
+    // Opened from a find row (Timeline) for one thing of a shared place: that thing's own card
+    // opens over the page, once (owner, 2026-12-22: the Matsudai roadside station, Tokamachi's card A001 and Matsudai
+    // Station's stamp all opened the same station page)
+    var focused by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(place, openArg) {
+        val p = place ?: return@LaunchedEffect
+        if (focused) return@LaunchedEffect
+        focused = true
+        Places.FindFocus.takeAsk(openArg)?.let { a -> Places.focusOnOpen(p, openArg, a.anchorToo)?.let { sheetFor = it } }
+    }
     Column(Modifier.fillMaxSize()) {
         // The first place page: the chips, and Cover directions where there is a manhole card (#224)
         val hasCard = place?.things?.any { it.item.type == ItemType.MANHOLE_CARD } == true
+        // A station shows tiles, not chips: an empty tile adds a photo, the arrow beside its name collects
+        val tilesHere = place?.things?.any { it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG } == true
         TipHost(
             TipId.PLACE,
             listOfNotNull(
-                TipLine(Icons.Filled.Add, null, stringResource(R.string.tip_place_tiles)),
-                TipLine(Icons.Filled.Check, null, stringResource(R.string.tip_place_collect)),
+                TipLine(Icons.Filled.Add, null, stringResource(if (tilesHere) R.string.tip_station_tiles else R.string.tip_place_tiles)),
+                TipLine(Icons.Filled.Check, null, stringResource(if (tilesHere) R.string.tip_station_collect else R.string.tip_place_collect)),
                 if (hasCard) TipLine(Icons.Outlined.Directions, stringResource(R.string.item_cover_directions_plain), stringResource(R.string.tip_place_cover)) else null,
             ),
             enabled = place != null,
@@ -166,6 +182,11 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         val confirm = rememberConfirm()
         val ekitagLabel = sep() + stringResource(R.string.type_ekitag)
         fun named(who: ItemRow) = who.item.displayName(ja).let { if (who.item.type == ItemType.EKITAG) it + ekitagLabel else it }
+        // A tag's line and design, changed on its page (Change opens the tag sheet; owner, 2026-12-15)
+        var editTag by rememberSaveable { mutableStateOf<String?>(null) }
+        val atStation = shown.any { it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG }
+        // What the count and the ring go by: on a station, the things it has squares for (round 8 on the phone)
+        val counted = if (atStation) Places.stationThings(shown) else place.things
         // The photo actions per section: a photo goes on the latest find, and with none yet, adding a photo collects
         // the thing first. On a station an Ekitag screenshot goes on the Ekitag
         fun actionsFor(s: PhotoSection): FindPhotoActions {
@@ -176,13 +197,21 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             return FindPhotoActions(
                 takePhoto = { kind ->
                     val (who, t) = owner(kind)
-                    if (t != null) { vm.nextPhotoKind(t, kind); photo.capture(t) }
+                    // Collected already: the latest find, or a find of its own for a second stamp or tag (2026-12-22)
+                    if (t != null) vm.cameraFind(who.item.id, named(who), kind) { id, isNew -> photo.capture(id, newFind = isNew) }
                     else vm.gotIt(who, named(who)) { id -> vm.nextPhotoKind(id, kind); photo.capture(id, newFind = true) }
                 },
                 pickPhoto = { uri, kind ->
-                    val (who, t) = owner(kind)
-                    if (t != null) vm.addGalleryPhoto(context, t, uri, kind)
-                    else vm.collectFromGallery(who, named(who), context, uri, kind)
+                    if (kind == PhotoKind.EKITAG && atStation) {
+                        // At once on the tag without a picture, else a new tag here (owner, 2026-12-15: keep it instant)
+                        val (who, _) = owner(kind)
+                        val onto = who.takeIf { w -> w.item.type == ItemType.EKITAG && findsById[w.item.id].orEmpty().none { it.photos.isNotEmpty() } }
+                        vm.fileTagNow(context, uri, place.anchor.item, onto?.item?.id, named(who))
+                    } else {
+                        val (who, t) = owner(kind)
+                        if (t != null) vm.addItemPhoto(context, who.item.id, named(who), uri, kind)
+                        else vm.collectFromGallery(who, named(who), context, uri, kind)
+                    }
                 },
                 setKind = vm::setPhotoKind,
                 remove = vm::removePhoto,
@@ -205,6 +234,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
         // Tap a chip: collected at once, dated today, and its sheet opens to add a photo or change the day (board 7)
         fun collect(t: ItemRow) { confirm(); vm.gotIt(t, named(t)); sheetFor = t.item.id }
+        // Collected on a day before today (owner, 2026-12-15): from the sheet's calendar, or a station tile's menu
+        fun collectOn(t: ItemRow, day: Long) { confirm(); vm.gotItOn(t, named(t), day); sheetFor = t.item.id }
         // Hold a chip: the camera; still to get, it is collected with the photo (backing out of the camera undoes it)
         // Backing out of the camera keeps it collected, dated today (owner, 2026-12-08), unlike Take photo on a thing
         // still to get elsewhere (S24 finding 7), so the find is not marked new
@@ -217,8 +248,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
             val kind = defaultKind(t.item.type)
             val latest = findsById[t.item.id]?.firstOrNull()?.find?.id
             if (t.item.type == ItemType.EKITAG) {
-                // Collected now, dated today, as with the camera; the screenshot goes on that find
-                if (latest == null) vm.gotIt(t, named(t))
+                // Collected when Which tag? is saved, on the tag the screenshot turns out to be (board 13 A)
                 choose(t)
                 return
             }
@@ -248,19 +278,35 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
 
         val meters = here.fix?.let { Places.nearestM(place, it.lat, it.lng) }
-        val lineNames = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId == place.anchor.item.id } }
-            .map { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa }
+        // Every line through the station, each operator's stamp on its own lines (2026-12-22: Iiyama and Hokuhoku at Tokamachi)
+        val placeIds = place.things.map { it.item.id }.toSet()
+        val hereLines = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId in placeIds } }
+        fun lineLabel(l: io.github.thisisartman.collectibles.data.Line) = if (ja) l.nameJa else l.nameRomaji ?: l.nameJa
+        // A stamp's lines, and a tag's line as stored (Japanese from the catalogue) in the app's language
+        fun linesOf(itemId: String) = hereLines.filter { l -> stations.any { it.lineId == l.id && it.itemId == itemId } }.map(::lineLabel)
+        fun tagLine(name: String?) = name?.let { n -> hereLines.firstOrNull { it.nameJa == n || it.nameRomaji == n }?.let(::lineLabel) ?: n }
+        val lineNames = hereLines.map(::lineLabel)
         val stationLabel = stringResource(R.string.station_title)
         val labels = sections.map { s -> if (s.ekitag != null) stationLabel else kindName(s.main.item) }
         val kinds = shown.map { kindName(it.item) }
         fun chipLabel(i: Int) = if (kinds.count { it == kinds[i] } > 1) shown[i].item.displayName(ja) else kinds[i]
         val heroUri = Places.picture(place.things)
         val hero = photoOf(heroUri)
-        var big by remember { mutableStateOf(false) }
-        if (big && heroUri != null) FullscreenPhoto(
-            heroUri, onClose = { big = false },
-            onEdit = hero?.takeIf { io.github.thisisartman.collectibles.photo.PhotoStore.isApp(heroUri) }?.let { (p, _) -> { big = false; tidyEdit = p to EditStart.NONE } },
-        )
+        // The cover swipes through the collectibles' pictures (owner, 2026-12-15, board 16): the cover first, one page
+        // per collected thing with a picture; the chip says whose it is, and a tap opens that thing
+        val coverNames = shown.associate { it.item.id to kindName(it.item) }
+        val coverPages = remember(heroUri, shown, findsById, coverNames, ja) {
+            fun owns(t: ItemRow, u: String) = t.coverUri == u || t.firstPhotoUri == u || t.photoUri == u ||
+                findsById[t.item.id].orEmpty().any { f -> f.photos.any { it.contentUri == u } }
+            val first = heroUri?.let { u ->
+                val who = shown.firstOrNull { owns(it, u) } ?: shown.firstOrNull { it.collected } ?: place.anchor
+                CoverPage(u, coverNames[who.item.id] ?: who.item.displayName(ja), who.item.id)
+            }
+            val rest = shown.filter { it.collected && it.item.id != first?.itemId }.mapNotNull { t ->
+                (t.coverUri ?: t.firstPhotoUri)?.let { CoverPage(it, coverNames[t.item.id] ?: t.item.displayName(ja), t.item.id) }
+            }
+            (listOfNotNull(first) + rest).distinctBy { it.uri }
+        }
         // Every thing's sheet from the picture's ⋮, collected or not: its hours, None here, Edit and the reports
         val heroMenu: @Composable () -> Unit = {
             var more by remember { mutableStateOf(false) }
@@ -296,12 +342,71 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     details = listOfNotNull(
                         lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
                         distanceText(meters),
-                        stringResource(R.string.place_of, place.collected, place.things.size),
+                        // A station counts the things it has squares for (round 8 on the phone: "2 of 3" beside two squares)
+                        stringResource(R.string.place_of, counted.count { it.collected }, counted.size),
                     ).joinToString(sep()),
                     meters = vm.distanceTo(place.anchor),
                 )
             }
-            run {
+            // A station (owner, 2026-12-15, board 16): its stamp, one Ekitag (more only when you add them) and the
+            // station photo as tiles; collected ones large with picture and day, the rest small and light
+            if (atStation) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
+                val stationPhotoLabel = stringResource(R.string.tile_station_photo)
+                val tileNames = shown.associate { it.item.id to kindName(it.item) }
+                fun photosOf(t: ItemRow) = findsById[t.item.id].orEmpty().flatMap { it.photos }.filter { !it.missing }
+                val photoLabels = shown.flatMap { t -> photosOf(t).map { p -> p.id to stringResource(kindLabel(t.item.type, p.role)) } }.toMap()
+                val askLine = hereLines.isNotEmpty()
+                // One square per collectible the count has (its first photo, else empty); a second photo of a thing (a
+                // card's cover) and the station photos in a photo row apart, unticked (round 9 on the phone: five squares
+                // beside "2 of 3")
+                val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
+                    val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
+                    // Its stamps, one Ekitag (Tokamachi, 2026-12-22), then anything else at the spot, as the count has them
+                    val squares = stationSquares(
+                        Places.stationThings(shown), shown, ::photosOf,
+                        name = { t -> tileNames.getValue(t.item.id) },
+                        // A stamp says its lines where the station has a stamp for each operator
+                        detail = { t ->
+                            if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
+                            else linesOf(t.item.id).takeIf { stamps.size > 1 && it.isNotEmpty() }?.joinToString(if (ja) "・" else ", ")
+                        },
+                        photoLabel = { ph -> photoLabels[ph.id] },
+                        needsLine = { t -> askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null },
+                        boosted = { t, ph -> io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph) },
+                        stationPhotoLabel = stationPhotoLabel,
+                    )
+                    squares
+                }
+                val anyTag = tiles.collectibles.any { it.row.item.type == ItemType.EKITAG && it.collected }
+                val placeTile = tiles.photos.lastOrNull { it.stationPhoto }
+                StationTiles(
+                    tiles,
+                    modifier = Modifier.tourTarget(TourStep.PHOTO),
+                    onOpen = { t -> sheetFor = t.row.item.id },
+                    onTake = { t ->
+                        val kind = if (t.stationPhoto) PhotoKind.PLACE else defaultKind(t.row.item.type)
+                        actionsFor(PhotoSection(t.row, null)).takePhoto(kind)
+                    },
+                    onChoose = { t ->
+                        pickFor = t.row.item.id + "|" + (if (t.stationPhoto) PhotoKind.PLACE else defaultKind(t.row.item.type))
+                        pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    morePlace = placeTile?.takeIf { it.collected },
+                    onCollect = { t -> if (t.stationPhoto) actionsFor(PhotoSection(t.row, null)).takePhoto(PhotoKind.PLACE) else collect(t.row) },
+                    // Collected on a past day: the same path as the calendar beside Collect in a thing's sheet
+                    onCollectOn = { t, day -> collectOn(t.row, day) },
+                    onNoneHere = { t -> vm.setNoneHere(t.row.item.id, true) },
+                    onTellCatalogue = { t ->
+                        vm.log.i("Report", "Opened the availability form")
+                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(CatalogueReport.url(CatalogueReport.Kind.AVAILABILITY, t.row.item)))) }
+                    },
+                    // + Ekitag: another tag here, through Which tag? (its line and design)
+                    onAddTag = if (anyTag) ({
+                        pickFor = shown.first().item.id + "|" + PhotoKind.EKITAG
+                        pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) else null,
+                )
+            } else run {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         shown.forEachIndexed { i, t ->
@@ -318,6 +423,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     )
                 }
             }
+            // On a station the tiles are its photos (owner, 2026-12-15); each thing's page keeps all of its own
+            if (!atStation) {
             Box(Modifier.tourTarget(TourStep.PHOTO)) { SectionTitle(stringResource(R.string.place_your_photos)) }
             // Each thing's photos under its name: tap a photo to see it, change its kind, make it the cover or remove
             // it; tap a dotted square to add one. A picture stored on two things here shows once, under the first (#296)
@@ -343,14 +450,35 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     )
                 }
             }
+            }
             Spacer(Modifier.height(24.dp))
         }
 
         if (inSheet) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            PlaceHero(heroUri, place.things, onOpen = { big = true }, menu = heroMenu)
+            PlaceHero(heroUri, coverPages, counted, onOpen = { id -> sheetFor = id }, menu = heroMenu)
             body()
-        } else FixedHeroPage(heroUri, place.things, onOpen = { big = true }, onBack = onBack, menu = heroMenu, body = body)
+        } else FixedHeroPage(heroUri, coverPages, counted, onOpen = { id -> sheetFor = id }, onBack = onBack, menu = heroMenu, body = body)
 
+        // The tag's line read from its screenshot, for Yes on its page and as the pick in Change
+        val tagOpen = (editTag ?: sheetFor)?.let { id -> shown.firstOrNull { it.item.id == id && it.item.type == ItemType.EKITAG } }
+        val tagShot = tagOpen?.let { t -> findsById[t.item.id].orEmpty().flatMap { it.photos }.firstOrNull { it.role == PhotoKind.EKITAG && !it.missing }?.contentUri }
+        var lineGuess by remember(tagShot) { mutableStateOf<String?>(null) }
+        var lineReading by remember(tagShot) { mutableStateOf(tagShot != null) }
+        LaunchedEffect(tagShot) {
+            if (tagShot != null && hereLines.isNotEmpty()) lineGuess = vm.readTagLine(context, android.net.Uri.parse(tagShot), hereLines)?.let(::lineLabel)
+            lineReading = false
+        }
+        editTag?.let { id ->
+            val subs by vm.subTypes.collectAsStateWithLifecycle()
+            val station = place.anchor.item
+            WhichTagSheet(
+                stationName = station.displayName(ja), lines = hereLines.map(::lineLabel), guessed = tagOpen?.item?.lineName ?: lineGuess, reading = lineReading,
+                designs = io.github.thisisartman.collectibles.data.CollectibleGroups.subsOf(ItemType.EKITAG.name, subs), ja = ja,
+                onNewDesign = { name -> vm.addSubType(name, ItemType.EKITAG.name, "ekitag") },
+                onSave = { line, sub, note -> confirm(); vm.changeTag(id, line, sub, note); editTag = null },
+                onDismiss = { editTag = null },
+            )
+        }
         val open = sheetFor?.let { sid -> shown.firstOrNull { it.item.id == sid } }
         if (open != null) {
             val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -360,7 +488,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 ThingSheet(
                     open, vm, finds, thingActions(open),
                     onCollect = { collect(open) },
-                    onCollectOn = { day -> confirm(); vm.gotItOn(open, named(open), day); sheetFor = open.item.id },
+                    onCollectOn = { day -> collectOn(open, day) },
                     onTake = { thingActions(open).takePhoto(defaultKind(open.item.type)) },
                     onChoose = { choose(open) },
                     tidyPhoto = own?.takeIf { untidied(open.item.type, it) && it.id !in tidy.notNow },
@@ -369,6 +497,10 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     onClose = { sheetFor = null },
                     // Your own thing removed: the page closes when it was the only one, else its sheet does
                     onRemoved = { sheetFor = null; if (place.things.size == 1) onBack() },
+                    // Its line, asked here (owner, 2026-12-15): the line read from the screenshot, Yes or Change
+                    lineAsk = if (open.item.type == ItemType.EKITAG && open.collected && open.item.lineName == null && hereLines.isNotEmpty())
+                        LineAsk(lineGuess, lineReading, onYes = { l -> confirm(); vm.changeTag(open.item.id, l, open.item.subTypeId, null) }, onChange = { editTag = open.item.id })
+                    else null,
                 )
             }
         }
@@ -404,9 +536,13 @@ private fun rememberTidyNotNow(context: Context): TidyNotNow {
  */
 @Composable
 private fun ColumnScope.FixedHeroPage(
-    uri: String?, things: List<ItemRow>, onOpen: () -> Unit, onBack: () -> Unit, menu: @Composable () -> Unit, body: @Composable () -> Unit,
+    uri: String?, pages: List<CoverPage>, things: List<ItemRow>, onOpen: (String) -> Unit, onBack: () -> Unit, menu: @Composable () -> Unit, body: @Composable () -> Unit,
 ) {
     val openPicture = stringResource(R.string.item_picture_open)
+    // Not saved: coming back to the page starts on the cover again (owner, 2026-12-15)
+    val pageCount by androidx.compose.runtime.rememberUpdatedState(pages.size.coerceAtLeast(1))
+    val pager = remember { androidx.compose.foundation.pager.PagerState(0) { pageCount } }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density)
     val scroll = rememberScrollState()
@@ -428,12 +564,16 @@ private fun ColumnScope.FixedHeroPage(
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.fillMaxSize().padding(top = with(density) { statusTop.toDp() }), contentAlignment = Alignment.Center) {
-                if (uri != null) {
-                    when {
-                        bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        done -> SectorRing(things, 120.dp, asPlace = true)
-                        else -> CircularProgressIndicator()
+                if (uri != null && pages.isNotEmpty()) {
+                    // Swiped from the gap above the page (it lies over the picture), so the pager takes no touches itself
+                    androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = false) { i ->
+                        CoverImage(pages[i.coerceAtMost(pages.size - 1)].uri, things)
                     }
+                    CoverMarks(pages, pager.currentPage, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = overlap + 10.dp))
+                } else if (uri != null) when {
+                    bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    done -> SectorRing(things, 120.dp, asPlace = true)
+                    else -> CircularProgressIndicator()
                 } else SectorRing(things, 96.dp, asPlace = true)
             }
             Box(
@@ -445,7 +585,19 @@ private fun ColumnScope.FixedHeroPage(
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(
                 Modifier.fillMaxWidth().height(heroH - overlap).then(
-                    if (uri != null) Modifier.clickable(onClickLabel = openPicture, role = androidx.compose.ui.semantics.Role.Image) { onOpen() } else Modifier,
+                    if (uri != null) Modifier
+                        .draggable(
+                            androidx.compose.foundation.gestures.rememberDraggableState { d -> pager.dispatchRawDelta(-d) },
+                            androidx.compose.foundation.gestures.Orientation.Horizontal,
+                            onDragStopped = { v ->
+                                val from = pager.settledPage
+                                val to = when { v < -400f -> from + 1; v > 400f -> from - 1; else -> pager.currentPage }
+                                scope.launch { pager.animateScrollToPage(to.coerceIn(0, pages.size.coerceAtLeast(1) - 1)) }
+                            },
+                        )
+                        .clickable(onClickLabel = openPicture, role = androidx.compose.ui.semantics.Role.Image) {
+                            pages.getOrNull(pager.currentPage)?.let { onOpen(it.itemId) }
+                        } else Modifier,
                 ),
             )
             Column(
@@ -486,7 +638,7 @@ private fun bottomEdgeColour(bmp: android.graphics.Bitmap): Color {
 
 /** The place's picture, large, with the ⋮ menu over its corner; no picture yet, the place's ring. Tap to see it whole. */
 @Composable
-private fun PlaceHero(uri: String?, things: List<ItemRow>, onOpen: () -> Unit, menu: @Composable () -> Unit) {
+private fun PlaceHero(uri: String?, pages: List<CoverPage>, things: List<ItemRow>, onOpen: (String) -> Unit, menu: @Composable () -> Unit) {
     val openPicture = stringResource(R.string.item_picture_open)
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         Box(
@@ -496,16 +648,14 @@ private fun PlaceHero(uri: String?, things: List<ItemRow>, onOpen: () -> Unit, m
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center,
         ) {
-            if (uri != null) {
-                val (bmp, done) = rememberPicture(uri, 1200)
-                when {
-                    bmp != null -> Image(
-                        bmp.asImageBitmap(), contentDescription = openPicture, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().tapShape(RoundedCornerShape(20.dp), onClickLabel = openPicture) { onOpen() },
-                    )
-                    done -> SectorRing(things, 120.dp, asPlace = true)
-                    else -> CircularProgressIndicator()
+            if (uri != null && pages.isNotEmpty()) {
+                val pageCount by androidx.compose.runtime.rememberUpdatedState(pages.size)
+                val pager = remember { androidx.compose.foundation.pager.PagerState(0) { pageCount } }
+                androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize()) { i ->
+                    val pg = pages[i.coerceAtMost(pages.size - 1)]
+                    CoverImage(pg.uri, things, Modifier.fillMaxSize().tapShape(RoundedCornerShape(20.dp), onClickLabel = openPicture) { onOpen(pg.itemId) })
                 }
+                CoverMarks(pages, pager.currentPage, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp))
             } else SectorRing(things, 96.dp, asPlace = true)
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { menu() }
         }
@@ -654,6 +804,7 @@ private fun ThingSheet(
     onCollect: () -> Unit, onCollectOn: (Long) -> Unit, onTake: () -> Unit, onChoose: () -> Unit,
     tidyPhoto: Photo?, onTidy: (Photo, EditStart) -> Unit, onNotNow: (String) -> Unit,
     onClose: () -> Unit, onRemoved: () -> Unit,
+    lineAsk: LineAsk? = null,
 ) {
     val ja = isJapanese()
     val context = LocalContext.current
@@ -696,7 +847,10 @@ private fun ThingSheet(
             )
             val ownPhoto = if (picture == null || !io.github.thisisartman.collectibles.photo.PhotoStore.isApp(picture)) null
             else photos.firstOrNull { it.contentUri == picture }
-            if (big && picture != null) FullscreenPhoto(picture, onClose = { big = false }, onEdit = ownPhoto?.let { p -> { big = false; onTidy(p, EditStart.NONE) } })
+            if (big && picture != null) FullscreenPhoto(
+                picture, onClose = { big = false }, onEdit = ownPhoto?.let { p -> { big = false; onTidy(p, EditStart.NONE) } },
+                boosted = ownPhoto?.let { io.github.thisisartman.collectibles.photo.BoostMark.on(item.type, it) } == true,
+            )
             Spacer(Modifier.width(12.dp))
             // A station's stamp or Ekitag is named after the station, which the page already says: its sheet leads with
             // what it is, "Station stamp", and the station under it (owner, 2026-12-09)
@@ -713,13 +867,25 @@ private fun ThingSheet(
                         Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.state_collected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                 }
-                Text(if (stampOfStation) item.cardTitle(ja).first else kindName(item), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // A tag or stamp with its line (board 14): "Ueno Station, Ginza Line"
+                val sub = if (stampOfStation) item.cardTitle(ja).first + (item.lineName?.let { ", $it" } ?: "") else kindName(item)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             ThingMenu(t, onEdit = { suggest = null; editing = true }, onRemove = { confirmRemove = true }, vm)
             IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.place_close)) }
         }
         Column(Modifier.padding(end = 12.dp)) {
             ThingNameLines(item, ja)
+            // Its line and design as chips (board 14); Regular shows no design chip
+            val subs by vm.subTypes.collectAsStateWithLifecycle()
+            val design = item.subTypeId?.let { id -> subs.firstOrNull { it.id == id } }
+            if (item.lineName != null || design != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item.lineName?.let { l -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(l) }) }
+                    design?.let { d -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(if (ja) d.nameJa ?: d.name else d.name) }) }
+                }
+            }
+            lineAsk?.let { a -> LineSuggestion(a) }
             // Only an English or only a Japanese name: offer the other from OpenStreetMap (#297)
             NameGap.missing(item)?.let { m -> MissingNameLine(m) { suggest = m; editing = true } }
             tidyPhoto?.let { p ->
@@ -895,6 +1061,68 @@ private fun photoSections(things: List<ItemRow>, rows: List<ItemRow>): List<Phot
             t.item.type == ItemType.EKITAG && pair != null && pair.first.item.id in ids -> null
             t.item.type == ItemType.EKI_STAMP -> PhotoSection(t, pair?.second?.takeIf { it.item.id in ids })
             else -> PhotoSection(t, null)
+        }
+    }
+}
+
+
+/** One page of a place's cover: a collected thing's picture, what it is, and the thing a tap opens. */
+data class CoverPage(val uri: String, val label: String, val itemId: String)
+
+@Composable
+private fun CoverImage(uri: String, things: List<ItemRow>, modifier: Modifier = Modifier.fillMaxSize()) {
+    val (bmp, done) = rememberPicture(uri, 1200)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        when {
+            bmp != null -> Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            done -> SectorRing(things, 120.dp, asPlace = true)
+            else -> CircularProgressIndicator()
+        }
+    }
+}
+
+/**
+ * The cover's chip and dots, on the picture (owner, 2026-12-15): the chip stays where it is and changes size, its
+ * name fading to the next; the dots count only the things with a picture.
+ */
+@Composable
+private fun CoverMarks(pages: List<CoverPage>, page: Int, modifier: Modifier) {
+    val p = pages.getOrNull(page) ?: return
+    Box(modifier) {
+        Surface(
+            Modifier.align(Alignment.BottomStart).widthIn(max = 200.dp).animateContentSize(),
+            shape = CircleShape, color = Color.Black.copy(alpha = 0.55f), contentColor = Color.White,
+        ) {
+            androidx.compose.animation.Crossfade(p.label, label = "cover chip") { t ->
+                Text(t, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+            }
+        }
+        if (pages.size > 1) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            pages.indices.forEach { i ->
+                Box(Modifier.size(if (i == page) 8.dp else 6.dp).background(Color.White.copy(alpha = if (i == page) 1f else 0.6f), CircleShape))
+            }
+        }
+    }
+}
+
+
+/** A tag's line asked on its page: the line read from its screenshot (null: none read), Yes, or Change. */
+class LineAsk(val guess: String?, val reading: Boolean, val onYes: (String) -> Unit, val onChange: () -> Unit)
+
+@Composable
+private fun LineSuggestion(a: LineAsk) {
+    Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                when {
+                    a.guess != null -> stringResource(R.string.tag_line_q, a.guess)
+                    a.reading -> stringResource(R.string.tag_reading)
+                    else -> stringResource(R.string.tile_which_line)
+                },
+                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+            )
+            if (a.guess != null) TextButton(onClick = { a.onYes(a.guess) }) { Text(stringResource(R.string.tag_yes)) }
+            TextButton(onClick = a.onChange) { Text(stringResource(if (a.guess != null) R.string.tag_change else R.string.tag_pick)) }
         }
     }
 }

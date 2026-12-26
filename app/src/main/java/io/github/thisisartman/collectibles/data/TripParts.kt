@@ -123,6 +123,6 @@ fun RailGraph.legsFor(p: TripPart.Rail): List<Leg>? {
     val f = p.from ?: return null
     val t = p.to ?: return null
     val fast = route(f, t)
-    val local = route(f, t, avoid = setOf(RailGraph.SHINKANSEN))
+    val local = route(f, t, avoid = RailGraph.SHINKANSENS)
     return if (p.localOnly && local != null) local else fast ?: local
 }

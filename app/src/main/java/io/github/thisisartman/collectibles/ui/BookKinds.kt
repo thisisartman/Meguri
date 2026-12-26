@@ -68,10 +68,25 @@ object BookKinds {
     /** [noStamp]: places marked "No stamp here", left out of [total] and said under it (#156). */
     data class Kind(val key: String, val type: ItemType, val customTypeId: String?, val collected: Int, val total: Int?, val groups: Int, val noStamp: Int = 0)
 
+    /**
+     * My book's kinds by group (owner, 2026-12-15, board 17): Stamps, Cards, Digital, Your own, each with what you
+     * have in it; Places (null group) last, since they hold the others. Empty groups are left out.
+     */
+    data class GroupOfKinds(val group: io.github.thisisartman.collectibles.data.CollectibleGroup?, val kinds: List<Kind>) {
+        val collected get() = kinds.sumOf { it.collected }
+    }
+
+    fun byGroup(kinds: List<Kind>, groupOfCustom: (String) -> io.github.thisisartman.collectibles.data.CollectibleGroup): List<GroupOfKinds> {
+        fun groupOf(k: Kind) = if (k.type == ItemType.CUSTOM) groupOfCustom(k.customTypeId.orEmpty()) else io.github.thisisartman.collectibles.data.CollectibleGroups.of(k.type)
+        val by = kinds.groupBy(::groupOf)
+        return (io.github.thisisartman.collectibles.data.CollectibleGroup.ORDER + listOf(null))
+            .mapNotNull { g -> by[g]?.takeIf { it.isNotEmpty() }?.let { GroupOfKinds(g, it) } }
+    }
+
     /** One collection inside a kind: a line's stamps, a prefecture's cards, or all of an open-ended kind. */
     data class Group(val key: String, val lineId: String?, val prefecture: String?, val rows: List<ItemRow>, val collected: Int, val total: Int?)
 
-    private val ORDER = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.PLACE)
+    val ORDER = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.PLACE)
 
     /** Goshuin and museum stamps have no fixed list, so they count up with no total. */
     fun openEnded(type: ItemType) = type == ItemType.GOSHUIN || type == ItemType.MUSEUM_STAMP || type == ItemType.PLACE
@@ -125,6 +140,7 @@ object BookKinds {
 }
 
 fun NavHostController.openKind(key: String) = navigate("category/${Uri.encode(key)}")
+fun NavHostController.openShelf(key: String) = navigate("shelf/${Uri.encode(key)}")
 fun NavHostController.openGroup(kind: String, group: String) = navigate("group/${Uri.encode(kind)}/${Uri.encode(group)}")
 
 @Composable
@@ -146,11 +162,11 @@ private fun kindPlural(type: ItemType): Int = when (type) {
 
 /** How far you are: an arc in the kind's colour over a faint track, the count inside. Open-ended kinds show a full ring. */
 @Composable
-fun ProgressRing(collected: Int, total: Int?, color: Color, size: Dp, modifier: Modifier = Modifier) {
+fun ProgressRing(collected: Int, total: Int?, color: Color, size: Dp, modifier: Modifier = Modifier, label: String? = null) {
     val track = LocalTypeColors.current.dash.copy(alpha = 0.35f)
     // A kind with no total (Goshuin, Museum stamps, Spots): the circle filled in its colour with just the count once
     // you have one (owner, 2026-12-07, trial board 8), no arc that reads as part of a whole
-    val sweep = if (total == null) 0f else if (total == 0) 0f else 360f * collected / total
+    val sweep = if (total == null) 0f else if (total == 0) 0f else 360f * collected.coerceAtMost(total) / total
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = 6.dp.toPx()
@@ -163,7 +179,7 @@ fun ProgressRing(collected: Int, total: Int?, color: Color, size: Dp, modifier: 
             if (sweep > 0f) drawArc(color, -90f, sweep, false, at, arc, style = Stroke(w, cap = StrokeCap.Round))
         }
         Text(
-            if (total == null) "$collected" else "$collected/$total",
+            label ?: if (total == null) "$collected" else "$collected/$total",
             style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
         )
     }
@@ -243,16 +259,26 @@ fun KindScreen(
     val pictures = remember(rows) { Places.pictures(rows) }
     val recent = remember(mine, pictures) { mine.sortedByDescending { it.lastAt ?: 0L }.take(20).map { Places.asPlace(it, pictures) } }
     val color = kind?.let { kindColor(it) } ?: LocalTypeColors.current.of(ItemType.CUSTOM)
+    // A group's page lists categories with nothing in them yet (2026-12-22): the name still shows, and a line says so
+    val builtIn = runCatching { ItemType.valueOf(key) }.getOrNull()
+    val title = kind?.let { kindTitle(it) }
+        ?: if (key.startsWith("custom:")) customTypes[key.removePrefix("custom:")]?.name ?: stringResource(R.string.type_custom)
+        else builtIn?.let { stringResource(kindPlural(it)) }.orEmpty()
 
     // In a tablet's sheet (#151): a compact title row, with a back arrow only upright (sideways My book is beside it)
     Column(if (inSheet) Modifier else Modifier.fillMaxSize()) {
-        if (inSheet) WideSheetTitle(kind?.let { kindTitle(it) } ?: "", onBack)
+        if (inSheet) WideSheetTitle(title, onBack)
         else TopAppBar(
             windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-            title = { Text(kind?.let { kindTitle(it) } ?: "") },
+            title = { Text(title) },
             navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
-        LazyColumn(Modifier.weight(1f, fill = !inSheet), contentPadding = PaddingValues(bottom = 16.dp)) {
+        if (groups.all { it.rows.isEmpty() }) Text(
+            stringResource(R.string.filter_empty_have),
+            Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        else LazyColumn(Modifier.weight(1f, fill = !inSheet), contentPadding = PaddingValues(bottom = 16.dp)) {
             if (pins.isNotEmpty()) item(key = "map") {
                 Surface(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(170.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                     MeguriMap(

@@ -25,6 +25,10 @@ data class CollectionType(
     val icon: String,
     @ColumnInfo(name = "has_cost") val hasCost: Boolean = true,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    // Schema v11: the group a category of your own sits in (stamps, cards, digital; null = Your own), and for a
+    // sub-category the category it belongs to: a built-in ItemType name (EKITAG) or a custom category's id
+    @ColumnInfo(name = "group_key") val groupKey: String? = null,
+    @ColumnInfo(name = "parent_type") val parentType: String? = null,
 )
 
 /** A photo's kind, kept in `photo.role` (#54): the stamp itself, proof of an Ekitag or a card, or anything else. */
@@ -57,6 +61,15 @@ object AutoCover {
         ItemType.GOSHUIN -> role == PhotoKind.STAMP
         else -> false
     }
+
+    /**
+     * Whether a photo just added becomes the display picture of an item that has none set. Photos added to something
+     * already collected ([keepShown]: Add photos, a share, a photo file) leave the picture it shows when it has any
+     * photo already ([otherRoles], the roles of its other photos) (round 7 on the phone: a second card photo of
+     * Tokamachi-shi A001 became its display picture); only an item with no photo takes one on its own.
+     */
+    fun sets(type: ItemType, role: String, otherRoles: List<String>, keepShown: Boolean): Boolean =
+        makesCover(type, role) && !(keepShown && otherRoles.isNotEmpty())
 }
 
 enum class Origin { SEED, CSV_IMPORT, USER }
@@ -115,6 +128,10 @@ data class Item(
     // Schema v10: what one of your own places (a Spot) is, by the place kind's name (STATION, CITY, SHRINE, ROADSIDE,
     // DAM); null = a plain Spot (owner, 2026-12-05: chips, option A)
     @ColumnInfo(name = "place_kind") val placeKind: String? = null,
+    // Schema v11 (owner, 2026-12-15, boards 13-17): the sub-category (a collection_type id; null = Regular) and the
+    // line a tag or stamp belongs to, as text, since private lines are not in the station data
+    @ColumnInfo(name = "sub_type_id") val subTypeId: String? = null,
+    @ColumnInfo(name = "line_name") val lineName: String? = null,
 )
 
 /**
