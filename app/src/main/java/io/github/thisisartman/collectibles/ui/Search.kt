@@ -13,6 +13,9 @@ fun fuzzyScore(query: String, candidates: List<String?>): Int {
     return candidates.filterNotNull().maxOfOrNull { scoreOne(q, fold(it)) } ?: 0
 }
 
+/** [fuzzyScore] for a query and names already folded ([fold]), for lists searched on every key (Nearby's place rows). */
+internal fun foldedScore(foldedQuery: String, folded: List<String>): Int = folded.maxOfOrNull { scoreOne(foldedQuery, it) } ?: 0
+
 /**
  * One search for every search box (owner, 2026-11-09: "fuzzy search in all aspects of the application"): names in
  * either script, any part of a card code ("A001", "202-a"), the town and the place you get it.

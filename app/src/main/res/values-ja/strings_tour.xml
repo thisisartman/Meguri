@@ -22,7 +22,7 @@
     <string name="tour_photo_title">写真</string>
     <string name="tour_photo">「＋」で写真を追加します。「編集」で円・四角・自由に切り抜きます。</string>
     <string name="tour_book_title">コレクション</string>
-    <string name="tour_book">カテゴリーごとにリングがあります。{book}を長押しすると設定が開きます。</string>
+    <string name="tour_book">カテゴリーのグループごとにリングがあります。{book}を長押しすると設定が開きます。</string>
     <string name="tour_trip_title">トリップ</string>
     <string name="tour_trip">ルートを決めると、途中の駅を通知します。省電力と高精度は 設定 › 通知 にあります。</string>
     <string name="tour_backup_title">バックアップ</string>

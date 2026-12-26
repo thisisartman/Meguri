@@ -463,6 +463,9 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         if (wide != null) MapScreen(vm, nav, section, kind = it.arguments?.getString("category"))
                         else Narrow { MapScreen(vm, nav, section, kind = it.arguments?.getString("category")) }
                     }
+                    composable(WideRoutes.SHELF, listOf(navArgument("key") { type = NavType.StringType })) {
+                        Sheet(vm, nav, WideRoutes.SHELF) { ShelfScreen(vm, it.arguments?.getString("key").orEmpty(), nav, onBack = { nav.popBackStack() }, inSheet = wide != null) }
+                    }
                     composable(WideRoutes.CATEGORY, listOf(navArgument("key") { type = NavType.StringType })) {
                         Sheet(vm, nav, WideRoutes.CATEGORY) { KindScreen(vm, it.arguments?.getString("key").orEmpty(), nav, onBack = { nav.popBackStack() }, inSheet = wide != null) }
                     }
