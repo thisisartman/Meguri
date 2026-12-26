@@ -329,7 +329,7 @@ fun TripScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
                 // Fast or local lines, when they differ
                 if (part is TripPart.Rail && part.from != null && part.to != null) {
                     val fast = remember(graph, part.from, part.to) { graph.route(part.from, part.to) }
-                    val local = remember(graph, part.from, part.to) { graph.route(part.from, part.to, avoid = setOf(RailGraph.SHINKANSEN)) }
+                    val local = remember(graph, part.from, part.to) { graph.route(part.from, part.to, avoid = RailGraph.SHINKANSENS) }
                     if (fast != null && local != null && fast != local) {
                         val fastDesc = stringResource(R.string.trip_shinkansen_desc)
                         val localDesc = stringResource(R.string.trip_local_desc)
