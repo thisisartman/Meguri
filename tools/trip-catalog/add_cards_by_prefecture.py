@@ -111,7 +111,8 @@ def merge(pref, path):
         # Tokyo's ward-wide cards (東京23区) have no single municipality, like the prefecture-level ones.
         town = "" if card["town"] in ("", "東京23区") else card["town"]
         row.update(type="MANHOLE_CARD", code=card["code"], name_ja=ja, name_romaji=ro, series=card["series"],
-                   prefecture=data["prefecture"], municipality=town, **fields)
+                   release_date=card.get("release_date") or "", prefecture=data["prefecture"], municipality=town,
+                   **fields)
         new_rows.append(row)
         added += 1
     rows[last_card + 1:last_card + 1] = new_rows
