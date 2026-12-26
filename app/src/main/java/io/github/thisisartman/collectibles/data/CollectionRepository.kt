@@ -744,7 +744,8 @@ class CollectionRepository @Inject constructor(
                         }
                     }
                     item.type != ItemType.PLACE && io.github.thisisartman.collectibles.data.PhotoBundle.cropsStamp(item.type, PhotoKind.STAMP) ->
-                        io.github.thisisartman.collectibles.photo.StampCrop.plan(bmp)?.let { s ->
+                        // An oval or a flattened page isn't a plain box: the tidy pass leaves those to the recut pass
+                        io.github.thisisartman.collectibles.photo.StampCrop.plan(bmp)?.takeIf { it.ellipse == null && it.page == null }?.let { s ->
                             val b = s.square
                             cut(if (item.type == ItemType.GOSHUIN) PhotoKind.GOSHUIN else PhotoKind.STAMP,
                                 io.github.thisisartman.collectibles.photo.EditRect(b.left, b.top, b.right, b.bottom),

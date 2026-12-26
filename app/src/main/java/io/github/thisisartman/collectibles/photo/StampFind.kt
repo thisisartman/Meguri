@@ -69,7 +69,66 @@ object StampFind {
             val mx = max(r(c), max(g(c), b(c))); val mn = min(r(c), min(g(c), b(c)))
             if (lum(c) > 165 && mx > 0 && (mx - mn).toFloat() / mx < 0.16f) paper++
         }
-        return paper > argb.size * 0.35f
+        return paper > argb.size * 0.35f || isTintedPage(argb)
+    }
+
+    /**
+     * A page under a strong, even colour cast (2026-12-22: the Matsudai Furusato Kaikan stamp, white paper that came out
+     * sky blue): the brightest part of the picture all one tint. Taken out, most of the picture (60%, more than a plain
+     * page needs) must be bright and plain. A wooden table or brick wall varies in tint and stays out.
+     */
+    internal fun isTintedPage(argb: IntArray): Boolean = tint(argb)?.let { (kr, kg, kb) ->
+        var paper = 0
+        for (c in argb) if (plain(r(c) * kr, g(c) * kg, b(c) * kb)) paper++
+        paper >= argb.size * 0.6f
+    } == true
+
+    /** Bright and of no strong colour: paper, as [isPage] counts it. */
+    private fun plain(rr0: Float, gg0: Float, bb0: Float): Boolean {
+        val rr = min(255f, rr0); val gg = min(255f, gg0); val bb = min(255f, bb0)
+        val mx = max(rr, max(gg, bb)); val mn = min(rr, min(gg, bb))
+        return (rr + gg + bb) / 3 > 165 && mx > 0 && (mx - mn) / mx < 0.16f
+    }
+
+    /** Which pixels are paper, an even colour cast taken out first ([isTintedPage]). */
+    internal fun paperMask(argb: IntArray): BooleanArray {
+        val (kr, kg, kb) = tint(argb) ?: Triple(1f, 1f, 1f)
+        return BooleanArray(argb.size) { val c = argb[it]; plain(r(c) * kr, g(c) * kg, b(c) * kb) }
+    }
+
+    /** The biggest connected patch of [m] (any shape), numbered in [label]; its number, or null when [m] is empty. */
+    internal fun patchesOfAny(m: BooleanArray, w: Int, h: Int, label: IntArray): Int? {
+        val queue = IntArray(w * h); var cur = 0; var best = 0; var bestId = 0
+        for (s in 0 until w * h) {
+            if (!m[s] || label[s] != 0) continue
+            cur++; var head = 0; var tail = 0; queue[tail++] = s; label[s] = cur
+            while (head < tail) {
+                val i = queue[head++]; val x = i % w; val y = i / w
+                if (x > 0 && m[i - 1] && label[i - 1] == 0) { label[i - 1] = cur; queue[tail++] = i - 1 }
+                if (x < w - 1 && m[i + 1] && label[i + 1] == 0) { label[i + 1] = cur; queue[tail++] = i + 1 }
+                if (y > 0 && m[i - w] && label[i - w] == 0) { label[i - w] = cur; queue[tail++] = i - w }
+                if (y < h - 1 && m[i + w] && label[i + w] == 0) { label[i + w] = cur; queue[tail++] = i + w }
+            }
+            if (tail > best) { best = tail; bestId = cur }
+        }
+        return bestId.takeIf { it > 0 }
+    }
+
+    /** The channel factors that take out an even colour cast over the brightest part, or null when there is none. */
+    private fun tint(argb: IntArray): Triple<Float, Float, Float>? {
+        if (argb.isEmpty()) return null
+        val order = argb.indices.sortedBy { lum(argb[it]) }
+        val top = order.subList((order.size * 0.6f).toInt(), order.size)
+        val sats = FloatArray(top.size) { k ->
+            val c = argb[top[k]]; val mx = max(r(c), max(g(c), b(c))); val mn = min(r(c), min(g(c), b(c)))
+            if (mx == 0) 0f else (mx - mn).toFloat() / mx
+        }.also { it.sort() }
+        fun pct(q: Float) = sats[(sats.size * q).toInt().coerceIn(0, sats.size - 1)]
+        if (pct(0.5f) < 0.16f || pct(0.9f) - pct(0.1f) > 0.10f) return null
+        fun med(ch: (Int) -> Int) = top.map { ch(argb[it]) }.sorted()[top.size / 2].toFloat()
+        val mr = max(1f, med { r(it) }); val mg = max(1f, med { g(it) }); val mb = max(1f, med { b(it) })
+        val mean = (mr + mg + mb) / 3
+        return Triple(mean / mr, mean / mg, mean / mb)
     }
 
     /**
@@ -87,25 +146,38 @@ object StampFind {
     fun find(argb: IntArray, w: Int, h: Int): List<Box> = blobs(argb, w, h).map { it.box }
 
     /** The stamps on a page with their shapes' facts, biggest first. */
-    fun blobs(argb: IntArray, w: Int, h: Int): List<Blob> {
+    fun blobs(argb: IntArray, w: Int, h: Int): List<Blob> = patches(inkMask(argb, w, h) ?: return emptyList(), w, h)
+
+    /** The biggest stamp and the patch itself, as a mask of the page ([w] by [h]); null when there is none. */
+    internal fun mainPatch(argb: IntArray, w: Int, h: Int): Pair<Blob, BooleanArray>? {
+        val m = inkMask(argb, w, h) ?: return null
+        val labels = IntArray(w * h)
+        val found = patchesLabelled(m, w, h, labels).firstOrNull() ?: return null
+        return found.second to BooleanArray(w * h) { labels[it] == found.first }
+    }
+
+    /** The ink of a page, its frames filled: what [blobs] cuts into patches. Null when there is no paper. */
+    private fun inkMask(argb: IntArray, w: Int, h: Int): BooleanArray? {
         val p = paper(argb, w, h)
         val ink = ink(argb, p)
         val paperish = BooleanArray(w * h) { p.l(it) > 150f }
         val onPaper = ink.indices.filter { paperish[it] }.map { ink[it] }.sorted()
-        if (onPaper.isEmpty()) return emptyList()
+        if (onPaper.isEmpty()) return null
         val thr = max(0.08f, onPaper[(onPaper.size * 0.92f).toInt().coerceAtMost(onPaper.size - 1)])
         var m = BooleanArray(w * h) { paperish[it] && ink[it] > thr }
         // Close the small breaks in a faint print, then fill what each frame encloses
         val k = max(3, (min(w, h) * 0.02f).roundToInt())
         m = boxFilter(boxFilter(m, w, h, k) { it > 0 }, w, h, k) { it == (2 * k + 1) * (2 * k + 1) }
-        m = fillHoles(m, w, h)
-        return patches(m, w, h)
+        return fillHoles(m, w, h)
     }
 
     /** The large, compact patches of [m]: writing is long and thin, specks are small. Biggest first. */
-    internal fun patches(m: BooleanArray, w: Int, h: Int): List<Blob> {
-        val out = ArrayList<Pair<Int, Blob>>()
-        val label = IntArray(w * h); val queue = IntArray(w * h); var cur = 0
+    internal fun patches(m: BooleanArray, w: Int, h: Int): List<Blob> = patchesLabelled(m, w, h, IntArray(w * h)).map { it.second }
+
+    /** As [patches], each with its number in [label], which is filled in. */
+    private fun patchesLabelled(m: BooleanArray, w: Int, h: Int, label: IntArray): List<Pair<Int, Blob>> {
+        val out = ArrayList<Triple<Int, Int, Blob>>()
+        val queue = IntArray(w * h); var cur = 0
         for (s in 0 until w * h) {
             if (!m[s] || label[s] != 0) continue
             cur++; var head = 0; var tail = 0; queue[tail++] = s; label[s] = cur
@@ -148,9 +220,9 @@ object StampFind {
                 if (inside(x0 + dx, bh - 1 - dy)) inCorners++
                 if (inside(x1 - dx, bh - 1 - dy)) inCorners++
             }
-            out += tail to Blob(box, x0, y0, x1, y1, spans, inCorners / (4f * c * c))
+            out += Triple(tail, cur, Blob(box, x0, y0, x1, y1, spans, inCorners / (4f * c * c)))
         }
-        return out.sortedByDescending { it.first }.map { it.second }
+        return out.sortedByDescending { it.first }.map { it.second to it.third }
     }
 
     /** Square window of radius [k] over [m]; [keep] decides from how many set pixels it holds. Summed-area table. */
