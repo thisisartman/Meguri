@@ -1,0 +1,617 @@
+{
+ "about": "Railway lines with stations in Tokyo that the catalogue adds or completes (2026-12-22). Order: the ja.wikipedia 駅一覧 table named here (sources/wiki/, revision in data/tokyo-new-lines.json), cut to the line's own ends ('from', 'to') and without 'drop'; or 'order' where written out. line_seq is the position on the whole line. A row is made for each station with an OpenStreetMap node inside Tokyo or Saitama (both have packs), so a line that leaves Tokyo for Saitama keeps its Saitama stations and one that leaves for Kanagawa or Chiba stops at the border. Romaji: OSM name:en without macrons, or 'romaji' below.",
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道新幹線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_TOHOKU_SHINKANSEN",
+   "line_name_ja": "東北新幹線",
+   "line_name_romaji": "Tohoku Shinkansen",
+   "op": "東日本旅客鉄道",
+   "wiki": "東北新幹線",
+   "table": "駅一覧",
+   "to": "大宮駅",
+   "why": "Tokyo to Omiya only: north of Omiya the Joetsu Shinkansen rows already cover Saitama, and the Tohoku stations beyond are outside both prefectures."
+  },
+  {
+   "line_id": "JR_HOKURIKU_SHINKANSEN",
+   "line_name_ja": "北陸新幹線",
+   "line_name_romaji": "Hokuriku Shinkansen",
+   "op": "東日本旅客鉄道",
+   "wiki": "北陸新幹線",
+   "table": "開業区間",
+   "why": "Counted from Tokyo, as in the Niigata pass."
+  },
+  {
+   "line_id": "JR_YOKOSUKA",
+   "line_name_ja": "横須賀線",
+   "line_name_romaji": "Yokosuka Line",
+   "op": "東日本旅客鉄道",
+   "order": [
+    "東京駅",
+    "新橋駅",
+    "品川駅",
+    "西大井駅",
+    "武蔵小杉駅"
+   ],
+   "why": "The Sobu-Yokosuka trains from Tokyo; Nishi-Oi is on no other line in the app. Order from ja.wikipedia 横須賀線 (運行形態)."
+  },
+  {
+   "line_id": "METRO_GINZA",
+   "line_name_ja": "東京メトロ銀座線",
+   "line_name_romaji": "Tokyo Metro Ginza Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ銀座線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_MARUNOUCHI",
+   "line_name_ja": "東京メトロ丸ノ内線",
+   "line_name_romaji": "Tokyo Metro Marunouchi Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ丸ノ内線",
+   "table": "本線"
+  },
+  {
+   "line_id": "METRO_MARUNOUCHI_HONANCHO",
+   "line_name_ja": "東京メトロ丸ノ内線（方南町支線）",
+   "line_name_romaji": "Tokyo Metro Marunouchi Line (Honancho branch)",
+   "op": "東京地下鉄",
+   "order": [
+    "中野坂上駅",
+    "中野新橋駅",
+    "中野富士見町駅",
+    "方南町駅"
+   ],
+   "why": "The branch from Nakano-sakaue (ja.wikipedia 東京メトロ丸ノ内線, 分岐線, listed from Honancho); a line of its own because a line in the app is one straight list."
+  },
+  {
+   "line_id": "METRO_HIBIYA",
+   "line_name_ja": "東京メトロ日比谷線",
+   "line_name_romaji": "Tokyo Metro Hibiya Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ日比谷線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_TOZAI",
+   "line_name_ja": "東京メトロ東西線",
+   "line_name_romaji": "Tokyo Metro Tozai Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ東西線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_CHIYODA",
+   "line_name_ja": "東京メトロ千代田線",
+   "line_name_romaji": "Tokyo Metro Chiyoda Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ千代田線",
+   "table": "駅一覧",
+   "to": "綾瀬駅",
+   "why": "Kita-Ayase is the branch, a line of its own."
+  },
+  {
+   "line_id": "METRO_CHIYODA_KITA_AYASE",
+   "line_name_ja": "東京メトロ千代田線（北綾瀬支線）",
+   "line_name_romaji": "Tokyo Metro Chiyoda Line (Kita-Ayase branch)",
+   "op": "東京地下鉄",
+   "order": [
+    "綾瀬駅",
+    "北綾瀬駅"
+   ],
+   "why": "The Ayase to Kita-Ayase branch (ja.wikipedia 東京メトロ千代田線)."
+  },
+  {
+   "line_id": "METRO_YURAKUCHO",
+   "line_name_ja": "東京メトロ有楽町線",
+   "line_name_romaji": "Tokyo Metro Yurakucho Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ有楽町線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_HANZOMON",
+   "line_name_ja": "東京メトロ半蔵門線",
+   "line_name_romaji": "Tokyo Metro Hanzomon Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ半蔵門線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_NAMBOKU",
+   "line_name_ja": "東京メトロ南北線",
+   "line_name_romaji": "Tokyo Metro Namboku Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ南北線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_FUKUTOSHIN",
+   "line_name_ja": "東京メトロ副都心線",
+   "line_name_romaji": "Tokyo Metro Fukutoshin Line",
+   "op": "東京地下鉄",
+   "wiki": "東京メトロ副都心線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOEI_ASAKUSA",
+   "line_name_ja": "都営浅草線",
+   "line_name_romaji": "Toei Asakusa Line",
+   "op": "東京都交通局",
+   "wiki": "都営地下鉄浅草線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOEI_MITA",
+   "line_name_ja": "都営三田線",
+   "line_name_romaji": "Toei Mita Line",
+   "op": "東京都交通局",
+   "wiki": "都営地下鉄三田線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOEI_SHINJUKU",
+   "line_name_ja": "都営新宿線",
+   "line_name_romaji": "Toei Shinjuku Line",
+   "op": "東京都交通局",
+   "wiki": "都営地下鉄新宿線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOEI_OEDO",
+   "line_name_ja": "都営大江戸線",
+   "line_name_romaji": "Toei Oedo Line",
+   "op": "東京都交通局",
+   "wiki": "都営地下鉄大江戸線",
+   "table": "駅一覧",
+   "rotate": true,
+   "why": "The table runs Tochomae round the loop to Shinjuku, then out to Hikarigaoka. Trains run Hikarigaoka to Tochomae and round the loop to Shinjuku, so the line is that one straight list: the radial part reversed, then the loop. Only the last hop, Shinjuku back to Tochomae, is not in it."
+  },
+  {
+   "line_id": "TOEI_ARAKAWA",
+   "line_name_ja": "都電荒川線（東京さくらトラム）",
+   "line_name_romaji": "Toden Arakawa Line (Tokyo Sakura Tram)",
+   "op": "東京都交通局",
+   "wiki": "都電荒川線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "TOEI_NIPPORI_TONERI",
+   "line_name_ja": "日暮里・舎人ライナー",
+   "line_name_romaji": "Nippori-Toneri Liner",
+   "op": "東京都交通局",
+   "wiki": "日暮里・舎人ライナー",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_TOYOKO",
+   "line_name_ja": "東急東横線",
+   "line_name_romaji": "Tokyu Toyoko Line",
+   "op": "東急電鉄",
+   "wiki": "東急東横線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_MEGURO",
+   "line_name_ja": "東急目黒線",
+   "line_name_romaji": "Tokyu Meguro Line",
+   "op": "東急電鉄",
+   "wiki": "東急目黒線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_DEN_EN_TOSHI",
+   "line_name_ja": "東急田園都市線",
+   "line_name_romaji": "Tokyu Den-en-toshi Line",
+   "op": "東急電鉄",
+   "wiki": "東急田園都市線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_OIMACHI",
+   "line_name_ja": "東急大井町線",
+   "line_name_romaji": "Tokyu Oimachi Line",
+   "op": "東急電鉄",
+   "wiki": "東急大井町線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_IKEGAMI",
+   "line_name_ja": "東急池上線",
+   "line_name_romaji": "Tokyu Ikegami Line",
+   "op": "東急電鉄",
+   "wiki": "東急池上線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_TAMAGAWA",
+   "line_name_ja": "東急多摩川線",
+   "line_name_romaji": "Tokyu Tamagawa Line",
+   "op": "東急電鉄",
+   "wiki": "東急多摩川線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYU_SETAGAYA",
+   "line_name_ja": "東急世田谷線",
+   "line_name_romaji": "Tokyu Setagaya Line",
+   "op": "東急電鉄",
+   "wiki": "東急世田谷線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIO_KEIO",
+   "line_name_ja": "京王線",
+   "line_name_romaji": "Keio Line",
+   "op": "京王電鉄",
+   "wiki": "京王線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIO_NEW",
+   "line_name_ja": "京王新線",
+   "line_name_romaji": "Keio New Line",
+   "op": "京王電鉄",
+   "wiki": "京王新線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIO_SAGAMIHARA",
+   "line_name_ja": "京王相模原線",
+   "line_name_romaji": "Keio Sagamihara Line",
+   "op": "京王電鉄",
+   "wiki": "京王相模原線",
+   "table": "駅一覧",
+   "from": "調布駅",
+   "why": "The table starts at Shinjuku (through trains); the line starts at Chofu."
+  },
+  {
+   "line_id": "KEIO_TAKAO",
+   "line_name_ja": "京王高尾線",
+   "line_name_romaji": "Keio Takao Line",
+   "op": "京王電鉄",
+   "wiki": "京王高尾線",
+   "table": "駅一覧",
+   "from": "北野駅",
+   "why": "The table starts at Shinjuku (through trains); the line starts at Kitano."
+  },
+  {
+   "line_id": "KEIO_KEIBAJO",
+   "line_name_ja": "京王競馬場線",
+   "line_name_romaji": "Keio Keibajo Line",
+   "op": "京王電鉄",
+   "wiki": "京王競馬場線",
+   "table": "駅一覧",
+   "from": "東府中駅",
+   "why": "The table starts at Shinjuku; the line starts at Higashi-Fuchu."
+  },
+  {
+   "line_id": "KEIO_DOBUTSUEN",
+   "line_name_ja": "京王動物園線",
+   "line_name_romaji": "Keio Dobutsuen Line",
+   "op": "京王電鉄",
+   "wiki": "京王動物園線",
+   "table": "駅一覧",
+   "from": "高幡不動駅",
+   "why": "The table starts at Shinjuku; the line starts at Takahatafudo."
+  },
+  {
+   "line_id": "KEIO_INOKASHIRA",
+   "line_name_ja": "京王井の頭線",
+   "line_name_romaji": "Keio Inokashira Line",
+   "op": "京王電鉄",
+   "wiki": "京王井の頭線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "ODAKYU_ODAWARA",
+   "line_name_ja": "小田急小田原線",
+   "line_name_romaji": "Odakyu Odawara Line",
+   "op": "小田急電鉄",
+   "wiki": "小田急小田原線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "ODAKYU_TAMA",
+   "line_name_ja": "小田急多摩線",
+   "line_name_romaji": "Odakyu Tama Line",
+   "op": "小田急電鉄",
+   "wiki": "小田急多摩線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_IKEBUKURO",
+   "line_name_ja": "西武池袋線",
+   "line_name_romaji": "Seibu Ikebukuro Line",
+   "op": "西武鉄道",
+   "wiki": "西武池袋線",
+   "table": "駅一覧",
+   "to": "吾野駅",
+   "why": "The table runs on to Seibu-Chichibu; the Ikebukuro Line ends at Agano (all in Saitama past Kiyose and Akitsu)."
+  },
+  {
+   "line_id": "SEIBU_TOSHIMA",
+   "line_name_ja": "西武豊島線",
+   "line_name_romaji": "Seibu Toshima Line",
+   "op": "西武鉄道",
+   "wiki": "西武豊島線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_YURAKUCHO",
+   "line_name_ja": "西武有楽町線",
+   "line_name_romaji": "Seibu Yurakucho Line",
+   "op": "西武鉄道",
+   "wiki": "西武有楽町線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_SHINJUKU",
+   "line_name_ja": "西武新宿線",
+   "line_name_romaji": "Seibu Shinjuku Line",
+   "op": "西武鉄道",
+   "wiki": "西武新宿線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_HAIJIMA",
+   "line_name_ja": "西武拝島線",
+   "line_name_romaji": "Seibu Haijima Line",
+   "op": "西武鉄道",
+   "wiki": "西武拝島線",
+   "table": "駅一覧",
+   "from": "小平駅",
+   "why": "The table starts at Seibu-Shinjuku (through trains); the line starts at Kodaira."
+  },
+  {
+   "line_id": "SEIBU_KOKUBUNJI",
+   "line_name_ja": "西武国分寺線",
+   "line_name_romaji": "Seibu Kokubunji Line",
+   "op": "西武鉄道",
+   "wiki": "西武国分寺線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_SEIBUEN",
+   "line_name_ja": "西武西武園線",
+   "line_name_romaji": "Seibu Seibuen Line",
+   "op": "西武鉄道",
+   "wiki": "西武西武園線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_TAMAKO",
+   "line_name_ja": "西武多摩湖線",
+   "line_name_romaji": "Seibu Tamako Line",
+   "op": "西武鉄道",
+   "wiki": "西武多摩湖線",
+   "table": "駅一覧",
+   "from": "国分寺駅",
+   "why": "The table starts at Seibu-Shinjuku; the line starts at Kokubunji."
+  },
+  {
+   "line_id": "SEIBU_TAMAGAWA",
+   "line_name_ja": "西武多摩川線",
+   "line_name_romaji": "Seibu Tamagawa Line",
+   "op": "西武鉄道",
+   "wiki": "西武多摩川線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SEIBU_YAMAGUCHI",
+   "line_name_ja": "西武山口線（レオライナー）",
+   "line_name_romaji": "Seibu Yamaguchi Line (Leo Liner)",
+   "op": "西武鉄道",
+   "wiki": "西武山口線",
+   "table": "案内軌条式鉄道化後"
+  },
+  {
+   "line_id": "TOBU_SKYTREE",
+   "line_name_ja": "東武スカイツリーライン",
+   "line_name_romaji": "Tobu Skytree Line",
+   "op": "東武鉄道",
+   "wiki": "東武伊勢崎線",
+   "table": "浅草駅・押上駅 - 東武動物公園駅間（東武スカイツリーライン）",
+   "then": "東武動物公園駅 - 館林駅間",
+   "drop": [
+    "押上駅"
+   ],
+   "why": "Asakusa to Hanyu, the last Saitama station (Gunma has no pack). Oshiage to Hikifune is the branch, a line of its own."
+  },
+  {
+   "line_id": "TOBU_SKYTREE_OSHIAGE",
+   "line_name_ja": "東武スカイツリーライン（押上）",
+   "line_name_romaji": "Tobu Skytree Line (Oshiage)",
+   "op": "東武鉄道",
+   "order": [
+    "押上駅",
+    "曳舟駅"
+   ],
+   "why": "The Oshiage to Hikifune part of the Isesaki Line (ja.wikipedia 東武伊勢崎線)."
+  },
+  {
+   "line_id": "TOBU_KAMEIDO",
+   "line_name_ja": "東武亀戸線",
+   "line_name_romaji": "Tobu Kameido Line",
+   "op": "東武鉄道",
+   "wiki": "東武亀戸線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOBU_DAISHI",
+   "line_name_ja": "東武大師線",
+   "line_name_romaji": "Tobu Daishi Line",
+   "op": "東武鉄道",
+   "wiki": "東武大師線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOBU_TOJO",
+   "line_name_ja": "東武東上線",
+   "line_name_romaji": "Tobu Tojo Line",
+   "op": "東武鉄道",
+   "wiki": "東武東上本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEISEI_MAIN",
+   "line_name_ja": "京成本線",
+   "line_name_romaji": "Keisei Main Line",
+   "op": "京成電鉄",
+   "wiki": "京成本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEISEI_OSHIAGE",
+   "line_name_ja": "京成押上線",
+   "line_name_romaji": "Keisei Oshiage Line",
+   "op": "京成電鉄",
+   "wiki": "京成押上線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEISEI_KANAMACHI",
+   "line_name_ja": "京成金町線",
+   "line_name_romaji": "Keisei Kanamachi Line",
+   "op": "京成電鉄",
+   "wiki": "京成金町線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "HOKUSO",
+   "line_name_ja": "北総線",
+   "line_name_romaji": "Hokuso Line",
+   "op": "北総鉄道",
+   "wiki": "北総鉄道北総線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIKYU_MAIN",
+   "line_name_ja": "京急本線",
+   "line_name_romaji": "Keikyu Main Line",
+   "op": "京浜急行電鉄",
+   "wiki": "京急本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIKYU_AIRPORT",
+   "line_name_ja": "京急空港線",
+   "line_name_romaji": "Keikyu Airport Line",
+   "op": "京浜急行電鉄",
+   "wiki": "京急空港線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOKYO_MONORAIL",
+   "line_name_ja": "東京モノレール",
+   "line_name_romaji": "Tokyo Monorail",
+   "op": "東京モノレール",
+   "wiki": "東京モノレール羽田空港線",
+   "table": "駅一覧",
+   "prepend": [
+    "浜松町駅"
+   ],
+   "why": "The table's first row links to a section of 浜松町駅 (モノレール浜松町駅), which the table reader skips."
+  },
+  {
+   "line_id": "YURIKAMOME",
+   "line_name_ja": "ゆりかもめ",
+   "line_name_romaji": "Yurikamome",
+   "op": "ゆりかもめ",
+   "wiki": "ゆりかもめ東京臨海新交通臨海線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TWR_RINKAI",
+   "line_name_ja": "りんかい線",
+   "line_name_romaji": "Rinkai Line",
+   "op": "東京臨海高速鉄道",
+   "wiki": "東京臨海高速鉄道りんかい線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TSUKUBA_EXPRESS",
+   "line_name_ja": "つくばエクスプレス",
+   "line_name_romaji": "Tsukuba Express",
+   "op": "首都圏新都市鉄道",
+   "wiki": "首都圏新都市鉄道つくばエクスプレス",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TAMA_MONORAIL",
+   "line_name_ja": "多摩モノレール",
+   "line_name_romaji": "Tama Monorail",
+   "op": "多摩都市モノレール",
+   "wiki": "多摩都市モノレール線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SAITAMA_RAILWAY",
+   "line_name_ja": "埼玉高速鉄道線",
+   "line_name_romaji": "Saitama Railway Line",
+   "op": "埼玉高速鉄道",
+   "wiki": "埼玉高速鉄道線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TAKAO_CABLE",
+   "line_name_ja": "高尾登山電鉄ケーブルカー",
+   "line_name_romaji": "Takao Cable Car",
+   "op": "高尾登山電鉄",
+   "order": [
+    "清滝駅",
+    "高尾山駅"
+   ],
+   "why": "A funicular of two stations; ja.wikipedia 高尾登山電鉄."
+  },
+  {
+   "line_id": "MITAKE_CABLE",
+   "line_name_ja": "御岳登山鉄道ケーブルカー",
+   "line_name_romaji": "Mitake Cable Car",
+   "op": "御岳登山鉄道",
+   "order": [
+    "滝本駅",
+    "御岳山駅"
+   ],
+   "why": "A funicular of two stations; ja.wikipedia 御岳登山鉄道."
+  }
+ ],
+ "romaji": {
+  "中央大学・明星大学駅": "Chuo-Daigaku-Meisei-Daigaku Station",
+  "大塚・帝京大学駅": "Otsuka-Teikyo-Daigaku Station",
+  "獨協大学前駅": "Dokkyo-Daigakumae Station"
+ },
+ "osm_names": {
+  "_why": "One station complex under a name per operator in OSM; ja.wikipedia has one article (永山駅 (東京都), 多摩センター駅).",
+  "永山駅": [
+   "京王永山",
+   "小田急永山"
+  ],
+  "多摩センター駅": [
+   "京王多摩センター",
+   "小田急多摩センター",
+   "多摩センター"
+  ]
+ },
+ "extra_nodes": [
+  {
+   "id": 7834562492,
+   "lat": 35.6193343,
+   "lon": 139.4727249,
+   "tags": {
+    "name": "若葉台",
+    "name:en": "Wakabadai",
+    "operator": "京王電鉄"
+   },
+   "pref": "東京都",
+   "why": "The station's address is Inagi, Tokyo (稲城市若葉台二丁目, ja.wikipedia 若葉台駅 (東京都)), but its OSM node falls just over the border in Kawasaki, so the JP-13 snapshot misses it. Node read 2026-12-22."
+  }
+ ]
+}
