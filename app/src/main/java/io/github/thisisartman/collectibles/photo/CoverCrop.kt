@@ -11,6 +11,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** A circle in image pixels, and how sure the detector is (the share of its rim that has an edge, 0..1). */
 data class Circle(val cx: Float, val cy: Float, val r: Float, val score: Float)
@@ -118,27 +119,240 @@ object CoverCrop {
 
     /** The cover in [bmp], or null when no clear circle is found. */
     fun find(bmp: Bitmap): Circle? {
+        val (gray, w, h, s) = small(bmp)
+        val c = detect(gray, w, h) ?: return null
+        return Circle(c.cx / s, c.cy / s, c.r / s, c.score)
+    }
+
+    private data class Small(val gray: IntArray, val w: Int, val h: Int, val s: Float)
+
+    private fun small(bmp: Bitmap): Small {
         val s = WORK.toFloat() / max(bmp.width, bmp.height)
         val small = Bitmap.createScaledBitmap(bmp, max(1, (bmp.width * s).roundToInt()), max(1, (bmp.height * s).roundToInt()), true)
         val px = IntArray(small.width * small.height)
         small.getPixels(px, 0, small.width, 0, 0, small.width, small.height)
         val gray = IntArray(px.size) { val c = px[it]; ((c shr 16 and 255) * 299 + (c shr 8 and 255) * 587 + (c and 255) * 114) / 1000 }
-        val c = detect(gray, small.width, small.height) ?: return null
+        val out = Small(gray, small.width, small.height, s)
         if (small !== bmp) small.recycle()
-        return Circle(c.cx / s, c.cy / s, c.r / s, c.score)
+        return out
     }
 
-    /** The cover cut out as a circle, transparent outside; null when no clear circle is found. */
+    /**
+     * The cover's rim as an ellipse, at [WORK] scale in [bmp]'s pixels: a cover seen at a slant ([plan]). A cover
+     * seen straight on comes back with [Ellipse.a] equal to [Ellipse.b], on the circle [find] gives.
+     */
+    fun findRim(bmp: Bitmap): Ellipse? {
+        val (gray, w, h, s) = small(bmp)
+        val e = plan(gray, w, h) ?: return null
+        return Ellipse(e.cx / s, e.cy / s, e.a / s, e.b / s, e.angle)
+    }
+
+    /** The cover cut out as a circle, transparent outside; one seen at a slant made round first. Null when unsure. */
     fun crop(bmp: Bitmap): Bitmap? {
-        val c = find(bmp) ?: return null
-        val r = (c.r * 1.03f).roundToInt()
+        val e = findRim(bmp) ?: return null
+        val grow = 1.03f
+        val m = e.toCircle(grow)
+        val r = (e.a * grow).roundToInt()
         val side = 2 * r
         val out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         canvas.drawCircle(r.toFloat(), r.toFloat(), r.toFloat(), paint)
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        canvas.drawBitmap(bmp, (r - c.cx), (r - c.cy), paint)
+        val matrix = android.graphics.Matrix().apply { setValues(floatArrayOf(m[0], m[1], m[2], m[3], m[4], m[5], 0f, 0f, 1f)) }
+        canvas.drawBitmap(bmp, matrix, paint)
         return out
+    }
+
+    /** Below this ratio a cover is cut as seen at a slant; above it, as the circle [detect] finds (as before 2026-12-22). */
+    const val SLANT = 0.95f
+    /** Share of the traced rim the ellipse must sit on, and of it on a clear edge, to be trusted. */
+    const val RIM_SHARE = 0.6f
+    const val RIM_STRONG = 0.85f
+
+    /**
+     * Where to cut the cover in [gray] ([w] by [h]): its rim as an ellipse (owner, 2026-12-22: a cover at a random angle
+     * "should show up as a circle"). Covers are always round, so an oval rim means the photo was taken at a slant. The
+     * circle [raw] finds gives the centre and size; around it the strongest closed rim is traced ray by ray ([trace])
+     * and an ellipse fitted to it. A clear oval rim (ratio below [SLANT]) is the cut; else the circle, as before. Null
+     * when neither is sure, so the photo opens in the edit screen; also when the rim looks clearly oval but is not
+     * clear enough to cut by (below [UNSURE_SLANT]), or does not match the circle ([disagree]): the circle would cut a
+     * slanted cover wrong. Pure, for tests.
+     */
+    fun plan(gray: IntArray, w: Int, h: Int): Ellipse? {
+        val r = raw(gray, w, h) ?: return null
+        val (c, _, passed) = r
+        val rim = tilted(gray, w, h, c)
+        if (rim != null && rim.sure && rim.e.ratio < SLANT) return refined(gray, w, h, rim.e)
+        if (rim != null && !rim.sure && (rim.e.ratio < UNSURE_SLANT || disagree(c, rim.e))) return null
+        return if (passed) Ellipse(c.cx, c.cy, c.r, c.r, 0f) else null
+    }
+
+    /**
+     * Whether circle [c] and an unsure rim [e] are not the same cover: centres apart by more than a tenth of the rim, or
+     * the circle not between the rim's half axes (give or take a tenth): the circle may have caught only part of the lid.
+     */
+    internal fun disagree(c: Circle, e: Ellipse): Boolean =
+        hypot(c.cx - e.cx, c.cy - e.cy) > 0.1f * e.a || c.r < 0.9f * e.b || c.r > 1.1f * e.a
+
+    /**
+     * [e] checked once more: the picture made round by it ([roundOut]) is traced again, and what is left of the slant
+     * taken out too. A cover seen in perspective is not quite an ellipse, so the first fit can leave a few percent.
+     */
+    private fun refined(gray: IntArray, w: Int, h: Int, e: Ellipse): Ellipse {
+        val side = (2 * e.a * 1.25f).roundToInt()
+        if (side < 16) return e
+        val round = roundOut(gray, w, h, e, side)
+        val again = tilted(round, side, side, Circle(side / 2f, side / 2f, e.a, 1f))?.takeIf { it.sure }?.e ?: return e
+        if (again.ratio >= 0.995f) return e
+        // The second rim, back in the photo
+        val m = e.toCircle(); val shift = side / 2f - e.a
+        val det = m[0] * m[4] - m[1] * m[3]
+        val n = 72; val xs = FloatArray(n); val ys = FloatArray(n)
+        for (k in 0 until n) {
+            val (px, py) = again.point(2 * Math.PI * k / n)
+            val x = px - shift - m[2]; val y = py - shift - m[5]
+            xs[k] = (m[4] * x - m[1] * y) / det; ys[k] = (-m[3] * x + m[0] * y) / det
+        }
+        val back = Ellipse.fit(xs, ys, n, e.cx, e.cy) ?: return e
+        // Kept only when it is a small correction of the same rim
+        return if (kotlin.math.abs(back.cx - e.cx) < 0.1f * e.a && kotlin.math.abs(back.a - e.a) < 0.15f * e.a && back.ratio >= 0.4f) back else e
+    }
+
+    /**
+     * [gray] ([w] by [h]) as a slanted cover is cut: ellipse [e] made a circle of its long half axis in the middle of a
+     * [side] square, the picture's edge pixels repeated past it. Pure, for tests.
+     */
+    fun roundOut(gray: IntArray, w: Int, h: Int, e: Ellipse, side: Int): IntArray {
+        val m = e.toCircle()
+        val shift = side / 2f - e.a
+        val det = m[0] * m[4] - m[1] * m[3]
+        return IntArray(side * side) { i ->
+            val x = i % side - shift - m[2]; val y = i / side - shift - m[5]
+            val sx = ((m[4] * x - m[1] * y) / det).roundToInt().coerceIn(0, w - 1); val sy = ((-m[3] * x + m[0] * y) / det).roundToInt().coerceIn(0, h - 1)
+            gray[sy * w + sx]
+        }
+    }
+
+    /**
+     * For the editor: the cover's rim as best it can be traced, sure or not, in [bmp]'s pixels; null when there is no
+     * trace at all. The editor opens an unsure slanted cover in Oval on it, for the corners to be set by hand.
+     */
+    fun traceRim(bmp: Bitmap): Ellipse? {
+        val (gray, w, h, s) = small(bmp)
+        val c = raw(gray, w, h)?.first ?: return null
+        val e = tilted(gray, w, h, c)?.e ?: return null
+        return Ellipse(e.cx / s, e.cy / s, e.a / s, e.b / s, e.angle)
+    }
+
+    /**
+     * The rim around [seed] as an ellipse, sized to the cover's outer edge: the clearest trace, [Rim.sure] when it is
+     * clear enough to cut by. Null when nothing is traced (the trace wanders off the picture, or too little is on an edge).
+     */
+    fun tilted(gray: IntArray, w: Int, h: Int, seed: Circle): Rim? {
+        val gx = FloatArray(w * h); val gy = FloatArray(w * h); val mag = FloatArray(w * h)
+        var maxMag = 0f
+        for (y in 1 until h - 1) for (x in 1 until w - 1) {
+            fun p(dx: Int, dy: Int) = gray[(y + dy) * w + x + dx].toFloat()
+            val sx = (p(1, -1) + 2 * p(1, 0) + p(1, 1)) - (p(-1, -1) + 2 * p(-1, 0) + p(-1, 1))
+            val sy = (p(-1, 1) + 2 * p(0, 1) + p(1, 1)) - (p(-1, -1) + 2 * p(0, -1) + p(1, -1))
+            val i = y * w + x
+            gx[i] = sx; gy[i] = sy; mag[i] = hypot(sx, sy); if (mag[i] > maxMag) maxMag = mag[i]
+        }
+        if (maxMag == 0f || seed.r < 4f) return null
+        val edge = maxMag * 0.25f
+        var best: Pair<Ellipse, Float>? = null
+        // The best trace even when it isn't clear enough to cut by: an unsure oval still says the cover is at a slant
+        var loose: Pair<Ellipse, Float>? = null
+        // Two reaches and two step sizes: a near rim traced tightly, a steep one allowed to swing further
+        for ((lo, hi, jump) in listOf(Triple(0.55f, 1.5f, 1), Triple(0.5f, 1.8f, 1), Triple(0.55f, 1.5f, 2), Triple(0.5f, 1.8f, 2))) {
+            val t = trace(gx, gy, mag, w, h, seed, lo, hi, jump)
+            val strong = BooleanArray(RAYS) { t.inside[it] && t.strength[it] >= edge * 0.7f }
+            val nStrong = strong.count { it }
+            if (nStrong < 40 || t.inside.any { !it }) continue
+            var keep = strong.copyOf()
+            var e: Ellipse? = null
+            repeat(4) {
+                val xs = FloatArray(RAYS); val ys = FloatArray(RAYS); var n = 0
+                for (k in 0 until RAYS) if (keep[k]) { xs[n] = t.xs[k]; ys[n] = t.ys[k]; n++ }
+                e = Ellipse.fit(xs, ys, n, seed.cx, seed.cy) ?: return@repeat
+                val f = e!!
+                val scale = sqrt(f.a * f.b)
+                keep = BooleanArray(RAYS) { strong[it] && kotlin.math.abs(f.reach(t.xs[it], t.ys[it]) - 1f) * scale < 1.5f }
+            }
+            val f = e ?: continue
+            val share = keep.count { it }.toFloat() / RAYS
+            if (loose == null || share > loose.second) loose = f to share
+            if (nStrong.toFloat() / RAYS < RIM_STRONG || share < RIM_SHARE) continue
+            if (best == null || share > best.second) best = f to share
+        }
+        val found = (best ?: loose)?.first ?: return null
+        if (found.ratio < 0.4f) return null
+        // An inner ring of the lid has the same slant: grow it to the outer edge the circle found (that circle sits
+        // between the rim's short and long half axes), never past the picture
+        val outer = 2 * seed.r / (1 + found.ratio)
+        var k = (outer / found.a).coerceIn(1f, 1.6f)
+        while (k > 1f && !found.scaled(k).inside(w, h)) k -= 0.02f
+        return Rim(found.scaled(max(1f, k)), best != null)
+    }
+
+    /** A traced rim: [sure] when clear enough to cut by ([RIM_SHARE], [RIM_STRONG]). */
+    data class Rim(val e: Ellipse, val sure: Boolean)
+
+    /** An unsure trace flatter than this means the cover is at a slant: the circle isn't cut, the editor opens. */
+    const val UNSURE_SLANT = 0.92f
+
+    private const val RAYS = 180
+
+    private class Trace(val xs: FloatArray, val ys: FloatArray, val strength: FloatArray, val inside: BooleanArray)
+
+    /**
+     * The strongest closed path around [seed]'s centre, one point per ray ([RAYS] rays), between [lo] and [hi] times its
+     * radius, stepping at most [jump] pixels out or in from one ray to the next: dynamic programming over a turn and a
+     * half, the middle turn kept so it closes on itself. Strength is the edge across the ray; outer edges are
+     * favoured a little, so the lid's rim wins over a ring of its design.
+     */
+    private fun trace(gx: FloatArray, gy: FloatArray, mag: FloatArray, w: Int, h: Int, seed: Circle, lo: Float, hi: Float, jump: Int): Trace {
+        val r0 = lo * seed.r
+        val nr = max(2, (hi * seed.r - r0).toInt() + 1)
+        val radial = Array(RAYS) { FloatArray(nr) }
+        val inside = Array(RAYS) { BooleanArray(nr) }
+        var top = 1e-9f
+        for (i in 0 until RAYS) {
+            val t = 2 * Math.PI * i / RAYS
+            val dx = cos(t).toFloat(); val dy = sin(t).toFloat()
+            for (j in 0 until nr) {
+                val x = seed.cx + (r0 + j) * dx; val y = seed.cy + (r0 + j) * dy
+                if (x < 1 || y < 1 || x >= w - 2 || y >= h - 2) continue
+                val p = y.roundToInt() * w + x.roundToInt()
+                inside[i][j] = true
+                radial[i][j] = kotlin.math.abs(gx[p] * dx + gy[p] * dy)
+                if (radial[i][j] > top) top = radial[i][j]
+            }
+        }
+        val total = RAYS + RAYS / 2
+        val acc = Array(total) { FloatArray(nr) }
+        val back = Array(total) { IntArray(nr) }
+        fun cost(t: Int, j: Int) = radial[t % RAYS][j] / top + 0.3f * j / nr
+        for (j in 0 until nr) acc[0][j] = cost(0, j)
+        for (t in 1 until total) for (j in 0 until nr) {
+            var bv = acc[t - 1][j]; var bj = j
+            for (d in 1..jump) {
+                if (j - d >= 0 && acc[t - 1][j - d] > bv) { bv = acc[t - 1][j - d]; bj = j - d }
+                if (j + d < nr && acc[t - 1][j + d] > bv) { bv = acc[t - 1][j + d]; bj = j + d }
+            }
+            acc[t][j] = bv + cost(t, j); back[t][j] = bj
+        }
+        val path = IntArray(total)
+        path[total - 1] = (0 until nr).maxByOrNull { acc[total - 1][it] }!!
+        for (t in total - 1 downTo 1) path[t - 1] = back[t][path[t]]
+        val xs = FloatArray(RAYS); val ys = FloatArray(RAYS); val st = FloatArray(RAYS); val ins = BooleanArray(RAYS)
+        for (k in 0 until RAYS) {
+            val t = RAYS / 4 + k; val i = t % RAYS; val j = path[t]
+            val a = 2 * Math.PI * i / RAYS
+            xs[i] = (seed.cx + (r0 + j) * cos(a)).toFloat(); ys[i] = (seed.cy + (r0 + j) * sin(a)).toFloat()
+            st[i] = radial[i][j]; ins[i] = inside[i][j]
+        }
+        return Trace(xs, ys, st, ins)
     }
 }

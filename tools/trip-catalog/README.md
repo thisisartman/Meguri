@@ -94,3 +94,19 @@ python tools/trip-catalog/refine_tokyo.py app/src/main/assets/catalogue/trip-nii
 - `refine_niigata.py` now leaves alone the rows of a Niigata line outside Niigata (the Hokuriku Shinkansen from Tokyo), so both refine scripts rerun with no change.
 - No place list for Tokyo or Saitama, so positions are OSM only. No Ekitag added: Tokyo Metro has offered Ekitag since 2025-08-01 at 20 stations, but no list in this repository names them.
 - `make_packs.py`: JP-13 stations 141 → 648 items (6,096 → 28,684 bytes), JP-11 stations 76 → 155 (3,310 → 6,429); every other pack is byte-identical.
+
+## Every Saitama line (2026-12-22)
+The Saitama lines the Tokyo pass did not reach, by the same method and from the same OSM snapshots. `build_saitama_lines.py` and `refine_saitama.py` are the Tokyo scripts run with `data/saitama-line-defs.json` and `data/saitama-new-lines.json`:
+
+```
+python tools/trip-catalog/build_saitama_lines.py --fetch
+python tools/trip-catalog/refine_saitama.py app/src/main/assets/catalogue/trip-niigata.csv
+```
+
+- Lines added: the Chichibu Railway's Chichibu Main Line (Hanyu to Mitsumineguchi, 38), the Seibu Chichibu (6) and Sayama (3) lines, the Tobu Urban Park (Noda) Line from Omiya to Minami-Sakurai (12; Kawama onwards is in Chiba), the Tobu Nikko Line from Tobu-Dobutsu-Koen to Yagyu (7; Itakura-Toyodaimae onwards is in Gunma), the Tobu Ogose Line (8) and the New Shuttle (13). 74 new stations, 87 new line rows.
+- The JR lines already in the catalogue (Keihin-Tohoku, Saikyo, Kawagoe, Musashino, Hachiko, Takasaki, Utsunomiya, the Tohoku, Joetsu and Hokuriku Shinkansen) and the lines of the Tokyo pass needed no change: with these lines added, every Saitama station node in OSM is on a line (the list below is all that is left).
+- Exceptions in the defs: the Seibu Chichibu table starts at Hanno, where its trains start, so it is cut `from` Agano; Hirosegawara (広瀬川原), a Chichibu Railway freight yard and depot, is dropped. Bushu-Haraya (武州原谷) is a station and a freight yard, and its OSM node is tagged `railway=yard`, so it is in `extra_nodes`.
+- Transfers joined (same name within 500 m, all within 250 m): Omiya, Kasukabe, Tobu-Dobutsu-Koen, Kurihashi, Sakado, Ogose, Agano, Nishi-Tokorozawa, Seibu-Kyujo-mae, Hanyu, Kumagaya and Yorii. Not joined, since an item is one name: Seibu-Chichibu and Ohanabatake (about 260 m apart).
+- Saitama station nodes on no line: the Tobu Zoo park train (東ゲート, リバティーランド, ハートフルランド) and the Railway Museum's miniature line (はくぶつかんちゅうおう, はくぶつかんきた). The Hodosan Ropeway is an aerial ropeway, not a railway, and is not added.
+- No Ekitag: no list in this repository names Saitama stations with one.
+- `make_packs.py`: JP-11 stations 155 → 229 items (6,429 → 9,181 bytes); every other pack is byte-identical.

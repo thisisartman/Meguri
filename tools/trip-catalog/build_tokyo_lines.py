@@ -131,8 +131,12 @@ def runs_line(node, op):
     return any(a in tag for a in OPERATORS.get(op, (op,)))
 
 
-def main():
-    defs = json.loads((HERE / "data" / "tokyo-line-defs.json").read_text(encoding="utf-8"))
+def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_en="Tokyo",
+         script="build_tokyo_lines.py"):
+    """pref: the prefecture whose station nodes on no line are listed. build_saitama_lines.py calls this with its
+    own defs and output."""
+    OUT = out_path
+    defs = json.loads((HERE / "data" / defs_name).read_text(encoding="utf-8"))
     if "--fetch" in sys.argv:
         for d in defs["lines"]:
             if "wiki" in d:
@@ -224,8 +228,8 @@ def main():
         print(f"{d['line_id']:26} {len(stations):3} of {len(order)}: "
               + " ".join(f"{s['seq']}:{norm(s['name_ja'])}{'' if s.get('existing') else '+'}" for s in stations))
     on_lines = {norm(r["name_ja"]) for r in rows if r["type"] == "EKI_STAMP" and r["line_id"]}
-    left = [n for n in nodes if n["pref"] == "東京都" and n["id"] not in used and norm(n["tags"]["name"]) not in on_lines]
-    print("Tokyo station nodes on no line:", ", ".join(
+    left = [n for n in nodes if n["pref"] == pref and n["id"] not in used and norm(n["tags"]["name"]) not in on_lines]
+    print(f"{pref_en} station nodes on no line:", ", ".join(
         f"{n['tags']['name']} ({n['id']}, {n['tags'].get('operator', '-')})" for n in left) or "none")
     every = [(r["name_ja"], float(r["lat"]), float(r["lng"])) for r in rows if r["type"] == "EKI_STAMP" and r["lat"]]
     every += [(s["name_ja"], float(s["lat"]), float(s["lng"])) for l in out for s in l["stations"]]
@@ -243,7 +247,7 @@ def main():
         print("CHECK:", p)
     print(f"Different names within 300 m ({len(near)}):", ", ".join(sorted(near)))
     OUT.write_text(json.dumps({
-        "about": "Built by build_tokyo_lines.py from data/tokyo-line-defs.json, ja.wikipedia (order) and OpenStreetMap "
+        "about": f"Built by {script} from data/{defs_name}, ja.wikipedia (order) and OpenStreetMap "
                  "(positions, sources/osm-tokyo-stations-2026-12-22.json and osm-saitama-stations-2026-12-22.json); "
                  "do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue "
                  "or on an earlier line here, and its name, romaji and position are kept.",

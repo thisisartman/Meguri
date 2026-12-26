@@ -4367,7 +4367,7 @@
     {
      "key": "EKI_STAMP:洗足池駅",
      "name_ja": "洗足池駅",
-     "name_romaji": "Senzoku Station Station",
+     "name_romaji": "Senzokuike Station",
      "lat": "35.599796",
      "lng": "139.691302",
      "prefecture": "東京都",
@@ -5856,7 +5856,7 @@
     {
      "key": "EKI_STAMP:石神井公園駅",
      "name_ja": "石神井公園駅",
-     "name_romaji": "Shakujii-Koen Station Station",
+     "name_romaji": "Shakujii-Koen Station",
      "lat": "35.743827",
      "lng": "139.606157",
      "prefecture": "東京都",
