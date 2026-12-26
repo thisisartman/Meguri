@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Meguri are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each big release opens with the story behind it, then its highlights, then everything in it.
+All notable changes to Meguri are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each pull request adds its own lines under [Unreleased]; at release they become the version's list. The release page tells the story of each version, then lists everything in it.
 
 ## [Unreleased]
 
@@ -23,6 +23,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A stamp page photographed at a slant, with all its edges in view, is flattened by its edges first, so a round stamp on it comes out round
 - Add photos: a photo already in Meguri shows under "Already added" and is not added, also a copy saved again, sent through a chat app or made smaller. Its sheet says where it is, with "Add anyway" to add it all the same. A different photo of the same stamp is added as usual
 - Photo editor: three buttons, Circle, Square and Free. Free puts handles on the shape you chose: on Square it moves each corner, on Circle it stretches the circle into an oval. Place the oval on the rim: a cover comes out as a circle, a stamp keeps its oval. A rare many-sided stamp is fitted inside a circle
+- "Collected on…": a calendar beside Collect picks the day, for something collected before today (#361)
 
 ### Improved
 - Catalogue: a region on the phone from an earlier version reads "Update available" with an Update button and its size, and the top button reads "Update all" when only updates are left; before, every region said "On this phone" under "Download all"
@@ -43,6 +44,13 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Once after the update, and after a restore, finds made before are put right: a catch-up dated from its photo takes the photo's time; a station you added yourself that the catalogue has is offered for linking ("Link “Tokamachi Station” to 十日町駅?"); a find holding stamps or Ekitags from two visits becomes a find per visit; an Ekitag screenshot on a station stamp moves to the station's Ekitag at its own time. Where a station has several lines, which line each photo is waits in My Book's Unclassified finds
 - Photos already in Meguri are looked at again with the new cover and stamp cuts, once after the update; photos you edited by hand stay as they are
 - A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
+- Region updates take away what the region no longer has: items you never touched and places on lines that left the file (#361)
+- During a trip, alerts use the trip's "Distance from stops", except station stamps and Ekitag, which alert at the stops (#361)
+- The shared trip text says the trip's distance in place of a fixed 2 km (#361)
+- On mobile data, the region's offline map starts unticked and says "uses mobile data" (#361)
+- Catalogue: while one region's card pictures download, the other regions say so under their greyed Download (#361)
+- Settings and My Book do less work: Settings reads the items once for its counts, and My Book sorts once per change (#361)
+- App guide brought up to date for 0.8.1 to 0.8.3, with how to take an Ekitag screenshot and the two-minute question at a station (#362)
 
 ### Fixed
 - Station page: Your photos sits under the squares in its own space. Before, it was drawn on top of them, and tapping a square could open the Station photo choice. "Which line?" sits under a tile's name, no longer on top of it
@@ -95,6 +103,11 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Manhole cards: a card lying on its side in its translucent box, seen steeply or under the lid's glare, is now found, cut flat and turned upright; a stamp in a blue box the shape of a card is no longer cut as a card
 - Station page: holding a tile opens its menu, as the arrow under it does; holding an empty tile did nothing
 - Nearby search lists every match under the search bar, best first and then nearest, and the list scrolls; before, it stopped at the 8 nearest, so "Tokyo 23" searched from Niigata left out Tokyo 23-ku A001 and most of its series
+- A photo keeps the kind its square or tile asked for, also when Android restarts Meguri under the camera or the picker (#361)
+- The notebook and Scan close their text readers, also when you leave mid-read (#361)
+- About: no second "Copied" on Android 13 and later (#361)
+- The place page tour no longer mentions an address line (#361)
+- App guide: "Collected on…", region updates, the trip distance and the mobile-data line (#371)
 
 ## [0.8.3] - 2026-12-14
 
@@ -174,6 +187,16 @@ Some improvements made in this version. The photo editing option is now a lot be
 - Photo editor: Circle and Square reach the edge of a straightened photo, a new Auto-crop button, and Edit from the item's own picture
 
 ### Everything in this release
+- Tablets: One-handed mode, a new switch in Settings › Appearance (off by default). It gathers +, Search, My book, My location, Nearby and Settings into one island in the bottom corner on your Interface alignment side, and every sheet opens right beside it, so the map stays in view on the other side. Upright the sheet opens halfway and drags up or down; Search on the island opens the search bar in the sheet. The tour on a tablet ends with a step that points to the switch (#306)
+- Tablets: every page's sheet has a handle like Nearby's. Drag it to full or half height, or down to the handle so the map shows; tap the handle or press Back to bring it up again (on My book and Settings, their island does it too). Turned sideways, the side panel stows to a strip at the bottom the same way (#309)
+- Tablets: one map and one sheet for the whole app. Going between Nearby, My book, Settings, Trip and any other page no longer reloads the map; each page gets its own view back as it left it, and the sheet stays on screen, moving to where the next page needs it while its content fades over (#309)
+- Tablets, upright: Nearby's search bar is at the bottom of the sheet, in thumb reach. Tapping it raises the sheet to full height, sitting on the keyboard, with the results above the bar and the best match nearest it; leaving an empty search puts the sheet back (#309)
+- Tablets: holding a tile fans out bigger buttons, with bigger names (#309)
+- Tablets: the + card opens just above the + button on the bottom-left island, and every page opens in a sheet between the corner islands instead of full screen or a narrow column: a scan's result, New item, notebook stamps, adding shared photos, a place opened from My book's map or anywhere outside Nearby, Timeline, Already went and the rest. "Where you collected" fills the window under the islands. The camera, the scanner and the photo viewer and editor stay full screen. An island tap on a page with unsaved changes asks "Discard changes?" first (#302)
+- Tablets: Trip, Trip report and Rapid check open in a sheet between the corner islands. Turned sideways, Trip shows the plan on the left and the route on a map on the right, Trip report the days on the left and the day's report on the right, and Rapid check the prefectures on the left and the card deck on the right; upright, each sits in a sheet over the map, the deck opening in the same sheet with a back arrow (#304)
+- Tablets: My book and Settings open in a sheet between the corner islands. Turned sideways, the list sits on the left and the category or settings page you pick on the right; upright, what you pick opens in the same sheet with a back arrow. What's new opens in a sheet over the map instead of a pop-up (#299)
+- Tablets: a place opens inside Nearby's sheet (full height sideways, halfway upright) with a back arrow, while the map pans to it; Back returns to the list where you left it (#292)
+- Tablets: corner islands take the place of the bottom bar, Nearby and + at the bottom left, My book and Settings at the bottom right. Nearby's list is a sheet beside them that you can drag to full height or stow down to its handle; tap Nearby to bring it back. Settings › Appearance › Interface alignment picks the side the sheet opens on. Phones are unchanged (#291)
 - Tablets and foldables: the map fills the screen, with every page in a sheet beside the corner islands; My book and Settings open full height, and stow to show the map (#302, #300, #301, #304)
 - Tablets: One-handed mode puts the buttons and the sheet on one side (#306)
 - New icon: a stamp with the 駅 kanji; test versions keep their DEV, ALPHA or BETA band
@@ -230,7 +253,7 @@ Some improvements made in this version. The photo editing option is now a lot be
 
 ## [0.8.0] - 2026-12-02
 
-Phones. The lines marked Tablets describe the large-screen layout, which is built in but switched off until 0.8.1; in 0.8.0 tablets use the phone layout.
+Phones. The tablet layout was built during 0.8.0 but switched on in 0.8.1, so its lines are listed there.
 
 ### Everything in this release
 - Fixed the map turning blank around a box when zoomed out (Where you collected, Catalogue): with a connection the map is now always the online one, which covers everywhere; the downloaded maps are used when there is no connection
@@ -258,18 +281,8 @@ Phones. The lines marked Tablets describe the large-screen layout, which is buil
 - My book's small map: the button says Open map, and the Timeline's line and its dots are easier to see (#305)
 - My book: a collection page shows Collected or All, one choice, Collected first. Collection check is now Rapid check and sits under Your collections. The Timeline draws a line through the days, each day with its date, how many you collected and those finds beside it. On tablets, collection pages, line stamp books, the Timeline and items open inside My book's sheet, and Back steps out one level at a time (#301)
 - Tile size: + makes the tiles bigger and − smaller, and the number shows the size (1 to 4) instead of how many fit in a row (#303)
-- Tablets: One-handed mode, a new switch in Settings › Appearance (off by default). It gathers +, Search, My book, My location, Nearby and Settings into one island in the bottom corner on your Interface alignment side, and every sheet opens right beside it, so the map stays in view on the other side. Upright the sheet opens halfway and drags up or down; Search on the island opens the search bar in the sheet. The tour on a tablet ends with a step that points to the switch (#306)
-- Tablets: every page's sheet has a handle like Nearby's. Drag it to full or half height, or down to the handle so the map shows; tap the handle or press Back to bring it up again (on My book and Settings, their island does it too). Turned sideways, the side panel stows to a strip at the bottom the same way (#309)
-- Tablets: one map and one sheet for the whole app. Going between Nearby, My book, Settings, Trip and any other page no longer reloads the map; each page gets its own view back as it left it, and the sheet stays on screen, moving to where the next page needs it while its content fades over (#309)
 - What's new has chips for the three latest versions at the top, each showing only that version's notes, and More, which opens the new Changelog page (Help and about): every version Meguri carries with its date and notes, and a button to all releases on GitHub. On tablets, going to another page puts What's new away instead of leaving it over My book or Settings (#309)
-- Tablets, upright: Nearby's search bar is at the bottom of the sheet, in thumb reach. Tapping it raises the sheet to full height, sitting on the keyboard, with the results above the bar and the best match nearest it; leaving an empty search puts the sheet back (#309)
 - My location puts you in the middle of the map you can see, above the sheet (or beside it), instead of the middle of the screen (#309)
-- Tablets: holding a tile fans out bigger buttons, with bigger names (#309)
-- Tablets: the + card opens just above the + button on the bottom-left island, and every page opens in a sheet between the corner islands instead of full screen or a narrow column: a scan's result, New item, notebook stamps, adding shared photos, a place opened from My book's map or anywhere outside Nearby, Timeline, Already went and the rest. "Where you collected" fills the window under the islands. The camera, the scanner and the photo viewer and editor stay full screen. An island tap on a page with unsaved changes asks "Discard changes?" first (#302)
-- Tablets: Trip, Trip report and Rapid check open in a sheet between the corner islands. Turned sideways, Trip shows the plan on the left and the route on a map on the right, Trip report the days on the left and the day's report on the right, and Rapid check the prefectures on the left and the card deck on the right; upright, each sits in a sheet over the map, the deck opening in the same sheet with a back arrow (#304)
-- Tablets: My book and Settings open in a sheet between the corner islands. Turned sideways, the list sits on the left and the category or settings page you pick on the right; upright, what you pick opens in the same sheet with a back arrow. What's new opens in a sheet over the map instead of a pop-up (#299)
-- Tablets: a place opens inside Nearby's sheet (full height sideways, halfway upright) with a back arrow, while the map pans to it; Back returns to the list where you left it (#292)
-- Tablets: corner islands take the place of the bottom bar, Nearby and + at the bottom left, My book and Settings at the bottom right. Nearby's list is a sheet beside them that you can drag to full height or stow down to its handle; tap Nearby to bring it back. Settings › Appearance › Interface alignment picks the side the sheet opens on. Phones are unchanged (#291)
 - Settings rows say what is inside each section, listed with commas like Android's own Settings ("Theme, colours, Nearby, language") (#290, #299)
 - Small fixes in the notebook, Trip, Trip report, Share and New item pages, and buttons now use their standard names: My location, More options, Cover photo, Search (#286)
 - Trip report image: full place names, every left-out find counted, and one total (#284)
