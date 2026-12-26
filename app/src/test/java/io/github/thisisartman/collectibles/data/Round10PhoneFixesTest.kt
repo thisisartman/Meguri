@@ -61,15 +61,14 @@ class Round10PhoneFixesTest {
         // Round 7: the town name round a roadside stamp is not the station
         val r = stamp("道の駅\n十日町\nROUTE 117")
         assertTrue(r.cands.none { it.itemId?.startsWith("toka") == true })
-        assertEquals("kurosu", r.cands.first().itemId)
     }
 
-    @Test fun `a roadside station sharing part of the text is a close match, and the part read is shown`() {
-        // Only part of Kurosu Ten's name read on a roadside stamp
+    @Test fun `a roadside station sharing only part of the text is not offered`() {
+        // Only part of Kurosu Ten's name read on a roadside stamp: no clear read, nothing offered (owner, 2026-12-23)
         val p = stamp("道の駅\n十日町")
-        val c = p.cands.single { it.itemId == "kurosu" }
-        assertEquals(AddPhotos.Why.CLOSE, c.why)
-        assertTrue(p.stampRead.orEmpty().contains("十日町"))
+        assertTrue(p.cands.isEmpty())
+        assertNull(p.stampRead)
+        assertEquals(AddPhotos.Section.CHECK, p.section)
     }
 
     @Test fun `Matsudai's whole name inside the text is shown as read beside Name matches`() {

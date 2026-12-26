@@ -57,9 +57,12 @@ class Round8PhoneFixesTest {
         assertEquals(listOf("t1", "t2"), byLine.map { it.item.id })
     }
 
-    @Test fun `0 min from another photo is not said`() {
-        assertFalse(AddPhotos.saysMinutes(AddPhotos.Near("a001", null, 0, "十日町市 A001")))
-        assertTrue(AddPhotos.saysMinutes(AddPhotos.Near("a001", null, 12, "十日町市 A001")))
-        assertFalse(AddPhotos.saysMinutes(AddPhotos.Near("a001", 30)))
+    // "Taken 0 min from your … photo" told nothing; since the 0.8.4 rework the row asks "Same visit as …?" instead
+    @Test fun `a photo near in time asks whether it is the same visit`() {
+        val c = AddPhotos.Cand("a001", "十日町市 A001", null, AddPhotos.Why.NEAR)
+        val p = AddPhotos.P("u", io.github.thisisartman.collectibles.data.SharedPhoto("u"), false, null, null, listOf(c), null, "other", null,
+            AddPhotos.Problem.UNSURE, near = AddPhotos.Near("a001", null, 0, "十日町市 A001", "a001"))
+        assertEquals(AddPhotos.Line.SameVisit(c), AddPhotos.needsLine(p))
+        assertEquals(AddPhotos.Line.Away(30), AddPhotos.needsLine(p.copy(near = AddPhotos.Near("a001", 30))))
     }
 }

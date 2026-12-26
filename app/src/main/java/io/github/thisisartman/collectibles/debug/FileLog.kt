@@ -47,16 +47,28 @@ class FileLog(
     /** Whether detailed (DEBUG) lines are written now. */
     val isDetailed: Boolean get() = detailed()
 
+    // The last time stamped, so each line's time is later than the one before (see [log])
+    private val stampLock = Any()
+    private var lastStamp = Long.MIN_VALUE
+
     fun log(level: Level, tag: String, message: String, error: Throwable? = null) {
         if (level == Level.DEBUG && !detailed()) return
-        val line = buildString {
-            append(stampFormat.format(Date(clock())))
-            append(' ').append(level.letter).append('/').append(tag).append(": ").append(message)
-            append('\n')
-            if (error != null) append(stackTrace(error))
+        // Every line a millisecond after the one before at least, stamped and queued together: lines written in one
+        // millisecond came out of a log sorted by its text in another order (the Poco check of Add photos read the Logs
+        // page that way, and "Photo 1/6 read" came before "Photo 1/6: needs you")
+        val queued = synchronized(stampLock) {
+            val at = maxOf(clock(), if (lastStamp == Long.MIN_VALUE) Long.MIN_VALUE else lastStamp + 1).also { lastStamp = it }
+            val line = buildString {
+                append(stampFormat.format(Date(at)))
+                append(' ').append(level.letter).append('/').append(tag).append(": ").append(message)
+                append('\n')
+                if (error != null) append(stackTrace(error))
+            }
+            if (level != Level.FATAL) writer.execute { runCatching { write(line) } }
+            line
         }
         // A crash line is written before the process ends, after the lines already waiting
-        if (level == Level.FATAL) { flush(); write(line) } else writer.execute { runCatching { write(line) } }
+        if (level == Level.FATAL) { flush(); write(queued) }
     }
 
     /**

@@ -52,7 +52,9 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val preview = card?.let { c -> runCatching { writePreview(context, uri, c) }.getOrNull().also { c.recycle() } }
         // A stamp on paper, found by its shape: the photo starts on Stamp in Add photos (round 9 on the phone: stamp
         // photos with no name read started on Other)
-        val stampFound = deep && card == null && runCatching { StampCrop.plan(bmp) != null }.getOrDefault(false)
+        // A stamp is one ink: a photo of many colours is a cover, card or poster, whatever its shape (Poco check of
+        // addphotos3: the coloured C001 cover was taken for a stamp)
+        val stampFound = deep && card == null && !manyInks(bmp) && runCatching { StampCrop.plan(bmp) != null }.getOrDefault(false)
         val cover = deep && card == null && !stampFound && runCatching {
             !CardTrim.looksLikeCard(bmp) && CoverCrop.find(bmp) != null
         }.getOrDefault(false)
@@ -88,6 +90,16 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
      * one ([io.github.thisisartman.collectibles.data.ReadName.namesSomething]).
      */
     private fun namesSomething(t: String): Boolean = io.github.thisisartman.collectibles.data.ReadName.namesSomething(t)
+
+    /** Whether [bmp] has more than one ink in its middle ([StampInk]): a cover, card or poster, not a stamp on paper. */
+    private fun manyInks(bmp: Bitmap): Boolean = runCatching {
+        val s = StampInk.SIDE.toFloat() / max(bmp.width, bmp.height)
+        val small = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt().coerceAtLeast(1), (bmp.height * s).toInt().coerceAtLeast(1), true) else bmp
+        val w = small.width; val h = small.height
+        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+        if (small !== bmp) small.recycle()
+        StampInk.manyInks(px, w, h)
+    }.getOrDefault(false)
 
     /** The card in [bmp] cut flat ([CardTrim]) and turned upright ([CardUpright]), or null when no whole card is found. */
     private fun uprightCard(bmp: Bitmap): Bitmap? {

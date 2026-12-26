@@ -481,7 +481,9 @@ class CollectionRepository @Inject constructor(
         uris: List<android.net.Uri>, known: List<PhotoSuggest.Known>, onRead: (done: Int) -> Unit = {},
         // Every photo as read, before the suggestions: Add photos needs whether each is a screenshot
         onReads: (List<PhotoSuggest.Read>) -> Unit = {},
-        each: (index: Int, text: String, suggestion: PhotoSuggest.Suggestion?) -> Unit,
+        // A line per photo with what was read, and a summary; Add photos writes its own instead
+        logEach: Boolean = true,
+        each:(index: Int, text: String, suggestion: PhotoSuggest.Suggestion?) -> Unit,
     ) {
         val t0 = now()
         val reads = mutableListOf<PhotoSuggest.Read>()
@@ -498,13 +500,14 @@ class CollectionRepository @Inject constructor(
         val found = PhotoSuggest.suggestAll(reads, known)
         // What was read off each photo, in the detailed log (the dev app always): a later phone check can see why a photo
         // found nothing (round 10: Tokamachi Station's stamp said No name found, and nothing showed what was read)
-        reads.forEachIndexed { i, r ->
+        if (logEach) reads.forEachIndexed { i, r ->
             log.d("Share", "Photo ${i + 1}: stamp ${r.stamp}, cover ${r.cover}, screenshot ${r.screenshot}, rule ${found[i]?.rule}; read \"" +
-                r.text.replace("\n", " / ").take(400) + "\"")
+                r.text.replace(Regex("[\\r\\n\\u2028\\u2029]+"), " / ").take(400) + "\"")
         }
         found.forEachIndexed { i, s -> each(i, reads[i].text, s) }
         val rules = found.filterNotNull().map { it.rule }
-        log.i("Share", "Read the text on ${uris.size} photos in ${now() - t0} ms: ${rules.size} suggested (" +
+        // Add photos writes its own summary ("Read 6 photos in … ms"), so no Share line there either (round 11 on the phone)
+        if (logEach) log.i("Share", "Read the text on ${uris.size} photos in ${now() - t0} ms: ${rules.size} suggested (" +
             rules.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ${it.value}" } + ")")
     }
 
@@ -599,6 +602,62 @@ class CollectionRepository @Inject constructor(
         val word = AddPhotos.count(kind, dao.item(itemId)?.type).name.lowercase().replace('_', ' ')
         log.i(tag, "Old $word photo for item $itemId (photo copied: $ok)")
         return ok
+    }
+
+    private val looks by lazy { io.github.thisisartman.collectibles.photo.PictureLooks(context) }
+
+    /**
+     * The picked photos that are in Meguri already ([AddPhotos.alreadyIn], owner 2026-12-26), by address: the same file
+     * by the name and size the gallery gives, as kept for every photo added; else a picture on an item that looks the
+     * same ([PictureLook]): each stored photo by its picture before any cut and by its copy as shown
+     * ([AddPhotos.lookAddresses]). Photos whose file is gone count by name and size only. Every picked photo's look
+     * comes back too, so copies of one picture in the batch count as one ([AddPhotos.placeByPosition]).
+     */
+    suspend fun alreadyAdded(uris: List<android.net.Uri>): AddPhotos.InMeguri = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (uris.isEmpty()) return@withContext AddPhotos.InMeguri()
+        val t0 = now()
+        val picked = uris.associate { it.toString() to looks.of(it.toString()) }
+        val pickedLooks = picked.mapNotNull { (u, l) -> l?.let { u to it } }.toMap()
+        val itemOf = dao.allFinds().associate { it.id to it.itemId }
+        val photos = dao.allPhotos().filter { itemOf[it.acquisitionId] != null }
+        if (photos.isEmpty()) return@withContext AddPhotos.InMeguri(looks = pickedLooks)
+        val stored0 = photos.map { AddPhotos.Stored(itemOf[it.acquisitionId]!!, it.displayName, it.sizeBytes) }
+        val out = LinkedHashMap<String, AddPhotos.Already>()
+        val rest = mutableListOf<String>()
+        for (u in uris) {
+            val info = pickedInfo(u)
+            val hit = AddPhotos.alreadyIn(info.displayName, info.sizeBytes, null, stored0)
+            if (hit != null) out[u.toString()] = hit else rest += u.toString()
+        }
+        if (rest.isNotEmpty()) {
+            val addresses = photos.flatMap { AddPhotos.lookAddresses(it) }
+            val stored = looks.stored(addresses)
+            val withLooks = AddPhotos.storedLooks(photos, itemOf, stored)
+            log.d("AddPhotos", "Looks of ${uris.size} picked and ${addresses.size} stored pictures in ${now() - t0} ms; " +
+                "${stored.count { it.value == null }} stored and ${picked.count { it.value == null }} picked could not be read")
+            // One line per photo for the next phone check: the nearest stored look, and how many bits apart
+            for ((i, u) in uris.map { it.toString() }.withIndex()) {
+                if (u !in rest) { log.d("AddPhotos", "Look ${i + 1}/${uris.size}: same file"); continue }
+                val look = picked[u]
+                if (look == null) { log.d("AddPhotos", "Look ${i + 1}/${uris.size}: could not be read"); continue }
+                AddPhotos.alreadyIn(null, null, look, withLooks)?.let { out[u] = it }
+                val near = AddPhotos.nearestLook(look, withLooks)
+                log.d("AddPhotos", "Look ${i + 1}/${uris.size}: " + (near?.let { "nearest ${it.first}, ${it.second} bits apart" } ?: "no stored look"))
+            }
+        }
+        AddPhotos.InMeguri(out, pickedLooks)
+    }
+
+    /** An item as it is before Add photos adds to it ([AddPhotos.plan]): its latest find and that find's photos. */
+    /** The finds on the phone within the 30-minute rule of any of [times] ([AddPhotos.findTimes]). */
+    suspend fun findTimes(times: List<Long>): List<AddPhotos.FindTime> =
+        if (times.isEmpty()) emptyList()
+        else kotlinx.coroutines.withContext(Dispatchers.IO) { AddPhotos.findTimes(dao.allFinds(), dao.allPhotos(), times) }
+
+    suspend fun addPhotosBefore(itemId: String, cover: String?): AddPhotos.Before? {
+        val item = dao.item(itemId) ?: return null
+        val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
+        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover)
     }
 
     /**

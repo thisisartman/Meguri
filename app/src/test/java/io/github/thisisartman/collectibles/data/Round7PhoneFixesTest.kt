@@ -100,9 +100,13 @@ class Round7PhoneFixesTest {
     // 3. Kurosu Ten read as 適の駅 offered Tokamachi Station twice
     @Test fun `a roadside stamp read as 適の駅 is matched against roadside stations only`() {
         assertTrue(ReadName.roadside("適の駅"))
+        // Only part of Kurosu Ten's name read: no clear read, so nothing from the text (owner, 2026-12-23); never the
+        // station of that town either
         val p = AddPhotos.build(SharedPhoto("k"), "適の駅\n十日町\nROUTE 117", false, null, known)
-        assertEquals(listOf("kurosu"), p.cands.map { it.itemId })
+        assertTrue(p.cands.isEmpty())
         assertNull(p.pick)
+        // Its name read in full: Kurosu Ten
+        assertEquals(listOf("kurosu"), AddPhotos.build(SharedPhoto("k1"), "適の駅\nクロステン十日町", false, null, known).cands.map { it.itemId })
         // Nothing that clears the bar: no offer, and No name found
         val none = AddPhotos.build(SharedPhoto("k2"), "適の駅\nROUTE 117", false, null, known)
         assertTrue(none.cands.isEmpty())
@@ -131,12 +135,12 @@ class Round7PhoneFixesTest {
         // まつだい alone, with no 駅 after it, is not Matsudai Station (round 9: four characters of the roadside
         // station's name are enough to offer it)
         assertFalse(AddPhotos.build(SharedPhoto("m4"), "まつだい\n棚田", false, null, known).cands.any { it.itemId == "matsudai" })
-        // A shared word (ふるさと) is not enough when another name shares much more
-        assertEquals(listOf("furusato"), ReadName.roadsideNear("まつだいふるさと会館", known).map { it.id })
-        // Three characters with a kanji are enough; one kana or 駅 alone is not
-        assertEquals(listOf("kurosu"), ReadName.roadsideNear("十日町", known).map { it.id })
-        assertTrue(ReadName.roadsideNear("の駅", known).isEmpty())
-        assertTrue(ReadName.roadsideNear("ふる", known).isEmpty())
+        // A name in full only: a shared word (ふるさと) or part of a name is nothing (owner, 2026-12-23)
+        val roadsides = setOf(ItemType.ROADSIDE_STATION)
+        assertEquals(listOf("furusato"), ReadName.clear("まつだいふるさと会館", known, roadsides).map { it.id })
+        assertTrue(ReadName.clear("十日町", known, roadsides).isEmpty())
+        assertTrue(ReadName.clear("の駅", known, roadsides).isEmpty())
+        assertTrue(ReadName.clear("ふるさと", known, roadsides).isEmpty())
     }
 
     @Test fun `the same thing is never offered twice`() {

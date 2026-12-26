@@ -513,12 +513,11 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         Sheet(vm, nav, WideRoutes.ADD_PHOTOS) {
                             AddPhotosScreen(vm,
                                 onClose = { nav.popBackStack() },
-                                // From a share there is no New collectible behind it: then only the review closes
+                                // Done after Add: back to where Add photos was opened. From a share there is no New
+                                // collectible behind it: then only the list closes
                                 onFinished = { if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack() },
-                                onBook = {
-                                    if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack()
-                                    nav.navigate(WideRoutes.BOOK) { launchSingleTop = true }
-                                },
+                                // A row of the list after Add: its item's page, and Back returns to the list (round 2 Flow)
+                                onOpenItem = { id -> nav.openItem(id) },
                                 // A region a read name is in: Catalogue, where its download shows its size first
                                 onCatalogue = { MoreStart.regions(); nav.openMore() })
                         }

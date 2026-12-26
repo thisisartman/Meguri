@@ -53,17 +53,20 @@ class AddPhotosTypeTest {
             PhotoSuggest.Known("toka", ItemType.EKI_STAMP, "十日町駅", "Tokamachi Station"),
         )
         val text = "道の駅\nまつだい\nふるさと会館\n新潟県十日町市"
-        assertTrue(AddPhotos.stampName(text)!!.startsWith("道の駅まつだいふるさと会館"))
         assertEquals("furusato", (PhotoSuggest.suggest(text, false, known)?.target as? PhotoSuggest.Target.Existing)?.id)
         // The suggester knows a roadside station's stamp by its name
         val s = PhotoSuggest.suggest("道の駅 まつだいふるさと会館", false, known)
         assertEquals("furusato", (s?.target as? PhotoSuggest.Target.Existing)?.id)
         assertEquals(ItemType.ROADSIDE_STATION, s?.type)
-        // A name read the suggester left: offered, not ticked
-        assertEquals("十日町駅", AddPhotos.stampName("JR東日本\n十日町駅\nきもの"))
+        // A name printed in full the suggester left: offered, not ticked
+        val q = AddPhotos.build(SharedPhoto("q"), "JR東日本\n十日町駅\nきもの", false, null, known)
+        assertEquals("toka", q.cands.single().itemId)
+        assertEquals("十日町駅", q.stampRead)
+        assertNull(q.pick)
+        // A kana slip on a stamp is no clear read (owner, 2026-12-23): nothing offered, No name read
         val p = AddPhotos.build(SharedPhoto("r"), "まつたい駅", false, null, known + PhotoSuggest.Known("m", ItemType.EKI_STAMP, "まつだい駅", "Matsudai Station"))
-        assertEquals("まつたい駅", p.stampRead)
-        assertEquals("m", p.cands.first().itemId)
+        assertTrue(p.cands.isEmpty())
+        assertNull(p.stampRead)
         assertNull(p.pick)
         assertEquals(AddPhotos.Section.CHECK, p.section)
     }
