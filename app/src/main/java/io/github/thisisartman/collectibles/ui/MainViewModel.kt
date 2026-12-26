@@ -82,7 +82,7 @@ class MainViewModel @Inject constructor(
 ) : ViewModel() {
 
     // Once after the update: Ekitag pictures made again on their ink wash (owner, 2026-12-08)
-    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() } } }
+    init { viewModelScope.launch { runCatching { repo.redoEkitagPictures() }; runCatching { repo.seedBuiltInSubs() } } }
 
     /** Null until the database has answered once (#78). One query: "loaded" and the rows arrive together. */
     val rowsOrNull: StateFlow<List<ItemRow>?> = repo.itemRows().stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -208,6 +208,49 @@ class MainViewModel @Inject constructor(
     fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean, onDone: (String) -> Unit = {}) {
         viewModelScope.launch { onDone(repo.addCollectionType(name, color, icon, hasCost)) }
     }
+
+    /** Sub-categories (schema v11): Ekitag's designs and any you add under a category. */
+    val subTypes: StateFlow<List<io.github.thisisartman.collectibles.data.CollectionType>> =
+        repo.subTypes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** A sub-category under [parent] (a built-in type's name or your own category's id), as + New in Which tag? makes. */
+    fun addSubType(name: String, parent: String, icon: String, onDone: (String) -> Unit = {}) {
+        viewModelScope.launch { onDone(repo.addCollectionType(name, 0xFFE0B252, icon, hasCost = false, parentType = parent)) }
+    }
+
+    /**
+     * Which tag? saved (board 13 A): the screenshot goes on the station's tag, the same tag again, one of your own with
+     * that line and design, or a new one at [station] ([io.github.thisisartman.collectibles.data.TagChoice]).
+     */
+    /**
+     * An Ekitag screenshot at a station, filed at once (owner, 2026-12-15: keep it instant): on [ontoId], a tag here
+     * without a picture yet, else as a new tag of your own at the station. Its line and design are asked on its page.
+     */
+    fun fileTagNow(context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item, ontoId: String?, label: String) {
+        log.d("Photo", "Ekitag screenshot at ${station.id}: ${if (ontoId != null) "on its tag" else "a new tag"}")
+        viewModelScope.launch {
+            val itemId = ontoId ?: repo.addOwnTag(station, null, null, null)
+            val latest = repo.latestFindId(itemId)
+            if (latest != null) repo.attachFromGallery(context, latest, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            else {
+                val id = repo.logFindFromPhoto(itemId, uri)
+                emit(Logged(id, label, System.currentTimeMillis()))
+                repo.attachFromGallery(context, id, uri, io.github.thisisartman.collectibles.data.PhotoKind.EKITAG)
+            }
+        }
+    }
+
+    fun changeTag(itemId: String, line: String?, sub: String?, note: String?) {
+        viewModelScope.launch { repo.changeTagDetails(itemId, line, sub, note) }
+    }
+
+    /** The line an Ekitag screenshot names, of the station's [lines]; null when it names none or can't be read. */
+    suspend fun readTagLine(context: android.content.Context, uri: android.net.Uri, lines: List<io.github.thisisartman.collectibles.data.Line>) =
+        runCatching {
+            io.github.thisisartman.collectibles.photo.PhotoText.open(context).use { r ->
+                io.github.thisisartman.collectibles.data.TagChoice.guessLine(r.read(context, uri).text, lines)
+            }
+        }.getOrNull()
 
     fun setQuantity(findId: String, quantity: Int) { viewModelScope.launch { repo.setQuantity(findId, quantity) } }
 

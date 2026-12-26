@@ -1,5 +1,6 @@
 package io.github.thisisartman.collectibles.data
 
+import kotlinx.coroutines.flow.map
 import androidx.room.withTransaction
 import io.github.thisisartman.collectibles.debug.FileLog
 import io.github.thisisartman.collectibles.location.LocationSource
@@ -216,13 +217,62 @@ class CollectionRepository @Inject constructor(
     }
 
     // Your own collections (#64) and the details of a collection: how many (duplicates) and what you paid
-    fun collectionTypes(): kotlinx.coroutines.flow.Flow<List<CollectionType>> = dao.observeCollectionTypes()
+    /** Categories only; sub-categories (schema v11) come from [subTypes], so no list shows one as a category. */
+    fun collectionTypes(): kotlinx.coroutines.flow.Flow<List<CollectionType>> =
+        dao.observeCollectionTypes().map { all -> all.filter { it.parentType == null } }
 
-    suspend fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean): String {
+    fun subTypes(): kotlinx.coroutines.flow.Flow<List<CollectionType>> =
+        dao.observeCollectionTypes().map { all -> all.filter { it.parentType != null } }
+
+    /**
+     * An Ekitag of your own at the station [at] (board 13 A): its position and place copied, so it groups with the
+     * station, with the line and design picked in Which tag?. No find yet: the screenshot added next gives it one.
+     */
+    suspend fun addOwnTag(at: Item, lineName: String?, subTypeId: String?, note: String?): String {
+        val itemId = newId()
+        dao.insertItem(
+            Item(
+                id = itemId, type = ItemType.EKITAG, nameJa = at.nameJa, nameRomaji = at.nameRomaji,
+                lat = at.lat, lng = at.lng, placeName = at.placeName ?: at.nameJa, address = at.address,
+                prefecture = at.prefecture, municipality = at.municipality, origin = Origin.USER,
+                lineName = lineName?.trim()?.ifEmpty { null }, subTypeId = subTypeId, notes = note?.trim()?.ifEmpty { null },
+                createdAt = now(), updatedAt = now(),
+            ),
+        )
+        log.i("Log", "New Ekitag $itemId at ${at.id}, design ${subTypeId ?: "regular"}")
+        return itemId
+    }
+
+    /** The line and design picked on a tag's page (Yes or Change): they replace what it had; a note is added. */
+    suspend fun changeTagDetails(itemId: String, lineName: String?, subTypeId: String?, note: String?) {
+        val i = dao.item(itemId) ?: return
+        val n = note?.trim()?.ifEmpty { null }
+        val notes = when { n == null -> i.notes; i.notes.isNullOrBlank() -> n; n in i.notes -> i.notes; else -> i.notes + "\n" + n }
+        dao.upsertItem(i.copy(lineName = lineName?.trim()?.ifEmpty { null }, subTypeId = subTypeId, notes = notes, updatedAt = now()))
+    }
+
+    suspend fun latestFindId(itemId: String): String? = dao.latestFindId(itemId)
+
+    /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own), or a sub-category of [parentType]. */
+    suspend fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null, parentType: String? = null): String {
         val id = newId()
-        dao.upsertCollectionType(CollectionType(id = id, name = name.trim(), color = color, icon = icon, hasCost = hasCost, createdAt = now()))
-        log.i("Log", "New collection $id")
+        dao.upsertCollectionType(CollectionType(id = id, name = name.trim(), color = color, icon = icon, hasCost = hasCost, createdAt = now(),
+            groupKey = groupKey, parentType = parentType))
+        log.i("Log", if (parentType != null) "New sub-category $id under $parentType" else "New collection $id in ${groupKey ?: "own"}")
         return id
+    }
+
+    /**
+     * Ekitag's built-in sub-categories (Limited edition, Custom design), added once (owner, 2026-12-15): a flag keeps
+     * one you removed from coming back.
+     */
+    suspend fun seedBuiltInSubs(): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences("photo_passes", android.content.Context.MODE_PRIVATE)
+        val add = CollectibleGroups.missingBuiltIns(dao.allCollectionTypes(), now(), prefs.getBoolean(SUBS_SEEDED, false))
+        if (add.isNotEmpty()) dao.insertCollectionTypes(add)
+        prefs.edit().putBoolean(SUBS_SEEDED, true).apply()
+        if (add.isNotEmpty()) log.i("Log", "Built-in sub-categories added: ${add.size}")
+        add.size
     }
 
     suspend fun setQuantity(findId: String, quantity: Int) {
@@ -713,3 +763,4 @@ internal object EditedFields {
 
 /** The once-only pass that made every Ekitag picture again on its ink wash (owner, 2026-12-08). */
 private const val EKITAG_WASH = "ekitag_wash_80"
+private const val SUBS_SEEDED = "subs_seeded_11"

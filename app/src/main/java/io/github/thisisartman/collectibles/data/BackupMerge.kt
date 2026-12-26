@@ -154,14 +154,17 @@ object BackupMerge {
         val catIds = phoneCats.map { it.id }.toMutableSet()
         val catMap = HashMap<String, String>()
         val newCats = mutableListOf<CollectionType>()
-        for (c in backup.collectionTypes) {
-            val match = phoneCats.firstOrNull { it.id == c.id } ?: phoneCats.firstOrNull { it.name.trim().equals(c.name.trim(), ignoreCase = true) }
-                ?: newCats.firstOrNull { it.name.trim().equals(c.name.trim(), ignoreCase = true) }
+        // Categories before sub-categories, so a sub-category's parent is already mapped; a name only matches under
+        // the same parent (Limited edition under Ekitag is not Limited edition under station stamps)
+        for (c in backup.collectionTypes.sortedBy { it.parentType != null }) {
+            val parent = c.parentType?.let { catMap[it] ?: it }
+            fun same(o: CollectionType) = o.name.trim().equals(c.name.trim(), ignoreCase = true) && o.parentType == parent
+            val match = phoneCats.firstOrNull { it.id == c.id } ?: phoneCats.firstOrNull(::same) ?: newCats.firstOrNull(::same)
             if (match != null) { catMap[c.id] = match.id; continue }
             val id = if (c.id in catIds) newId() else c.id
             catIds += id
             catMap[c.id] = id
-            newCats += c.copy(id = id)
+            newCats += c.copy(id = id, parentType = parent)
         }
 
         // Items
@@ -182,7 +185,7 @@ object BackupMerge {
             val id = if (b.id in itemIds) newId() else b.id
             itemIds += id
             itemMap[b.id] = id
-            newItems += b.copy(id = id, customTypeId = cat)
+            newItems += b.copy(id = id, customTypeId = cat, subTypeId = b.subTypeId?.let { catMap[it] ?: it })
         }
         // Parents point at the item as it is called here, or nowhere
         val newItemsFixed = newItems.map { it.copy(parentItemId = it.parentItemId?.let { p -> itemMap[p] ?: p.takeIf { p in phoneById } }) }
@@ -284,6 +287,9 @@ object BackupMerge {
             }
             // A Spot's place kind (schema v10): taken from the backup when this phone has none
             if (b.placeKind != null && p.placeKind == null) fill = fill.copy(placeKind = b.placeKind)
+            // Sub-category and line (schema v11): taken from the backup when this phone has none
+            if (b.subTypeId != null && p.subTypeId == null) fill = fill.copy(subTypeId = catMap[b.subTypeId] ?: b.subTypeId)
+            if (b.lineName != null && p.lineName == null) fill = fill.copy(lineName = b.lineName)
             // Notes and hours: only your own words
             if (text(b.notes) != null && text(b.notes) != text(p.notes)) {
                 if (text(p.notes) == null) { if (backupYours) fill = fill.copy(notes = b.notes, editedAt = latest(fill.editedAt, b.editedAt)) }

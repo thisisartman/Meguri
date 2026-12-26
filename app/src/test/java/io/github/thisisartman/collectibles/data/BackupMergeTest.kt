@@ -223,6 +223,28 @@ class BackupMergeTest {
         assertEquals(2, count("item"))
     }
 
+    @Test fun aSubCategoryOnlyMatchesUnderTheSameParent() {
+        // Phone: "Limited edition" under Ekitag. Backup: "Limited edition" under station stamps, used by one item
+        val phoneSub = CollectionType("s-phone", "Limited edition", color = 1, icon = "ekitag", createdAt = 1, parentType = "EKITAG")
+        val backupSub = CollectionType("s-backup", "limited edition", color = 1, icon = "stamp", createdAt = 2, parentType = "EKI_STAMP")
+        val ekitagTwin = CollectionType("s-twin", "Limited edition", color = 1, icon = "ekitag", createdAt = 3, parentType = "EKITAG")
+        val phone = rows(cats = listOf(phoneSub))
+        val backup = rows(items = listOf(own("b1", "Ueno summer", ItemType.EKI_STAMP).copy(subTypeId = "s-backup")),
+            finds = listOf(find("bf1", "b1", day1)), cats = listOf(backupSub, ekitagTwin))
+        val ops = plan(phone, backup).resolve(emptyMap(), 10)
+        // The stamp one is new; the Ekitag one is the phone's
+        assertEquals(listOf("s-backup"), ops.newCategories.map { it.id })
+        assertEquals("s-backup", ops.newItems.single().subTypeId)
+    }
+
+    @Test fun aSubCategoryOfYourOwnCategoryFollowsItsParentsNewId() {
+        val phoneRopeway = CollectionType("c-phone", "Ropeway", color = 1, icon = "card", createdAt = 1, groupKey = "cards")
+        val backupRopeway = CollectionType("c-backup", "Ropeway", color = 1, icon = "card", createdAt = 2, groupKey = "cards")
+        val night = CollectionType("s-night", "Night ride", color = 1, icon = "card", createdAt = 3, parentType = "c-backup")
+        val ops = plan(rows(cats = listOf(phoneRopeway)), rows(cats = listOf(backupRopeway, night))).resolve(emptyMap(), 10)
+        assertEquals("c-phone", ops.newCategories.single().parentType)
+    }
+
     @Test fun yourOwnTypesMatchByNameAndAreNotAddedTwice() {
         val pins = CollectionType("c-phone", "Pins", color = 1, icon = "pin", createdAt = 1)
         val phone = rows(items = listOf(own("p1", "Tokyo pin", ItemType.CUSTOM, "c-phone")), cats = listOf(pins))
