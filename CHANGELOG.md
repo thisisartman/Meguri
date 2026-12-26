@@ -4,6 +4,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-27
+
 ### New
 - My Book: "Unclassified finds", a row with a count while finds wait for a choice. Its page lists each station whose old finds need a line (tap one for the "Which line is each?" choice) and each spot of your own that matches a catalogue station, with Link and Keep apart on the row. Nothing pops up at start any more, and the row goes once the list is empty
 - Search on Nearby finds every city, town, village and Tokyo ward in Japan and every prefecture, offline, also those with nothing to collect yet: "Tokamachi", "Setagaya", 檜原村. From the app's own list of about 1,700 places (Wikidata)
