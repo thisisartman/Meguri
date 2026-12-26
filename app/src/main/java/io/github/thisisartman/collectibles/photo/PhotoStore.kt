@@ -196,7 +196,8 @@ object PhotoStore {
         val (fw, fh) = EditGeometry.turnedSize(src.width.toFloat(), src.height.toFloat(), edit.quarterTurns)
         val quad = edit.quad?.takeIf { it.size == EditQuad.SIZE }?.let { EditQuad.fromShares(it, fw, fh) }
         val circle = edit.circle && quad == null
-        val m = EditGeometry.affine(src.width.toFloat(), src.height.toFloat(), edit.quarterTurns, if (quad != null) 0f else edit.degrees)
+        // Corners sit on the picture straightened as the editor shows it, so the straightening comes first (round 9)
+        val m = EditGeometry.affine(src.width.toFloat(), src.height.toFloat(), edit.quarterTurns, edit.degrees)
         val matrix = android.graphics.Matrix().apply { setValues(floatArrayOf(m[0], m[1], m[2], m[3], m[4], m[5], 0f, 0f, 1f)) }
         val w: Int; val h: Int
         if (quad != null) {

@@ -121,6 +121,8 @@ fun TimelineScreen(
                     // The very last find ends the line at its middle
                     val end = if (lastDay && i == day.entries.lastIndex) 0.5f else 1f
                     TimelineRow(row, if (TripReport.hasTime(find)) time.format(Date(at)) else null, ja, Modifier.timelineLine(line, 0f, end).timelineDot(line)) {
+                        // A find opens its own item, also at a place shared with others (owner, 2026-12-22)
+                        Places.FindFocus.ask(row.item.id)
                         open(BookPage.Item(row.item.id))
                     }
                 }

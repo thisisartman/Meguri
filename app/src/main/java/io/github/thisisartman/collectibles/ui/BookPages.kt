@@ -13,6 +13,8 @@ sealed interface BookPage {
     data class Line(val id: String) : BookPage
     data class Item(val id: String) : BookPage
     data object Timeline : BookPage
+    /** Finds waiting for a choice (a line, or a link to the catalogue's station; owner 2026-12-22). */
+    data object Unclassified : BookPage
 }
 
 /** On a phone each page inside My book is a page of its own, as before. */
@@ -23,6 +25,7 @@ fun NavHostController.openBookPage(page: BookPage) = when (page) {
     is BookPage.Line -> openLine(page.id)
     is BookPage.Item -> openItem(page.id)
     BookPage.Timeline -> navigate("timeline")
+    BookPage.Unclassified -> navigate(WideRoutes.UNCLASSIFIED)
 }
 
 /**
@@ -42,6 +45,7 @@ object BookPages {
             is BookPage.Line -> "l$SEP${p.id}"
             is BookPage.Item -> "i$SEP${p.id}"
             BookPage.Timeline -> "t"
+            BookPage.Unclassified -> "u"
         }
     }
 
@@ -54,6 +58,7 @@ object BookPages {
             "l" -> parts.getOrNull(1)?.let { BookPage.Line(it) }
             "i" -> parts.getOrNull(1)?.let { BookPage.Item(it) }
             "t" -> BookPage.Timeline
+            "u" -> BookPage.Unclassified
             else -> null
         }
     }

@@ -236,7 +236,7 @@ object CoverCrop {
 
     /**
      * For the editor: the cover's rim as best it can be traced, sure or not, in [bmp]'s pixels; null when there is no
-     * trace at all. The editor opens an unsure slanted cover in Oval on it, for the corners to be set by hand.
+     * trace at all. The editor opens an unsure slanted cover in Circle with Free on it, for the corners to be set by hand.
      */
     fun traceRim(bmp: Bitmap): Ellipse? {
         val (gray, w, h, s) = small(bmp)

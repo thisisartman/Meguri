@@ -63,6 +63,14 @@ class BookPagesTest {
         assertEquals(listOf(BookPage.Kind("EKI_STAMP")), BookPages.shown(listOf(BookPage.Kind("EKI_STAMP")), kinds, portrait = false, shelves = shelves))
     }
 
+    @Test fun `Spots open from the Your own page and Back returns to it`() {
+        val shelves = listOf("stamps", "cards", "digital", "own")
+        val stack = BookPages.push(listOf(BookPage.Shelf("own")), BookPage.Kind("PLACE"))
+        assertEquals(stack, BookPages.shown(stack, kinds, portrait = false, shelves = shelves))
+        assertEquals(listOf(BookPage.Shelf("own")), BookPages.back(stack, portrait = false))
+        assertEquals(stack, BookPages.decode(BookPages.encode(stack)))
+    }
+
     @Test fun `the open pages are kept when the tablet turns`() {
         val stack = listOf(BookPage.Kind("EKI_STAMP"), BookPage.Line("jr-east-joetsu"))
         listOf(false, true).forEach { assertEquals(stack, BookPages.shown(stack, kinds, portrait = it)) }

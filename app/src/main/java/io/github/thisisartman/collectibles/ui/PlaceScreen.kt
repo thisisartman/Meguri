@@ -132,6 +132,16 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
     // Grouped as on Nearby, from the same list, so the page shows the same place and the same count
     val place = remember(rows, id, openArg, sheetFor, known) { Places.placeOf(rows, listOfNotNull(sheetFor, openArg, id) + known) }
     LaunchedEffect(place) { place?.let { p -> known = p.things.map { it.item.id } } }
+    // Opened from a find row (Timeline) for one thing of a shared place: that thing's own card
+    // opens over the page, once (owner, 2026-12-22: the Matsudai roadside station, Tokamachi's card A001 and Matsudai
+    // Station's stamp all opened the same station page)
+    var focused by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(place, openArg) {
+        val p = place ?: return@LaunchedEffect
+        if (focused) return@LaunchedEffect
+        focused = true
+        Places.FindFocus.takeAsk(openArg)?.let { a -> Places.focusOnOpen(p, openArg, a.anchorToo)?.let { sheetFor = it } }
+    }
     Column(Modifier.fillMaxSize()) {
         // The first place page: the chips, and Cover directions where there is a manhole card (#224)
         val hasCard = place?.things?.any { it.item.type == ItemType.MANHOLE_CARD } == true
@@ -175,6 +185,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         // A tag's line and design, changed on its page (Change opens the tag sheet; owner, 2026-12-15)
         var editTag by rememberSaveable { mutableStateOf<String?>(null) }
         val atStation = shown.any { it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG }
+        // What the count and the ring go by: on a station, the things it has squares for (round 8 on the phone)
+        val counted = if (atStation) Places.stationThings(shown) else place.things
         // The photo actions per section: a photo goes on the latest find, and with none yet, adding a photo collects
         // the thing first. On a station an Ekitag screenshot goes on the Ekitag
         fun actionsFor(s: PhotoSection): FindPhotoActions {
@@ -330,7 +342,8 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     details = listOfNotNull(
                         lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
                         distanceText(meters),
-                        stringResource(R.string.place_of, place.collected, place.things.size),
+                        // A station counts the things it has squares for (round 8 on the phone: "2 of 3" beside two squares)
+                        stringResource(R.string.place_of, counted.count { it.collected }, counted.size),
                     ).joinToString(sep()),
                     meters = vm.distanceTo(place.anchor),
                 )
@@ -343,42 +356,32 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 fun photosOf(t: ItemRow) = findsById[t.item.id].orEmpty().flatMap { it.photos }.filter { !it.missing }
                 val photoLabels = shown.flatMap { t -> photosOf(t).map { p -> p.id to stringResource(kindLabel(t.item.type, p.role)) } }.toMap()
                 val askLine = hereLines.isNotEmpty()
-                // One tile per photo (owner, 2026-12-15): a thing's first photo is its tile, more of it are tiles beside
-                // it; the station's photos come last, each its own tile
+                // One square per collectible the count has (its first photo, else empty); a second photo of a thing (a
+                // card's cover) and the station photos in a photo row apart, unticked (round 9 on the phone: five squares
+                // beside "2 of 3")
                 val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
                     val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
-                    val tags = shown.filter { it.item.type == ItemType.EKITAG }
-                    // One Ekitag: those you have or added yourself, and one per line where the catalogue has a tag for
-                    // each line (Tokamachi, 2026-12-22), else the first one still to get
-                    val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
-                        .ifEmpty { tags.take(1) }
-                    val main = stamps.firstOrNull() ?: shown.first()
-                    val out = mutableListOf<StationTile>()
-                    (stamps + keptTags).forEach { t ->
-                        val name = tileNames.getValue(t.item.id)
+                    // Its stamps, one Ekitag (Tokamachi, 2026-12-22), then anything else at the spot, as the count has them
+                    val squares = stationSquares(
+                        Places.stationThings(shown), shown, ::photosOf,
+                        name = { t -> tileNames.getValue(t.item.id) },
                         // A stamp says its lines where the station has a stamp for each operator
-                        val detail = if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
+                        detail = { t ->
+                            if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
                             else linesOf(t.item.id).takeIf { stamps.size > 1 && it.isNotEmpty() }?.joinToString(if (ja) "・" else ", ")
-                        val needs = askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null
-                        val ps = photosOf(t).filter { it.role != PhotoKind.PLACE }
-                        if (ps.isEmpty()) out += StationTile(t.item.id, t, name, detail, null, t.lastAt, t.collected, needsLine = needs)
-                        else ps.forEachIndexed { i, ph ->
-                            out += StationTile(
-                                ph.id, t, if (i == 0) name else photoLabels[ph.id] ?: name, detail.takeIf { i == 0 },
-                                ph.contentUri, ph.takenAt ?: t.lastAt, true, needsLine = needs && i == 0,
-                                boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph),
-                            )
-                        }
-                    }
-                    val placePhotos = shown.flatMap { t -> photosOf(t).filter { it.role == PhotoKind.PLACE }.map { t to it } }
-                    if (placePhotos.isEmpty()) out += StationTile("station-photo", main, stationPhotoLabel, null, null, null, false, stationPhoto = true)
-                    else placePhotos.forEach { (t, ph) -> out += StationTile(ph.id, t, stationPhotoLabel, null, ph.contentUri, ph.takenAt ?: t.lastAt, true, stationPhoto = true) }
-                    out.toList()
+                        },
+                        photoLabel = { ph -> photoLabels[ph.id] },
+                        needsLine = { t -> askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null },
+                        boosted = { t, ph -> io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph) },
+                        stationPhotoLabel = stationPhotoLabel,
+                    )
+                    squares
                 }
-                val anyTag = tiles.any { !it.stationPhoto && it.row.item.type == ItemType.EKITAG && it.collected }
-                val placeTile = tiles.lastOrNull { it.stationPhoto }
-                Box(Modifier.tourTarget(TourStep.PHOTO)) { StationTiles(
+                val anyTag = tiles.collectibles.any { it.row.item.type == ItemType.EKITAG && it.collected }
+                val placeTile = tiles.photos.lastOrNull { it.stationPhoto }
+                StationTiles(
                     tiles,
+                    modifier = Modifier.tourTarget(TourStep.PHOTO),
                     onOpen = { t -> sheetFor = t.row.item.id },
                     onTake = { t ->
                         val kind = if (t.stationPhoto) PhotoKind.PLACE else defaultKind(t.row.item.type)
@@ -402,7 +405,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                         pickFor = shown.first().item.id + "|" + PhotoKind.EKITAG
                         pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) else null,
-                ) }
+                )
             } else run {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -452,9 +455,9 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         }
 
         if (inSheet) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            PlaceHero(heroUri, coverPages, place.things, onOpen = { id -> sheetFor = id }, menu = heroMenu)
+            PlaceHero(heroUri, coverPages, counted, onOpen = { id -> sheetFor = id }, menu = heroMenu)
             body()
-        } else FixedHeroPage(heroUri, coverPages, place.things, onOpen = { id -> sheetFor = id }, onBack = onBack, menu = heroMenu, body = body)
+        } else FixedHeroPage(heroUri, coverPages, counted, onOpen = { id -> sheetFor = id }, onBack = onBack, menu = heroMenu, body = body)
 
         // The tag's line read from its screenshot, for Yes on its page and as the pick in Change
         val tagOpen = (editTag ?: sheetFor)?.let { id -> shown.firstOrNull { it.item.id == id && it.item.type == ItemType.EKITAG } }

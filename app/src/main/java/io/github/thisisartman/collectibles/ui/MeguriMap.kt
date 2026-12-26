@@ -108,6 +108,8 @@ fun MeguriMap(
     padMoves: Boolean = false,
     // What a screen reader says for the map, in place of MapLibre's "Showing a Map created with MapLibre" (TalkBack, 2026-12-10)
     description: String? = null,
+    // A line for the app's log, for moves that did not happen (round 5: a place picked in search "did nothing")
+    onLog: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -619,17 +621,43 @@ fun MeguriMap(
     var goDone by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     LaunchedEffect(goTo, style) {
         val g = goTo ?: return@LaunchedEffect
-        val m = map ?: return@LaunchedEffect
-        if (style == null || g.tick == goDone) return@LaunchedEffect
-        goDone = g.tick
+        val m = map ?: run { onLog?.invoke("Move ${g.tick}: no map yet"); return@LaunchedEffect }
+        if (style == null) { onLog?.invoke("Move ${g.tick}: waiting for the map style"); return@LaunchedEffect }
+        if (g.tick == goDone) return@LaunchedEffect
         // Counts as placed and moved by hand, so a position arriving later does not fly the map back to you
         placed = true; placedAt = here; userMoved = true
+        // The search list and the keyboard close as the place is picked: the map gets its full height back first, so
+        // the fit is worked out on the map as it will be seen
+        kotlinx.coroutines.delay(350)
+        goDone = g.tick
         val go = g.go
-        if (go.zoom != null) m.animateCamera(to(LatLng(go.lat, go.lng), go.zoom, bottomPx = fitInsetPx), 900)
-        else {
-            val d = context.resources.displayMetrics.density
-            m.animateCamera(CameraUpdateFactory.newLatLngBounds(LatLngBounds.from(go.north, go.east, go.south, go.west),
-                leftPx + (40 * d).toInt(), (130 * d).toInt(), rightPx + (40 * d).toInt(), maxOf((60 * d).toInt(), fitInsetPx + (40 * d).toInt())), 900)
+        val d = context.resources.displayMetrics.density
+        val w = mapView.width; val h = mapView.height
+        val cb = { what: String -> object : MapLibreMap.CancelableCallback {
+            override fun onCancel() { onLog?.invoke("Move ${g.tick} ($what) cancelled, map $w x $h") }
+            override fun onFinish() { onLog?.invoke("Move ${g.tick} ($what) done") }
+        } }
+        if (go.zoom != null) {
+            val p = MapFit.clamp(w, h, leftPx, 0, rightPx, fitInsetPx)
+            if (p.any { it != 0 }) padded = true
+            m.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder().target(LatLng(go.lat, go.lng)).zoom(go.zoom)
+                        .padding(p[0].toDouble(), p[1].toDouble(), p[2].toDouble(), p[3].toDouble()).build(),
+                ),
+                900, cb("point"),
+            )
+        } else {
+            // Clear of the search bar above and the sheet below, never more than the map leaves room for
+            val p = MapFit.clamp(w, h, leftPx + (40 * d).toInt(), (130 * d).toInt(), rightPx + (40 * d).toInt(), maxOf((60 * d).toInt(), fitInsetPx + (40 * d).toInt()))
+            val bounds = LatLngBounds.from(go.north, go.east, go.south, go.west)
+            val fit = runCatching { CameraUpdateFactory.newLatLngBounds(bounds, p[0], p[1], p[2], p[3]) }.getOrNull()
+            // A box MapLibre can't fit at all still moves the map: to its middle at town level
+            if (fit != null && m.getCameraForLatLngBounds(bounds, p) != null) m.animateCamera(fit, 900, cb("box"))
+            else {
+                onLog?.invoke("Move ${g.tick}: box not fitted on a $w x $h map, centred instead")
+                m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(go.lat, go.lng), PlaceSearch.SPOT_ZOOM - 1), 900, cb("centre"))
+            }
         }
     }
     androidx.compose.foundation.layout.Box(modifier) {

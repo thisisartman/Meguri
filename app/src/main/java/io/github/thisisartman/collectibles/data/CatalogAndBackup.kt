@@ -193,6 +193,21 @@ class CatalogAndBackup @Inject constructor(
 
     private fun bundledText() = context.assets.open(BUNDLED_CATALOGUE).use { it.readBytes().toString(Charsets.UTF_8) }
 
+    /**
+     * Stations in the app's own catalogue and their prefecture, by name without 駅 (folded as [StationMatch] does):
+     * where a station read off a photo is when the phone has no item for it (Add photos, 2026-12-22).
+     */
+    suspend fun bundledStationPrefectures(): Map<String, String> = withContext(Dispatchers.IO) {
+        runCatching {
+            Csv.parseWithHeader(bundledText()).filter { it["type"] == "EKI_STAMP" || it["type"] == "EKITAG" }
+                .mapNotNull { m ->
+                    val name = m["name_ja"]?.let(ReadName::core)?.takeIf { it.length >= 2 } ?: return@mapNotNull null
+                    val pref = m["prefecture"]?.trim()?.ifEmpty { null } ?: return@mapNotNull null
+                    StationMatch.foldJa(name) to pref
+                }.toMap()
+        }.getOrDefault(emptyMap())
+    }
+
     private fun sha(text: String) = java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     /**
@@ -347,6 +362,8 @@ class CatalogAndBackup @Inject constructor(
         // New stations: their other operators' Ekitags from the app's own catalogue on the next start (ensureStationOperators)
         if (added > 0) context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
             .edit().remove(StationRepair.OPERATORS).apply()
+        // The station passes and Unclassified finds follow straight away, not at the next start (round 6 on the phone)
+        if (added > 0 || updated > 0 || prune != null) CatalogueChanges.changed()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
         return ImportResult(added, updated, lineIds.size, skipped, unchanged)
     }

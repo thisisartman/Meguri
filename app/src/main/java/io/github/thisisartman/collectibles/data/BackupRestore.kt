@@ -221,6 +221,7 @@ class BackupRestore @Inject constructor(
             // And its finds repaired for stations with several lines (2026-12-22), its questions asked again
             StationRepair.forget.forEach { passes.remove(it) }
             passes.apply()
+            CatalogueChanges.changed()
             RestoreResult(rows.items.size, rows.finds.size, rows.photos.size, safety, rows.photos.isNotEmpty() && relink == null)
         } catch (e: Exception) {
             // Logged as an error by the screen that started it

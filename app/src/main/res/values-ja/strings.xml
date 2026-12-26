@@ -505,7 +505,6 @@
     <string name="photo_edit_auto_none">切り抜くカード・スタンプ・マンホールが見つかりませんでした。</string>
     <string name="photo_edit_circle">円形</string>
     <string name="photo_edit_square">正方形</string>
-    <string name="photo_edit_oval">楕円</string>
     <string name="photo_edit_free">自由</string>
     <string name="photo_edit_corner_handle">四隅：ドラッグして移動</string>
     <string name="photo_edit_filter">画像を補正</string>
@@ -696,7 +695,7 @@
     <string name="credit_ekikara">マンホールカードの一覧と画像。画像 © GKP・各自治体</string>
     <string name="credit_mlit_dams">ダムカードの一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">道の駅の一覧。出典：国土交通省ウェブサイト</string>
-    <string name="credit_wikidata">一部のダムの位置</string>
+    <string name="credit_wikidata">一部のダムの位置、場所検索の市区町村一覧</string>
     <string name="credit_gsi">神社・寺院の地図記号。出典：国土地理院</string>
     <string name="credit_noto">地図の文字</string>
     <string name="credit_mplus">エキタグ画像の駅名</string>
@@ -754,9 +753,7 @@
     <string name="regions_mobile_data">モバイルデータを使用</string>
     <string name="regions_with_map">オフライン地図 (%1$s)</string>
     <string name="regions_download">ダウンロード (%1$s)</string>
-    <string name="regions_on_phone">ダウンロード済み</string>
-    <string name="regions_on_phone_no_map">ダウンロード済み（地図なし）</string>
-    <string name="regions_on_phone_plain">ダウンロード済み</string>
+    <string name="regions_on_phone_plain">この端末にあり</string>
     <plurals name="regions_partial">
         <item quantity="other">一部のみこの端末にあり：%d件が未取得</item>
     </plurals>
@@ -890,6 +887,7 @@
     <string name="addp_add_custom">カスタムスポットとして追加</string>
     <string name="addp_why_name">名前が一致</string>
     <string name="addp_why_close">近い名前（確認を）</string>
+    <string name="addp_why_code">カード番号が一致</string>
     <string name="addp_why_also">名前に「%s」を含みます</string>
     <string name="addp_why_picked">あなたが選択</string>
     <string name="addp_custom_suffix">%s。カスタム（地域のリストにない）</string>
@@ -938,6 +936,9 @@
     <plurals name="addp_kn_stamp"><item quantity="other">駅スタンプ%d個</item></plurals>
     <plurals name="addp_kn_goshuin"><item quantity="other">御朱印%d枚</item></plurals>
     <plurals name="addp_kn_other"><item quantity="other">写真%d枚</item></plurals>
+    <plurals name="addp_kn_stamp_any"><item quantity="other">スタンプ%d個</item></plurals>
+    <plurals name="addp_kn_card"><item quantity="other">カード%d枚</item></plurals>
+    <plurals name="addp_kn_cover"><item quantity="other">マンホール%d枚</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">タップで集める、長押しでカメラ</string>
     <string name="place_collected_on">%1$s に集めました</string>
@@ -1008,4 +1009,18 @@
     <string name="trip_stop_chip">寄る</string>
     <string name="trip_if_stop">寄れば</string>
     <string name="trip_link_replaced">リンクでトリップを置き換えました</string>
+    <!-- マイブックの未分類の記録（2026-12-22） -->
+    <string name="book_unclassified">未分類の記録</string>
+    <string name="unclassified_text">それぞれ選んでください。選ぶまで何も変わりません。</string>
+    <plurals name="unclassified_lines">
+        <item quantity="other">写真%d枚の路線を選ぶ</item>
+    </plurals>
+    <string name="unclassified_done">すべて分類しました。</string>
+    <!-- 写真から追加（2026-12-22） -->
+    <string name="addp_why_not_on_phone">この端末にはまだありません</string>
+    <string name="addp_why_weak">読み取りが不確か、名前を確認</string>
+    <string name="addp_region_download">%1$sをダウンロード</string>
+    <string name="addp_region_update">%1$sを更新</string>
+    <string name="addp_why_near">%2$sから%1$d mで撮影</string>
+    <string name="addp_why_near_time">%2$sの写真と%1$d分差で撮影</string>
 </resources>

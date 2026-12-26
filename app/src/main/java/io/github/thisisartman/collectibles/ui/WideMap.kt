@@ -42,6 +42,7 @@ class MapSpec(
     val focusOn: Pair<Double, Double>? = null,
     val padMoves: Boolean = false,
     val goTo: MapGoTo? = null,
+    val onLog: ((String) -> Unit)? = null,
 )
 
 /** The pages' map views on a tablet, by back stack entry; the one map shows the current page's (#309). */
@@ -90,6 +91,7 @@ fun WideSharedMap(board: WideMapBoard, entryId: String?, ownView: Boolean, fallb
         bottomInset = spec.bottomInset, sideInset = spec.sideInset, sideLeft = spec.sideLeft,
         focusOn = spec.focusOn,
         goTo = spec.goTo,
+        onLog = spec.onLog,
         viewKey = spec.view,
         padMoves = spec.padMoves,
     )

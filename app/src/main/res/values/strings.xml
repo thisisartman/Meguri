@@ -515,7 +515,6 @@
     <string name="photo_edit_auto_none">Couldn\'t find a card, stamp or cover to crop.</string>
     <string name="photo_edit_circle">Circle</string>
     <string name="photo_edit_square">Square</string>
-    <string name="photo_edit_oval">Oval</string>
     <string name="photo_edit_free">Free</string>
     <string name="photo_edit_corner_handle">Corner: drag to move</string>
     <string name="photo_edit_filter">Boost image</string>
@@ -718,7 +717,7 @@
     <string name="credit_ekikara">Manhole card list and card pictures. Pictures © GKP and each city</string>
     <string name="credit_mlit_dams">Dam card list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">Roadside station list. 出典：国土交通省ウェブサイト</string>
-    <string name="credit_wikidata">Positions of some dams</string>
+    <string name="credit_wikidata">Positions of some dams, and the list of cities, towns and villages for place search</string>
     <string name="credit_gsi">Shrine and temple map symbols. 出典：国土地理院</string>
     <string name="credit_noto">Map labels</string>
     <string name="credit_mplus">Names on Ekitag pictures</string>
@@ -777,9 +776,7 @@
     <string name="regions_mobile_data">uses mobile data</string>
     <string name="regions_with_map">Offline map (%1$s)</string>
     <string name="regions_download">Download (%1$s)</string>
-    <string name="regions_on_phone">Downloaded</string>
-    <string name="regions_on_phone_no_map">Downloaded, no map</string>
-    <string name="regions_on_phone_plain">Downloaded</string>
+    <string name="regions_on_phone_plain">On this phone</string>
     <plurals name="regions_partial">
         <item quantity="one">Part of it is on this phone: %d download is missing</item>
         <item quantity="other">Part of it is on this phone: %d downloads are missing</item>
@@ -916,6 +913,7 @@
     <string name="addp_add_custom">Add as a custom spot</string>
     <string name="addp_why_name">Name matches</string>
     <string name="addp_why_close">Close match, check it</string>
+    <string name="addp_why_code">Card number matches</string>
     <string name="addp_why_also">Also has %s in its name</string>
     <string name="addp_why_picked">Picked by you</string>
     <string name="addp_custom_suffix">%s. Custom, not in the region list</string>
@@ -964,6 +962,9 @@
     <plurals name="addp_kn_stamp"><item quantity="one">%d station stamp</item><item quantity="other">%d station stamps</item></plurals>
     <plurals name="addp_kn_goshuin"><item quantity="one">%d goshuin</item><item quantity="other">%d goshuin</item></plurals>
     <plurals name="addp_kn_other"><item quantity="one">%d photo</item><item quantity="other">%d photos</item></plurals>
+    <plurals name="addp_kn_stamp_any"><item quantity="one">%d stamp</item><item quantity="other">%d stamps</item></plurals>
+    <plurals name="addp_kn_card"><item quantity="one">%d card</item><item quantity="other">%d cards</item></plurals>
+    <plurals name="addp_kn_cover"><item quantity="one">%d manhole cover</item><item quantity="other">%d manhole covers</item></plurals>
     <!-- 0.8.3 station page (owner, 2026-12-08, boards 5 to 7) -->
     <string name="place_chip_hint">Tap to collect, hold for the camera</string>
     <string name="place_collected_on">Collected %1$s</string>
@@ -1035,4 +1036,19 @@
     <string name="trip_stop_chip">Stop</string>
     <string name="trip_if_stop">if you stop</string>
     <string name="trip_link_replaced">The link replaced the trip</string>
+    <!-- Unclassified finds on My Book (owner, 2026-12-22): the station repair's questions as a quiet list -->
+    <string name="book_unclassified">Unclassified finds</string>
+    <string name="unclassified_text">Choose for each one. Nothing changes until you do.</string>
+    <plurals name="unclassified_lines">
+        <item quantity="one">Pick the line for %d photo</item>
+        <item quantity="other">Pick the line for %d photos</item>
+    </plurals>
+    <string name="unclassified_done">All sorted.</string>
+    <!-- Add photos (owner, 2026-12-22) -->
+    <string name="addp_why_not_on_phone">Not on this phone yet</string>
+    <string name="addp_why_weak">Unclear read, check the name</string>
+    <string name="addp_region_download">Download %1$s</string>
+    <string name="addp_region_update">Update %1$s</string>
+    <string name="addp_why_near">Taken %1$d m from %2$s</string>
+    <string name="addp_why_near_time">Taken %1$d min from your %2$s photo</string>
 </resources>

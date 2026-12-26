@@ -19,9 +19,13 @@ object FindChoice {
     }
 
     /**
-     * True to put the photo on [latest]; false for a find of its own. A photo of another day starts its own find; so
-     * does a second stamp or tag photo taken more than [APART_MS] from the one already on that find. A photo with no
-     * day ([at] null) joins the latest find.
+     * True to put the photo on [latest]; false for a find of its own. A photo of another day starts its own find. A
+     * photo with its time ([timed]) joins only when it was taken within [APART_MS] of that find: of its time, or of a
+     * photo on it with a time (round 7 on the phone: card photos added to an item collected that morning went onto the
+     * morning's find). So the same day can hold two finds, each at its own time, as a second visit does; a photo
+     * taken on the visit itself (a retake, the place) still joins. A catch-up find (BULK, no time of its own) with no timed
+     * photos takes timed photos of its day. A photo with only a day joins a find of that day; with no day ([at] null), the
+     * latest find.
      */
     fun joins(
         latest: Acquisition?, latestPhotos: List<Photo>, at: Long?, timed: Boolean, type: ItemType?, kind: String,
@@ -31,7 +35,11 @@ object FindChoice {
         if (at == null) return true
         val day = latest.acquiredAt?.let { TripReport.dayStart(it, tz) }
         if (day != null && day != TripReport.dayStart(at, tz)) return false
-        if (timed && isThing(type, kind) && latestPhotos.any { it.role == kind && it.takenAt != null && kotlin.math.abs(it.takenAt - at) > APART_MS }) return false
+        if (!timed) return true
+        val times = listOfNotNull(latest.acquiredAt?.takeIf { TripReport.hasTime(latest) }) + latestPhotos.mapNotNull { it.takenAt }
+        if (times.isNotEmpty() && times.none { kotlin.math.abs(it - at) <= APART_MS }) return false
+        // A second stamp or tag photo far from the one already there is a second find, even inside the visit's window
+        if (isThing(type, kind) && latestPhotos.any { it.role == kind && it.takenAt != null && kotlin.math.abs(it.takenAt - at) > APART_MS }) return false
         return true
     }
 

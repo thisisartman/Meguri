@@ -82,12 +82,13 @@ def add_lines(cols, rows, data):
         # Renumber the rows already there first, so new rows find their neighbours
         seqs = {s["name_ja"]: str(s["seq"]) for s in line["stations"]}
         for r in rows:
-            # Rows of the line outside Niigata (the Hokuriku Shinkansen's Tokyo and Saitama stations) are left alone
-            if r["line_id"] == lid and r["name_ja"] in seqs and r["line_seq"] != seqs[r["name_ja"]]:
+            # Rows of the line outside Niigata (the Hokuriku Shinkansen's Tokyo and Saitama stations) are left alone, and
+            # so are Ekitag rows, which carry a line but no line_seq (add_ekitags)
+            if r["line_id"] == lid and r["type"] != "EKITAG" and r["name_ja"] in seqs and r["line_seq"] != seqs[r["name_ja"]]:
                 r["line_seq"] = seqs[r["name_ja"]]
                 renumbered += 1
         for s in line["stations"]:
-            mine = [r for r in rows if r["line_id"] == lid]
+            mine = [r for r in rows if r["line_id"] == lid and r["type"] != "EKITAG"]
             if any(r["name_ja"] == s["name_ja"] for r in mine):
                 continue
             same = next((r for r in rows if r["type"] == "EKI_STAMP" and r["name_ja"] == s["name_ja"]), None)
@@ -146,7 +147,10 @@ def add_ekitags(cols, rows, data):
         rows[i].update(line_id=entry["jr_line"][0], line_name_ja=entry["jr_line"][1], line_name_romaji=entry["jr_line"][2])
         for tag in entry["tags"]:
             lid, ja, en = tag["line"]
-            if any(r["type"] == "EKITAG" and r["name_ja"] == name and r["line_id"] == lid for r in rows):
+            there = next((r for r in rows if r["type"] == "EKITAG" and r["name_ja"] == name and r["line_id"] == lid), None)
+            if there is not None:
+                # Already there: its note still follows the data, so a reworded note reaches the catalogue
+                there["notes"] = f"{tag['notes']} {OSM_NOTE}"
                 continue
             row = dict(rows[i])
             row.update(line_id=lid, line_name_ja=ja, line_name_romaji=en, source_url="", notes=f"{tag['notes']} {OSM_NOTE}")

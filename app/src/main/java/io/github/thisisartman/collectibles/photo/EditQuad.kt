@@ -52,6 +52,26 @@ object EditQuad {
         }
     }
 
+    /**
+     * [aroundEllipse] for an oval on a page that was flattened first (round 6 on the phone: the Matsudai oval stamp on
+     * its card opened in Free on the card): [e] in the flat page's own units, [pageW] by [pageH], its quad taken back
+     * onto the photo through [page], the page's corners in the photo (quad order). The oval inside the quad that comes
+     * back is the stamp's outline on the photo. Null when the page makes no shape.
+     */
+    fun aroundEllipseOnPage(e: Ellipse, pageW: Float, pageH: Float, page: FloatArray): FloatArray? {
+        if (page.size != SIZE || pageW <= 0f || pageH <= 0f) return null
+        val m = CardTrim.homography(page) ?: return null
+        val q = aroundEllipse(e)
+        return FloatArray(SIZE).also { out ->
+            for (k in 0 until 4) {
+                val u = q[2 * k] / pageW; val v = q[2 * k + 1] / pageH
+                val d = m[6] * u + m[7] * v + 1
+                out[2 * k] = ((m[0] * u + m[1] * v + m[2]) / d).toFloat()
+                out[2 * k + 1] = ((m[3] * u + m[4] * v + m[5]) / d).toFloat()
+            }
+        }
+    }
+
     /** The oval inside quad [q], touching each side at its middle, as [n] points x, y: the circle a square would hold. */
     fun ovalOutline(q: FloatArray, n: Int = 72): FloatArray? {
         val m = CardTrim.homography(q) ?: return null
