@@ -75,6 +75,8 @@ object AddPhotos {
         val already: Already? = null,
         /** Add anyway, from the photo's sheet: the photo is then like any other. */
         val addAnyway: Boolean = false,
+        /** The picture's look ([PictureLook]), when read: two copies of one picture in a batch are one picture. */
+        val look: Long? = null,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         /** Whether the photo shows as Already added and is left out of Add. */
@@ -104,6 +106,28 @@ object AddPhotos {
         return stored.filter { it.look != null && PictureLook.same(look, it.look) }
             .minByOrNull { PictureLook.apart(look, it.look!!) }?.let { Already(it.itemId, byLook = true) }
     }
+
+    /**
+     * The pictures of a stored photo whose looks count for [alreadyIn]: its picture before any cut, when kept, and the
+     * picture it shows now (its cut copy), so a copy of either is known (Poco, 2026-12-27: Meguri's own cut copies of
+     * the C001 cover and the Kurosu stamp, byte for byte, were not known: only the picture before the cut was looked
+     * at). None for a photo whose file is gone.
+     */
+    fun lookAddresses(p: Photo): List<String> = if (p.missing) emptyList() else listOfNotNull(p.originalUri, p.contentUri).distinct()
+
+    /** What Add photos learns of the picked photos before the review, by address: those in Meguri already, and each one's look. */
+    data class InMeguri(val already: Map<String, Already> = emptyMap(), val looks: Map<String, Long> = emptyMap())
+
+    /** For the log: the stored look nearest [look], as the item it is on and how many bits apart; null when none. */
+    fun nearestLook(look: Long, stored: List<Stored>): Pair<String, Int>? =
+        stored.filter { it.look != null }.minByOrNull { PictureLook.apart(look, it.look!!) }?.let { it.itemId to PictureLook.apart(look, it.look!!) }
+
+    /** The stored photos as [alreadyIn] compares them by look: one entry for each of a photo's pictures with a look. */
+    fun storedLooks(photos: List<Photo>, itemOf: Map<String, String>, looks: Map<String, Long?>): List<Stored> =
+        photos.flatMap { p ->
+            val item = itemOf[p.acquisitionId] ?: return@flatMap emptyList()
+            lookAddresses(p).mapNotNull { a -> looks[a]?.let { Stored(item, null, null, it) } }
+        }
 
     data class Group(val key: String, val section: Section, val shots: List<P>)
 
@@ -468,7 +492,10 @@ object AddPhotos {
         val byId = spots.associateBy { it.id }
         // Several photos of the batch with the very same time were not timed by the camera (copied or saved together):
         // their time tells nothing about where they were taken (round 9 on the phone)
-        val sameTime = ps.mapNotNull { it.photo.takenAt?.let { t -> t / 1000 } }.groupingBy { it }.eachCount().filter { it.value > 1 }.keys
+        // Copies of one picture (the same look) are one picture, not several saved together (Poco, 2026-12-27: two
+        // copies of the C001 cover were both offered A001 by the city, while one alone went to C001 by its time)
+        val sameTime = ps.filter { it.photo.takenAt != null }.groupBy { it.photo.takenAt!! / 1000 }
+            .filter { (_, g) -> pictures(g) > 1 }.keys
         // Where each placed photo of the batch was: its own position, else its place's. Not a card's place: a card is
         // handed out and photographed anywhere later (round 9 on the phone: three stamp photos borrowed the place of a
         // card photo and were all offered the same three things)
@@ -528,6 +555,19 @@ object AddPhotos {
                 offered.cands.firstOrNull()?.itemId == visits[0].first
             if (sure) offered.copy(pick = 0, problem = null) else offered
         }
+    }
+
+    /** How many different pictures [ps] are: photos with the same look are one; a photo without a look counts alone. */
+    private fun pictures(ps: List<P>): Int {
+        val seen = mutableListOf<Long>()
+        var n = 0
+        for (p in ps) {
+            val l = p.look
+            if (l != null && seen.any { PictureLook.same(it, l) }) continue
+            if (l != null) seen += l
+            n++
+        }
+        return n
     }
 
     /** One time a photo was taken near: of item [id], [dt] ms apart, a find's ([find]) own time ([own]) or a photo's. */
