@@ -77,9 +77,17 @@ class RailGraph(lines: Map<String, List<String>>) {
         /** The lines "local lines only" leaves out. */
         val SHINKANSENS = setOf(SHINKANSEN, HOKURIKU_SHINKANSEN, TOHOKU_SHINKANSEN, TOKAIDO_SHINKANSEN)
 
-        fun from(lineStations: List<LineStation>) = RailGraph(
-            lineStations.groupBy { it.lineId }.mapValues { (_, l) -> l.sortedBy { it.seq }.map { it.itemId } },
+        /**
+         * [stationOf]: another operator's stamp to its station's main item ([StationOperators]), so a change of train
+         * still happens where two operators' lines meet (Iiyama to Hokuhoku at Tokamachi). Routes name the main item.
+         */
+        fun from(lineStations: List<LineStation>, stationOf: Map<String, String> = emptyMap()) = RailGraph(
+            lineStations.groupBy { it.lineId }.mapValues { (_, l) -> l.sortedBy { it.seq }.map { stationOf[it.itemId] ?: it.itemId } },
         )
+
+        /** Each item that belongs to a station's main item ([Item.parentItemId]), for [from]. */
+        fun stationsOf(items: List<Item>): Map<String, String> =
+            items.mapNotNull { i -> i.parentItemId?.let { i.id to it } }.toMap()
     }
 }
 

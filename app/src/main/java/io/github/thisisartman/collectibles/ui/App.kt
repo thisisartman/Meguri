@@ -184,6 +184,8 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     LaunchedEffect(hasCatalogue) { if (hasCatalogue == true && WhatsNew.shouldShow(appContext)) whatsNew = true }
     // Tablets (#151, option B): in a sheet where Nearby's sits instead (below, over the page)
     if (whatsNew && rememberWideLayout() == null) WhatsNewDialog(onDismiss = { WhatsNew.markSeen(appContext); whatsNew = false }, onMore = { WhatsNew.markSeen(appContext); whatsNew = false; MoreStart.changelog(); nav.openMore() })
+    // The station repair's questions (2026-12-22), after What's new
+    if (!whatsNew && hasCatalogue == true) StationRepairPrompts(vm)
     var bookMarking by remember { mutableStateOf(false) }
     // No tip over What's new or the + card (#315)
     androidx.compose.runtime.SideEffect { TipGate.whatsNew = whatsNew; TipGate.plusCard = showLog }

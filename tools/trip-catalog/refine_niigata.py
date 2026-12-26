@@ -137,6 +137,21 @@ def add_ekitags(cols, rows, data):
     tags = [i for i, r in enumerate(rows) if r["type"] == "EKITAG"]
     last = max(tags) if tags else max(i for i, r in enumerate(rows) if r["type"] == "EKI_STAMP")
     rows[last + 1:last + 1] = new
+    # Another operator's own tag at a station (2026-12-22): the JR tag takes its JR line, the other tag follows it
+    for entry in data.get("other_operators", []):
+        if "station" not in entry:
+            continue
+        name = entry["station"]
+        i = next(k for k, r in enumerate(rows) if r["type"] == "EKITAG" and r["name_ja"] == name and r["line_id"] in ("", entry["jr_line"][0]))
+        rows[i].update(line_id=entry["jr_line"][0], line_name_ja=entry["jr_line"][1], line_name_romaji=entry["jr_line"][2])
+        for tag in entry["tags"]:
+            lid, ja, en = tag["line"]
+            if any(r["type"] == "EKITAG" and r["name_ja"] == name and r["line_id"] == lid for r in rows):
+                continue
+            row = dict(rows[i])
+            row.update(line_id=lid, line_name_ja=ja, line_name_romaji=en, source_url="", notes=f"{tag['notes']} {OSM_NOTE}")
+            rows.insert(i + 1, row)
+            new.append(row)
     return len(new)
 
 

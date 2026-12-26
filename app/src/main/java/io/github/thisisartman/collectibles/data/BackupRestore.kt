@@ -218,6 +218,8 @@ class BackupRestore @Inject constructor(
             val passes = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE).edit()
             passes.remove(io.github.thisisartman.collectibles.photo.PhotoTidy.DONE)
             io.github.thisisartman.collectibles.photo.PhotoRecut.forget.forEach { passes.remove(it) }
+            // And its finds repaired for stations with several lines (2026-12-22), its questions asked again
+            StationRepair.forget.forEach { passes.remove(it) }
             passes.apply()
             RestoreResult(rows.items.size, rows.finds.size, rows.photos.size, safety, rows.photos.isNotEmpty() && relink == null)
         } catch (e: Exception) {
