@@ -505,6 +505,7 @@
     <string name="photo_edit_auto_none">切り抜くカード・スタンプ・マンホールが見つかりませんでした。</string>
     <string name="photo_edit_circle">円形</string>
     <string name="photo_edit_square">正方形</string>
+    <string name="photo_edit_oval">楕円</string>
     <string name="photo_edit_free">自由</string>
     <string name="photo_edit_corner_handle">四隅：ドラッグして移動</string>
     <string name="photo_edit_filter">画像を補正</string>

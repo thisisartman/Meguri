@@ -201,7 +201,9 @@ object PhotoStore {
         val w: Int; val h: Int
         if (quad != null) {
             val (ow, oh) = EditQuad.outputSize(quad)
-            w = ow; h = oh
+            // A cover's oval is warped to a square, so it comes out a circle
+            val side = maxOf(ow, oh)
+            if (edit.oval && edit.circle) { w = side; h = side } else { w = ow; h = oh }
             val dst = floatArrayOf(0f, 0f, w.toFloat(), 0f, w.toFloat(), h.toFloat(), 0f, h.toFloat())
             val warp = android.graphics.Matrix()
             check(warp.setPolyToPoly(quad, 0, dst, 0, 4)) { "corners don't make a shape" }
@@ -222,12 +224,13 @@ object PhotoStore {
         if (edit.clean == true) out = cleaned(out)
         // A card cut flat by its corners is made clear, as on the way in (owner, 2026-12-16)
         if (edit.enhance && quad != null) out = CardLook.enhance(out).also { out.recycle() }
-        if (circle) {
-            // As CoverCrop cuts a cover: transparent outside the circle
+        if (circle || edit.oval) {
+            // As CoverCrop cuts a cover: transparent outside the circle, or outside the oval that fills the cut
             val round = Bitmap.createBitmap(out.width, out.height, Bitmap.Config.ARGB_8888)
             val canvas = android.graphics.Canvas(round)
             val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
-            canvas.drawCircle(out.width / 2f, out.height / 2f, minOf(out.width, out.height) / 2f, p)
+            if (edit.oval) canvas.drawOval(0f, 0f, out.width.toFloat(), out.height.toFloat(), p)
+            else canvas.drawCircle(out.width / 2f, out.height / 2f, minOf(out.width, out.height) / 2f, p)
             p.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
             canvas.drawBitmap(out, 0f, 0f, p)
             out.recycle()
