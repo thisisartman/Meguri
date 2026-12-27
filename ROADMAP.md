@@ -2,24 +2,20 @@
 
 What's coming to Meguri, roughly in order. Each item has an issue where you can follow it or add your thoughts, and everything is on the [project board](https://github.com/users/thisisartman/projects/2), with each version's issues under its [milestone](https://github.com/thisisartman/Meguri/milestones). Plans change, so treat this as a direction rather than a promise.
 
-## Done: 0.8.3
+## Done: 0.8.4
 
-[Released 2026-12-14](https://github.com/thisisartman/Meguri/releases/tag/v0.8.3): a page for each station, with its Ekitag as the station's picture; trips by train or by car, from a Google Maps link or planned in the app; a welcome screen for a first start. Every earlier version is in the [changelog](CHANGELOG.md), and in [pictures](docs/changelog-visual/README.md).
+[Released 2026-12-27](https://github.com/thisisartman/Meguri/releases/tag/v0.8.4): Add photos reworked, with photos already in Meguri caught; categories in four groups; a stamp for each operator and an Ekitag for each line; photos cut by what they show; every railway line in Niigata, Tokyo and Saitama; search that finds every town in Japan. Every earlier version is in the [changelog](CHANGELOG.md), and in [pictures](docs/changelog-visual/README.md).
 
-## Now: 0.8.4
+## Now: 0.8.5, polish
 
-- **Collectible groups.** Ekitags in their designs, station stamps as tiles, and groups inside a category. ([#364](https://github.com/thisisartman/Meguri/issues/364))
-- **Photos cut by what they show.** A card, stamp, goshuin or cover photo is cut and turned the right way up when you add it; the editor opens only when Meguri is unsure. ([#365](https://github.com/thisisartman/Meguri/issues/365))
-- **Stations on several lines.** A station holds a stamp per operator and an Ekitag per line, each its own find; finds keep the time their photo was taken, so Timeline and Trip Report agree.
-- **In already:** every train line in Niigata, Tokyo and Saitama, with Trip changing lines where they meet; eight more manhole cards; tablets draw a trip's route on the main map, Settings pages line up on one edge, Meguri asks to collect after two minutes at a station, region updates take away entries a region no longer has, and "Collected on…" is back beside Collect. ([#375](https://github.com/thisisartman/Meguri/issues/375), [#322](https://github.com/thisisartman/Meguri/issues/322), [#373](https://github.com/thisisartman/Meguri/issues/373), [#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346), [#356](https://github.com/thisisartman/Meguri/issues/356), [#361](https://github.com/thisisartman/Meguri/issues/361))
-
-## Then: 0.8.5, polish
-
-New item pages: a card page and a station page, each with the item at the top, tabs below and the main buttons along the bottom.
-
-One more round of polish before 0.9: notifications, Back on every page, the 0.8.0 page review, Rapid check, and the guide. ([#363](https://github.com/thisisartman/Meguri/issues/363), [#288](https://github.com/thisisartman/Meguri/issues/288), [#324](https://github.com/thisisartman/Meguri/issues/324), [#185](https://github.com/thisisartman/Meguri/issues/185), [#282](https://github.com/thisisartman/Meguri/issues/282), [#269](https://github.com/thisisartman/Meguri/issues/269), [#268](https://github.com/thisisartman/Meguri/issues/268))
-
+- **Item pages.** Each place gets its own page with three tabs: Info, Stamps and Ekitags, and Photos.
+- **My Book cleanup.** Rapid check goes: instead, you select several items and add them at once, inside the add and import flow you already use. Timeline moves into My Map, as a map and a timeline side by side. ([#185](https://github.com/thisisartman/Meguri/issues/185))
+- **Catalogue updates in the app.** Meguri checks for a newer catalogue and offers it.
+- **Notifications**, refined. ([#363](https://github.com/thisisartman/Meguri/issues/363))
+- **Back on every page** and every state, on phones and tablets. ([#288](https://github.com/thisisartman/Meguri/issues/288))
+- **Page review.** The rest of the findings from the 0.8.0 page review, and the polish left from testing. ([#324](https://github.com/thisisartman/Meguri/issues/324), [#282](https://github.com/thisisartman/Meguri/issues/282), [#269](https://github.com/thisisartman/Meguri/issues/269), [#268](https://github.com/thisisartman/Meguri/issues/268))
 - **Galaxy Z Fold inner screen.** The Nearby list docks beside the map when the Fold is open sideways. ([#333](https://github.com/thisisartman/Meguri/issues/333))
+- **Trip report templates**, if there is time.
 
 ## Next: 0.9
 
@@ -27,7 +23,6 @@ One more round of polish before 0.9: notifications, Back on every page, the 0.8.
 - **Driving trips, next steps.** Alerts while driving, then planning a road trip both ways with Google Maps. ([#218](https://github.com/thisisartman/Meguri/issues/218), [#7](https://github.com/thisisartman/Meguri/issues/7))
 - **Share a Google Maps link to Meguri** and choose what to do with it: plan a trip, add it as a Place, or add it to a place. ([#313](https://github.com/thisisartman/Meguri/issues/313))
 - **Maps fine-tuning.** What OpenStreetMap and Google Maps are each used for. ([#314](https://github.com/thisisartman/Meguri/issues/314))
-- **Trip on lines the app doesn't carry yet.** ([#322](https://github.com/thisisartman/Meguri/issues/322))
 - **Share a find as an image**, with templates. ([#212](https://github.com/thisisartman/Meguri/issues/212))
 
 ## 1.0: stable
