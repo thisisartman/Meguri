@@ -78,7 +78,7 @@ Each block hides itself when it has nothing to show.
 
 - **Catalogue** (region packs): code, series, release date, place; cover coordinates where the pack has them.
 - **Read from the card**: when a card photo is added (scan, tile, gallery), the auto-crop work already finds, cuts and reads the card. Extend the reading to the printed fields: code (already read), coordinates (printed as 37°54'49.2"N 139°03'42.8"E on the front), series and lot marks; for two-sided cards, the back's lines as label and value pairs.
-- Proposal (owner to confirm in the mockup round): read values are stored on the item and shown; where they differ from the catalogue, the read value is shown with the catalogue value under it, and nothing in the catalogue is overwritten.
+- Read values are stored on the item and shown, and nothing in the catalogue is overwritten. Where a read differs from the catalogue (owner, 2026-12-30): a sure read shows both, the read value beside the catalogue value; an unsure read shows the catalogue value only. Unsure reads are still kept, so a later look can use them.
 - A card photo marked as the back goes in a new "Back" photo slot for card kinds.
 
 ### Report availability (owner)
@@ -93,7 +93,7 @@ This replaces today's GitHub issue form in the browser.
 
 ### Data changes
 
-- Item: `building_spot` (text), card detail pairs (a new table `item_detail`: item, label key, value, source catalogue or card, read at), back photo role for card kinds.
+- Item: `building_spot` (text), `price_yen` (the listed price, owner 2026-12-30), card detail pairs (a new table `item_detail`: item, label key, value, source catalogue or card, read at, and whether the read is sure), back photo role for card kinds.
 - Packs: optional columns for building spot and detail pairs; older packs still load.
 - Backup and restore carry the new fields; CSV export and import gain columns (docs/CSV_FORMAT.md).
 
@@ -180,6 +180,21 @@ Add photos screen (not item pages; owner, same evening): "the import screen need
 
 Photo editor (not item pages; owner, same evening): an ellipse is an editable circle, so "Free" could become a switch that turns on edit handles for the current shape, not a shape of its own. Pick Circle, then Free: it stays a circle and its handles stretch it into an ellipse. Square already works that way (Free on a square gives a free four-corner shape). Owner was unsure ("maybe a better way, perhaps"). Then, firmly: the aim is a simpler editor. Two base shapes (Circle, Square) plus Free editing is "more than enough"; no separate Oval or other shapes. Rare many-sided stamps (hexagon, octagon) are fitted inside a circle.
 
+## Owner's answers to the plan's questions (2026-12-30)
+
+1. **Series**: shown on the box's tag line, as a chip.
+2. **Goshuin price**: one price field, the listed price (what you pay is the listed price). It is a field on the item, filled from the catalogue where it has one and editable by the person; a find's own "cost" is not what the page shows.
+3. **Directions**: a manhole **cover** routes to its exact coordinates (the cover sheet's Directions). The **card** (its hand-out place), stamps and Ekitags route by the place's name (a name search), because coordinates can snap to a random nearby place.
+4. **Staff sentence for dam, place and ferry cards**: "Ask at the counter". (The Japanese wording of the line is still to confirm.)
+5. **Empty "Where in the building"**: shows "(to add)".
+6. **Line colours**: from OpenStreetMap, neutral where none is given.
+7. **Lines with nothing to collect**: no greying.
+8. **Photo labels for other kinds of place**: that kind's own photo slots, in order.
+9. **Kind lists**: a third choice "Not collected" next to Collected and All.
+10. **Card theme row**: left out for now; kept as a later item.
+11. **Help text**: card number = "Prefecture, town, then the design's letter and count." Lot = "Print batch. 001 is the first." The lot is the last 3 digits of the line printed bottom left on the card's back, ××××-△△-〇〇〇 (GKP's lot rule); per Waraku, ×××× is the issue year and month and △△ the reprint revision. Sources: GKP, https://www.gk-p.jp/wp-content/uploads/2024/04/MClotrule2404.pdf ; Waraku, https://intojapanwaraku.com/rock/travel-rock/30769/
+12. **A card read that differs from the catalogue**: depends on confidence. A sure read that differs shows both (the read value beside the catalogue's); an unsure read shows the catalogue only.
+
 ## Calls made after the builder check (proposals; the owner can override)
 
 - **Detail labels**: manhole cards and dam cards use a fixed set of label keys (translated in both locales). Backs of any other card store each line as read: the printed label as raw text and its value, shown as printed, with no translation. The `item_detail` table therefore holds either a key or a raw label.
@@ -196,6 +211,5 @@ Photo editor (not item pages; owner, same evening): an ellipse is an editable ci
 
 ## Open for the mockup round
 
-- Whether read values that differ from the catalogue show both (proposal above) or replace.
-- What "Where in the building" says when there is no data (hide the block, or "Not known yet, add it").
 - The look of the card block for cards without a back.
+- Decided 2026-12-30 (see "Owner's answers to the plan's questions"): a differing read shows both when sure, the catalogue only when unsure; an empty "Where in the building" shows "(to add)".

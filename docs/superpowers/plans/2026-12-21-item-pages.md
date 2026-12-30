@@ -11,20 +11,20 @@
 5. Where the box leads (Phases 6 and 7): tapping the city, a line or a kind icon opens that list; roadside stations lose "Michi-no-Eki" in their names; card pages list the details read off your card, front and back.
 6. Manhole cards and sharing (Phases 8 and 9): a cover strip under the top box (Seen once you add a Cover photo; a tap opens a short sheet with the cover and Directions), a hand-out status tag, nearby cards, and Share a collected item as a picture.
 
-## Owner to confirm (open questions, each with the answer the plan builds until told otherwise)
+## Owner's decisions (2026-12-30; they replace the "Owner to confirm" list)
 
-1. Series badge on a manhole card's box: on the tag line, as Round 5 draws it? Default: yes. (Task 4.3)
-2. Goshuin price: what you paid on your latest visit, or a listed price per goshuin (needs new data)? Default: what you paid. (Tasks 4.3, 5.4)
-3. Directions: keep searching Google Maps by the place's name, or route to the stored map position? Default: by name, as today. (Task 5.2)
-4. A sentence to show staff for dam, place and ferry cards: which words? Default: none until given (proposal: ダムカードをください; for place cards the card's name + をください). (Task 5.3)
-5. "Where in the building" with nothing known: show "(to add)" with the pencil, or hide the line? Default: show "(to add)". (Task 5.3)
-6. Line colours: take the official colours from OpenStreetMap's line data into the region packs? Default: yes, neutral where none is given. (Tasks 1.2, 5.5, 9.3)
-7. "Nothing to collect on this line here": where should that knowledge come from? Default: no source, so no line is greyed. (Tasks 5.5, 6.3)
-8. Default photo labels for places other than stations and card places? Default: that kind's own photo slots, in order. (Task 5.7)
-9. A kind icon opens its list with the Collected / All choice My Book already uses (#301, "one choice of two"); is a third "Not collected" choice wanted there? Default: no, Collected / All only. (Task 6.2)
-10. Manhole card "theme" (Round 5 drew "Bridges"): add it to the catalogue data? Default: the row is left out until there is data. (Task 7.2)
-11. What do "card number" and "lot" mean? Default: no help text in the app until confirmed. (Task 7.2)
-12. A value read off your card that differs from the catalogue: show both, or replace? Default: show both, your read on top. (Task 7.2)
+1. Series on a manhole card's box: on the tag line, as a chip. (Task 4.3)
+2. Goshuin price: one price field, the listed price (what you pay is the listed price). A new item column `price_yen` (Task 1.2), from the catalogue where it has one and editable; the box and Info read it, not a find's cost. (Tasks 1.2, 1.3, 4.3, 5.4)
+3. Directions: a manhole cover routes to its exact coordinates (the cover sheet's Directions, `openCoverDirections`); the card's hand-out place, stamps and Ekitags route by the place's name (name search, as today), because coordinates can snap to a random nearby place. (Tasks 5.2, 8.1)
+4. Staff sentence for dam, place and ferry cards: "Ask at the counter" (owner's words; the Japanese wording of the line is still to confirm). (Task 5.3)
+5. "Where in the building" with nothing known: show "(to add)" with the pencil. (Task 5.3)
+6. Line colours: from OpenStreetMap, neutral where none is given. (Tasks 1.2, 5.5, 9.3)
+7. Lines with nothing to collect: no greying; there is no "nothing here" state. (Tasks 5.5, 6.3)
+8. Default photo labels for other kinds of place: that kind's own photo slots, in order. (Task 5.7)
+9. Kind lists: a third choice "Not collected" next to Collected and All. (Task 6.2)
+10. Manhole card theme row: left out for now; kept as a later item (see "Later" at the end). (Task 7.2)
+11. Help text: card number = "Prefecture, town, then the design's letter and count." Lot = "Print batch. 001 is the first." The lot is the last 3 digits of the line printed bottom left on the card's back, ××××-△△-〇〇〇 (GKP's lot rule, https://www.gk-p.jp/wp-content/uploads/2024/04/MClotrule2404.pdf ; per Waraku, https://intojapanwaraku.com/rock/travel-rock/30769/ , ×××× is the issue year and month, △△ the reprint revision). (Tasks 7.1, 7.2)
+12. A card read that differs from the catalogue: by confidence. A sure read shows both (read value beside the catalogue's); an unsure read shows the catalogue only. Each card row stores whether it is sure (`item_detail.sure`, Task 1.2). (Tasks 1.2, 7.1, 7.2)
 
 **Goal:** One page layout for every collectible and every place (stations, roadside stations, stamps, Ekitags, goshuin, cards, Spots, the person's own categories): a top picture placed by its shape with a box of standard facts beside or under it, a slim cover strip on manhole cards, two or three tabs (Info / the place's collectibles / Photos), a fixed bottom bar, plus the data, hours reading, in-app reports, card reading, Manhole GO items and picture sharing they need (target 0.8.5). The Add photos rework this plan once carried shipped in 0.8.4 (#390).
 
@@ -46,6 +46,7 @@
 - **Fixed stale references (13):** `AutoCover.makesCover` line 57; `WideRoutes` line 289 and `sheetOf` line 316; `setPhotoKind` line 494; `hereLines`/`lineLabel` lines 283–288; `DateDialog` `ui/AddPhotosScreen.kt:609`; `recutPhoto` line 1014 (beside `recutPhotos` at 974); lines through a station ordered as `hereLines` gives them (a `Line` has no `seq`; `seq` is a station's place on a line); Task 1.1's exhaustive-`when` list re-read on testing (adds `data/PhotoSuggest.kt` and `ui/AddPhotosScreen.kt`); `AutoCover` note (museum stamps take no display picture today, ferry stamps will); base branch and phase branches; the owner list (decided points removed); Task 6.5's search rows (place rows in search are prefectures, cities and stations, unaffected).
 - **Owner answers kept** (spec, 2026-12-26): every page opens on Info; a station's middle tab is "Stamps and Ekitags"; official line colours where available, else neutral; the cover strip opens a short sheet about one square tall (cover photo or the generic cover icon, the cover's place, Directions), never the Photos tab; every place is `APlace` with three tabs; Sign is a label only; "Already added" (shipped).
 - **Owner to confirm** points now sit in one list at the top.
+- **Owner's answers (2026-12-30)** replace that list: tasks 1.2, 1.3, 4.3, 5.2, 5.3, 5.4, 5.5, 5.7, 6.2, 6.3, 7.1, 7.2 and 8.1 follow them (a listed price column and a sure mark on card reads in schema 12; no greyed lines; a "Not collected" choice; lot from the back; help text).
 
 ## Changes from the version before (2026-12-21)
 
@@ -68,7 +69,7 @@
   `python -c "import sys,subprocess;sys.path.insert(0,r'C:/Users/info_ithrue.com/.claude/jobs/61d24de6/tmp');from buildlock import BuildLock;l=BuildLock('item-pages');l.__enter__();r=subprocess.call(['gradlew.bat','-Dorg.gradle.jvmargs=-Xmx2g','--max-workers=1',':app:testDebugUnitTest','--tests',sys.argv[1]]);l.__exit__();sys.exit(r)" "<filter>"`
   Before each PR, run the same with filter `*` and `assembleDebug` added, and read the result.
 - Commits: plain messages, no Claude attribution and no Co-Authored-By lines. Never force-push; never push to `testing` or `main`. One branch per phase from `testing` (`experimental/feature/item_pages_<n>_<name>`), one PR per phase, each linked to its issue; the owner's yes and every check passed before a merge.
-- Points marked **Owner to confirm** (list at the top) are built to the default answer named there and in the task, with the choice kept in one named constant or function so a later answer flips it in one place.
+- The owner's decisions (list at the top) are built as stated, each kept in one named constant or function so a later change flips it in one place. The one point still open (the Japanese wording for "Ask at the counter") is built with the English line and flagged in its PR.
 
 ## Review Focus
 
@@ -142,12 +143,12 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 - Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemPagesSchemaTest.kt` (create, style of `PhotoFilterSchemaTest`)
 
 **Interfaces:**
-- Produces, on `Item` (nullable, after `lineName`): `buildingSpot: String?` (`building_spot`), `handoutStatus: String?` (`handout_status`: `"suspended"` | `"ended"`), `handoutSince: String?` (`handout_since`, ISO date), `officialText: String?` (`official_text`).
+- Produces, on `Item` (nullable, after `lineName`): `buildingSpot: String?` (`building_spot`), `handoutStatus: String?` (`handout_status`: `"suspended"` | `"ended"`), `handoutSince: String?` (`handout_since`, ISO date), `officialText: String?` (`official_text`), `priceYen: Int?` (`price_yen` INTEGER: the listed price, owner 2026-12-30; not filled from older finds' costs).
 - Produces, on `Photo`: `label: String?` (`label`): a label the person typed on the Photos tab (Task 5.7); null means the label is the role's own name.
 - Produces, on `Line`: `colour: Long?` (`colour`, ARGB) for the coloured line labels (Task 5.5). Source (owner, 2026-12-26): the official line colours where available, carried as a pack column; null draws the label in the neutral colour.
-- Produces: `@Entity(tableName = "item_detail") data class ItemDetail(id: String, itemId: String /* FK item CASCADE, indexed */, labelKey: String?, rawLabel: String?, value: String, source: String /* "catalogue" | "card" */, side: String? /* "front" | "back" */, seq: Int, readAt: Long?)`. Exactly one of `labelKey`, `rawLabel` is set.
+- Produces: `@Entity(tableName = "item_detail") data class ItemDetail(id: String, itemId: String /* FK item CASCADE, indexed */, labelKey: String?, rawLabel: String?, value: String, source: String /* "catalogue" | "card" */, side: String? /* "front" | "back" */, seq: Int, readAt: Long?, sure: Boolean? /* card reads: true sure, false unsure; null for catalogue rows (owner, 2026-12-30, answer 12) */)`. Exactly one of `labelKey`, `rawLabel` is set.
 - Produces in `CollectionDao`: `details(itemId): Flow<List<ItemDetail>>`, `allDetails()`, `insertDetails(rows)`, `deleteDetails(itemId, source)`, `deleteAllDetails()`, `@Transaction replaceDetails(itemId, source, rows)`.
-- Produces: pack/CSV columns `building_spot`, `handout_status`, `handout_since`, `official_text` (apart from the existing `availability` column); line CSV column `colour`.
+- Produces: pack/CSV columns `building_spot`, `handout_status`, `handout_since`, `official_text`, `price_yen` (apart from the existing `availability` column); pack column `line_colour` (a row's line colour, `#RRGGBB`; a reload without it keeps the line's colour); backup lines list column `colour`.
 - Not added: `cover_seen_at` (Seen comes from a photo with role `PhotoKind.MANHOLE`, Task 8.1); "Last confirmed" (comes from the latest find, Task 5.2).
 
 - [ ] **Step 1: Write the failing tests**
@@ -156,13 +157,15 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 @Test fun v12AddsNullableColumnsAndOneTable() {
     assertEquals(11 to 12, CollectiblesDb.MIGRATION_11_12.startVersion to CollectiblesDb.MIGRATION_11_12.endVersion)
     val alters = CollectiblesDb.SQL_11_12.filter { it.startsWith("ALTER") }
-    assertEquals(6, alters.size)
+    assertEquals(7, alters.size)
     assertTrue(alters.none { "NOT NULL" in it || "DEFAULT" in it })
     listOf("building_spot", "handout_status", "handout_since", "official_text", "label").forEach { c -> assertTrue(c, alters.any { "`$c` TEXT" in it }) }
+    assertTrue(alters.any { "ALTER TABLE `item` ADD COLUMN `price_yen` INTEGER" in it })
     assertTrue(alters.any { "ALTER TABLE `line` ADD COLUMN `colour` INTEGER" in it })
     assertTrue(CollectiblesDb.SQL_11_12.any { "CREATE TABLE IF NOT EXISTS `item_detail`" in it && "ON DELETE CASCADE" in it })
 }
 @Test fun theExportedV12SchemaMatchesTheMigration() { /* as PhotoFilterSchemaTest: 12.json has each column nullable and the item_detail CREATE equals SQL_11_12's */ }
+@Test fun aV11DatabaseMigratesToExactlyV12() { /* JVM, sqlite-jdbc as BackupMergeTest: build v11 from 11.json, add rows, run SQL_11_12; every table's columns, indices and foreign keys equal a database built from 12.json; rows intact, new columns null. This is what an older backup goes through on restore, which Room would refuse on any difference. */ }
 @Test fun aReloadKeepsWhatIsYours() {
     val mine = item.copy(buildingSpot = "改札横", handoutStatus = "suspended", handoutSince = "2026-11-07")
     val after = catalogRow(buildingSpot = null, handoutStatus = null, availability = "confirmed").toItem(mine, "x", 2)
@@ -174,7 +177,7 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 ```
 
 - [ ] **Step 2: RUN TESTS `*ItemPagesSchemaTest*`** — expected FAIL.
-- [ ] **Step 3: Add the columns, `ItemDetail`, `SQL_11_12` (a `List<String>` as `SQL_10_11`), the migration and DAO queries; build once so Room writes `12.json`.** `toItem`: `buildingSpot = buildingSpot ?: existing?.buildingSpot`; `handoutStatus`/`handoutSince`/`officialText` follow `notes` (a row with `availability` replaces, else `?: existing`). A pack reload never writes `photo.label`. Add the v11-to-v12 case to `MigrationTest`.
+- [ ] **Step 3: Add the columns, `ItemDetail`, `SQL_11_12` (a `List<String>` as `SQL_10_11`), the migration and DAO queries; build once so Room writes `12.json`.** `toItem`: `buildingSpot = buildingSpot ?: existing?.buildingSpot`, `priceYen = priceYen ?: existing?.priceYen`; `handoutStatus`/`handoutSince`/`officialText` follow `notes` (a row with `availability` replaces, else `?: existing`). A pack reload never writes `photo.label`. Add the v11-to-v12 case to `MigrationTest`.
 - [ ] **Step 4: RUN TESTS `*ItemPagesSchemaTest* *CatalogTest* *CoverColumnsTest* *CollectibleGroupsTest* *SourcelessPackTest*`** — expected PASS.
 - [ ] **Step 5: Commit** — `git commit -m "Schema 12: building spot, hand-out status, official text, photo labels, line colours, card details"`
 
@@ -183,8 +186,8 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 **Files:**
 - Modify: `data/BackupRestore.kt` (`AllRows` gains `details`; `readBackup`, `replaceAll` (details deleted before items, inserted after), `phoneRows`, `RestoreGuard.changed`)
 - Modify: `data/BackupMerge.kt` (details of added items come along; details on both sides united by `id`; a photo's `label` follows the photo)
-- Modify: `data/CatalogAndBackup.kt` (`itemsCsv` gains four columns, photos list gains `label`, lines list gains `colour`; new `detailsCsv(details)` in the backup zip)
-- Modify: `ui/ItemEdit.kt` (`ItemEditSheet`: a "Where in the building" field, max two lines; the cover field at line 72 stays and is what the cover strip's edit opens, Task 8.1)
+- Modify: `data/CatalogAndBackup.kt` (`itemsCsv` gains five columns, photos list gains `label`, lines list gains `colour`; new `detailsCsv(details)` in the backup zip)
+- Modify: `ui/ItemEdit.kt` (`ItemEditSheet`: a "Where in the building" field, max two lines; the cover field at line 72 stays and is what the cover strip's edit opens, Task 8.1). The listed price is edited from the Info tab's "Add price" (Task 5.4), not here.
 - Modify: `docs/CSV_FORMAT.md`, `docs/APP_GUIDE.md`, `CHANGELOG.md`
 - Test: `data/BackupMergeTest.kt`, `data/BackupCsvTest.kt`, `data/RestoreGuardTest.kt` (extend); `app/src/androidTest/.../data/BackupRestoreTest.kt` (v11 case)
 
@@ -195,9 +198,9 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-@Test fun theItemsListCarriesTheNewFields() { /* header has building_spot, handout_status, handout_since, official_text; null as ""; round-trips through Csv.parse */ }
+@Test fun theItemsListCarriesTheNewFields() { /* header has building_spot, handout_status, handout_since, official_text, price_yen; null as ""; round-trips through Csv.parse */ }
 @Test fun photoLabelsAndLineColoursRoundTrip() { /* photos list label "看板" and lines list colour 0xFF00A0DE parse back unchanged */ }
-@Test fun detailsListHasOneRowPerDetail() { /* header id,item_id,label_key,raw_label,value,source,side,seq,read_at; a raw label with a comma and a newline parses back */ }
+@Test fun detailsListHasOneRowPerDetail() { /* header id,item_id,label_key,raw_label,value,source,side,seq,read_at,sure; a raw label with a comma and a newline parses back */ }
 @Test fun aChangedDetailStopsARestore() { assertTrue(RestoreGuard.changed(rows, rows.copyWithDetails(listOf(d1.copy(value = "x"))))) }
 @Test fun mergeBringsTheDetailsOfAnAddedItem() { /* backup has item B + 2 details; phone lacks B; plan adds B and both */ }
 @Test fun anOlderBackupMergesWithNoDetails() { /* details = emptyList(): no detail ops, phone details untouched */ }
@@ -374,7 +377,7 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
 - Produces: `sealed interface BoxLine { data class Collected(val day: Long); data class Tag(val text: String, val icon: TagIcon); data class Location(val city: String?, val prefecture: String?); data class Price(val yen: Int); data class Series(val badge: String, val code: String) }`; `fun boxLines(p: PageOf, finds: List<FindWithPhotos>, lines: List<Line>, ja: Boolean): List<BoxLine>`. Lines, top to bottom under the name: when collected (only when collected); one tag or note line (station: its lines; a station stamp: its line; a manhole card: the series badge and code, `Series`; else the hand-out status tag from Task 8.1 or the first note); the location (city and prefecture only); goshuin: the price, only when there is one. A line with nothing to show is left out.
 - Location fallback: hand-added and several Niigata stations have no `municipality` (Round 4 "Region and lists" note); the city is then read from the name or left out, never blank.
 - Produces: `data class TypeMark(val key: String, val placeKind: Boolean, val icon: Int, val colour: Long, val collected: Int, val toCollect: Int)`; `fun typeMarks(p: PageOf, rows: List<ItemRow>): List<TypeMark>`: the place kind first (rounded square: station, roadside, museum, shrine, dam, city), then each kind of collectible there (circles: station stamp, Ekitag, manhole card, dam card, roadside stamp, goshuin …). A manhole card handed out at a roadside station gives roadside | manhole; a lone manhole card gives only the manhole circle (no "card" word); a goshuin gives what it has, nothing more. Counts: `collected` drawn in colour top right and `toCollect` in grey bottom right, only when there is more than one of that kind; they count the same things as the Collectibles grid (`Places.stationThings` on a station).
-- Series icons: **Owner to confirm** how the series badge sits beside the box's fixed lines (Round 5 draws "第1弾" as a green badge on the tag line, built so).
+- Series (owner, 2026-12-30): on the tag line, as a chip (Round 5 draws "第1弾" as a green badge there).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -382,8 +385,9 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
 @Test fun aStationStampBox() {
     assertEquals(listOf(Collected::class, Tag::class, Location::class), boxLines(stampPage, finds, lines, false).map { it::class })
 }
-@Test fun aGoshuinWithoutPriceLeavesThePriceLineOut() = assertTrue(boxLines(goshuin(costYen = null), finds, lines, false).none { it is BoxLine.Price })
-@Test fun aGoshuinWithPriceShowsIt() = assertEquals(500, (boxLines(goshuin(costYen = 500), finds, lines, false).single { it is BoxLine.Price } as BoxLine.Price).yen)
+@Test fun aGoshuinWithoutPriceLeavesThePriceLineOut() = assertTrue(boxLines(goshuin(priceYen = null), finds, lines, false).none { it is BoxLine.Price })
+@Test fun aGoshuinWithPriceShowsIt() = assertEquals(500, (boxLines(goshuin(priceYen = 500), finds, lines, false).single { it is BoxLine.Price } as BoxLine.Price).yen)
+@Test fun aFindsCostIsNotThePrice() = assertTrue(boxLines(goshuin(priceYen = null), listOf(find(costYen = 300)), lines, false).none { it is BoxLine.Price })
 @Test fun noCityStillGivesALocation() = assertEquals("十日町", (boxLines(stationNoMunicipality, finds, lines, true).single { it is BoxLine.Location } as BoxLine.Location).city)
 @Test fun tokamachiMarks() {
     val m = typeMarks(pageOf(tokamachi, null), rows)
@@ -396,7 +400,7 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
 ```
 
 - [ ] **Step 2: RUN TESTS `*ItemBoxTest*`** — expected FAIL.
-- [ ] **Step 3: Implement.** Icons and colours from `ui/Marks.kt`, `ui/Theme.kt`, `spotIcon` (`ui/Places.kt:19`). Price comes from the latest find's `costYen` (**Owner to confirm**: the price as what you paid per find, or a new listed price on the item, which would need a pack column).
+- [ ] **Step 3: Implement.** Icons and colours from `ui/Marks.kt`, `ui/Theme.kt`, `spotIcon` (`ui/Places.kt:19`). Price is the item's listed price, `Item.priceYen` (owner, 2026-12-30: one price field, the listed price; Task 1.2), never a find's `costYen`.
 - [ ] **Step 4: RUN TESTS `*ItemBoxTest*`** — expected PASS.
 - [ ] **Step 5: Commit** — `git commit -m "Item pages: the box's fact lines and type marks with counts"`
 
@@ -460,7 +464,7 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 - Produces: `data class LastConfirmed(val what: Int /* string res: stamp/card still handed out */, val day: Long, val source: Source)` with `enum class Source { YOUR_VISIT }`; `fun lastConfirmed(row: ItemRow, finds: List<FindWithPhotos>): LastConfirmed?` (the latest find's day: "Card still handed out, Nov 2026 / Your visit, 6 Nov 2026"). Other sources are research (Task 9.1); when one is used, the second line names it.
 - Produces: `fun addressUrl(item: Item): String?`.
 - The block: Last confirmed on top; the hand-out place name and address with a round Maps button (address and button both open Google Maps at the place); Directions (today's `openDirections`, line 30); "Mapcode for car navigation" with Copy (Task 8.2; the row hides until it exists). On cards the whole Info part about the place sits under one "Hand-out place" heading.
-- Directions as explained to the owner (Round 5 note): it routes to the exact hand-out spot. Today `openDirections` sends a name search (`placeQuery`) and falls back to the stored position only when that fails. Kept as is; **Owner to confirm** whether Directions should route to the stored position instead.
+- Directions (owner, 2026-12-30): the card's hand-out place, stamps and Ekitags route by the place's name, as `openDirections` does today (a name search, `placeQuery`, falling back to the stored position only when that fails), because coordinates can snap to a random nearby place. Only a manhole cover routes to its exact coordinates, from the cover sheet (Task 8.1). Kept in one function, `directionsByName(type)`, true for everything here.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -482,10 +486,10 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 - Test: `ui/AskAtTest.kt` (create)
 
 **Interfaces:**
-- Produces: `data class StaffLine(val ja: String, val meaning: Int /* string res */)`; `fun staffLine(type: ItemType, group: CollectibleGroup?): StaffLine?`: manhole card マンホールカードをください ("A manhole card, please"); stamps スタンプはどこですか？ ("Where is the stamp?"); goshuin 御朱印をお願いします ("A goshuin, please"). Dam, place and ferry cards: **Owner to confirm** the sentence (proposal: ダムカードをください, and for place cards the card's name + をください); until answered they get no sentence.
-- The block: where to ask (`Item.buildingSpot`, with the edit pencil opening `ItemEditSheet`); "Show staff" with the sentence, its meaning under it, Copy (clipboard) and Show (the sentence full screen in large type to turn the phone to the staff). Empty spot: Round 5 draws "(to add)" with the pencil; **Owner to confirm** (spec's open point: hide, or "Not known yet, add it"); kept in `AskAtChoices.EMPTY_SPOT_ASKS = true`.
+- Produces: `data class StaffLine(val ja: String, val meaning: Int /* string res */)`; `fun staffLine(type: ItemType, group: CollectibleGroup?): StaffLine?`: manhole card マンホールカードをください ("A manhole card, please"); stamps スタンプはどこですか？ ("Where is the stamp?"); goshuin 御朱印をお願いします ("A goshuin, please"). Dam cards, place cards and ferry stamps (owner, 2026-12-30): "Ask at the counter". The owner gave the English line; its Japanese (for the sentence to show and for the JA locale) is still to confirm: build it as a `StaffLine` whose meaning is "Ask at the counter", with the Japanese text flagged in the PR for the owner (proposal: 窓口でお尋ねください).
+- The block: where to ask (`Item.buildingSpot`, with the edit pencil opening `ItemEditSheet`); "Show staff" with the sentence, its meaning under it, Copy (clipboard) and Show (the sentence full screen in large type to turn the phone to the staff). Empty spot (owner, 2026-12-30): "(to add)" with the pencil; kept in `AskAtChoices.EMPTY_SPOT_ASKS = true`.
 
-- [ ] **Step 1: Write the failing tests** — the three given sentences by kind; `staffLine(DAM_CARD, CARDS)` null while unconfirmed; an Ekitag gets none.
+- [ ] **Step 1: Write the failing tests** — the three given sentences by kind; `staffLine(DAM_CARD, CARDS)`, `staffLine(PLACE_CARD, CARDS)` and `staffLine(FERRY_STAMP, STAMPS)` give the "Ask at the counter" line; an Ekitag gets none; an empty spot asks "(to add)".
 - [ ] **Step 2: RUN TESTS `*AskAtTest*`** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: Commit** — `git commit -m "Info: ask at, with a sentence to show the staff"`
 
@@ -496,10 +500,10 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 - Test: `ui/ItemBoxTest.kt` (extend)
 
 **Interfaces:**
-- Produces: `fun priceRow(row: ItemRow, finds: List<FindWithPhotos>): PriceRow` with `sealed interface PriceRow { data class Known(val yen: Int); object Unknown }`. Missing price wording (Round 5, picked over leaving the row out): the Price row reads "Unknown" with "Add price" beside it, as "Date unavailable" with "Add date" elsewhere; the box leaves the price line out. Add price sets the latest find's cost (today's `CollectionRow` `onCost`, `ui/ThingDetails.kt:234`). EN "Unknown" / "Add price"; JA 「不明」/「金額を追加」.
+- Produces: `fun priceRow(row: ItemRow, finds: List<FindWithPhotos>): PriceRow` with `sealed interface PriceRow { data class Known(val yen: Int); object Unknown }`. Missing price wording (Round 5, picked over leaving the row out): the Price row reads "Unknown" with "Add price" beside it, as "Date unavailable" with "Add date" elsewhere; the box leaves the price line out. The price is the item's listed price, `Item.priceYen` (owner, 2026-12-30: one price field, the listed price; what you pay is the listed price). Add price edits `priceYen` through the item edit path (sets `editedAt`), not a find's cost; a find's own cost field stays as it is for custom categories that record what you paid. EN "Unknown" / "Add price"; JA 「不明」/「金額を追加」.
 - The Info tab also holds, per kind: a goshuin's office (`item_office`) and when written; a station stamp's line and station; the full official name once for a roadside station (Task 6.5); "Official hand-out text" folded (Task 8.1).
 
-- [ ] **Step 1: Write the failing tests** — `priceRow` Known(500) / Unknown; a goshuin with no finds is Unknown and offers no Add price until collected.
+- [ ] **Step 1: Write the failing tests** — `priceRow` Known(500) from `priceYen` / Unknown; a find's `costYen` alone gives Unknown; Add price is offered whether or not it is collected (a listed price needs no visit).
 - [ ] **Step 2: RUN TESTS `*ItemBoxTest*`** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: Commit** — `git commit -m "Info: a missing goshuin price reads Unknown, with Add price"`
 
@@ -513,14 +517,14 @@ Shrunk after 0.8.4: which lines pass a station, and which line each stamp and Ek
 - Test: `ui/LineLabelsTest.kt` (create)
 
 **Interfaces:**
-- Produces: `enum class LineState { OPENS, NOTHING_HERE, NOT_KNOWN }`; `data class LineLabel(val line: Line, val state: LineState, val colour: Long?)`; `fun lineLabels(placeIds: Set<String>, lines: List<Line>, stations: List<LineStation>, confirmedEmpty: Set<String>): List<LineLabel>`. Option A (round 4): each line through the station as a label in its colour, side by side. OPENS (colour, arrow): opens the line page (`nav.openLine`, `LineScreen` in `ui/BookScreen.kt:427`). NOTHING_HERE (grey, no arrow): confirmed nothing collectible on that line at this station; does nothing on tap. NOT_KNOWN: stays in colour and opens the line page, where the station reads "Not known yet".
+- Produces: `data class LineLabel(val line: Line, val colour: Long?)`; `fun lineLabels(placeIds: Set<String>, lines: List<Line>, stations: List<LineStation>): List<LineLabel>`. Option A (round 4): each line through the station as a label in its colour, side by side; every label opens the line page (`nav.openLine`, `LineScreen` in `ui/BookScreen.kt:427`), where a station with nothing known reads "Not known yet".
+- No greying (owner, 2026-12-30, answer 7): there is no "nothing to collect on this line here" state and no `confirmedEmpty` source; every line label is drawn in its colour and opens.
 - No per-line sections ("stamps 2, 1 per line" is gone). The collectibles are one grid on the Collectibles tab (5.6).
-- Colour: `Line.colour` (Task 1.2); owner decided official colours where available, neutral otherwise. `tools/trip-catalog/fetch_osm_lines.py` does not fetch a colour yet (owner question 6 at the top).
-- `confirmedEmpty`: **Owner to confirm / research** the source; testing has no data for "this line holds nothing here" (Round 5's Omiya Kawagoe and Saikyo lines were made up). Until a source exists the set is empty, so no line is muted.
+- Colour: `Line.colour` (Task 1.2): from OpenStreetMap, neutral where none is given (owner, 2026-12-30). `tools/trip-catalog/fetch_osm_lines.py` does not fetch a colour yet (Task 9.3).
 
-- [ ] **Step 1: Write the failing tests** — Tokamachi gives JR Iiyama and Hokuhoku, both OPENS, in the order `hereLines` gives today (a `Line` has no `seq`; `LineStation.seq` is the station's place on that line); a line in `confirmedEmpty` is NOTHING_HERE; null colour draws neutral.
+- [ ] **Step 1: Write the failing tests** — Tokamachi gives JR Iiyama and Hokuhoku, in the order `hereLines` gives today (a `Line` has no `seq`; `LineStation.seq` is the station's place on that line); every label opens; null colour draws neutral.
 - [ ] **Step 2: RUN TESTS `*LineLabelsTest* *StationPairTest*`** — FAIL; implement; RUN — PASS.
-- [ ] **Step 3: Commit** — `git commit -m "Station Info: line labels in colour; a line with nothing here does nothing"`
+- [ ] **Step 3: Commit** — `git commit -m "Station Info: line labels in their colours"`
 
 ### Task 5.6: Collectibles tab: filters with counts above one grid
 
@@ -547,7 +551,7 @@ Shrunk after 0.8.4: `stationSquares(...).collectibles` already holds one square 
 - Test: `ui/PhotoLabelsTest.kt` (create)
 
 **Interfaces:**
-- Produces: `fun defaultLabels(kind: PlaceKind, card: Boolean): List<String /* role */>`: station: STAMP, EKITAG, PLACE (Station), SIGN; card place: STAMP (Card), BACK, MANHOLE (Cover), PLACE (Hand-out place). Other place kinds: **Owner to confirm** (proposal: the kind's `photoKinds` order). `fun labelText(photo: Photo, type: ItemType): LabelText` (the typed `photo.label` when set, else `kindLabel(type, role)`); `fun labelChoices(kind: PlaceKind, card: Boolean, used: List<String>): List<String>`: the defaults, then labels already typed on photos at places of that kind (from `photo.label`, so a new label joins the list for next time with no extra table).
+- Produces: `fun defaultLabels(kind: PlaceKind, card: Boolean): List<String /* role */>`: station: STAMP, EKITAG, PLACE (Station), SIGN; card place: STAMP (Card), BACK, MANHOLE (Cover), PLACE (Hand-out place). Other place kinds (owner, 2026-12-30): that kind's own photo slots, in `photoKinds` order. `fun labelText(photo: Photo, type: ItemType): LabelText` (the typed `photo.label` when set, else `kindLabel(type, role)`); `fun labelChoices(kind: PlaceKind, card: Boolean, used: List<String>): List<String>`: the defaults, then labels already typed on photos at places of that kind (from `photo.label`, so a new label joins the list for next time with no extra table).
 - A typed label sets `photo.label` and leaves the photo's role as it was (a Cover stays a Cover, so Seen, slots and the display picture are untouched); only the shown text changes; picking a default sets the role and clears `label`. Picking Cover on a manhole card marks the cover Seen (Task 8.1).
 
 - [ ] **Step 1: Write the failing tests** — station defaults in order; card place defaults; a typed "Platform sign" joins `labelChoices` for stations only; `labelText` prefers `photo.label`; typing a label on a Cover photo keeps its role COVER and the item Seen.
@@ -573,17 +577,18 @@ Issue: "Item pages: the box's facts lead somewhere; roadside names".
 
 ### Task 6.2: A type mark opens the list of that kind
 
-Shrunk after 0.8.4: My Book already has a Collected / All choice (`CollectedFilter`, `ui/BookKinds.kt:404`, used by `GroupScreen` at 371–374), which records the owner's #301 decision ("one choice of two, Collected or All, Collected first"). The kind list reuses it instead of a new three-way filter.
+My Book already has a Collected / All choice (`CollectedFilter`, `ui/BookKinds.kt:404`, used by `GroupScreen` at 371–374), which records the owner's #301 decision ("one choice of two, Collected or All, Collected first"). The owner's answer of 2026-12-30 adds a third choice, "Not collected", next to Collected and All for the kind lists. Scope: the kind list this task opens. Whether `GroupScreen`'s choice also gains it is not decided (#301 chose two there); keep the three-way choice a separate parameter so `GroupScreen` stays as it is until the owner says.
 
 **Files:**
-- Modify: `ui/BookKinds.kt` (`KindScreen` line 244 gains `CollectedFilter`, opening on Collected; today it lists only what is collected, `mine` at line 256)
+- Modify: `ui/BookKinds.kt` (`KindScreen` line 244 gains the choice Collected / Not collected / All, opening on Collected; today it lists only what is collected, `mine` at line 256)
+- Modify: both `strings.xml` ("Not collected")
 - Test: `ui/BookKindsTest.kt` (extend)
 
 **Interfaces:**
-- Produces: `fun kindList(key: String, rows: List<ItemRow>, collectedOnly: Boolean): List<ItemRow>` (on `BookKinds.rowsOf`), newest first; each row's circle counts the stamps at that station.
-- **Owner to confirm** (question 9 at the top): a third "Not collected" choice; built without it. The spec still says this flow is "to be worked out"; built to the Round 4 "Region and lists" drawing (tap the stamp circle: "Station stamps", Collected first). The place-kind square opens the list of that place kind (stations, roadside stations).
+- Produces: `enum class KindShow { COLLECTED, NOT_COLLECTED, ALL }`; `fun kindList(key: String, rows: List<ItemRow>, show: KindShow): List<ItemRow>` (on `BookKinds.rowsOf`), newest first; each row's circle counts the stamps at that station. "Not collected" leaves out what is marked "none here", as the totals do.
+- The spec still says this flow is "to be worked out"; built to the Round 4 "Region and lists" drawing (tap the stamp circle: "Station stamps", Collected first). The place-kind square opens the list of that place kind (stations, roadside stations).
 
-- [ ] **Step 1: Write the failing tests** — 31 stamps at 27 stations from the fixture, newest first; Collected excludes what is still to collect; All holds both.
+- [ ] **Step 1: Write the failing tests** — 31 stamps at 27 stations from the fixture, newest first; Collected excludes what is still to collect; Not collected holds only what is still to collect (no "none here"); All holds both.
 - [ ] **Step 2: RUN TESTS `*BookKindsTest*`** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: Commit** — `git commit -m "A type mark opens every collectible of that kind"`
 
@@ -594,9 +599,9 @@ Shrunk after 0.8.4: My Book already has a Collected / All choice (`CollectedFilt
 - Test: `ui/BookPagesTest.kt` (extend) or `ui/LineLabelsTest.kt`
 
 **Interfaces:**
-- Produces: `fun stationState(station: ItemRow?, kinds: List<TypeMark>, confirmedEmpty: Boolean): StationState` with `sealed interface StationState { data class Has(val marks: List<TypeMark>); object NotKnown; object NothingToCollect }`. Line page (Round 5): stations in line order with a dot each; under each name the kind icons (colour when collected, grey when not), or "Not known yet", or "Nothing to collect"; the station the page was opened from reads "This station"; a station with collectibles opens it; stations in another prefecture stay folded at the foot. Stations not in the app's line data (Round 5 used ja.wikipedia's 飯山線 list) are research for the pack, not this task.
+- Produces: `fun stationState(station: ItemRow?, kinds: List<TypeMark>): StationState` with `sealed interface StationState { data class Has(val marks: List<TypeMark>); object NotKnown }` (no "Nothing to collect" state: owner, 2026-12-30, answer 7). Line page (Round 5): stations in line order with a dot each; under each name the kind icons (colour when collected, grey when not), or "Not known yet"; the station the page was opened from reads "This station"; a station with collectibles opens it; stations in another prefecture stay folded at the foot. Stations not in the app's line data (Round 5 used ja.wikipedia's 飯山線 list) are research for the pack, not this task.
 
-- [ ] **Step 1: Write the failing tests** — the three states; "This station" mark by id.
+- [ ] **Step 1: Write the failing tests** — the two states; "This station" mark by id.
 - [ ] **Step 2: RUN TESTS** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: Commit** — `git commit -m "Line page: what each station has, or not known yet"`
 
@@ -639,17 +644,25 @@ Issue: "Keep and show what Meguri reads off a card, front and back".
 
 **Interfaces:**
 - Consumes: `CardCode.findAll`, `CoverCoords.parse`.
-- Produces: `object CardFields { val MANHOLE_KEYS = listOf("code", "series", "lot", "cover_lat", "cover_lng", "release_date"); val DAM_KEYS = listOf("dam_name", "river", "dam_type", "height_m", "crest_length_m", "capacity", "completed", "purpose", "operator"); data class Field(val labelKey: String?, val rawLabel: String?, val value: String, val side: String); fun front(text: String, type: ItemType): List<Field>; fun back(text: String, type: ItemType): List<Field> }`. Dam keys from printed labels (河川名, 型式, 堤高, 堤頂長, 総貯水容量, 竣工/完成, 目的, 管理者); other backs keep the printed label.
+- Produces: `object CardFields { val MANHOLE_KEYS = listOf("code", "series", "lot", "cover_lat", "cover_lng", "release_date"); val DAM_KEYS = listOf("dam_name", "river", "dam_type", "height_m", "crest_length_m", "capacity", "completed", "purpose", "operator"); data class Field(val labelKey: String?, val rawLabel: String?, val value: String, val side: String, val sure: Boolean); fun front(text: String, type: ItemType): List<Field>; fun back(text: String, type: ItemType): List<Field> }`. Dam keys from printed labels (河川名, 型式, 堤高, 堤頂長, 総貯水容量, 竣工/完成, 目的, 管理者); other backs keep the printed label.
+- Lot (owner, 2026-12-30, answer 11; GKP's lot rule): a manhole card's lot is read from the **back**: the line printed bottom left, `××××-△△-〇〇〇` (four digits, two digits, three digits; per Waraku ×××× is the issue year and month, △△ the reprint revision), and the lot is its last 3 digits ("001" is the first print batch). The front gives code and cover position only.
+- Sure or unsure (answer 12): a field is sure when its whole pattern matched cleanly (a code `CardCode` accepts, coordinates `CoverCoords.parse` reads inside Japan, a lot line of exactly `\d{4}-\d{2}-\d{3}`, a dam value under a known label holding a digit where the key expects a number); anything read by a looser rule, or where the 0° and 180° reads disagree, is unsure. Unsure fields are still stored, marked `sure = false`.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```kotlin
-@Test fun manholeFrontGivesCodeCoverAndLot() {
-    val f = CardFields.front("15-100-A001\n37°54'49.2\"N 139°03'42.8\"E\n11-1-1-1", ItemType.MANHOLE_CARD)
+@Test fun manholeFrontGivesCodeAndCover() {
+    val f = CardFields.front("15-100-A001\n37°54'49.2\"N 139°03'42.8\"E", ItemType.MANHOLE_CARD)
     assertEquals("15-100-A001", f.single { it.labelKey == "code" }.value)
     assertEquals(37.913667, f.single { it.labelKey == "cover_lat" }.value.toDouble(), 1e-5)
-    assertEquals("11-1-1-1", f.single { it.labelKey == "lot" }.value)
+    assertTrue(f.none { it.labelKey == "lot" })
 }
+@Test fun manholeBackGivesTheLotFromTheBottomLeftLine() {
+    val f = CardFields.back("新潟市\n1604-01-003", ItemType.MANHOLE_CARD)
+    assertEquals("003", f.single { it.labelKey == "lot" }.value)
+    assertTrue(f.single { it.labelKey == "lot" }.sure)
+}
+@Test fun aLooseLotReadIsUnsure() = assertFalse(CardFields.back("16O4-01-OO3", ItemType.MANHOLE_CARD).single { it.labelKey == "lot" }.sure)
 @Test fun damBackUsesFixedKeys() = assertEquals(listOf("river", "dam_type", "height_m", "crest_length_m"),
     CardFields.back("河川名：信濃川水系魚野川\n型式：重力式コンクリート\n堤高：48.0m\n堤頂長：200.0m", ItemType.DAM_CARD).map { it.labelKey })
 @Test fun otherBacksKeepTheLabelAsPrinted() = assertEquals(listOf("標高", "山頂駅"), CardFields.back("標高　1,778m\n山頂駅：八海山ロープウェー", ItemType.PLACE_CARD).map { it.rawLabel })
@@ -663,18 +676,19 @@ Issue: "Keep and show what Meguri reads off a card, front and back".
 
 **Files:**
 - Modify: `photo/CardUpright.kt` (keep the whole read text beside `code`: `var text: String? = null; private set`)
-- Modify: `data/CollectionRepository.kt` (after `insertPhoto` in the add path at lines 393–409 and in the single-photo `recutPhoto` line 1014, which `recutPhotos` (line 974) calls: a STAMP-role card photo → `CardFields.front`; a BACK-role photo → `PhotoText.read` at 0° and 180°, the read with more fields → `CardFields.back`; `dao.replaceDetails(itemId, "card", rows)` only when rows are not empty)
+- Modify: `data/CollectionRepository.kt` (after `insertPhoto` in the add path at lines 393–409 and in the single-photo `recutPhoto` line 1014, which `recutPhotos` (line 974) calls: a STAMP-role card photo → `CardFields.front`; a BACK-role photo → `PhotoText.read` at 0° and 180°, the read with more fields → `CardFields.back`; `dao.replaceDetails(itemId, "card", rows)` only when rows are not empty, each row carrying its field's `sure`. A manhole card's BACK photo is read too, for the lot)
 - Create: `ui/CardDetailsRows.kt` (pure merge) and the Card details block in `ui/InfoBlocks.kt`
-- Modify: both `strings.xml` (one string per key; "Card number", "Lot", "Theme", "Released", "City", "Read from your card")
+- Modify: both `strings.xml` (one string per key; "Card number", "Lot", "Released", "City", "Read from your card", and the two help lines)
 - Test: `ui/CardDetailsRowsTest.kt` (create)
 
 **Interfaces:**
 - Produces: `data class DetailRow(val labelKey: String?, val rawLabel: String?, val value: String, val catalogueValue: String?, val fromCard: Boolean)`; `fun detailRows(item: Item, details: List<ItemDetail>): List<DetailRow>`; `fun packed(rows: List<DetailRow>): List<List<DetailRow>>` (two to a row).
-- Card details (round 4/5): one block under one title, packed two to a row: series (with its badge) and released; theme and city; card number and lot (the lot with the small "read from your card" mark). Not one row each. On Info first for manhole cards, before the hand-out place.
-- **Owner to confirm**: "theme" has no column (Round 5 drew "Bridges"); proposal: a pack column `theme`, row left out until then. **Owner to confirm**: what card number and lot mean. Round 5 explains card number as "the code printed at the top right of the card, 15-100-A001 (our reading, not yet confirmed: 15 Niigata Prefecture, 100 Niigata City, A001 the city's first design)" and lot as "the number read from your card; printed in lots of 2,000, what the marks mean still to confirm". The help text stays out of the app until confirmed.
-- **Owner to confirm** (spec's open point): a read value that differs from the catalogue shows both (proposal, built: the read value with the catalogue value under it) or replaces; kept in `CardDetailsChoices.SHOW_BOTH_WHEN_DIFFERENT = true`.
+- Card details (round 4/5): one block under one title, packed two to a row: series (with its badge) and released; city; card number and lot (the lot with the small "read from your card" mark). Not one row each. On Info first for manhole cards, before the hand-out place.
+- Theme (owner, 2026-12-30, answer 10): no theme row for now; kept as a later item (see "Later").
+- Help text (owner, 2026-12-30, answer 11), a small info mark beside each label: card number = "Prefecture, town, then the design's letter and count." Lot = "Print batch. 001 is the first." Both locales (JA to write in the same plain style: card number 「都道府県、市町村、デザインの記号と番号」, lot 「印刷ロット。001が最初」; flag the JA in the PR).
+- A read that differs from the catalogue (owner, 2026-12-30, answer 12): a sure read (`ItemDetail.sure == true`) shows both, the read value beside the catalogue value; an unsure read shows the catalogue value only (the unsure read stays stored). With no catalogue value, a read shows as read, sure or not. Kept in one function, `CardDetailsChoices.showsRead(detail, catalogueValue)`.
 
-- [ ] **Step 1: Write the failing tests** — a different read shows both and keeps the catalogue; an equal read shows once; the latest read wins; raw labels in printed order after keyed rows; `packed` of 6 rows gives 3 rows of 2, a 7th sits alone.
+- [ ] **Step 1: Write the failing tests** — a sure different read shows both and keeps the catalogue; an unsure different read shows the catalogue only; an unsure read with no catalogue value shows; an equal read shows once; the latest read wins; raw labels in printed order after keyed rows; `packed` of 6 rows gives 3 rows of 2, a 7th sits alone.
 - [ ] **Step 2: RUN TESTS `*CardDetailsRowsTest*`** — FAIL; implement (no catalogue field on `Item` is ever written from a read; the cover from a read is still used only where the item has none, `ui/ScanCard.kt:302`); RUN — PASS.
 - [ ] **Step 3: RUN TESTS `*`**; `assembleDebug`. **Commit** — `git commit -m "Card details in one block: what Meguri read off your card, beside the catalogue"`; open PR 7.
 
@@ -692,7 +706,7 @@ Issue: "Card pages: the cover strip, hand-out status, mapcode, official text, ne
 
 **Interfaces:**
 - Produces: `data class CoverStrip(val photoUri: String?, val lat: Double?, val lng: Double?, val seen: Boolean)`; `fun coverStrip(item: Item, photos: List<Photo>): CoverStrip?` (manhole cards only; `seen` when any photo has role `PhotoKind.MANHOLE`, the Cover label; `photoUri` that photo). The strip (Round 5 option C): cover photo, "Cover", a green "Seen", the position in degrees, and Show (opens the map at the cover: `MeguriMap`'s `focusOn` as `ui/NearbyScreen.kt:892` sets `placeAt`). Unknown position: one line "Cover position unknown" with Add. No "Seen on site" switch anywhere.
-- Where the strip leads (owner, 2026-12-26): a tap opens a short Cover sheet, about one square picture tall, never the Photos tab: on the left the cover photo if there is one, else the generic cover icon; beside it a few lines: where the cover is, and Directions to the cover (`openCoverDirections`, `ui/Directions.kt:43`). Nothing more (no map, no long sheet); a wrong position is still fixed from `ItemEditSheet`'s cover field (`ui/ItemEdit.kt:72`).
+- Where the strip leads (owner, 2026-12-26): a tap opens a short Cover sheet, about one square picture tall, never the Photos tab: on the left the cover photo if there is one, else the generic cover icon; beside it a few lines: where the cover is, and Directions to the cover (`openCoverDirections`, `ui/Directions.kt:43`), which routes to the cover's exact coordinates (owner, 2026-12-30, answer 3: the cover by coordinates; the card's hand-out place by name). Nothing more (no map, no long sheet); a wrong position is still fixed from `ItemEditSheet`'s cover field (`ui/ItemEdit.kt:72`).
 - Produces: `fun statusTag(item: Item, ja: Boolean): String?`; `fun seriesBadge(series: String?, ja: Boolean): String?`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -783,6 +797,11 @@ Nothing left to build. Kept as a heading so the other phases keep their numbers.
 - Old Task 10.1 (groups by what will happen, plain rows): shipped in #390. `AddPhotos.Outcome` is NEEDS_YOU / NEW / ADDS / ALREADY (`data/AddPhotos.kt`), group headers are pinned (`stickyHeader` in `ui/AddPhotosScreen.kt`), row ticks are gone and Skip sits in the photo's sheet (`OnePhotoSheet`). "Already added" (owner, 2026-12-26) and "Add anyway" are in. Tests: `AddPhotosReworkTest`, `AlreadyAddedTest`, `AlreadyAddedPocoTest`.
 - Old Task 10.2 (stamp names only from a clear read; results stay): shipped in #390 (`StampClearReadTest`, `AddPhotosSameVisitTest`). After Add the list stays as "Added N photos" (`AddedList`); a result opens through `nav.openItem`, so Task 4.4 carries it to the new page.
 - Old Task 10.3 (Circle, Square and Free only): shipped in #389 (`photo/EditFrame.kt:17`), guarded by `EditFrameTest` and `EditShapeTest`.
+
+## Later (kept, not in 0.8.5)
+
+- Manhole card theme row (Round 5 drew "Bridges"): needs a pack column `theme` and a source; left out for now (owner, 2026-12-30, answer 10).
+- "Not collected" in My Book's group pages (`GroupScreen`): #301 chose two choices there; the 2026-12-30 answer adds the third to the kind lists (Task 6.2). Ask the owner before adding it to group pages too.
 
 ---
 
