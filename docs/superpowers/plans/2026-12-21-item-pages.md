@@ -2,9 +2,33 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Owner's build method (spec, 2026-12-22): one agent per task, a reviewer after each.
 
-**Goal:** One page layout for every collectible and every place (stations, roadside stations, stamps, Ekitags, goshuin, cards, Spots, the person's own categories): a top picture placed by its shape with a box of standard facts beside or under it, a slim cover strip on manhole cards, two or three tabs (Info / the place's collectibles / Photos), a fixed bottom bar, plus the data, hours reading, in-app reports, card reading, Manhole GO items and picture sharing they need (target 0.8.5). Before it, the Add photos rework ships in 0.8.4.
+## For the owner: what each part changes in the app
 
-**Architecture:** Ten phases, one issue and one PR each, each shipping on its own. Data first (schema v12), then the hours reader and the report form (both usable on today's page), then the new page frame as pure rules (`ui/ItemPage.kt`, `ui/ItemBox.kt`) driving one Compose page that replaces `PlaceScreen`'s hero, header, chips/tiles and the `ThingSheet` bottom sheet, then the tabs' contents, the links out of the box, card reading into `item_detail`, the Manhole GO items, sharing and the building-spot research. Every rule that decides something lives in a pure Kotlin function with a JVM unit test; Compose code only arranges what those functions return.
+1. Data and hours (Phases 1 and 2): editing an item gains a "Where in the building" field; hours that say "check with the place" now show the week's open days and a Call button.
+2. Reports (Phase 3): "Report" on a page opens a short form inside Meguri that ends in a ready email; no more GitHub pages in the browser.
+3. One page for everything (Phase 4): every place and collectible opens the same page, with its picture and a box of key facts at the top, tabs (Info, then for a station "Stamps and Ekitags", then Photos), always opening on Info, and a fixed bar at the bottom (Call, Report, Collect; after collecting: Share, Add photo, Report).
+4. The tabs (Phase 5): Info shows open now and the week, the way there with Directions, where to ask with a Japanese sentence to show the staff, and a station's lines as coloured labels; the middle tab is one grid with kind filters; every photo carries a label you can change.
+5. Where the box leads (Phases 6 and 7): tapping the city, a line or a kind icon opens that list; roadside stations lose "Michi-no-Eki" in their names; card pages list the details read off your card, front and back.
+6. Manhole cards and sharing (Phases 8 and 9): a cover strip under the top box (Seen once you add a Cover photo; a tap opens a short sheet with the cover and Directions), a hand-out status tag, nearby cards, and Share a collected item as a picture.
+
+## Owner to confirm (open questions, each with the answer the plan builds until told otherwise)
+
+1. Series badge on a manhole card's box: on the tag line, as Round 5 draws it? Default: yes. (Task 4.3)
+2. Goshuin price: what you paid on your latest visit, or a listed price per goshuin (needs new data)? Default: what you paid. (Tasks 4.3, 5.4)
+3. Directions: keep searching Google Maps by the place's name, or route to the stored map position? Default: by name, as today. (Task 5.2)
+4. A sentence to show staff for dam, place and ferry cards: which words? Default: none until given (proposal: ダムカードをください; for place cards the card's name + をください). (Task 5.3)
+5. "Where in the building" with nothing known: show "(to add)" with the pencil, or hide the line? Default: show "(to add)". (Task 5.3)
+6. Line colours: take the official colours from OpenStreetMap's line data into the region packs? Default: yes, neutral where none is given. (Tasks 1.2, 5.5, 9.3)
+7. "Nothing to collect on this line here": where should that knowledge come from? Default: no source, so no line is greyed. (Tasks 5.5, 6.3)
+8. Default photo labels for places other than stations and card places? Default: that kind's own photo slots, in order. (Task 5.7)
+9. A kind icon opens its list with the Collected / All choice My Book already uses (#301, "one choice of two"); is a third "Not collected" choice wanted there? Default: no, Collected / All only. (Task 6.2)
+10. Manhole card "theme" (Round 5 drew "Bridges"): add it to the catalogue data? Default: the row is left out until there is data. (Task 7.2)
+11. What do "card number" and "lot" mean? Default: no help text in the app until confirmed. (Task 7.2)
+12. A value read off your card that differs from the catalogue: show both, or replace? Default: show both, your read on top. (Task 7.2)
+
+**Goal:** One page layout for every collectible and every place (stations, roadside stations, stamps, Ekitags, goshuin, cards, Spots, the person's own categories): a top picture placed by its shape with a box of standard facts beside or under it, a slim cover strip on manhole cards, two or three tabs (Info / the place's collectibles / Photos), a fixed bottom bar, plus the data, hours reading, in-app reports, card reading, Manhole GO items and picture sharing they need (target 0.8.5). The Add photos rework this plan once carried shipped in 0.8.4 (#390).
+
+**Architecture:** Nine live phases (Phase 10 shipped in 0.8.4), one issue and one PR each, each shipping on its own. Data first (schema v12), then the hours reader and the report form (both usable on today's page), then the new page frame as pure rules (`ui/ItemPage.kt`, `ui/ItemBox.kt`) driving one Compose page that replaces `PlaceScreen`'s hero, header, chips/tiles and the `ThingSheet` bottom sheet, then the tabs' contents, the links out of the box, card reading into `item_detail`, the Manhole GO items, sharing and the building-spot research. Every rule that decides something lives in a pure Kotlin function with a JVM unit test; Compose code only arranges what those functions return.
 
 **Tech Stack:** Kotlin, Jetpack Compose (Material 3), Room (schema export in `app/schemas`), Hilt, ML Kit Japanese text recognition, JUnit 4 unit tests under `app/src/test/java/io/github/thisisartman/collectibles/`, Python 3 pack tools under `tools/`.
 
@@ -12,15 +36,24 @@
 
 **Which spec lines win:** where the spec contradicts itself, the later decision wins. "Tabs" (rounds 2 and 2b: Info / collectibles / Photos) and "Visit part" (no numbering) supersede the Hand-out / Card / Yours tabs and the numbered visit plan in "Card page layout" and "One layout for every collectible". "One layout for every collectible" supersedes "Families", "Order" and the stamp family. The Round 5 cover decision (option C, a strip on every tab) supersedes "Move it up … designer to decide" and the Round 5 Pages drawing, which still shows option A. "Seen set by a Cover photo" supersedes the Manhole GO "Seen on site" mark.
 
-**Code base:** paths and names were read on `experimental/release/round5` at 692a59a5 (worktree `C:/Users/info_ithrue.com/ux-sweep/meguri-round5`): schema v11, collectible groups and auto-crop already in. Building starts from that branch. Paths are relative to `app/src/main/java/io/github/thisisartman/collectibles/` unless they start with `app/`, `docs/` or `tools/`.
+**Code base:** paths, names and line numbers were re-read on `testing` after 0.8.4 (v0.8.4 = 3e7191dd, docs up to a33825a8): schema v11, collectible groups, a stamp per operator and an Ekitag per line on station pages (#387), auto-crop and recut (#385, #386), My Book group pages and place search (#388), Circle/Square/Free editor (#389) and the Add photos rework with Already added (#390) are all in. Building starts from `testing`. Paths are relative to `app/src/main/java/io/github/thisisartman/collectibles/` unless they start with `app/`, `docs/` or `tools/`.
 
-## Changes from the previous version (2026-12-21)
+## Changes from the previous version (2026-12-30, after 0.8.4)
+
+- **Base moved** from `experimental/release/round5` at 692a59a5 to `testing` (0.8.4); phase branches come off `testing`. Schema confirmed: `testing` is v11 (`CollectiblesDb.VERSION = 11`, newest export `11.json`), so the plan's v12 stands.
+- **Cut:** Phase 10 (Add photos and the photo editor): #390 shipped the groups by outcome (`AddPhotos.Outcome` NEEDS_YOU / NEW / ADDS / ALREADY), pinned group headers, no row ticks, the result list after Add (`AddedList`), "Already added" with "Add anyway", and stamp names only from a clear read; #389 shipped Circle, Square and Free, guarded by `EditFrameTest` / `EditShapeTest`. Its owner question (row wording) is gone.
+- **Shrunk:** Task 5.5 (`ui/StationLineLabel.kt` and `hereLines` already name each station's lines and each Ekitag's line; left: colour and the three states); Task 5.6 (`stationSquares(...).collectibles` already holds one square per collectible, a stamp per operator and an Ekitag per line; left: the filter row and moving the tile actions); Task 6.2 (reuses My Book's Collected / All choice, `CollectedFilter`, instead of a new three-way filter); Task 4.4 (Add photos results and alerts already call `nav.openItem`, so re-pointing it gives them the new page and Back with no extra work).
+- **Fixed stale references (13):** `AutoCover.makesCover` line 57; `WideRoutes` line 289 and `sheetOf` line 316; `setPhotoKind` line 494; `hereLines`/`lineLabel` lines 283–288; `DateDialog` `ui/AddPhotosScreen.kt:609`; `recutPhoto` line 1014 (beside `recutPhotos` at 974); lines through a station ordered as `hereLines` gives them (a `Line` has no `seq`; `seq` is a station's place on a line); Task 1.1's exhaustive-`when` list re-read on testing (adds `data/PhotoSuggest.kt` and `ui/AddPhotosScreen.kt`); `AutoCover` note (museum stamps take no display picture today, ferry stamps will); base branch and phase branches; the owner list (decided points removed); Task 6.5's search rows (place rows in search are prefectures, cities and stations, unaffected).
+- **Owner answers kept** (spec, 2026-12-26): every page opens on Info; a station's middle tab is "Stamps and Ekitags"; official line colours where available, else neutral; the cover strip opens a short sheet about one square tall (cover photo or the generic cover icon, the cover's place, Directions), never the Photos tab; every place is `APlace` with three tabs; Sign is a label only; "Already added" (shipped).
+- **Owner to confirm** points now sit in one list at the top.
+
+## Changes from the version before (2026-12-21)
 
 - **Base moved** from `experimental/feature/auto_crop` at 8be5af9 to `experimental/release/round5` at 692a59a5; every file reference and line number re-read there; phase branches come off round5.
 - **Dropped:** the stamp family and card family (`PageFamily`, `blocks()`, the three block orders, old Task 4.1); the numbered visit plan; the Hand-out / Card / Yours tabs; "Seen on site" switch, the `cover_seen_at` column and `setCoverSeen` (Seen now comes from a photo labelled Cover); `ItemPageChoices.SINGLE_SIDED_CARD_FULL_WIDTH` (the top-by-shape rule replaces it); the Card details placeholder list.
 - **Rewritten:** Task 1.1 (adds a Sign label role and the full exhaustive-`when` list on round5); Task 1.2 (four item columns instead of five, plus `photo.label` and `line.colour`); Task 1.3 (backup carries the new columns); Task 2.1 (the open block gains the week row); old Task 4.2 split into the new Phase 4 and Phase 5; Task 5.2 (Card details as one packed block, two to a row); Task 6.1 (cover strip in place of the cover row; series as icons in the box); Task 7.1 (Share sits in the bottom bar).
 - **Added:** page frame and route (4.1 to 4.4: tabs, top by shape, box with fact lines and icon-only type marks with counts, cover strip slot, bottom bar, full page in place of the bottom sheet); Info tab blocks (5.1 Open with week row and Call, 5.2 Way there with Last confirmed, Maps, Directions, mapcode, 5.3 Ask at with a Japanese sentence and Show staff, 5.4 goshuin price wording); station Info (5.5 coloured line labels, three states); Collectibles tab (5.6 filters with counts above one grid); Photos tab (5.7 gradient label strip, Label sheet, per-place-kind defaults); links out of the box (Phase 6: address opens Google Maps, city page, type-mark lists, line page states, roadside names without Michi-no-Eki); Add photos rework (Phase 10, 0.8.4); a regression check for the photo editor (10.3).
-- **Owner to confirm** points are collected at the end; each is also marked where it bites.
+- **Owner to confirm** points were collected at the end (now at the top); each is also marked where it bites.
 
 ## Global Constraints
 
@@ -34,8 +67,8 @@
 - Tests run inside the shared build lock, one Gradle run at a time. Command, written once here and called **RUN TESTS `<filter>`** in the tasks (run from the repo root):
   `python -c "import sys,subprocess;sys.path.insert(0,r'C:/Users/info_ithrue.com/.claude/jobs/61d24de6/tmp');from buildlock import BuildLock;l=BuildLock('item-pages');l.__enter__();r=subprocess.call(['gradlew.bat','-Dorg.gradle.jvmargs=-Xmx2g','--max-workers=1',':app:testDebugUnitTest','--tests',sys.argv[1]]);l.__exit__();sys.exit(r)" "<filter>"`
   Before each PR, run the same with filter `*` and `assembleDebug` added, and read the result.
-- Commits: plain messages, no Claude attribution and no Co-Authored-By lines. Never force-push; never push to `testing` or `main`. One branch per phase from `experimental/release/round5` (`experimental/feature/item_pages_<n>_<name>`), one PR per phase, each linked to its issue; the owner's yes and every check passed before a merge.
-- Points marked **Owner to confirm** are built to the drawing or proposal named in the task, with the choice kept in one named constant or function so a later answer flips it in one place.
+- Commits: plain messages, no Claude attribution and no Co-Authored-By lines. Never force-push; never push to `testing` or `main`. One branch per phase from `testing` (`experimental/feature/item_pages_<n>_<name>`), one PR per phase, each linked to its issue; the owner's yes and every check passed before a merge.
+- Points marked **Owner to confirm** (list at the top) are built to the default answer named there and in the task, with the choice kept in one named constant or function so a later answer flips it in one place.
 
 ## Review Focus
 
@@ -55,12 +88,12 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 ### Task 1.1: Two new kinds, the Back and Sign photo kinds
 
 **Files:**
-- Modify: `data/Entities.kt` (enum `ItemType` line 13, `object PhotoKind` line 40, `AutoCover.makesCover` line 56)
+- Modify: `data/Entities.kt` (enum `ItemType` line 13, `object PhotoKind` line 40, `AutoCover.makesCover` line 57)
 - Modify: `data/CollectibleGroups.kt` (`CollectibleGroups.of(type)` line 21)
 - Modify: `ui/FindPhotos.kt` (`photoKinds` line 75, `kindLabel` line 105, `sameKind`)
 - Modify: `ui/ThingDetails.kt` (`placeLabel` line 199, `Facts` hours label `when`)
 - Modify: `ui/Places.kt` (`kindOf` line 170: PLACE_CARD alone is a place of kind OTHER, FERRY_STAMP is OTHER until a ferry place kind is asked for)
-- Modify: every other exhaustive `when` over `ItemType` that the compiler flags (round5 list to check: `alerts/AlertNotifier.kt`, `alerts/AlertSettings.kt`, `data/PhotoBundle.kt`, `data/StampRoute.kt`, `ui/AlertsSection.kt`, `ui/BookKinds.kt`, `ui/BookScreen.kt`, `ui/CollectionCheck.kt`, `ui/CollectionDeck.kt`, `ui/CustomTypes.kt`, `ui/Format.kt`, `ui/ItemEdit.kt`, `ui/MainViewModel.kt`, `ui/MapScreen.kt`, `ui/Marks.kt`, `ui/NewItemScreen.kt`, `ui/NotebookScreen.kt`, `ui/QuickCollect.kt`, `ui/Theme.kt`, `ui/TripReportScreen.kt`, `ui/CategoryPill.kt` (`PickerMark`), `data/AddPhotos.kt`)
+- Modify: every other exhaustive `when` over `ItemType` that the compiler flags (list re-read on testing; the compiler's list is final: `alerts/AlertNotifier.kt`, `alerts/AlertSettings.kt`, `data/PhotoBundle.kt`, `data/PhotoSuggest.kt`, `data/StampRoute.kt`, `ui/AddPhotosScreen.kt`, `ui/AlertsSection.kt`, `ui/BookKinds.kt`, `ui/BookScreen.kt`, `ui/CollectionCheck.kt`, `ui/CollectionDeck.kt`, `ui/CustomTypes.kt`, `ui/Format.kt`, `ui/ItemEdit.kt`, `ui/MainViewModel.kt`, `ui/MapScreen.kt`, `ui/Marks.kt`, `ui/NewItemScreen.kt`, `ui/NotebookScreen.kt`, `ui/QuickCollect.kt`, `ui/Theme.kt`, `ui/TripReportScreen.kt`, `ui/CategoryPill.kt` (`PickerMark`), `data/AddPhotos.kt`)
 - Create: `app/src/main/res/drawable/ic_type_place_card.xml`, `app/src/main/res/drawable/ic_type_ferry.xml` (from `tools/icons`, same style as `ic_type_dam`)
 - Modify: both `strings.xml` (kind names, "Back", "Sign")
 - Test: `app/src/test/java/io/github/thisisartman/collectibles/data/ItemKindsTest.kt` (create), `ui/PlacePhotoSlotsTest.kt`, `data/AutoCoverTest.kt` (extend)
@@ -93,7 +126,7 @@ Issue: "Item pages, part 1: new kinds, card backs and the fields the pages need"
 ```
 
 - [ ] **Step 2: RUN TESTS `*ItemKindsTest*`** — expected FAIL (unresolved `PLACE_CARD`).
-- [ ] **Step 3: Add the kinds, the two photo kinds, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (PLACE_CARD as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). Callers that know a CUSTOM item's category pass `CollectibleGroups.of(customType)`. Colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales.
+- [ ] **Step 3: Add the kinds, the two photo kinds, the new `photoKinds` signature and `isCardKind`; give every flagged `when` a branch** (PLACE_CARD as DAM_CARD, FERRY_STAMP as MUSEUM_STAMP, unless the branch is about manhole codes). One exception: `AutoCover.makesCover` gives museum stamps no display picture today (they fall to `else -> false`); PLACE_CARD and FERRY_STAMP take theirs from the STAMP photo, as the test says. Callers that know a CUSTOM item's category pass `CollectibleGroups.of(customType)`. Colours in `ui/Theme.kt`, icons in `ui/Marks.kt`, My Book groups in `ui/BookKinds.kt`, both locales.
 - [ ] **Step 4: RUN TESTS `*ItemKindsTest* *PlacePhotoSlotsTest* *AutoCoverTest* *BookKindsTest* *BookGroupsTest* *PlacesTest*`** — expected PASS.
 - [ ] **Step 5: Commit** — `git commit -m "Place cards and ferry stamps as kinds; a Back photo on every card, a Sign label for stations"`
 
@@ -269,7 +302,7 @@ Issue: "Report from the item page by email, in place of the GitHub forms".
 
 - [ ] **Step 1: Write the failing test** — in `CatalogueReportTest`: five AVAILABILITY issues, every kind has an issue; a source check that `ui/PlaceScreen.kt` and `ui/StationTiles.kt` no longer contain `github.com` or `CatalogueReport.url`.
 - [ ] **Step 2: RUN TESTS `*CatalogueReportTest*`** — expected FAIL.
-- [ ] **Step 3: Build the sheet** — issue as a radio list; When: Now (default) / Until a date / From–to via `DateDialog` (`ui/AddPhotosScreen.kt:457`); an optional note (300 characters); Send calls `sendMail` and closes; no mail app: a short line says so and the sheet stays. Log `vm.log.i("Report", "Sent the <kind> report")` only after `sendMail` returns true.
+- [ ] **Step 3: Build the sheet** — issue as a radio list; When: Now (default) / Until a date / From–to via `DateDialog` (`ui/AddPhotosScreen.kt:609`); an optional note (300 characters); Send calls `sendMail` and closes; no mail app: a short line says so and the sheet stays. Log `vm.log.i("Report", "Sent the <kind> report")` only after `sendMail` returns true.
 - [ ] **Step 4: RUN TESTS `*`** — expected PASS; `assembleDebug`.
 - [ ] **Step 5: Commit** — `git commit -m "Report availability, a correction or a new place from the item page by email"`; open PR 3.
 
@@ -372,7 +405,7 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
 **Files:**
 - Create: `ui/ItemPageScreen.kt` (top bar, top picture and box, cover strip slot, tabs, bottom bar; tab bodies come in Phase 5)
 - Modify: `ui/PlaceScreen.kt` (`PlaceScreen` becomes a thin wrapper that calls `ItemPageScreen`; `FixedHeroPage`, `PlaceHero`, `PlaceHeader`, `ThingChip`, `ThingSheet`'s layout and the `ModalBottomSheet` at line 485 go; `ThingMenu` (line 1017) moves into the top bar's ⋮ with Edit and Remove)
-- Modify: `ui/WideLayout.kt` (`WideRoutes`, line 290: add `ITEM = "item/{id}"`), `ui/App.kt` (composable for `ITEM` beside `PLACE` at line 455; the existing `NavHostController.openItem(id)` at line 82, today `openPlace(id, open = id)`, navigates to `item/{id}` instead; check each caller still wants the collectible's own page), `ui/WidePages.kt` (the wide sheet hosts the same page)
+- Modify: `ui/WideLayout.kt` (`WideRoutes`, line 289: add `ITEM = "item/{id}"`; `sheetOf` line 316), `ui/App.kt` (composable for `ITEM` beside `PLACE` at line 455; the existing `NavHostController.openItem(id)` at line 82, today `openPlace(id, open = id)`, navigates to `item/{id}` instead; check each caller still wants the collectible's own page: alerts (lines 286, 289, 295), new item and existing item (505, 507), and Add photos results (`onOpenItem`, line 520). Add photos' result list (`AddedList`, shipped in 0.8.4) already opens results through `openItem` and stays on the back stack, so re-pointing `openItem` gives "a result opens its page, Back returns to the list" with no change there), `ui/WidePages.kt` (the wide sheet hosts the same page)
 - Modify: `ui/PlaceScreen.kt` lines 139–144: `Places.FindFocus.takeAsk(openArg)` now navigates to `item/{id}` for that collectible instead of opening `sheetFor`; Back returns to the place page
 - Modify: both `strings.xml`, `CHANGELOG.md`, `docs/APP_GUIDE.md`
 - Test: `ui/WideRoutesTest.kt`, `ui/PlaceFocusTest.kt` (extend), `ui/ItemPageTest.kt` (extend)
@@ -389,7 +422,7 @@ Today a place opens `PlaceScreen` (`ui/PlaceScreen.kt:122`: `FixedHeroPage` line
     assertEquals(listOf(SHARE, ADD_PHOTO, REPORT), barActions(one(a001), collected = true, hasPhone = true))
     assertEquals(listOf(REPORT, COLLECT), barActions(one(ekitag), false, hasPhone = false))
 }
-@Test fun itemRouteIsAWidePageSheet() = assertEquals(RouteSheet.SIDE, WideRoutes.sheetOf(WideRoutes.ITEM))   // as PLACE (ui/WideLayout.kt:318)
+@Test fun itemRouteIsAWidePageSheet() = assertEquals(RouteSheet.SIDE, WideRoutes.sheetOf(WideRoutes.ITEM))   // as PLACE (ui/WideLayout.kt:316)
 @Test fun aFindRowOpensTheCollectiblesOwnPage() { /* Places.FindFocus.ask("a001"); the place page navigates to item/a001 once, not again on return */ }
 ```
 
@@ -472,25 +505,30 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 
 ### Task 5.5: Station Info: line labels in colour, three states
 
+Shrunk after 0.8.4: which lines pass a station, and which line each stamp and Ekitag belongs to, are already worked out (`hereLines`/`lineLabel`/`linesOf`/`tagLine` in `ui/PlaceScreen.kt`, and `StationLineLabel.labels` in `ui/StationLineLabel.kt`, #387). This task adds only the colour and the three states, and moves the station's line list into one pure function.
+
 **Files:**
 - Create: `ui/LineLabels.kt` (pure states + the row of labels)
-- Modify: `ui/PlaceScreen.kt` logic moved from lines 281–288 (`hereLines`, `lineLabel`) into `LineLabels`
+- Modify: `ui/PlaceScreen.kt` logic moved from lines 283–288 (`hereLines`, `lineLabel`, `linesOf`, `tagLine`, `lineNames`) into `LineLabels`; `StationLineLabel` stays as the name source for squares and lists
 - Test: `ui/LineLabelsTest.kt` (create)
 
 **Interfaces:**
 - Produces: `enum class LineState { OPENS, NOTHING_HERE, NOT_KNOWN }`; `data class LineLabel(val line: Line, val state: LineState, val colour: Long?)`; `fun lineLabels(placeIds: Set<String>, lines: List<Line>, stations: List<LineStation>, confirmedEmpty: Set<String>): List<LineLabel>`. Option A (round 4): each line through the station as a label in its colour, side by side. OPENS (colour, arrow): opens the line page (`nav.openLine`, `LineScreen` in `ui/BookScreen.kt:427`). NOTHING_HERE (grey, no arrow): confirmed nothing collectible on that line at this station; does nothing on tap. NOT_KNOWN: stays in colour and opens the line page, where the station reads "Not known yet".
 - No per-line sections ("stamps 2, 1 per line" is gone). The collectibles are one grid on the Collectibles tab (5.6).
-- `confirmedEmpty`: **Owner to confirm / research** the source; round5 has no data for "this line holds nothing here" (Round 5's Omiya Kawagoe and Saikyo lines were made up). Until a source exists the set is empty, so no line is muted.
+- Colour: `Line.colour` (Task 1.2); owner decided official colours where available, neutral otherwise. `tools/trip-catalog/fetch_osm_lines.py` does not fetch a colour yet (owner question 6 at the top).
+- `confirmedEmpty`: **Owner to confirm / research** the source; testing has no data for "this line holds nothing here" (Round 5's Omiya Kawagoe and Saikyo lines were made up). Until a source exists the set is empty, so no line is muted.
 
-- [ ] **Step 1: Write the failing tests** — Tokamachi gives JR Iiyama and Hokuhoku, both OPENS, in `line.seq` order; a line in `confirmedEmpty` is NOTHING_HERE; null colour draws neutral.
+- [ ] **Step 1: Write the failing tests** — Tokamachi gives JR Iiyama and Hokuhoku, both OPENS, in the order `hereLines` gives today (a `Line` has no `seq`; `LineStation.seq` is the station's place on that line); a line in `confirmedEmpty` is NOTHING_HERE; null colour draws neutral.
 - [ ] **Step 2: RUN TESTS `*LineLabelsTest* *StationPairTest*`** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: Commit** — `git commit -m "Station Info: line labels in colour; a line with nothing here does nothing"`
 
 ### Task 5.6: Collectibles tab: filters with counts above one grid
 
+Shrunk after 0.8.4: `stationSquares(...).collectibles` already holds one square per collectible and nothing else (#389: photos that are no collectible sit in `.photos`), with a stamp per operator and an Ekitag per line as separate items (#387). The grid is that list; this task adds the filter row and moves the tile actions.
+
 **Files:**
 - Create: `ui/CollectiblesTab.kt` (pure filter + grid)
-- Modify: `ui/StationTiles.kt` (`stationSquares` line 90 feeds the grid; `StationTiles` line 122 retired from the page, its tile actions (take, choose, collect, collect on, none here, add tag) moved onto grid squares and the collectible's own page)
+- Modify: `ui/StationTiles.kt` (`stationSquares` line 90 feeds the grid with its `.collectibles`; `.photos` go to the Photos tab; `StationTiles` line 122 retired from the page, its tile actions (take, choose, collect, collect on, none here, add tag) moved onto grid squares and the collectible's own page)
 - Test: `ui/CollectiblesTabTest.kt` (create), `ui/StationSquaresTest.kt` (still passes)
 
 **Interfaces:**
@@ -505,7 +543,7 @@ Issue: "Item pages: Info, collectibles and Photos tabs".
 **Files:**
 - Create: `ui/PhotoLabels.kt` (pure defaults and label text + the Label sheet)
 - Modify: `ui/FindPhotos.kt` (`ItemPhotos` line 144 draws a dark gradient strip at the foot of each photo with its label in white; tapping the label opens the Label sheet, tapping the photo opens it full size)
-- Modify: `ui/MainViewModel.kt` (`setPhotoLabel(photoId, role, label)`; `setPhotoKind` line 493 stays for built-in labels)
+- Modify: `ui/MainViewModel.kt` (`setPhotoLabel(photoId, role, label)`; `setPhotoKind` line 494 stays for built-in labels)
 - Test: `ui/PhotoLabelsTest.kt` (create)
 
 **Interfaces:**
@@ -535,15 +573,17 @@ Issue: "Item pages: the box's facts lead somewhere; roadside names".
 
 ### Task 6.2: A type mark opens the list of that kind
 
+Shrunk after 0.8.4: My Book already has a Collected / All choice (`CollectedFilter`, `ui/BookKinds.kt:404`, used by `GroupScreen` at 371–374), which records the owner's #301 decision ("one choice of two, Collected or All, Collected first"). The kind list reuses it instead of a new three-way filter.
+
 **Files:**
-- Modify: `ui/BookKinds.kt` (`KindScreen` line 244 gains a Collected / Not collected / All filter, opening on Collected when entered from a type mark)
+- Modify: `ui/BookKinds.kt` (`KindScreen` line 244 gains `CollectedFilter`, opening on Collected; today it lists only what is collected, `mine` at line 256)
 - Test: `ui/BookKindsTest.kt` (extend)
 
 **Interfaces:**
-- Produces: `fun kindList(key: String, rows: List<ItemRow>, show: KindShow): List<ItemRow>` with `enum class KindShow { COLLECTED, NOT_COLLECTED, ALL }`, newest first; each row's circle counts the stamps at that station.
-- **Owner to confirm**: the spec still says this flow is "to be worked out"; built to the Round 4 "Region and lists" drawing (tap the stamp circle: "Station stamps", Collected first). The place-kind square opens the list of that place kind (stations, roadside stations).
+- Produces: `fun kindList(key: String, rows: List<ItemRow>, collectedOnly: Boolean): List<ItemRow>` (on `BookKinds.rowsOf`), newest first; each row's circle counts the stamps at that station.
+- **Owner to confirm** (question 9 at the top): a third "Not collected" choice; built without it. The spec still says this flow is "to be worked out"; built to the Round 4 "Region and lists" drawing (tap the stamp circle: "Station stamps", Collected first). The place-kind square opens the list of that place kind (stations, roadside stations).
 
-- [ ] **Step 1: Write the failing tests** — 31 stamps at 27 stations from the fixture, newest first; NOT_COLLECTED excludes collected.
+- [ ] **Step 1: Write the failing tests** — 31 stamps at 27 stations from the fixture, newest first; Collected excludes what is still to collect; All holds both.
 - [ ] **Step 2: RUN TESTS `*BookKindsTest*`** — FAIL; implement; RUN — PASS.
 - [ ] **Step 3: Commit** — `git commit -m "A type mark opens every collectible of that kind"`
 
@@ -577,7 +617,7 @@ Issue: "Item pages: the box's facts lead somewhere; roadside names".
 
 **Files:**
 - Modify: `ui/Format.kt` (`displayName` line 15 / `tileLabel` line 22: titles, boxes and lists go through `TileName.short` line 25 for ROADSIDE_STATION; `Places.name` line 185 already uses `tileLabel`)
-- Modify: every list or title that calls `displayName` for a roadside station (search `displayName(` in `ui/BookScreen.kt`, `ui/BookKinds.kt`, `ui/NearbyViews.kt`, `ui/Timeline.kt`, `ui/Search.kt` result rows)
+- Modify: every list or title that calls `displayName` for a roadside station (search `displayName(` in `ui/BookScreen.kt`, `ui/BookKinds.kt`, `ui/NearbyViews.kt`, `ui/Timeline.kt`, `ui/Search.kt` result rows; the place rows in search added in 0.8.4, `ui/PlaceRows.kt`, list prefectures, cities and stations only and need no change)
 - Test: `ui/TileNameTest.kt`, `ui/SearchTest.kt` (extend)
 
 **Interfaces:**
@@ -623,7 +663,7 @@ Issue: "Keep and show what Meguri reads off a card, front and back".
 
 **Files:**
 - Modify: `photo/CardUpright.kt` (keep the whole read text beside `code`: `var text: String? = null; private set`)
-- Modify: `data/CollectionRepository.kt` (after `insertPhoto` in the add path at lines 393–409 and in `recutPhoto` line 955: a STAMP-role card photo → `CardFields.front`; a BACK-role photo → `PhotoText.read` at 0° and 180°, the read with more fields → `CardFields.back`; `dao.replaceDetails(itemId, "card", rows)` only when rows are not empty)
+- Modify: `data/CollectionRepository.kt` (after `insertPhoto` in the add path at lines 393–409 and in the single-photo `recutPhoto` line 1014, which `recutPhotos` (line 974) calls: a STAMP-role card photo → `CardFields.front`; a BACK-role photo → `PhotoText.read` at 0° and 180°, the read with more fields → `CardFields.back`; `dao.replaceDetails(itemId, "card", rows)` only when rows are not empty)
 - Create: `ui/CardDetailsRows.kt` (pure merge) and the Card details block in `ui/InfoBlocks.kt`
 - Modify: both `strings.xml` (one string per key; "Card number", "Lot", "Theme", "Released", "City", "Read from your card")
 - Test: `ui/CardDetailsRowsTest.kt` (create)
@@ -726,7 +766,7 @@ Issue: link to #212 ("Share a find as an image, with templates", 0.9) for 9.2; "
 ### Task 9.3: Pack columns through the tools
 
 **Files:**
-- Modify: `tools/trip-catalog/make_catalog.py` (and the scripts 9.1 picked) to write `building_spot`, `handout_status`, `handout_since`, `official_text`; line `colour` if the owner confirms a source (1.2)
+- Modify: `tools/trip-catalog/make_catalog.py` (and the scripts 9.1 picked) to write `building_spot`, `handout_status`, `handout_since`, `official_text`; line `colour` from the official colours (owner question 6 at the top: OpenStreetMap's line `colour` tag through `tools/trip-catalog/fetch_osm_lines.py`, which does not read it yet; 1.2)
 - Modify: `tools/packs/make_packs.py` (keeps the columns; an older catalogue still builds)
 - Modify: `tools/trip-catalog/trip-niigata.csv`, `app/src/main/assets/catalogue/trip-niigata.csv` (regenerated)
 - Test: `tools/packs/test_make_packs.py` (create), `data/RegionPacksTest.kt` (extend)
@@ -736,69 +776,18 @@ Issue: link to #212 ("Share a find as an image, with templates", 0.9) for 9.2; "
 - [ ] **Step 3: Regenerate**; read `git diff --stat`; spot-check five rows.
 - [ ] **Step 4: Commit** — `git commit -m "Packs carry where in the building, hand-out status and official text"`; CHANGELOG, APP_GUIDE, `docs/CSV_FORMAT.md`; RUN TESTS `*`; open PR 9.
 
-## Phase 10: Add photos screen and the photo editor (0.8.4, ships before Phase 4)
+## Phase 10: Add photos screen and the photo editor (shipped in 0.8.4: cut)
 
-Issue: "Add photos: say plainly what will happen to each photo". Not item pages; in this plan because the spec records the decisions here. Branch from round5; its own PR; owner: "it deserves being reworked properly". The mockup round is done (round 2 decision, option B).
+Nothing left to build. Kept as a heading so the other phases keep their numbers.
 
-### Task 10.1: Groups by what will happen, plain rows
-
-**Files:**
-- Modify: `data/AddPhotos.kt` (a pure `outcome(p, rows): Outcome` with `enum class Outcome { NEEDS_YOU, NEW, ADDS_PHOTOS, SKIPPED }`)
-- Modify: `ui/AddPhotosScreen.kt` (`AddPhotosScreen` line 110: sections "Needs you" / "New" / "Adds photos", their headers pinned while scrolling (`stickyHeader`); rows plain, no button-looking status icon on rows where a tap does nothing (the icon beside "New" rows goes); row ticks go, Skip moves into the photo's sheet (`OnePhotoSheet` line 492); `GroupCard` line 385 and `nearText` line 373 lose `addp_already` and `addp_why_near_time` in favour of one plain line per row saying what will happen)
-- Modify: both `strings.xml` (retire `addp_ticked`, `addp_ticked_desc`, `addp_check`, `addp_check_sub`, `addp_ready`, `addp_ready_sub`, `addp_already`, `addp_why_near_time`; add the three group names and one line per outcome; keep "Done")
-- Test: `data/AddPhotosTest.kt`, `data/AddPhotosOwnerCasesTest.kt` (extend)
-
-**Interfaces:**
-- Produces: `fun outcome(p: AddPhotos.P, byId: Map<String, ItemRow>): Outcome`; `fun rowLine(p, outcome): RowLine` (e.g. "Adds 2 photos to Tokamachi Station stamp", "New: Matsudai Furusato Kaikan", "Pick what this is"). Exact EN/JA row wording: drafted in the PR for the owner's yes before merge.
-
-- [ ] **Step 1: Write the failing tests** — a photo of an already collected item is ADDS_PHOTOS; a sure match not collected is NEW; an unsure or unread one is NEEDS_YOU; no outcome's line contains "min from your" or "Already collected"; a source check that `AddPhotosScreen.kt` no longer uses `addp_why_near_time` or `addp_already`.
-- [ ] **Step 2: RUN TESTS `*AddPhotosTest* *AddPhotosOwnerCasesTest*`** — FAIL; implement; RUN — PASS.
-- [ ] **Step 3: Commit** — `git commit -m "Add photos: grouped by what will happen, plain rows, Skip in the sheet"`
-
-### Task 10.2: Stamp names only from a clear read; the screen stays as the result list
-
-**Files:**
-- Modify: `data/PhotoSuggest.kt`, `data/ReadName.kt` (offer a stamp name only when the read text is clear; else match by the photo's own position and time, or the same visit as other photos; nothing fits: NEEDS_YOU with a quick search)
-- Modify: `ui/AddPhotosScreen.kt` (after Add the screen does not close: `FinishedScreen` at line 134 becomes the result list; a tap on a result opens that item's page (`nav.openItem`, Task 4.4, or `openPlace` until Phase 4 lands); Back returns to the list; "Done" closes)
-- Modify: `ui/App.kt` (`WideRoutes.ADD_PHOTOS` composable at line 512: `onFinished` no longer navigates to the Book)
-- Test: `data/PhotoSuggestTest.kt`, `data/Round10PhoneFixesTest.kt` (extend)
-
-- [ ] **Step 1: Write the failing tests** — garbled text near 十日町 offers no name and falls to NEEDS_YOU when position and time match nothing; a clear 道の駅まつだいふるさと会館 read still offers it; a photo with no clear read taken within the same visit as a matched photo takes that visit's place.
-- [ ] **Step 2: RUN TESTS `*PhotoSuggestTest* *Round10PhoneFixesTest* *AddPhotosTest*`** — FAIL; implement; RUN — PASS.
-- [ ] **Step 3: Commit** — `git commit -m "Add photos: no names from unclear reads; results stay, Back returns to them"`
-
-### Task 10.3: Photo editor: Circle, Square and Free only (check)
-
-Already built on round5: `photo/EditFrame.kt:16-17` has `CIRCLE`, `SQUARE` and Free as a switch (`OVAL` is Circle with Free, `FREE` is Square with Free), and `ui/PhotoEdit.kt` shows no separate Oval control or string. This task only guards it.
-
-**Files:**
-- Test: `photo/EditFrameTest.kt` (extend)
-
-- [ ] **Step 1: Write the test** — the editor's shape choices are exactly Circle and Square plus the Free switch (`EditFrame.of(round, free)` round-trips all four states); a source check that `values/strings.xml` and `values-ja/strings.xml` hold no "Oval"/楕円 shape label; a many-sided stamp's plan (`StampShape`) opens in Circle.
-- [ ] **Step 2: RUN TESTS `*EditFrameTest* *EditShapeTest*`** — expected PASS (a FAIL means something regressed: fix it in this task).
-- [ ] **Step 3: Commit** — `git commit -m "Photo editor: guard Circle, Square and Free as the only shapes"`; CHANGELOG, APP_GUIDE; RUN TESTS `*`; open PR 10.
+- Old Task 10.1 (groups by what will happen, plain rows): shipped in #390. `AddPhotos.Outcome` is NEEDS_YOU / NEW / ADDS / ALREADY (`data/AddPhotos.kt`), group headers are pinned (`stickyHeader` in `ui/AddPhotosScreen.kt`), row ticks are gone and Skip sits in the photo's sheet (`OnePhotoSheet`). "Already added" (owner, 2026-12-26) and "Add anyway" are in. Tests: `AddPhotosReworkTest`, `AlreadyAddedTest`, `AlreadyAddedPocoTest`.
+- Old Task 10.2 (stamp names only from a clear read; results stay): shipped in #390 (`StampClearReadTest`, `AddPhotosSameVisitTest`). After Add the list stays as "Added N photos" (`AddedList`); a result opens through `nav.openItem`, so Task 4.4 carries it to the new page.
+- Old Task 10.3 (Circle, Square and Free only): shipped in #389 (`photo/EditFrame.kt:17`), guarded by `EditFrameTest` and `EditShapeTest`.
 
 ---
 
-## Owner to confirm (collected)
-
-1. Which tab a page opens on before and after collecting (built: Info always, as Round 5 draws). Task 4.1.
-2. The middle tab's name on a place: "Collectibles" (Round 5) or what the place holds ("Stamps and Ekitags"). Task 4.1.
-3. Series badge placement beside the box's fixed lines (built: on the tag line, as drawn). Task 4.3.
-4. Goshuin price: what you paid on the latest find (built) or a listed price on the item (needs a pack column). Tasks 4.3, 5.4.
-5. Directions: keep today's name search (built) or route to the stored position, as the Round 5 note described. Task 5.2.
-6. Ask at sentence for dam, place and ferry cards (built: none until given). Task 5.3.
-7. An empty Where in the building: "(to add)" with the pencil (built, Round 5) or hidden. Task 5.3.
-8. Line colours: their source (pack column or bundled table). Task 1.2, 5.5.
-9. "Nothing collectable on this line here": its source (built: none muted until there is one). Tasks 5.5, 6.3.
-10. Photo label defaults for place kinds other than stations and card places. Task 5.7.
-11. The type-mark list flow (built to Round 4 "Region and lists": Collected / Not collected / All). Task 6.2.
-12. Card details: a `theme` column; what card number and lot mean before any help text; read values that differ from the catalogue: show both (built) or replace. Task 7.2.
-13. Where the cover strip leads (built: a Cover sheet with the small map, position, Show, Directions and edit). Task 8.1.
-14. Add photos row wording, EN and JA, before merge. Task 10.1.
-
 ## Self-review notes
 
-- **Spec coverage:** one layout for every collectible, tabs, top by shape, box and type marks (4.1–4.4); visit part without numbering (5.1–5.3); wide pictures full width, cut-out on no background (4.2); round 3 box facts, links and filters (4.3, 5.6, 6.1–6.4); stations' lines and one grid (5.5, 5.6); addresses to Google Maps with a data check (5.2); naming (6.5); round 4 lines, filters, photo labels, Directions/mapcode explained, goshuin price, card details packed, cover editable, Seen from a Cover photo, Last confirmed and Ask at (5.2–5.7, 7.2, 8.1, 8.2); round 5 cover strip (8.1); data, backup, CSV (Phase 1, 9.3); hours (2.1); reports (Phase 3); card reading (Phase 7); Manhole GO items (Phase 8, report reasons in 3.1); share (9.2); building spot and Last confirmed sources (9.1); Add photos (10.1, 10.2); photo editor (10.3).
+- **Spec coverage:** one layout for every collectible, tabs, top by shape, box and type marks (4.1–4.4); visit part without numbering (5.1–5.3); wide pictures full width, cut-out on no background (4.2); round 3 box facts, links and filters (4.3, 5.6, 6.1–6.4); stations' lines and one grid (5.5, 5.6); addresses to Google Maps with a data check (5.2); naming (6.5); round 4 lines, filters, photo labels, Directions/mapcode explained, goshuin price, card details packed, cover editable, Seen from a Cover photo, Last confirmed and Ask at (5.2–5.7, 7.2, 8.1, 8.2); round 5 cover strip (8.1); data, backup, CSV (Phase 1, 9.3); hours (2.1); reports (Phase 3); card reading (Phase 7); Manhole GO items (Phase 8, report reasons in 3.1); share (9.2); building spot and Last confirmed sources (9.1); Add photos and the photo editor shipped in 0.8.4 (Phase 10, cut).
 - **Not mapped to code:** a catalogue cover photo source (none in any pack; the strip uses your Cover photo); mapcode depends on 8.2's research; map filters by status are later, as the spec says; looks (colour, polish) come later (spec).
-- **Order:** Phase 10 ships in 0.8.4 first; Phases 1–3 can land before the page frame; Phases 5–8 need Phase 4.
+- **Order:** Phases 1–3 can land before the page frame; Phases 5–8 need Phase 4; Phase 9 needs 6.5 (names) and 4.4 (the bar).
