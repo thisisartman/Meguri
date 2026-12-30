@@ -279,6 +279,9 @@ data class LineStation(
     val seq: Int,
 )
 
+/** A label typed on a photo, and the kind of thing the photo is of (item pages, Task 5.7). */
+data class PhotoLabelRow(val label: String, val type: ItemType, val customTypeId: String?)
+
 /** An item with what the lists need about its finds. */
 data class ItemRow(
     @Embedded val item: Item,

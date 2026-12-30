@@ -198,6 +198,17 @@ interface CollectionDao {
     @Query("UPDATE photo SET role = :role WHERE id = :id")
     suspend fun setPhotoRole(id: String, role: String)
 
+    /** A photo's label (item pages, Task 5.7): a built-in kind as its role with no label, or your own label over its role. */
+    @Query("UPDATE photo SET role = :role, label = :label WHERE id = :id")
+    suspend fun setPhotoRoleAndLabel(id: String, role: String, label: String?)
+
+    /** Every label typed on a photo, with the kind of thing it is on, for the Label sheet's choices. */
+    @Query(
+        "SELECT DISTINCT p.label AS label, i.type AS type, i.custom_type_id AS customTypeId FROM photo p " +
+            "JOIN acquisition a ON a.id = p.acquisition_id JOIN item i ON i.id = a.item_id WHERE p.label IS NOT NULL AND p.label != ''",
+    )
+    fun observePhotoLabels(): Flow<List<PhotoLabelRow>>
+
     /** A photo moved to another find (an Ekitag screenshot off a station stamp, [CollectionRepository.tidyPhotos]). */
     @Query("UPDATE photo SET acquisition_id = :findId WHERE id = :id")
     suspend fun movePhoto(id: String, findId: String)
