@@ -73,7 +73,22 @@ class ItemPageTest {
         assertEquals(tokamachi.id, p.at?.id)
         // The card handed out at the roadside station, and the roadside station opened by itself
         assertEquals("a001", (pageOf(placeOf(matsudaiRoadside), "a001") as PageOf.One).row.item.id)
-        assertEquals("furusato", (pageOf(placeOf(matsudaiRoadside), "furusato") as PageOf.One).row.item.id)
+        // The roadside station is the place itself: opened by itself (a pin, a list), it opens the place page with its card
+        assertTrue(pageOf(placeOf(matsudaiRoadside), "furusato") is PageOf.APlace)
+    }
+
+    @Test fun aSpotWithAGoshuinOpensItsPlaceAndTheGoshuinItsOwnPage() {
+        val goshuin = row("hakkai-goshuin", ItemType.GOSHUIN, lat = 37.05, lng = 138.85, nameJa = "八海山尊神社")
+        val spot = row("hakkai-spot", ItemType.PLACE, lat = 37.05, lng = 138.85, nameJa = "八海山ロープウェー")
+        val p = Places.placeOf(all + goshuin + spot, "hakkai-spot")!!
+        assertTrue(pageOf(p, "hakkai-spot") is PageOf.APlace)
+        assertEquals("hakkai-goshuin", (pageOf(p, "hakkai-goshuin") as PageOf.One).row.item.id)
+        assertEquals("hakkai-spot", mainRow(pageOf(p, null)).item.id)
+    }
+
+    @Test fun aShrineWithAGoshuinIsNotCalledStamps() {
+        val hakusan = Place(listOf(row("hakusan", ItemType.GOSHUIN, nameJa = "白山神社")))
+        assertEquals(CollectiblesName.COLLECTIBLES, collectiblesTabName(pageOf(hakusan, null) as PageOf.APlace))
     }
 
     @Test fun aPlaceWithOneThingIsItsPlacePageAlsoOpenedByThatThing() {

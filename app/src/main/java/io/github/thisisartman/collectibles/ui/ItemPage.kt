@@ -55,11 +55,14 @@ internal fun isPlaceItself(type: ItemType): Boolean = type == ItemType.ROADSIDE_
 /**
  * The page for [place], opened for [openId] (the item route) or for the place (null, the place route). A collectible
  * opened by itself gets its own page where the place holds more than it (a station's stamp is never the station);
- * at a place holding only it, its page is the place page. An id not at the place opens the place.
+ * at a place holding only it, its page is the place page. A roadside station or a Spot is the place itself, so it
+ * opens the place page. An id not at the place opens the place.
  */
 fun pageOf(place: Place, openId: String?): PageOf {
     if (loneCard(place)) return PageOf.One(place.anchor, null)
     val row = openId?.let { id -> place.things.firstOrNull { it.item.id == id } } ?: return PageOf.APlace(place)
+    // A roadside station or a Spot is the place itself: opened by itself, it opens its place page
+    if (isPlaceItself(row.item.type)) return PageOf.APlace(place)
     return if (place.things.size > 1 || place.kind == PlaceKind.STATION) PageOf.One(row, place) else PageOf.APlace(place)
 }
 
@@ -72,8 +75,10 @@ fun tabs(p: PageOf): List<Tab> = when (p) {
 fun collectiblesTabName(p: PageOf.APlace): CollectiblesName {
     if (p.place.kind == PlaceKind.STATION) return CollectiblesName.STAMPS_AND_EKITAGS
     val groups = p.place.things.map { CollectibleGroups.of(it.item.type) }.distinct()
+    // A goshuin is in the Stamps group but is not called a stamp
+    val goshuin = p.place.things.any { it.item.type == ItemType.GOSHUIN }
     return when (groups.singleOrNull()) {
-        CollectibleGroup.STAMPS -> CollectiblesName.STAMPS
+        CollectibleGroup.STAMPS -> if (goshuin) CollectiblesName.COLLECTIBLES else CollectiblesName.STAMPS
         CollectibleGroup.CARDS -> CollectiblesName.CARDS
         else -> CollectiblesName.COLLECTIBLES
     }
