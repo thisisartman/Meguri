@@ -39,7 +39,7 @@ One person, on one phone. There is no sign-in, no sharing of a collection betwee
 
 ### 1.3 Categories
 
-What you collect is a "category". The app has seven built-in categories, and you can add your own (section 3.15). The internal names are the values of `ItemType` (`data/Entities.kt:13`).
+What you collect is a "category". The app has nine built-in categories, and you can add your own (section 3.15). The internal names are the values of `ItemType` (`data/Entities.kt:13`).
 
 | Internal name | Singular label | Plural label | Card or stamp | Icon | Colour, light theme | Colour, dark theme |
 |---|---|---|---|---|---|---|
@@ -50,6 +50,8 @@ What you collect is a "category". The app has seven built-in categories, and you
 | `DAM_CARD` | "Dam card" | "Dam cards" | Card | `ic_type_dam` | #5A6470 | #9AA6B2 |
 | `MUSEUM_STAMP` | "Museum stamp" | "Museum stamps" | Stamp | `ic_type_museum` | #5F6B12 | #A8B84E |
 | `ROADSIDE_STATION` | "Roadside station stamp" | "Roadside stations" | Stamp | `ic_type_roadside` | #B85C00 | #E89A4A |
+| `PLACE_CARD` (0.8.5) | "Place card" | "Place cards" | Card | `ic_type_place_card` (Maki aerialway) | #6B5B95 | #A898CC |
+| `FERRY_STAMP` (0.8.5) | "Ferry stamp" | "Ferry stamps" | Stamp | `ic_type_ferry` (Maki ferry) | #1F6F9E | #5AA8D6 |
 | `CUSTOM` | "Your own category" (fallback) | same | from its icon | its chosen icon | its chosen colour (fallback #7A5AA8) | its chosen colour (fallback #A88AD2) |
 
 Sources: labels `ui/Format.kt:86-95` and `ui/Format.kt:170-177`; card or stamp `ui/CustomTypes.kt:65-69`; icons `ui/Marks.kt:103-113`; colours `ui/Theme.kt:115-116`.
@@ -58,7 +60,8 @@ Notes:
 
 - Station stamps and Ekitag share one colour. An Ekitag tile on Nearby carries a small Ekitag badge so the two can be told apart (`ui/NearbyScreen.kt:599-617`).
 - A goshuin's icon comes from its Japanese name: a torii for a shrine (神社, 大社, 神宮, 八幡宮, 天満宮, 稲荷, 宮), the GSI temple symbol for a temple (寺, 院, 不動, 観音, 大師, 坊), else the general goshuin icon (`ui/CustomTypes.kt:126-144`).
-- Goshuin and museum stamps are "open-ended": they count up with no total (`ui/BookKinds.kt:71`). The other built-in categories count against the catalogue ("12/48").
+- Goshuin, museum stamps, place cards and ferry stamps are "open-ended": they count up with no total (`BookKinds.openEnded`). The other built-in categories count against the catalogue ("12/48").
+- Place cards (mountain, ropeway and similar cards, such as the Hakkaisan Ropeway's) and ferry stamps are new in 0.8.5 (item pages, part 1). Nothing in the catalogue has them yet: they are added by hand on the Add form, and they show in My Book (Cards and Stamps) with nothing in them until then. They do not alert yet. Colours and names are provisional; the Japanese names are プレイスカード and フェリースタンプ.
 - Ekitag is never offered on the Add form ("Ekitags come from the station", `ui/NewItemScreen.kt:57-58`) and never alerts (`data/CollectionDao.kt:40-49`, which leaves out `EKITAG`).
 
 What the bundled catalogue holds (counted from `app/src/main/assets/catalogue/trip-niigata.csv`, 754 rows; a station on two lines is two rows):
@@ -605,12 +608,14 @@ Photo kinds by category (`photoKinds`, `ui/FindPhotos.kt:74-81`; labels at `ui/F
 | Category | Kinds, in order |
 |---|---|
 | Station stamp, Ekitag | "Station stamp", "Ekitag", "Station photo" |
-| Manhole card | "Card", "Manhole cover", "Location" |
+| Manhole card | "Card", "Back", "Manhole cover", "Location" |
 | Goshuin | "Goshuin", "Shrine or temple" |
-| Dam card | "Card", "Location" |
-| Museum stamp, roadside station | "Stamp", "Location" |
-| Your own | "The collectible", "Location" |
+| Dam card, place card | "Card", "Back", "Location" |
+| Museum stamp, roadside station, ferry stamp | "Stamp", "Location" |
+| Your own | "The collectible", "Location"; a category of your own in the Cards group also has "Back" after the first |
 | Spot | "Location" |
+
+"Back" (0.8.5, owner 2026-12-21: every card can hold its back) is on every card, built-in or your own, right after the card's own square. A back is never the item's picture on its own. A station's "Sign" is a label for the Photos tab to come, never a square of its own.
 
 Every category also has "Other": the dotted square after the others reads "Other", or "Another photo" once an Other photo exists (`ui/FindPhotos.kt:209`).
 
@@ -631,7 +636,7 @@ A Spot has no "Stamp" or "Goshuin" square (#296, owner 2026-12-01): a stamp or g
 
 **Edit Details sheet** (`ui/ItemEdit.kt`; opened from a thing's "More options").
 - Title "Edit Details".
-- Fields "Name in Japanese", "Name in English", the place field labelled by kind ("Handed out at", "Shrine or temple office", "Station" or "Where"), "Address", "Hours" (several lines), "Notes" (several lines). For your own things, "Type" chips; for a Spot, the "What is this place?" chips (section 2.9; `ui/ItemEdit.kt:149-153`).
+- Fields "Name in Japanese", "Name in English", the place field labelled by kind ("Handed out at", "Shrine or temple office", "Station" or "Where"), "Address", "Where in the building" (0.8.5; up to two lines, 80 characters, with the hint "For example, at the ticket office by the north exit"; not on a Spot, whose collectibles each have their own), "Hours" (several lines), "Notes" (several lines). For your own things, "Type" chips; for a Spot, the "What is this place?" chips (section 2.9; `ui/ItemEdit.kt:149-153`). "Where in the building" is kept as `building_spot` (schema 12) and, like every field here, is not changed by a catalogue reload once saved. It is not shown on the item page yet; the item page's Info tab will show it.
 - "Position on the map", shown as a small map, or "Not set". An error line shows in red under it when a lookup fails. Cards also have "Cover position" or "Dam position" ("Latitude, longitude", "As printed on the card").
 - "Use where I am": takes your current position, or shows "No position yet."
 - "Google Maps link" and "Read": reads a place from a pasted link, opening a short link online first, or shows "That link has no place Meguri can read (a short link needs the network once)."
@@ -1561,7 +1566,7 @@ The Trip station picker uses a simpler match on station names (`ui/TripScreen.kt
 
 **What a backup file holds** (`data/CatalogAndBackup.kt:210-267`). A zip with:
 - `collectibles.db`: a copy of the database, with every write included (taken in one transaction, then merged into one file). This is what a restore reads.
-- `items.csv`, `finds.csv`, `photos.csv`, `lines.csv`: readable copies for a spreadsheet. Not confirmed from code that this is meant: these files leave out some fields (an item's category of your own and edit time, a find's quantity) and your categories (`data/CatalogAndBackup.kt:299-323`).
+- `items.csv`, `finds.csv`, `photos.csv`, `lines.csv`, `categories.csv`, and since 0.8.5 `details.csv` (card details: one row per detail, from the catalogue or read off a card, with whether the read was sure): readable copies for a spreadsheet. A restore reads only the database. Since 0.8.5 `items.csv` also has `building_spot`, `handout_status`, `handout_since`, `official_text` and `price_yen`, `photos.csv` a photo's `label`, and `lines.csv` the line's `colour` (ARGB, as `categories.csv` writes a colour).
 - `photos/<photo id>`: each photo's picture, in a backup with photos. A picture that cannot be read is left out; its row still travels.
 - `backup.json`: the app id, version, database schema, when it was made, and counts.
 
@@ -1569,7 +1574,7 @@ App settings (alerts, theme, language, weekly backup) are not in backups.
 
 **Restore** (`data/BackupRestore.kt:64-230`).
 1. The file is checked without changing anything: it must be a zip with the database (at most 256 MB; each picture at most 64 MB); the database must open, pass SQLite's integrity and link checks, and have a schema from this version or older (`data/BackupRestore.kt:121-155`). Otherwise the restore is refused with one of the messages in section 2.21.5.
-2. An older backup is opened as its own database, so it is brought up to date the way the app is.
+2. An older backup is opened as its own database, so it is brought up to date the way the app is. A backup from before 0.8.5 (schema 11 or older) reaches schema 12 with the new fields empty and no card details; a unit test checks that a schema 11 database after the migration has exactly the tables, columns, indices and links of a new one (`ItemPagesSchemaTest`).
 3. A safety copy of the current data, with photos, is saved to Downloads as `meguri-pre-restore-YYYYMMDD-HHMMSS.zip`. If it cannot be saved, nothing is replaced (`data/BackupRestore.kt:252-276`). With no data on the phone there is nothing to protect and no copy is made.
 4. Everything is replaced in one transaction, so a failure leaves the old data.
 5. Pictures carried in the backup are put back as Meguri's copies, for every photo whose picture this phone cannot open. A photo edited by hand keeps its edit's file name, so Meguri still knows it as edited (section 3.2).

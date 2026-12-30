@@ -44,9 +44,12 @@ data class MergeOps(
     val removedFinds: List<String> = emptyList(),
     /** How many photos go with [removedFinds]. */
     val removedPhotos: Int = 0,
+    /** Card details the backup has and this phone doesn't (schema v12), on this phone's item ids. */
+    val newDetails: List<ItemDetail> = emptyList(),
 ) {
     val isEmpty get() = newCategories.isEmpty() && newItems.isEmpty() && itemUpdates.isEmpty() && newLines.isEmpty() &&
-        newLineStations.isEmpty() && newFinds.isEmpty() && findUpdates.isEmpty() && newPhotos.isEmpty() && removedFinds.isEmpty()
+        newLineStations.isEmpty() && newFinds.isEmpty() && findUpdates.isEmpty() && newPhotos.isEmpty() && removedFinds.isEmpty() &&
+        newDetails.isEmpty()
 }
 
 /**
@@ -290,6 +293,9 @@ object BackupMerge {
             // Sub-category and line (schema v11): taken from the backup when this phone has none
             if (b.subTypeId != null && p.subTypeId == null) fill = fill.copy(subTypeId = catMap[b.subTypeId] ?: b.subTypeId)
             if (b.lineName != null && p.lineName == null) fill = fill.copy(lineName = b.lineName)
+            // Where in the building and the listed price (schema v12): taken from the backup when this phone has none
+            if (text(b.buildingSpot) != null && text(p.buildingSpot) == null) fill = fill.copy(buildingSpot = b.buildingSpot)
+            if (b.priceYen != null && p.priceYen == null) fill = fill.copy(priceYen = b.priceYen)
             // Notes and hours: only your own words
             if (text(b.notes) != null && text(b.notes) != text(p.notes)) {
                 if (text(p.notes) == null) { if (backupYours) fill = fill.copy(notes = b.notes, editedAt = latest(fill.editedAt, b.editedAt)) }
@@ -331,9 +337,18 @@ object BackupMerge {
             if (!pairs.add(s.lineId to itemId)) null else s.copy(itemId = itemId)
         }
 
+        // Card details (schema v12): one with the same id is already here; a card this phone has read keeps its own
+        // read, so the backup's read of it is not put beside it; anything else comes along on this phone's item
+        val phoneDetailIds = phone.details.map { it.id }.toSet()
+        val phoneSources = phone.details.map { it.itemId to it.source }.toSet()
+        val newDetails = backup.details.mapNotNull { d ->
+            val itemId = itemMap[d.itemId] ?: return@mapNotNull null
+            if (d.id in phoneDetailIds || (itemId to d.source) in phoneSources) null else d.copy(itemId = itemId)
+        }
+
         return Plan(
             conflicts = conflicts,
-            base = MergeOps(newCats, newItemsFinal, updates, newLines, newStations, newFinds, findUpdates.values.toList(), newPhotos),
+            base = MergeOps(newCats, newItemsFinal, updates, newLines, newStations, newFinds, findUpdates.values.toList(), newPhotos, newDetails = newDetails),
             backupSide = backupSide,
             heldFinds = heldFinds,
             heldPhotos = heldPhotos,

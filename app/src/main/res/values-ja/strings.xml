@@ -427,6 +427,8 @@
     <string name="edit_name_ja">名前（日本語）</string>
     <string name="edit_name_en">名前（英語）</string>
     <string name="edit_address">住所</string>
+    <string name="edit_building_spot">建物内の場所</string>
+    <string name="edit_building_spot_hint">例：北口の改札窓口</string>
     <string name="edit_hours">時間</string>
     <string name="edit_notes">メモ</string>
     <string name="edit_position">地図上の位置</string>

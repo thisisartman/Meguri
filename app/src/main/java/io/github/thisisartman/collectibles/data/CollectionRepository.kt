@@ -1175,6 +1175,7 @@ internal object EditedFields {
         type = edited.type, nameJa = edited.nameJa, nameRomaji = edited.nameRomaji, placeName = edited.placeName,
         address = edited.address, hoursText = edited.hoursText, notes = edited.notes, lat = edited.lat, lng = edited.lng,
         coverLat = edited.coverLat, coverLng = edited.coverLng, placeKind = edited.placeKind,
+        buildingSpot = edited.buildingSpot,
     )
 }
 

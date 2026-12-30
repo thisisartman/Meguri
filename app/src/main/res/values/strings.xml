@@ -436,6 +436,8 @@
     <string name="edit_name_ja">Name in Japanese</string>
     <string name="edit_name_en">Name in English</string>
     <string name="edit_address">Address</string>
+    <string name="edit_building_spot">Where in the building</string>
+    <string name="edit_building_spot_hint">For example, at the ticket office by the north exit</string>
     <string name="edit_hours">Hours</string>
     <string name="edit_notes">Notes</string>
     <string name="edit_position">Position on the map</string>
