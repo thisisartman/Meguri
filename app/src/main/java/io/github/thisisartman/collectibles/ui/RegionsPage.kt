@@ -159,6 +159,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                 }
             }
         }
+        // Card pictures missing: offered here, at the top (0.8.5, owner 2026-12-30)
+        val allCodes = remember(cardCodes) { cardCodes.values.flatten().toSet() }
+        CardPicturesOffer(allCodes, vm)
         if (idx != null) {
             val getAll = CatalogueRegions.downloadAll(idx, installed, local.keys, metered).filter { it.prefecture !in queued }
             val updateAll = CatalogueRegions.updateAll(idx, installed, local.keys).filter { it.prefecture !in queued }
