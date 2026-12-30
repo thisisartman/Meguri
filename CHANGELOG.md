@@ -4,6 +4,17 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### New
+- Bulk add: + › Add › "Bulk add" ticks what you already have from the whole catalogue, a group per page, with a search for stations, cards and places. "Collected: Today" sets one day for the whole batch (no future days), and "Add N" adds them, with Undo. The welcome screen's "Add manually" opens it too
+- My Book: two squares under the totals. My Map shows your finds on a small map and opens the full map; Timeline shows the latest day, its count and a few of its finds, and opens the Timeline
+
+### Improved
+- Add page: "From your photos" and "Bulk add" sit side by side at the top, the same size
+- My Map: the full map of your finds is called My Map (was "Where you collected")
+- Catalogue: while card pictures aren't on the phone, a banner at the top offers to download them, asking first with how many and about how big. It was on the Rapid check page
+- My Book: Rapid check is gone (Bulk add replaces it), and the Timeline row is now the Timeline square
+- App guide updated for Bulk add, My Map and the Timeline square
+
 ## [0.8.4] - 2026-12-27
 
 ### New
