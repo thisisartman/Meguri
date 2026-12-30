@@ -242,7 +242,7 @@ fun CollectionCheckScreen(
         }
         if (bulk) Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
             // The day for the whole batch, and Add (mockups 5 and 6)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 val today = stringResource(R.string.bulk_today)
                 val day = CheckGroups.dayLabel(dayMs, System.currentTimeMillis(), today) { Dates.day(context, it) }
                 OutlinedButton(onClick = { pickDay = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp)) {
@@ -250,7 +250,7 @@ fun CollectionCheckScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.bulk_collected, day), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.weight(0.01f).width(12.dp))
+                Spacer(Modifier.width(12.dp))
                 Button(enabled = ticked.isNotEmpty(), onClick = save, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(if (ticked.isEmpty()) stringResource(R.string.bulk_add_none) else pluralStringResource(R.plurals.bulk_add, ticked.size, ticked.size), maxLines = 1)
                 }
