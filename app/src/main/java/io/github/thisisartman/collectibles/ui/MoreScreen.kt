@@ -1616,7 +1616,7 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
     }
     RowDivider()
     UpdateNote(onHelp = onHelp)
-    MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), onClick = onHelp)
+    MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), opens = true, onClick = onHelp)
     sheet?.let { r -> UpdateSheet(r, onDismiss = { sheet = null }) }
 }
 
