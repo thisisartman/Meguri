@@ -4,6 +4,18 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### Improved
+- Regions: a region with no offline map, such as Gunma, no longer promises "the map" in its note (#324)
+- Help & About: What's new says "Changes in 0.8.5" instead of the build's name; Logs reads "For bug reports" and Show tips again "Each tip once more" (#324)
+- About: Map and data sources reads "Map, cards, stations, dams" instead of every source over three lines; Third-party licences reads "9 libraries" (#324)
+- Map and data sources and the other credit lists: each source's linked name opens its site, without its address printed again under it, and the page's line no longer explains how to tap (#324)
+- Data & Backup, Help & About and About: a row that opens a page ends in a chevron, as Settings' rows do (#324)
+- Settings: Alerts' line fits on one line, "Type, distance, frequency, bedtime" (#324)
+- Appearance: "Label view buttons" (was "Show names on the switch", which read like the toggle beside it), and the Wallpaper colours line is one short line (#324)
+- Trip: Trip report's icon is a bar chart in the style of Clear and Share, not a filled square (#324)
+- Backups and custom categories count "collectibles", not "items" (#324)
+- Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
+
 ## [0.8.4] - 2026-12-27
 
 ### New

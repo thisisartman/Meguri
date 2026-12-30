@@ -843,7 +843,7 @@ Changed in 0.8.1 to 0.8.3: a trip is made of parts, each by train or by car (#21
 **Top bar** (`ui/TripScreen.kt:265-284`).
 - "Back" (icon), title "Trip".
 - "Clear the trip" (icon, a cross), shown once the plan is more than one empty train part. Tap: clears the parts and today's saved plan, with the snackbar "Plan cleared" and "Undo". Travelling Alerts, if on, keep running.
-- "Trip Report" (icon). Tap: opens the Trip Report.
+- "Trip Report" (icon, a bar chart; a filled square with bars before 0.8.5, #324 T2). Tap: opens the Trip Report.
 - "Share trip" (icon), enabled when there is a plan. Tap: shares the plan as text (below).
 
 **Parts** (`ui/TripScreen.kt:290-348`, `data/TripParts.kt`). Each part is a block of its own, with a heading "By train" or "By car" (read as a heading by TalkBack). The first block carries the tip "Plan a route to get alerts for stations on the way."
@@ -990,7 +990,7 @@ Title "Settings". Five rows since 0.8.2 (Catalogue is inside Data & Backup), eac
 | Row | Grey line |
 |---|---|
 | "Appearance" | "Theme, colours, Nearby, language" ("alignment" too on a tablet) |
-| "Alerts" | "Alert type, distance, update frequency, categories, bedtime mode" |
+| "Alerts" | "Type, distance, frequency, bedtime" |
 | "Notifications" | "Alerts, suggestions, backups, updates" |
 | "Data & Backup" | "Your Categories, Your Photos, Catalogue, backup, restore"; when the weekly backup failed, the failure instead, as it needs doing something |
 | "Help & About" | "Feedback, what's new, tips, updates, about" |
@@ -1004,7 +1004,8 @@ Tap a row to open its page.
 *Figure 19. Appearance: Theme, Colours and Language, each a one-tap choice with the current one ticked.*
 
 - "Theme": "System", "Light", "Dark". "System" follows the phone's dark mode, and the map changes with it. The status bar and navigation bar icons follow the chosen theme (`ui/Theme.kt:192-216`). (Figure 19)
-- "Colours" (Android 12 and later only): "Meguri", "Wallpaper". "Use your wallpaper's colours instead of Meguri's own. The colours for each category stay the same."
+- "Colours" (Android 12 and later only): "Meguri", "Wallpaper". "Colours from your wallpaper; each category keeps its own" (shortened in 0.8.5, #324 A3).
+- "Nearby": the switch "Label view buttons", with "Places and Collectibles, with counts" (called "Show names on the switch" before 0.8.5, #324 A1). On, Nearby's view buttons show their names and counts in place of two icons; off by default.
 - "Language": "English", "日本語".
   - Android 13 and later: switches the app's language at once (`ui/AppLanguage.kt:22-26`).
   - Android 10 to 12: opens the phone's language settings, with the note "On this Android version the language is set in your phone's settings. Tapping opens them."
@@ -1083,13 +1084,15 @@ Ekitag and your own categories are not listed and never alert (`ui/AlertsSection
 
 *Figure 22. Data & backup as it was before #300 (Backup first, then your categories and Photos); the page now starts with Data.*
 
+Since 0.8.5 (#324 D4), a row here, in Help & About and in About that opens a page ends in a chevron, as the Settings list's rows do; a row that does something at once (Back up now, Take the tour again, Show tips again) has none.
+
 **"Data"**
 - "Your Categories", with their names, or "None yet". Tap: the Your Categories page (section 2.21.8). Called "Categories" › "Your categories" before #300, then "Custom types".
 - "Your Photos", with "%1$d photo, %2$s" / "%1$d photos, %2$s" (count and size). Tap: the Your Photos page (section 2.21.7). Called "Photos kept in Meguri" before 0.8.1.
 - "Catalogue", with "Regions, offline maps, card pictures, your lists". Tap: the Catalogue page (section 2.21.9). It sits here since 0.8.2 (#321), after Your Photos; before, it was a row of its own on the Settings list.
 
 **"Backup"** (Figure 22)
-- "Back up now", with "Saves a file with your finds, with or without photos". Tap: a dialog, "Include your photos? The file is larger with them.", with "Cancel", "Without photos" and "With photos". Either choice opens Android's save dialog, named `meguri-backup-photos-YYYYMMDD-HHMM.zip` or `meguri-backup-YYYYMMDD-HHMM.zip`. Then a snackbar "Saved %1$s: %2$s" (file name and counts, such as "21 finds, 119 items"), "Backup saved: %1$s", or "Couldn't save the backup".
+- "Back up now", with "Saves a file with your finds, with or without photos". Tap: a dialog, "Include your photos? The file is larger with them.", with "Cancel", "Without photos" and "With photos". Either choice opens Android's save dialog, named `meguri-backup-photos-YYYYMMDD-HHMM.zip` or `meguri-backup-YYYYMMDD-HHMM.zip`. Then a snackbar "Saved %1$s: %2$s" (file name and counts, such as "21 finds, 119 collectibles"), "Backup saved: %1$s", or "Couldn't save the backup".
 - "Weekly backup": the words, with the state line, open the Weekly backup page; the switch on the right, behind a thin line, turns it on or off. On opens Android's folder picker, starting in Documents; picking a folder turns it on and starts the first backup. Off stops it at once (`ui/MoreScreen.kt:474-476`, `data/AutoBackup.kt:68-90`).
 - "Restore backup", with "Replace everything, add what's missing, or add photos from a file" (since 0.8.1; #300: one row in place of "Restore from a backup", "Add from a backup" and "Add photos from a file"). While one of the three runs, the row shows how far it is; after, how the last one went, with Try again (icon) on a failure. Tap: a dialog "Restore backup" with three choices and "Cancel":
   - "Replace everything" ("Replaces everything here with a backup file. Your current data is saved to Downloads first."): Android's file picker, then the restore dialog (below).
@@ -1104,7 +1107,7 @@ Ekitag and your own categories are not listed and never alert (`ui/AlertsSection
 
 **Restore dialog** (`ui/MoreScreen.kt:717-744`).
 - Title "Restore this backup?".
-- "Backup from %1$s: %2$s" (the date and the backup's counts, for example "21 finds, 119 items, 4 photos").
+- "Backup from %1$s: %2$s" (the date and the backup's counts, for example "21 finds, 119 collectibles, 4 photos"; "items" until 0.8.5, #324 X1).
 - "On this phone now: %1$s".
 - "Everything on this phone is replaced by the backup. A copy of the current data is saved to Downloads first."
 - "Restore" (red) and "Cancel".
@@ -1172,7 +1175,7 @@ Nothing on this page can be tapped.
 One list of regions (#321). It replaces the three rows "Regions", "Installed catalogues" and "Card pictures": a region's cards and stamps, its offline map and its card pictures are parts of the one region.
 
 **Top of the page**
-- "On this phone: %1$s." The space the region downloads and the card pictures take: every installed download at its size in the download list, and the card pictures. Since 0.8.4 round 7 it counts the cards and stamps too (a catalogue file goes once it is read in, so before it counted only the maps and said 20 kB after any update).
+- "On this phone: %1$s" (no full stop since 0.8.5, #324 Rg2). The space the region downloads and the card pictures take: every installed download at its size in the download list, and the card pictures. Since 0.8.4 round 7 it counts the cards and stamps too (a catalogue file goes once it is read in, so before it counted only the maps and said 20 kB after any update).
 - "More options" (icon, three dots), with "Load catalogue (CSV)" (Android's file picker, then a snackbar, section 3.16; a prefecture the file brings gets its row straight away) and, when any card pictures are on the phone, "Remove all card pictures". That asks "Remove all card pictures?", "The card pictures on this phone are removed. You can download them again later." and removes every picture, also those of cards no longer in any region.
 - "Download all (%1$s)" (filled) when a region in the list is not fully downloaded, and "Update all (%1$s)" when a region has a newer file on the server (outlined beside Download all, filled when only updates are left). Since 0.8.4 round 6 a region on the phone with no record of its download (it came with an earlier version or with the app) counts as an update, not a download: the owner's round 5 phone said "Download all (131 kB)" while every region said "On this phone"; it now says "Update all (131 kB)" and each such row "Update available". Both add regions to the download queue (below). An update also takes away what the new file no longer has (0.8.4): for that region's own prefecture and type, an item whose key is gone goes if you never touched it (no find, not edited, not marked "No stamp here", no display picture, the same rule as Remove), and places on lines the file no longer lists go. Nothing goes when the file was read only in part or is empty (`data/PackPrune.kt`). Download all covers the cards and stamps and, off mobile data, the offline map of each region not here yet; on a metered network the maps are left out (RG2). It never includes card pictures, which stay a download you ask for per region. A region that is already queued is not counted in the size or queued again.
 - "%1$s didn't finish downloading. Nothing you collected was touched; try again." (red) after a failed download.
@@ -1194,7 +1197,7 @@ One list of regions (#321). It replaces the three rows "Regions", "Installed cat
 
 **A region's parts** (in a rounded box under the row). Each says its state and size and has its own actions; they are disabled while the region is queued.
 - "Cards and stamps":
-  - Not here yet: "Not downloaded" and its size, joined by a comma (or "Update available" and its size, with the button "Update (%1$s)", for a prefecture that came with the app, with "Its cards and stamps come with the app. Downloading keeps your finds and adds updates and the map."). Button "Download (%1$s)", the size including the map when it is ticked (`ui/RegionsPage.kt:274-292`).
+  - Not here yet: "Not downloaded" and its size, joined by a comma (or "Update available" and its size, with the button "Update (%1$s)", for a prefecture that came with the app, with "Its cards and stamps come with the app. Downloading keeps your finds and adds updates and the map.", or, for a region with no offline map such as Gunma, "…adds updates." without the map, since 0.8.5, #324 Rg1). Button "Download (%1$s)", the size including the map when it is ticked (`ui/RegionsPage.kt:274-292`).
   - Part way: "Download the rest (%1$s)".
   - A newer file: "Update available" and its size, button "Update (%1$s)".
   - Downloaded: "On this phone" and its size.
@@ -1233,14 +1236,14 @@ Part of Catalogue since #321 (0.8.2): each prefecture's counts are on its row, a
 
 Top to bottom (`ui/MoreScreen.kt:1058-1082`, `S_HELP`):
 - "Send feedback", with "A note and screenshots, by email". Tap: the feedback sheet.
-- "What's new", with the version. Tap: on a phone, the What's new dialog. On a tablet (#300), the "What's new" page of Settings: beside the list when the tablet is sideways, in place of the list when upright, with the chips for the three latest versions and "More" (which opens "Changelog"), as in the dialog, and the picked version's notes; it used to open a separate sheet that hid Settings. (Figure 24)
-- "Changelog", with "Every version and what changed". Tap: the Changelog page.
+- "What's new", with "Changes in %1$s" (the release, such as 0.8.5; before 0.8.5 the build name, "0.8.0-devrelease", #324 H1). Tap: on a phone, the What's new dialog. On a tablet (#300), the "What's new" page of Settings: beside the list when the tablet is sideways, in place of the list when upright, with the chips for the three latest versions and "More" (which opens "Changelog"), as in the dialog, and the picked version's notes; it used to open a separate sheet that hid Settings. (Figure 24)
+- "Changelog", with "Every version and what changed" (in strings since 0.8.5, #324 H5). Tap: the Changelog page.
 - "List template", with "Fill it in a spreadsheet, then import it in Catalogue" (0.8.2, #326). Tap: saves the template for your own place lists (section 2.21.9, "Your lists").
 - "Shortcuts", with "Bottom bar and the Meguri icon". Tap (#300: the row couldn't be tapped before): the Shortcuts page, "Bottom bar" ("Tap Nearby again": "Expand list"; "Hold Nearby": "Search"; "Hold +": "Scan"; "Hold My book": "Settings") and "Hold the Meguri icon" ("Add": "Scan, search or add"; "My book"; "Trip": "Today's trip") (`ui/MoreScreen.kt:1127-1139`).
 - "Take the tour again", with "%1$d short steps" (the number of tour steps).
-- "Show tips again", with "Each tip shows once more when you next open its page." Every tip already seen shows again wherever it appears: each first-time tip, the Nearby help bubble, and the walk-through before Scan's "Type code" (#300 added the last one).
+- "Show tips again", with "Each tip once more". Every tip already seen shows again wherever it appears: each first-time tip, the Nearby help bubble, and the walk-through before Scan's "Type code" (#300 added the last one).
 - The update rows (below).
-- "Logs", with "What the app recorded, to send when something goes wrong". Tap: the Logs page.
+- "Logs", with "For bug reports". Tap: the Logs page.
 - "About", with "Version, licences and credits". Tap: the About page.
 
 **Update rows** (0.8.2; `UpdateRows` in `ui/MoreScreen.kt:1460-1539`, `data/UpdateCheck.kt`). The same rows sit in Help & About and, under the heading "Check for updates", in About. They replace the single "Check for updates" switch.
@@ -1269,14 +1272,14 @@ Tips (#300): in every tip bubble "Got it" sits on its own row under the text, on
 *Figure 25. About: the icon, name and version, then Credits, Legal and Developer. Since 0.8.2 a "Check for updates" section sits between Credits and Legal; the figure is older.*
 
 - The app icon, "Meguri", and "Version %1$s" with the version and code, such as "Version 0.3.0-beta.9 (11)". Tap the version: copies it and shows "Version copied". (Figure 25)
-- "Credits": "Map and data sources" (with the sources' names), "Fonts & Icons" (with their names) and "Inspired by": apps whose ideas Meguri follows, no code taken, each with what came from it (#300): Immich (map pins that show your photo, and close pins merged with a count), Organic Maps (the arrow beside the distance, one-line rows for hours, address and phone, the About page), Image Toolbox (the photo editor's crop frames), AFinity (What's new in a box that scrolls), Fossify Gallery and Calendar and Breezy Weather (the About page), Cashew (changelog style), KashCal (the changelog's full list, as Added, Changed and Fixed).
+- "Credits": "Map and data sources" (with "Map, cards, stations, dams"; before 0.8.5 every source's name, #324 Ab1), "Fonts & Icons" (with their names) and "Inspired by": apps whose ideas Meguri follows, no code taken, each with what came from it (#300): Immich (map pins that show your photo, and close pins merged with a count), Organic Maps (the arrow beside the distance, one-line rows for hours, address and phone, the About page), Image Toolbox (the photo editor's crop frames), AFinity (What's new in a box that scrolls), Fossify Gallery and Calendar and Breezy Weather (the About page), Cashew (changelog style), KashCal (the changelog's full list, as Added, Changed and Fixed).
 - "Check for updates" (0.8.2): the same update rows as in Help & About (section 2.21.11).
-- "Legal": "Third-party licences" ("%1$d libraries Meguri is built with", 9) and "Privacy" ("Your finds stay on this phone").
+- "Legal": "Third-party licences" ("%1$d libraries", 9) and "Privacy" ("Your finds stay on this phone").
 - "Developer": "Developer mode" switch, "Logs every tap, page, import, backup and scan, so a problem can be traced. Open them in Help & About, then Logs." In the dev build the switch is on and cannot be changed, with "Always on in the dev build: every tap, page, import, backup and scan is logged."
 
 #### 2.21.13 Map and data sources, Fonts and icons, Third-party licences
 
-Each is a list of credits (`ui/AboutPages.kt:43-142`). "Map and data sources" starts with "Where the map, places and catalogue come from. Tap a name to open its site, or the licence beside it."; "Third-party licences" with "Tap a name to open the project, or its licence." Each row shows the name in gold, what it is used for, and the site address. Tap the row: opens the site. Tap the licence button on the right: opens the licence. (Figure 26)
+Each is a list of credits (`ui/AboutPages.kt:43-142`). "Map and data sources" starts with "Where the map, places and catalogue come from." (0.8.5, #324 So2); "Third-party licences" with "Tap a name to open the project, or its licence." Each row shows the name in gold and what it is used for; the site address shows only on Privacy since 0.8.5 (#324 So1). Tap the row: opens the site. Tap the licence button on the right: opens the licence. (Figure 26)
 
 <p><img src="guide-media/shots/34-sources.png" width="300" alt="Map and data sources"></p>
 

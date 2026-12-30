@@ -17,6 +17,6 @@
     <string name="tip_backup">Back up now saves a copy. Weekly backup runs on its own.</string>
     <string name="tip_pane">Tip</string>
     <string name="tips_again">Show tips again</string>
-    <string name="tips_again_sub">Each tip shows once more when you next open its page.</string>
+    <string name="tips_again_sub">Each tip once more</string>
     <string name="tips_again_done">Tips will show again.</string>
 </resources>
