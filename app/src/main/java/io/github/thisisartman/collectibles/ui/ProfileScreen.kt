@@ -107,7 +107,10 @@ fun BookSummary(vm: MainViewModel, nav: NavHostController, timelineSelected: Boo
             // My Map: with no finds yet, the map without dots
             SummarySquare(stringResource(R.string.map_title_collected), selected = false, onClick = openMap, modifier = Modifier.weight(1f)) {
                 Box(Modifier.fillMaxWidth().height(SQUARE_BODY).clip(RoundedCornerShape(12.dp))) {
-                    MeguriMap(pins, null, Modifier.fillMaxSize(), interactive = false, onPinTap = { openMap() }, onMapTap = openMap, memoryKey = null, inCard = true)
+                    // With no finds there are no pins to frame: all of Japan, and framed afresh once the first find comes
+                    androidx.compose.runtime.key(pins.isEmpty()) {
+                        MeguriMap(pins, null, Modifier.fillMaxSize(), interactive = false, onPinTap = { openMap() }, onMapTap = openMap, memoryKey = null, inCard = true, startOnJapan = pins.isEmpty())
+                    }
                 }
             }
             SummarySquare(stringResource(R.string.timeline_title), selected = timelineSelected, onClick = onTimeline, modifier = Modifier.weight(1f)) {
