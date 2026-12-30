@@ -23,6 +23,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
 
 ### Fixed
+- Back during the tour closed the page under it, or left Meguri, while the tour kept going. Back now goes one step back in the tour, and on the first step ends it, as "Skip tour" does
+- Back while a tile's Collect fan is open closes the fan first, without collecting
 - Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
 
 ## [0.8.4] - 2026-12-27

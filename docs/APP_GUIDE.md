@@ -1240,7 +1240,7 @@ Top to bottom (`ui/MoreScreen.kt:1058-1082`, `S_HELP`):
 - "Changelog", with "Every version and what changed". Tap: the Changelog page.
 - "List template", with "Fill it in a spreadsheet, then import it in Catalogue" (0.8.2, #326). Tap: saves the template for your own place lists (section 2.21.9, "Your lists").
 - "Shortcuts", with "Bottom bar and the Meguri icon". Tap (#300: the row couldn't be tapped before): the Shortcuts page, "Bottom bar" ("Tap Nearby again": "Expand list"; "Hold Nearby": "Search"; "Hold +": "Scan"; "Hold My book": "Settings") and "Hold the Meguri icon" ("Add": "Scan, search or add"; "My book"; "Trip": "Today's trip") (`ui/MoreScreen.kt:1127-1139`).
-- "Take the tour again", with "%1$d short steps" (the number of tour steps).
+- "Take the tour again", with "%1$d short steps" (the number of tour steps). During the tour the system Back does what the tour's "Back" does, one step back; on the first step it ends the tour, as "Skip tour" does (0.8.5, #288: it used to close the page under the tour, or leave Meguri, while the tour kept running).
 - "Show tips again", with "Each tip shows once more when you next open its page." Every tip already seen shows again wherever it appears: each first-time tip, the Nearby help bubble, and the walk-through before Scan's "Type code" (#300 added the last one).
 - The update rows (below).
 - "Logs", with "What the app recorded, to send when something goes wrong". Tap: the Logs page.
