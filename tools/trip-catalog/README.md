@@ -110,3 +110,23 @@ python tools/trip-catalog/refine_saitama.py app/src/main/assets/catalogue/trip-n
 - Saitama station nodes on no line: the Tobu Zoo park train (東ゲート, リバティーランド, ハートフルランド) and the Railway Museum's miniature line (はくぶつかんちゅうおう, はくぶつかんきた). The Hodosan Ropeway is an aerial ropeway, not a railway, and is not added.
 - No Ekitag: no list in this repository names Saitama stations with one.
 - `make_packs.py`: JP-11 stations 155 → 229 items (6,429 → 9,181 bytes); every other pack is byte-identical.
+
+## Line colours (2026-12-30)
+Each line's official colour for its labels on station pages (item pages, schema 12): the `line_colour` column, `#RRGGBB`, the same on every row of a line. `line_colours.py` reads the `colour` tags of OpenStreetMap's rail route_master and route relations, saved by `fetch_osm_lines.py --colours` (one request per prefecture, cached):
+
+```
+python tools/trip-catalog/fetch_osm_lines.py --colours JP-15 <dir>/osm-colours-JP-15.json
+python tools/trip-catalog/fetch_osm_lines.py --colours JP-13 <dir>/osm-colours-JP-13.json
+python tools/trip-catalog/fetch_osm_lines.py --colours JP-11 <dir>/osm-colours-JP-11.json
+python tools/trip-catalog/line_colours.py app/src/main/assets/catalogue/trip-niigata.csv <dir>/osm-colours-JP-*.json
+python -m unittest tools/trip-catalog/test_line_colours.py
+```
+
+- Matching: the catalogue's `line_name_ja` against each relation's `name`, `name:ja` and `official_name`, without termini in brackets, spaces or a leading JR, with operators' long names in their short form (京王電鉄京王線 is 京王線) and 本線 or a final 線 optional. A branch the catalogue keeps as its own line takes its line's colour (丸ノ内線（方南町支線）). Where the names differ, `ALIASES` in the script names the OSM line. No line, station or row is added; only the column changes.
+- A colour is written only when every matching relation, and every route of a matching route_master, that has a colour tag gives the same hex value. Otherwise the line stays empty and the app draws it in neutral grey. The result, with the relations read and their tags, is in `data/line-colours.json`.
+- Read 2026-12-30: 107 lines, 73 with a colour (for example 山手線 #B1CB39, 東京メトロ銀座線 #FF9500, 都営浅草線 #E85298). 34 without:
+  - No OSM route relation of that name (12): 上越線 and its Gala Yuzawa branch, 弥彦線, 越後線, 信越本線, 白新線, 磐越西線, ほくほく線, 秩父鉄道秩父本線, and the Hokuriku, Joetsu and Tokaido Shinkansen (OSM has only their trains' masters, such as とき and かがやき).
+  - No colour tag (10): 飯山線, 羽越本線, 只見線, 米坂線, 大糸線, 妙高はねうまライン, 日本海ひすいライン, 東北新幹線, and the Takao and Mitake cable cars.
+  - More than one colour (10): 中央線快速 (#F15620, #F49824), 常磐線 (rapid, local and the line master: #3CB371, #808080, #0000FF), 西武国分寺線 and 西武園線 (#33CC66, #00CC00), 東武スカイツリーライン and its Oshiage part (#0F6CC3, "blue"), 京成本線 (#005AAA, #014EA0), 京成押上線 (#005AAA, #0000CD), 東京モノレール (#003685, #E60013, #F16D00), 東武日光線 (#F68B1E, #F5A300).
+  - Only a colour word (2): 東武亀戸線 and 東武大師線 ("blue"), a mapper's guess rather than a published colour.
+- A colour fixed in OpenStreetMap reaches the catalogue at the next fetch and run. Saved snapshots are not in the repository; the record file is.

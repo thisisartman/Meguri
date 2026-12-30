@@ -720,7 +720,7 @@
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_sub">Your finds stay on this phone</string>
     <string name="about_developer">Developer</string>
-    <string name="credit_osm">Map data, station positions and places</string>
+    <string name="credit_osm">Map data, station positions, line colours and places</string>
     <string name="credit_openfreemap">Map tiles when online</string>
     <string name="credit_protomaps">Offline map pack</string>
     <string name="credit_nominatim">Finding a place when you add a collectible</string>
