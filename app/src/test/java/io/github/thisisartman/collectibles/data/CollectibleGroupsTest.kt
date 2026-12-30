@@ -59,7 +59,8 @@ class CollectibleGroupsTest {
         assertEquals(10 to 11, CollectiblesDb.MIGRATION_10_11.startVersion to CollectiblesDb.MIGRATION_10_11.endVersion)
         assertEquals(4, CollectiblesDb.SQL_10_11.size)
         assertTrue(CollectiblesDb.SQL_10_11.none { "NOT NULL" in it || "DEFAULT" in it })
-        assertTrue(CollectiblesDb.MIGRATIONS.last() === CollectiblesDb.MIGRATION_10_11)
+        // v12 (item pages) follows it
+        assertTrue(CollectiblesDb.MIGRATION_10_11 in CollectiblesDb.MIGRATIONS)
     }
 
     @Test fun theExportedV11SchemaHasTheColumnsAsTheMigrationAddsThem() {

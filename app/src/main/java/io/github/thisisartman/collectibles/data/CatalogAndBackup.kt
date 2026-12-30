@@ -325,10 +325,15 @@ class CatalogAndBackup @Inject constructor(
                 }
             }
             val plan = StationOperators.linePlan(parsed, keyed) { made[it]?.id }
+            // A line's colour (v12): the pack's when it gives one, else the one already stored
+            val colours = if (parsed.any { it.lineId != null }) dao.allLines().associate { it.id to it.colour } else emptyMap()
             val stations = plan.stations
             parsed.forEach { row ->
                 if (row.lineId != null && row.lineSeq != null) {
-                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId)) }
+                    val line = lines.getOrPut(row.lineId) {
+                        Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId), colours[row.lineId])
+                    }
+                    if (row.lineColour != null && line.colour != row.lineColour) lines[row.lineId] = line.copy(colour = row.lineColour)
                     lineIds += row.lineId
                 }
             }
