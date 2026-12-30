@@ -225,26 +225,59 @@ fun NearbyScreen(
     var searchFocused by remember { mutableStateOf(false) }
     var listOpen by rememberSaveable { mutableStateOf(false) }
     var fitTick by remember { mutableIntStateOf(0) }
-    // A search looks through everything (both tabs, every type), with the shared search: names, code, town, place
-    val matches = remember(rows, query) {
-        val q = query.trim()
-        if (q.isEmpty()) emptyList()
-        else rows.map { it to it.item.searchScore(q) }.filter { it.second > 0 }
+    // Places in search (owner, 2026-12-22): prefectures, cities and stations from what is on the phone, offline. One
+    // picked moves the map there and the tiles follow it, nearest to it first, until it is cleared. Worked out off the
+    // main thread, and only while a search or a picked place needs it
+    var lookKey by rememberSaveable { mutableStateOf<String?>(null) }
+    // Made at start in the background, so the first search has its Places too (round 6 on the phone); a search shown
+    // before it arrives is worked out again when it does
+    LaunchedEffect(Unit) { vm.startPlaceIndex(ctx) }
+    val placeIndex by vm.placeIndex.collectAsStateWithLifecycle()
+    val lookingAt = lookKey?.let { k -> placeIndex.firstOrNull { it.key == k } }
+    var goTo by remember { mutableStateOf<MapGoTo?>(null) }
+    // Each increase moves the map back to you (My location; leaving a picked place)
+    var recenter by remember { mutableIntStateOf(0) }
+    // Nearest to the picked place while there is one, else to you
+    fun sortDist(r: ItemRow): Double? {
+        val p = lookingAt ?: return vm.distanceTo(r)
+        val lat = r.item.lat ?: return null
+        val lng = r.item.lng ?: return null
+        return io.github.thisisartman.collectibles.location.distanceM(p.lat, p.lng, lat, lng)
     }
-    val matchKinds = remember(matches) { matches.map { it.first.item.type }.distinct().sortedBy { it.ordinal } }
-    val shown = remember(inTab, matches, kind, searchKind, byName, here, ja, query) {
-        if (query.isNotBlank()) {
-            // Best match first, then nearest
-            matches.filter { searchKind == null || it.first.item.type == searchKind }
-                .sortedWith(compareByDescending<Pair<ItemRow, Int>> { it.second }.thenBy { vm.distanceTo(it.first) ?: Double.MAX_VALUE })
-                .map { it.first }
-        } else {
-            val k = inTab.filter { kind == null || it.item.type == kind }
-            // Places where you found nothing go last
-            if (byName) k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
-            else k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { vm.distanceTo(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
+    // A search looks through everything (both tabs, every type), with the shared search: names, code, town, place.
+    // Worked out in the background a moment after the last letter, the list before it staying meanwhile (round 7 on
+    // the phone: each letter took 2.4 s on the main thread and one was lost); the names are folded once per rows
+    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
+    val allLines by vm.lines.collectAsStateWithLifecycle()
+    val searchIndex by androidx.compose.runtime.produceState<SearchIndex?>(null, rows) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { SearchIndex.of(rows) }
+    }
+    val found by androidx.compose.runtime.produceState(NearbyFound.NONE, searchIndex, query, searchKind, here, lineStations, allLines, ja, placeIndex) {
+        val q = query.trim()
+        if (q.isEmpty()) { value = NearbyFound.NONE; return@produceState }
+        val index = searchIndex ?: return@produceState
+        kotlinx.coroutines.delay(NEARBY_SEARCH_WAIT_MS)
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val f = index.find(q, searchKind) { vm.distanceTo(it) }
+            NearbyFound(
+                q, f.rows, f.kinds,
+                // A station's stamps and Ekitags told apart by their line (owner, 2026-12-22)
+                StationLineLabel.labels(f.rows, lineStations, allLines, ja),
+                // Places first in the list, a few at most; not while one category is picked, which narrows to collectibles
+                if (searchKind != null) emptyList() else PlaceSearch.search(placeIndex, q),
+            )
         }
     }
+    val matchKinds = found.kinds
+    val searchLines = found.lines
+    val placeHits = if (query.isBlank()) emptyList() else found.places
+    val browsing = remember(inTab, kind, byName, here, ja, lookingAt) {
+        val k = inTab.filter { kind == null || it.item.type == kind }
+        // Places where you found nothing go last
+        if (byName) k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
+        else k.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { sortDist(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
+    }
+    val shown = if (query.isNotBlank()) found.rows else browsing
     // Places or Collectibles (#192, owner approved round 3, 2026-11-26), remembered between opens; a search lists
     // things, as before, whichever view is on
     var view by rememberSaveable { mutableStateOf(NearbyPrefs.view(ctx)) }
@@ -257,7 +290,9 @@ fun NearbyScreen(
     // Worked out on the phone from what is there; sorted again as you move
     val places = remember(rows) { Places.group(rows) }
     fun placeDist(p: Place): Double? = here.fix?.let { Places.nearestM(p, it.lat, it.lng) }
-    val placeList = remember(places, here, byName, ja) { Places.sorted(places, byName, ja) { placeDist(it) } }
+    val placeList = remember(places, here, byName, ja, lookingAt) {
+        Places.sorted(places, byName, ja) { p -> lookingAt?.let { Places.nearestM(p, it.lat, it.lng) } ?: placeDist(p) }
+    }
     val pinsNearby = remember(shown, placesShown, rows) {
         (if (placesShown) rows else shown).filter { !it.noneHere }.mapNotNull { it.toPin() }
     }
@@ -363,9 +398,13 @@ fun NearbyScreen(
     // app with the card open); the search, empty or not (S23 run, 2026-11-09; owner, 2026-11-29: tapping Nearby again
     // focuses an empty search, which hides the sheet, and Back only closed the keyboard); a full-screen sheet down to
     // its resting height (review B1, 2026-11-29: the #248 pattern); a stowed sheet back up (#287). Then it leaves
-    val clearSearch = { query = ""; listOpen = false; focus.clearFocus(); searchOpen = false }
+    // A picked place (2026-12-22) ends with the search: the tiles go back to you, and so does the map when it knows where
+    val clearSearch = {
+        if (lookKey != null && here.fix != null) recenter++
+        query = ""; listOpen = false; focus.clearFocus(); searchOpen = false; lookKey = null
+    }
     val phoneBack = if (wide != null) null else PhoneSheet.backStep(
-        pinOpen = picked != null, searching = searching || searchFocused,
+        pinOpen = picked != null, searching = searching || searchFocused || lookKey != null,
         full = sheet.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.Expanded,
         stowed = stowedNow, inOnboarding = inOnboarding,
     )
@@ -381,7 +420,7 @@ fun NearbyScreen(
     // Tablets (#151, #288): one step at a time, in WideLayout.backStep's order: the pin's card, the place in the
     // sheet, the search, then a full sheet down to half
     val wideBack = if (wide == null) null else WideLayout.backStep(
-        pinOpen = picked != null, placeOpen = placeId != null, searching = searching || searchFocused || searchOpen,
+        pinOpen = picked != null, placeOpen = placeId != null, searching = searching || searchFocused || searchOpen || lookKey != null,
         // One-handed sideways (#306) the sheet is always full height, so there is nothing to lower
         full = wideStop == SheetStop.FULL && !(wide.oneHanded && !wide.portrait), inOnboarding = inOnboarding,
     )
@@ -424,7 +463,7 @@ fun NearbyScreen(
         else if (!searchFocused && query.isEmpty()) { raisedFrom?.let { wideStop = it }; raisedFrom = null }
     }
     // Nearby tapped again on Nearby (owner, 2026-12-02): stowed comes back, a place goes back to the list, a search
-    // steps aside (as Back does), else the sheet goes to full height. Each tick acts once, as focusSearch
+    // steps aside (as Back does), else search opens (owner, 2026-12-15). Each tick acts once, as focusSearch
     var againDone by rememberSaveable { mutableIntStateOf(nearbyAgain) }
     LaunchedEffect(nearbyAgain) {
         if (nearbyAgain > againDone) {
@@ -433,12 +472,15 @@ fun NearbyScreen(
             val full = if (wide != null) wideStop == SheetStop.FULL else sheet.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.Expanded
             // Any search ends, also its "N found" sheet with the list closed (trial 0.8.2 F5.10, on all three phones: the
             // tap only raised the sheet and the search stayed)
-            when (NearbyAgain.step(stowed, wide != null && placeId != null, searchFocused || searching || searchOpen, full)) {
+            when (NearbyAgain.step(stowed, wide != null && placeId != null, searchFocused || searching || searchOpen || lookKey != null, full)) {
                 NearbyAgain.Step.RAISE -> if (wide != null) wideStop = SheetStop.HALF else phoneStowed = false
                 NearbyAgain.Step.LEAVE_PLACE -> leavePlace()
                 NearbyAgain.Step.CLOSE_SEARCH -> clearSearch()
-                NearbyAgain.Step.FULL -> if (wide != null) wideStop = SheetStop.FULL else runCatching { sheet.bottomSheetState.expand() }
-                NearbyAgain.Step.NONE -> Unit
+                NearbyAgain.Step.SEARCH -> {
+                    // The list's search bar, as + → Search (one-handed upright shows the bar first, #306)
+                    if (wide != null && wide.oneHanded && wide.portrait) searchOpen = true
+                    kotlinx.coroutines.delay(250); runCatching { focusRequester.requestFocus() }
+                }
             }
         }
     }
@@ -749,10 +791,10 @@ fun NearbyScreen(
                         val t = tabs.getOrNull(page) ?: return@HorizontalPager
                         val k = if (t == tab) kind else null
                         // The page's own list, nearest first (or A to Z), places where you found nothing last
-                        val list = remember(rows, t, k, byName, here, ja, custom) {
+                        val list = remember(rows, t, k, byName, here, ja, custom, lookingAt) {
                             val l = rows.filter { t.has(it.item, custom) && (k == null || it.item.type == k) }
                             if (byName) l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
-                            else l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { vm.distanceTo(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
+                            else l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { sortDist(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
                         }
                         val stationIds = remember(list) { list.filter { it.item.type == ItemType.EKI_STAMP }.map { stationKey(it) }.toSet() }
                         val tiles = remember(list, stationIds) { list.filter { it.item.type != ItemType.EKITAG || stationKey(it) !in stationIds } }
@@ -765,7 +807,7 @@ fun NearbyScreen(
                                 Box(if (i == 0 && page == pager.currentPage) firstRow else Modifier) {
                                     RoundTile(
                                         r, tile, r.item.tileLabel(ja),
-                                        if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else distanceText(distTo(r)),
+                                        if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
                                         onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
                                         ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
                                         onCollect = quickCollect,
@@ -797,7 +839,8 @@ fun NearbyScreen(
                                 Box(if (p === firstPlace) firstRow else Modifier) {
                                     PlaceTile(
                                         p, tile, Places.name(p, ja),
-                                        if (p.noneHere) stringResource(noneHereLabel(p.anchor.item.type)) else distanceText(placeDist(p)),
+                                        // Around a place picked in search, no distances from you (mockup 08)
+                                        if (p.noneHere) stringResource(noneHereLabel(p.anchor.item.type)) else if (lookKey != null) null else distanceText(placeDist(p)),
                                         // One page per place, with the first thing still to get open (owner, 2026-11-26)
                                         onOpen = { tick(); if (wide != null) openHere(p.id, Places.toOpen(p)) else nav.openPlace(p.id, open = Places.toOpen(p)) },
                                         onCollect = quickCollect,
@@ -813,8 +856,11 @@ fun NearbyScreen(
                         Box(if (i == 0) firstRow else Modifier) {
                             RoundTile(
                                 r, tile, r.item.tileLabel(ja),
-                                if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else distanceText(distTo(r)),
-                                onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
+                                if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
+                                onOpen = {
+                                    tick(); Places.FindFocus.ask(r.item.id, anchorToo = true)
+                                    if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id)
+                                },
                                 ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
                                 onCollect = quickCollect,
                             )
@@ -824,7 +870,6 @@ fun NearbyScreen(
             }
         }
     }
-    var recenter by remember { mutableIntStateOf(0) }
     // My location on the one-handed island (#306): to you, once per tap; with no position yet, the same as the list's
     // "Allow location" or "Try again", so the button never does nothing
     var locateDone by rememberSaveable { mutableIntStateOf(locate) }
@@ -869,6 +914,8 @@ fun NearbyScreen(
             sideInset = wideSide,
             sideLeft = wide != null && WideLayout.sheetOnLeft(hand),
             focusOn = placeAt,
+            goTo = goTo,
+            onLog = { vm.log.i("Map", it) },
             padMoves = wide?.oneHanded == true,
             route = route,
         )
@@ -891,13 +938,19 @@ fun NearbyScreen(
             Column {
                 val fieldRow: @Composable ColumnScope.() -> Unit = {
                 if (withBar) Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // A picked place shows in the bar with a pin, until the cross or Back clears it (2026-12-22)
+                    val at = lookingAt?.takeIf { query.isEmpty() }
+                    if (at != null) Icon(Icons.Filled.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    else Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     androidx.compose.material3.TextField(
                         value = query,
-                        onValueChange = { query = it; picked = null; listOpen = it.isNotBlank() },
+                        onValueChange = { query = it; picked = null; listOpen = it.isNotBlank(); if (it.isNotBlank()) lookKey = null },
                         modifier = Modifier.weight(1f).focusRequester(focusRequester)
                             .onFocusChanged { searchFocused = it.isFocused },
-                        placeholder = { Text(stringResource(R.string.nearby_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        placeholder = {
+                            if (at != null) Text(placeTitle(at, ja), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            else Text(stringResource(R.string.nearby_search), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
                         singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.clearFocus() }),
@@ -909,8 +962,8 @@ fun NearbyScreen(
                         ),
                     )
                     // One-handed upright the cross also closes the bar it opened, typed or not
-                    if (query.isNotEmpty() || oneHandBar) {
-                        IconButton(onClick = { query = ""; listOpen = false; focus.clearFocus(); searchOpen = false }) {
+                    if (query.isNotEmpty() || oneHandBar || at != null) {
+                        IconButton(onClick = { clearSearch() }) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.nearby_search_clear))
                         }
                     }
@@ -930,16 +983,36 @@ fun NearbyScreen(
                         onSelect = { searchKind = it },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
-                    if (shown.isEmpty() && loadedRows != null) {
+                    if (shown.isEmpty() && placeHits.isEmpty() && loadedRows != null && found.query == query.trim()) {
                         Text(stringResource(R.string.nearby_empty_kind), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    // Tapping a place closes the list and moves the map there, opening nothing; the tiles follow it
+                    val pickPlace = { p: PlaceHit ->
+                        focus.clearFocus(); listOpen = false; picked = null
+                        query = ""; lookKey = p.key
+                        val ring = if (p.kind == PlaceLevel.PREFECTURE) prefectures.firstOrNull { it.ja == p.nameJa }?.mainRing().orEmpty() else emptyList()
+                        goTo = MapGoTo.next(PlaceSearch.target(p, ring))
+                        vm.log.i("Search", "Place picked: ${p.kind} ${p.key}, move ${goTo?.tick}")
+                    }
+                    val sections = placeHits.isNotEmpty()
                     androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = if (atBottom) 480.dp else 320.dp), reverseLayout = atBottom) {
+                        // Places first (owner, 2026-12-22, mockup 08), each with a pin; then the collectibles. With the bar
+                        // at the bottom the list runs upwards, so each title comes after its rows to sit above them
+                        if (sections && !atBottom) item(key = "h-places") { SearchSectionTitle(stringResource(R.string.search_places)) }
+                        items(placeHits, key = { "pl-" + it.key }) { p -> PlaceSearchRow(p, ja, query) { pickPlace(p) } }
+                        if (sections && atBottom) item(key = "h-places") { SearchSectionTitle(stringResource(R.string.search_places), divider = shown.isNotEmpty()) }
+                        if (sections && shown.isNotEmpty() && !atBottom) item(key = "h-items") { SearchSectionTitle(stringResource(R.string.nearby_view_collectibles), divider = true) }
                         // Each row: type icon, the name with the typed part in bold, the Japanese name and prefecture,
                         // the state; distance with an arrow on the right (map-app study, 2026-11-07)
-                        items(shown.take(8), key = { "s-" + it.item.id }) { r ->
+                        items(shown, key = { "s-" + it.item.id }) { r ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 60.dp)
-                                    .tapShape { focus.clearFocus(); listOpen = false; if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) }
+                                    .tapShape {
+                                        focus.clearFocus(); listOpen = false
+                                        // The thing tapped opens over its place page, not only the page (round 8 on the phone)
+                                        Places.FindFocus.ask(r.item.id, anchorToo = true)
+                                        if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id)
+                                    }
                                     .padding(horizontal = 16.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -955,6 +1028,8 @@ fun NearbyScreen(
                                         Text(
                                             listOfNotNull(
                                                 r.item.code?.takeIf { r.item.type == ItemType.MANHOLE_CARD },
+                                                // A station's stamps and Ekitags told apart by their line (owner, 2026-12-22)
+                                                searchLines[r.item.id],
                                                 r.item.nameJa.takeIf { !ja && it != r.item.displayName(ja) },
                                                 r.item.prefecture?.let { prefectureName(it, ja) },
                                             ).joinToString(sep()),
@@ -977,6 +1052,7 @@ fun NearbyScreen(
                                 }
                             }
                         }
+                        if (sections && shown.isNotEmpty() && atBottom) item(key = "h-items") { SearchSectionTitle(stringResource(R.string.nearby_view_collectibles)) }
                     }
                     // Show on map: close the list and fit the map to every result (#67, A)
                     if (shown.any { it.item.lat != null }) {
@@ -1100,6 +1176,8 @@ fun NearbyScreen(
                     bottomInset = inset,
                     sideInset = wideSide, sideLeft = WideLayout.sheetOnLeft(hand),
                     focusOn = placeAt,
+                    goTo = goTo,
+                    onLog = { vm.log.i("Map", it) },
                     padMoves = wide.oneHanded,
                     route = route,
                 ),
@@ -1448,3 +1526,11 @@ internal fun stationPair(rows: List<ItemRow>, id: String): Pair<ItemRow, ItemRow
         else -> null
     }
 }
+
+/** Nearby search results, worked out in the background ([SearchIndex]): the rows, the kinds found, their line labels and the places. */
+private data class NearbyFound(val query: String, val rows: List<ItemRow>, val kinds: List<ItemType>, val lines: Map<String, String>, val places: List<PlaceHit>) {
+    companion object { val NONE = NearbyFound("", emptyList(), emptyList(), emptyMap(), emptyList()) }
+}
+
+/** How long after the last letter a search runs, so typing never waits on it. */
+private const val NEARBY_SEARCH_WAIT_MS = 150L

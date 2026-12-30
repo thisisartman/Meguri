@@ -82,7 +82,7 @@ val LIBRARIES = listOf(
     Credit("kotlinx.serialization", R.string.credit_serialization, "Apache 2.0", "https://github.com/Kotlin/kotlinx.serialization", APACHE),
     Credit("MapLibre Native", R.string.credit_maplibre, "BSD-2-Clause", "https://github.com/maplibre/maplibre-native", "https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md"),
     Credit("Google Play services location", R.string.credit_play_location, "Android SDK terms", "https://developers.google.com/android/guides/overview", "https://developer.android.com/studio/terms"),
-    Credit("ML Kit (document scanner, Japanese text)", R.string.credit_mlkit, "ML Kit terms", "https://developers.google.com/ml-kit", "https://developers.google.com/ml-kit/terms"),
+    Credit("ML Kit (Japanese text)", R.string.credit_mlkit, "ML Kit terms", "https://developers.google.com/ml-kit", "https://developers.google.com/ml-kit/terms"),
 )
 
 /**

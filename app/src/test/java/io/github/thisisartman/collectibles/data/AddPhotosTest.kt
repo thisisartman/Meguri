@@ -37,8 +37,11 @@ class AddPhotosTest {
         val p = shot("s", "みどりの窓口前駅\n大宮駅\n2026.11.29", item = "omiya")
         assertEquals("大宮駅", p.read)
         assertEquals(AddPhotos.Why.NAME, p.cands[0].why)
+        // 大官 is 大宮 with a look-alike letter: the name printed on it, so ticked, and its reason agrees (round 10 on the
+        // phone: a ticked photo said "Close match, check it")
         val loose = shot("t", "大官駅 2026.11.29", item = "omiya")
-        assertEquals(AddPhotos.Why.CLOSE, loose.cands[0].why)
+        assertEquals(AddPhotos.Section.READY, loose.section)
+        assertEquals(AddPhotos.Why.NAME, loose.cands[0].why)
     }
 
     // Trial 0.8.2: a screenshot the suggester sent to its station-stamp rule showed as "station stamp"
@@ -71,10 +74,12 @@ class AddPhotosTest {
         assertEquals(p.tagDate, p.date)
     }
 
-    @Test fun unknownStationOnAScreenshotIsACustomSpot() {
+    // Owner, 2026-12-22: a spot of your own is only ever made on the person's tap; a name not on the phone is checked
+    @Test fun unknownStationOnAScreenshotIsOfferedAsASpotNotTicked() {
         val p = shot("c", "京王よみうりランド駅 2026.07.12")
-        assertEquals(AddPhotos.Section.OWN, p.section)
-        assertEquals("京王よみうりランド駅", p.chosen!!.nameJa)
+        assertEquals(AddPhotos.Section.CHECK, p.section)
+        assertEquals(AddPhotos.Problem.NOT_ON_PHONE, p.problem)
+        assertTrue(p.cands.any { it.itemId == null && it.nameJa == "京王よみうりランド駅" })
         assertEquals("STATION", p.placeKind)
     }
 
@@ -101,7 +106,7 @@ class AddPhotosTest {
             shot("d", "", screenshot = false).copy(skipped = true),
         )
         val g = AddPhotos.groups(ps)
-        assertEquals(listOf(AddPhotos.Section.READY, AddPhotos.Section.OWN), g.map { it.section })
+        assertEquals(listOf(AddPhotos.Section.READY, AddPhotos.Section.CHECK), g.map { it.section })
         assertEquals(2, g[0].shots.size)
         assertTrue(AddPhotos.dates(g[0]) is AddPhotos.Dates.Same)
     }

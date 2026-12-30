@@ -1,6 +1,7 @@
 package io.github.thisisartman.collectibles.ui
 
 import androidx.compose.material.icons.outlined.DonutLarge
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.border
@@ -95,7 +96,9 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
     // Everything opened inside My book stays in its sheet (#301): the pages open, kept when the tablet turns. One pane at a
     // time upright and in one-handed mode (#306), as the category was before
     var saved by rememberSaveable { mutableStateOf("") }
-    val stack = BookPages.shown(BookPages.decode(saved), keys, wide.singlePane)
+    // My book lists its groups (2026-12-22): sideways the first group shows beside it until one is chosen
+    val shelfKeys = remember(rows.isEmpty()) { if (rows.isEmpty()) emptyList() else io.github.thisisartman.collectibles.data.CollectibleGroup.ORDER.map { BookShelves.keyOf(it) } }
+    val stack = BookPages.shown(BookPages.decode(saved), keys, wide.singlePane, shelfKeys)
     fun set(pages: List<BookPage>) { saved = BookPages.encode(pages) }
     val back = BookPages.back(stack, wide.singlePane)
     // Back: one level at a time; sideways the list is beside the first page, so from there Back leaves My book
@@ -115,10 +118,12 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
                 val onBack = back?.let { b -> { set(b) } }
                 androidx.compose.runtime.key(BookPages.encode(stack)) {
                     when (page) {
+                        is BookPage.Shelf -> ShelfScreen(vm, page.key, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Kind -> KindScreen(vm, page.key, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Group -> GroupScreen(vm, page.kind, page.group, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Line -> LineScreen(vm, page.id, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Timeline -> TimelineScreen(vm, nav, onBack = onBack, inSheet = true, open = open)
+                        is BookPage.Unclassified -> UnclassifiedScreen(vm, onBack = onBack, inSheet = true)
                         is BookPage.Item -> PlaceScreen(vm, page.id, page.id, onBack = onBack ?: {}, inSheet = true)
                     }
                 }
@@ -211,14 +216,15 @@ private fun BookHome(
                 }
                 // B1 (owner, 2026-11-08): one tile per kind; each kind's collections and finds are a tap away
                 item(key = "kinds") {
-                    val lineStations by vm.lineStations.collectAsStateWithLifecycle()
-                    val kinds = remember(rows, lineStations, customTypes) {
-                        val m = lineStations.groupBy({ it.itemId }, { it.lineId })
-                        BookKinds.kinds(rows, { m[it].orEmpty().toSet() }, { customTypes[it]?.createdAt ?: Long.MAX_VALUE })
-                    }
-                    if (kinds.isNotEmpty()) {
+                    // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards, Digital and Your own, one tile
+                    // each, opening the group's own page; Spots are the first row of Your own
+                    val shelves = rememberShelves(vm)
+                    if (rows.isNotEmpty()) {
                         SectionTitle(stringResource(R.string.book_your_collections))
-                        KindTiles(kinds, nav, selected = (chosen as? BookPage.Kind)?.key, onOpen = onOpen?.let { o -> { k: String -> o(BookPage.Kind(k)) } })
+                        ShelfTiles(
+                            shelves, selected = chosen,
+                            onOpen = { page -> if (onOpen != null) onOpen(page) else nav.openBookPage(page) },
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     // Rapid check (#301, was "Collection check" in the header): part of Your collections. Only catalogue
@@ -231,6 +237,18 @@ private fun BookHome(
                         stringResource(R.string.timeline_title), { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_history), contentDescription = null) },
                         selected = chosen == BookPage.Timeline,
                     ) { if (onOpen != null) onOpen(BookPage.Timeline) else nav.openBookPage(BookPage.Timeline) }
+                    // Unclassified finds (owner, 2026-12-22): finds waiting for a line or a link, a quiet row with its
+                    // count in place of questions at start; gone when there are none
+                    val unclassified by vm.unclassifiedCount.collectAsStateWithLifecycle()
+                    if (unclassified > 0) androidx.compose.material3.ListItem(
+                        headlineContent = { Text(stringResource(R.string.book_unclassified)) },
+                        leadingContent = { Icon(androidx.compose.material.icons.Icons.Outlined.Inbox, contentDescription = null) },
+                        trailingContent = { Text(unclassified.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) },
+                        colors = if (chosen == BookPage.Unclassified) androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                        else androidx.compose.material3.ListItemDefaults.colors(),
+                        modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp))
+                            .clickable { if (onOpen != null) onOpen(BookPage.Unclassified) else nav.openBookPage(BookPage.Unclassified) },
+                    )
                 }
             }
             // The long list is only for marking what you already have

@@ -145,6 +145,36 @@ class CatalogAndBackup @Inject constructor(
         }
     }
 
+    /**
+     * Once after the update and after a restore (2026-12-22): stations already on the phone split into a stamp per
+     * operator from their own lines ([StationOperators.splitExisting]), since packs re-import only when they change and
+     * a restore brings the book as it was. Then the app's own catalogue gives the Ekitags it has for each line at those
+     * stations (Hokuhoku at Tokamachi). Runs before the station repair, which needs these items. What was done; null
+     * when it had run already.
+     */
+    suspend fun ensureStationOperators(): String? = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(StationRepair.OPERATORS, false)) return@withContext null
+        val result = lock.withLock {
+            val split = StationOperators.splitExisting(dao.allItems(), dao.allLineStations(), System.currentTimeMillis()) { UUID.randomUUID().toString() }
+            db.withTransaction {
+                if (split.items.isNotEmpty()) dao.upsertItems(split.items)
+                split.remove.forEach { (line, item) -> dao.deleteLineStation(line, item) }
+                if (split.add.isNotEmpty()) dao.upsertLineStations(split.add)
+            }
+            // Ekitag rows with a line, at stations the phone has
+            val tags = Csv.parseWithHeader(bundledText()).filter { m ->
+                m["type"]?.trim() == ItemType.EKITAG.name && !m["line_id"].isNullOrBlank() &&
+                    dao.itemByCatalogKey("${ItemType.EKI_STAMP}:${m["name_ja"]?.trim()}") != null
+            }
+            val imported = if (tags.isEmpty()) null else importRows(tags)
+            "${split.items.size} operator stamps, ${split.remove.size} lines moved, ${imported?.added ?: 0} Ekitags by line added"
+        }
+        prefs.edit().putBoolean(StationRepair.OPERATORS, true).apply()
+        log.i("Catalog", "Stations with several operators: $result")
+        result
+    }
+
     /** Region packs are in use (0.5): the catalogue inside the app no longer refreshes over them. */
     fun usePacks() = bundledPrefs.edit().putBoolean(KEY_USES_PACKS, true).apply()
     val usesPacks: Boolean get() = bundledPrefs.getBoolean(KEY_USES_PACKS, false)
@@ -162,6 +192,21 @@ class CatalogAndBackup @Inject constructor(
     private val bundledPrefs get() = context.getSharedPreferences("catalogue", Context.MODE_PRIVATE)
 
     private fun bundledText() = context.assets.open(BUNDLED_CATALOGUE).use { it.readBytes().toString(Charsets.UTF_8) }
+
+    /**
+     * Stations in the app's own catalogue and their prefecture, by name without 駅 (folded as [StationMatch] does):
+     * where a station read off a photo is when the phone has no item for it (Add photos, 2026-12-22).
+     */
+    suspend fun bundledStationPrefectures(): Map<String, String> = withContext(Dispatchers.IO) {
+        runCatching {
+            Csv.parseWithHeader(bundledText()).filter { it["type"] == "EKI_STAMP" || it["type"] == "EKITAG" }
+                .mapNotNull { m ->
+                    val name = m["name_ja"]?.let(ReadName::core)?.takeIf { it.length >= 2 } ?: return@mapNotNull null
+                    val pref = m["prefecture"]?.trim()?.ifEmpty { null } ?: return@mapNotNull null
+                    StationMatch.foldJa(name) to pref
+                }.toMap()
+        }.getOrDefault(emptyMap())
+    }
 
     private fun sha(text: String) = java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
@@ -182,7 +227,8 @@ class CatalogAndBackup @Inject constructor(
         val names = read.rows.map { it.list }.distinct()
         val merged = lock.withLock {
             db.withTransaction {
-                val types = dao.allCollectionTypes().toMutableList()
+                // Categories only: a sub-category (schema v11) never takes a CSV category by its name
+                val types = dao.allCollectionTypes().filter { it.parentType == null }.toMutableList()
                 val typeOf = names.associateWith { name ->
                     types.firstOrNull { it.name.trim().equals(name, ignoreCase = true) || it.nameJa?.trim()?.equals(name, ignoreCase = true) == true }
                         ?: run {
@@ -257,33 +303,32 @@ class CatalogAndBackup @Inject constructor(
         val tTx = System.currentTimeMillis()
         db.withTransaction {
             stages += "open ${System.currentTimeMillis() - tTx}"
-            val keys = parsed.map { it.catalogKey }.distinct()
+            // A station with several operators: one item each, the main one keeping the station's key (StationOperators)
+            val keyed = StationOperators.keys(parsed)
+            // The station's main item too, which may come in another file (an Ekitag pack names the stamp's)
+            val keys = (keyed.map { it.key } + keyed.mapNotNull { it.parentKey }).distinct()
             val tLookup = System.currentTimeMillis()
             val existing = keys.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
             stages += "lookup ${System.currentTimeMillis() - tLookup}"
-            val items = LinkedHashMap<String, Item>()
+            val made = CatalogImportPlan.items(parsed, keyed, existing, now) { UUID.randomUUID().toString() }
             val toWrite = mutableListOf<Item>()
             val lines = LinkedHashMap<String, Line>()
-            val stations = mutableListOf<LineStation>()
-            parsed.forEach { row ->
-                // A station on two lines is two rows of one item: the first row makes it, the second reuses it
-                val item = items.getOrPut(row.catalogKey) {
-                    val before = existing[row.catalogKey]
-                    // You edited it: the catalogue leaves it as you made it (owner, 2026-11-08)
-                    val made = if (before?.editedAt != null) before else row.toItem(before, UUID.randomUUID().toString(), now)
-                    val changes = catalogRowChanges(before, made)
-                    // Unchanged rows are left alone, so their update time (and "recent" order) stays put
-                    if (changes) toWrite += made
-                    when {
-                        before == null -> added++
-                        changes -> updated++
-                        else -> unchanged++
-                    }
-                    made
+            made.values.forEach { item ->
+                val before = existing[item.catalogKey]
+                val changes = catalogRowChanges(before, item)
+                // Unchanged rows are left alone, so their update time (and "recent" order) stays put
+                if (changes) toWrite += item
+                when {
+                    before == null -> added++
+                    changes -> updated++
+                    else -> unchanged++
                 }
+            }
+            val plan = StationOperators.linePlan(parsed, keyed) { made[it]?.id }
+            val stations = plan.stations
+            parsed.forEach { row ->
                 if (row.lineId != null && row.lineSeq != null) {
-                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji) }
-                    stations += LineStation(row.lineId, item.id, row.lineSeq)
+                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId)) }
                     lineIds += row.lineId
                 }
             }
@@ -292,25 +337,33 @@ class CatalogAndBackup @Inject constructor(
             stages += "items ${System.currentTimeMillis() - tWrite}"
             val tLines = System.currentTimeMillis()
             if (lines.isNotEmpty()) dao.upsertLines(lines.values.toList())
+            // Another operator's line moved off the main item onto its own (Hokuhoku at Tokamachi, 2026-12-22)
+            plan.stale.forEach { (line, item) -> dao.deleteLineStation(line, item) }
+            if (plan.stale.isNotEmpty()) log.i("Catalog", "Import: ${plan.stale.size} lines moved to their own operator's stamp")
             if (stations.isNotEmpty()) dao.upsertLineStations(stations)
             stages += "lines ${System.currentTimeMillis() - tLines}"
             if (prune != null) {
                 val (prefecture, type) = prune
                 // Stale display pictures would keep items that should go, as on Remove (#168)
                 dao.clearMissingCovers()
-                val plan = PackPrune.plan(
+                val prunePlan = PackPrune.plan(
                     dao.untouchedOf(prefecture, type.name).map { it.id to it.catalogKey },
                     dao.lineStationsOf(prefecture, type.name),
-                    parsed.map { it.catalogKey }.toSet(),
+                    keyed.map { it.key }.toSet(),
                     stations.map { it.lineId to it.itemId }.toSet(),
                     complete = skipped.isEmpty() && parsed.isNotEmpty(),
                 )
-                plan.itemIds.chunked(500).forEach { dao.deleteItemsByIds(it) }
-                plan.lineStations.forEach { dao.deleteLineStation(it.lineId, it.itemId) }
-                if (plan.itemIds.isNotEmpty() || plan.lineStations.isNotEmpty()) dao.deleteEmptyLines()
-                stages += "pruned ${plan.itemIds.size} items, ${plan.lineStations.size} line places"
+                prunePlan.itemIds.chunked(500).forEach { dao.deleteItemsByIds(it) }
+                prunePlan.lineStations.forEach { dao.deleteLineStation(it.lineId, it.itemId) }
+                if (prunePlan.itemIds.isNotEmpty() || prunePlan.lineStations.isNotEmpty()) dao.deleteEmptyLines()
+                stages += "pruned ${prunePlan.itemIds.size} items, ${prunePlan.lineStations.size} line places"
             }
         }
+        // New stations: their other operators' Ekitags from the app's own catalogue on the next start (ensureStationOperators)
+        if (added > 0) context.getSharedPreferences(io.github.thisisartman.collectibles.photo.PhotoTidy.PREFS, Context.MODE_PRIVATE)
+            .edit().remove(StationRepair.OPERATORS).apply()
+        // The station passes and Unclassified finds follow straight away, not at the next start (round 6 on the phone)
+        if (added > 0 || updated > 0 || prune != null) CatalogueChanges.changed()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
         return ImportResult(added, updated, lineIds.size, skipped, unchanged)
     }
@@ -424,10 +477,10 @@ class CatalogAndBackup @Inject constructor(
     companion object {
         fun itemsCsv(items: List<Item>) = buildString {
             append(Csv.line("id", "type", "catalog_key", "code", "name_ja", "name_romaji", "series", "release_date", "prefecture", "municipality",
-                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind"))
+                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind", "sub_type_id", "line_name"))
             items.forEach { i ->
                 append(Csv.line(i.id, i.type, i.catalogKey, i.code, i.nameJa, i.nameRomaji, i.series, i.releaseDate, i.prefecture, i.municipality,
-                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind))
+                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind, i.subTypeId, i.lineName))
             }
         }
 
@@ -459,8 +512,8 @@ class CatalogAndBackup @Inject constructor(
         }
 
         fun categoriesCsv(categories: List<CollectionType>) = buildString {
-            append(Csv.line("id", "name", "name_ja", "color", "icon", "has_cost", "created_at"))
-            categories.forEach { c -> append(Csv.line(c.id, c.name, c.nameJa, c.color, c.icon, c.hasCost, c.createdAt)) }
+            append(Csv.line("id", "name", "name_ja", "color", "icon", "has_cost", "created_at", "group_key", "parent_type"))
+            categories.forEach { c -> append(Csv.line(c.id, c.name, c.nameJa, c.color, c.icon, c.hasCost, c.createdAt, c.groupKey, c.parentType)) }
         }
     }
 }

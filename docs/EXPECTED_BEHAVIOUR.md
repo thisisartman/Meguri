@@ -396,6 +396,14 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
   - Haptic: none on a tap. Hold: as Nearby's tile.
   - Status: As built, to confirm. **Differs today:** no tick on a tap.
 
+- **Station squares** (a station page; `StationSquares`/`stationSquares` in `ui/StationTiles.kt`, `Places.stationThings`)
+  - Rule (round 9 on the phone: Matsudai Station said "2 of 3" beside five squares, four ticked): only collectibles have squares in the top group, one square each, and the header's "N of M" counts exactly these squares (M squares, N of them ticked).
+    - The collectibles: the station's stamps, one Ekitag (those you have or added, one per line where the catalogue has a tag for each line, else the first still to get), then everything else at the spot (a roadside station, a card handed out there).
+    - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty.
+  - Photos that are no collectible of their own sit apart, under "Your photos", in a row of small squares with no check and no day: a second photo of a collectible (a card's "Manhole cover" photo, a second stamp photo) and the station photos, then "+ Station photo". With no station photo yet, an empty dashed "Station photo" square is there instead.
+  - A photo square opens its thing's sheet; its menu has "Details" and no "Report availability".
+  - Status: As built, to confirm on the phone.
+
 - **"Add photo"** (pinned bottom bar, outlined)
   - Does: opens the open card's thing; with no card open, the first thing still to get. Then it shows the photo kinds menu, followed by a choice of camera or gallery (`PlaceScreen.kt:261`, `:184-193`).
   - Also: if the thing has no find yet, adding a photo collects it first (`:155-163`).
@@ -635,17 +643,20 @@ Leaving (Back, "Cancel", Close; `:225`):
 - **"Rotate"**
   - Does: a quarter turn clockwise. The crop and the Free corners turn with the picture; Straighten is kept (`:340`, phone `:497`, tablet `:462`).
   - Reacts to: disabled while loading or saving.
-- **"Circle" / "Square" / "Free"**
-  - Does: switches the frame (`:354`).
-    - Free starts from the current box's four corners.
-    - Circle or Square becomes the square around Free's corners.
-  - Also: the starting frame follows how the photo was cut. A cover opens as Circle; a stamp or goshuin opens as Circle or Square.
+- **"Circle" / "Square" / "Free"** (0.8.4; `photo/EditFrame.kt`)
+  - Does: Circle or Square picks the shape, one always on; Free turns handles on or off for that shape and keeps it (owner, round 9: "Free only turns the handles on or off; the shape stays as it is"; `EditFrame.tapFree`, `EditFrame.tapShape`).
+    - Free on starts from the current box's four corners. On Circle the oval touching the corners is the cut; on Square the corners are.
+    - Free off hides the handles and keeps the shape: an oval stays that oval, four moved corners stay where they are. Free on again shows the handles on that same shape.
+    - Tapping the shape already chosen does nothing. Switching between Circle and Square is the only tap that changes the shape: with the handles showing, the other shape on the same corners; with them hidden, the plain circle or square around them.
+    - Straighten keeps its angle through all of these (round 9: it went from −1.0° to 0.0°). Save turns the picture by it before cutting the corners, as the screen shows.
+  - Also: the starting frame follows how the photo was cut. A cover opens as Circle, or Circle with Free at a slant; a stamp or goshuin opens as Circle, Square, or Circle with Free for an oval; a card as Square with Free.
+  - Also: an edit saved in the old "Oval" frame reopens as Circle with Free, its corners kept.
 - **"Reset"**
-  - Does: turn and straighten go to 0, the crop to the whole photo, and the corners to the found card or the whole photo. The frame becomes Free (`:331`).
+  - Does: turn and straighten go to 0, the crop to the whole photo, and the corners to the found card or the whole photo. The frame becomes Square with Free (`:331`).
   - Reacts to: "Boost image" is left as it is.
 - **"Straighten"** slider (readout such as "+1.5°")
   - Does: tilts up to ±15° in steps of 0.1° (`:367`).
-  - Reacts to: disabled while Free's corners are not a rectangle. Dragging a Free corner off a rectangle resets it to 0° (`:380`).
+  - Reacts to: disabled while Free's corners are not a rectangle (an oval on upright corners can be straightened). Dragging a Free corner off a rectangle resets it to 0° (`:380`).
 - **"Boost image"**
   - Does: a live cleaned preview, saved with the photo (phone `:529`, tablet `:459`).
   - Reacts to: starts on for a stamp the app cleaned on import, or for a photo last saved with it on.
@@ -875,6 +886,48 @@ Controls:
   - Does: saves the thing as collected and opens it (`:340`).
   - Haptic: none. **Differs today:** no confirm, unlike the place page's "Collect".
 - Status: As built, to confirm.
+
+## Add photos (`ui/AddPhotosScreen.kt`, "Add N photos")
+Photos picked with "From your photos" in New collectible, or shared into Meguri. Reworked for 0.8.4 (owner, 2026-12-23, mockup round 2 option B and Flow). Rows are grouped by what will happen (`data/AddPhotos.kt`, `plan`).
+- **"Stop adding"** (✕, TalkBack) and Back
+  - Does: closes. While reading, or with anything to add, it asks "Stop adding?" first.
+- **Group names** ("Needs you", "New", "Adds photos", "Already added", "Skipped")
+  - Does: nothing on tap; each stays pinned at the top while its rows scroll.
+  - New holds only things not collected yet and new custom spots. A photo of something already collected is always under Adds photos: "To the 22 Dec 2026 find" within the 30-minute rule, else "New visit, 23 Dec 2026". "Cover photo stays" shows only on Adds photos rows whose item already has a picture.
+- **A row**
+  - Does: opens its sheet ("This photo"). There is no tick: every row in New and Adds photos is added.
+  - Kind marks (rounded square, circle) are labels: nothing on tap.
+- **Already added** (owner rule, 2026-12-26; `AddPhotos.alreadyIn`, `CollectionRepository.alreadyAdded`, `data/PictureLook.kt`)
+  - A photo already on something in Meguri is shown in its own group, after Adds photos, and is not added. Each is a plain row: the picture, the name of the thing it is on and "Already added", with no button. The Add count leaves these out.
+  - Known first by its source: the file's name and size as the gallery gives them, which Meguri keeps for every photo it adds. Else by its look: a 64-bit difference hash of the picture shrunk to 9 by 8 grey squares, the same picture when at most 5 bits differ, so a copy saved again, sent through a chat app or made smaller is still known. A stored photo is compared by its picture before any cut and by its cut copy, so a copy of either is known (Poco, 2026-12-27: Meguri's own cut copies were not); a picture too flat to tell has no look. Every picture is read at a power-of-two step keeping its long side at least 256 px, so a gallery JPEG and Meguri's WebP of one picture give the same look. The looks of stored pictures are kept by address in the cache folder (`picture_looks_v2.txt`; the first build's file is deleted, with its failed looks) and worked out again when it is cleared or after a restore; one that could not be read is tried again next time. Nothing new is stored in the database or the backup.
+  - A row opens its sheet: "Already added to Tokamachi-shi A001", "It is left out of Add." and **"Add anyway"**. Add anyway makes it like any other photo: the row moves to the group its answers lead to, and the full sheet shows. Skip still wins, and Put back brings it back as Already added.
+- **"Yes"** (rows in Needs you whose best guess is on the phone)
+  - Does: takes the best guess; the row moves to New or Adds photos and the Add button counts it.
+- **"Change"** / **"Name it"** (rows in Needs you)
+  - Does: opens the row's sheet.
+- **"Download …"** / **"Update …"** (a name in a region not on the phone): opens Catalogue.
+- **How a stamp photo gets a name** (owner rule, 2026-12-23; `AddPhotos.build`, `ReadName.clear`, `AddPhotos.placeByPosition`)
+  - From its text only on a clear read: a name on the phone printed in full on it. Full and half width, katakana and hiragana, spaces and line breaks are evened out, and 10 reads as テン (クロス10 and クロステン; クロステン十日町 alone is Kurosu Ten). A station's name needs 駅 after it, except a station's name of two kanji or more on a photo with a stamp's shape (十日町 on Tokamachi Station's stamp).
+  - Stamp names are only for stamps. A cover or a card is never offered a station or stamp from its text. A photo of many colours (two hue families or more in its middle) is never taken for a stamp, whatever its shape, since a stamp is one ink (`StampInk`).
+  - Never from part of a name, a close name, a kana slip or a look-alike letter. 道の駅スチン, "Kurosu 10", るるさとるの駅 and no text at all offer nothing from the text.
+  - Otherwise by where and when it was taken: the places of its kind by its own position ("Taken 30 m away"). Else by time, within the 30-minute rule: a find already on the phone, or a named photo of the batch, closest in time first ("Same visit as Kurosu Ten Tokamachi?"). The time is the photo's EXIF DateTimeOriginal, else the gallery's date taken. A stamp or other photo goes only by stamps and places, a cover or card only by cards. These are asked under Needs you, never added without a Yes, with one exception: a manhole cover taken within the 30-minute rule of a find of one card on the phone, and of nothing else of its kind, is that card's, as sure as its number would be. It goes straight to Adds photos ("To the 22 Dec 2026 find"), and its sheet says "Same visit" under the card. A screenshot's time is its EXIF time, else the gallery's date taken, else a time in its file name (Screenshot_20261222-094412; a Pixel's PXL_ name is UTC), else the clock at the top of its screen on the tag's day. A screenshot taken on its tag's day counts at that time; taken on another day, it counts on the tag's day. Order: roadside stations first when the text looks like a roadside stamp (道の駅 or a national road), then stamps before cards, then the nearest.
+  - Photos of the batch that share the very same second tell nothing by their time (copied or saved together), unless they are copies of one picture (the same look): two copies of the C001 cover go to C001 by their time, as one does (Poco, 2026-12-27).
+  - A cover with its city printed on it (十日町 on the C001 cover) is also offered that city's manhole cards ("City on the cover matches"), after any card found within 30 minutes of it.
+  - Nothing fits: "No name read" under Needs you, with Name it. Nothing unrelated is offered. A row asking "Same visit as …?" is titled "No name read" only when nothing was read that the sheet shows; when text was read but gave no name (十日町 on a cover), the row is titled by the photo's kind ("Manhole cover") and the sheet keeps "Read 十日町".
+  - Dev builds (and Developer mode) write two short lines per photo in Logs, each under 100 characters: the group it shows in, what it goes to (or the best guess with "?"), why ("card no.", "name", "visit 26 min", "30 m away", "no name read", "same file", "same look"), when it was taken and its type as its sheet shows it (a stamp photo on a manhole card is "card"); then the first 40 characters read. The two lines of a photo are always in that order, also in a log read sorted by its text: each log line is stamped at least a millisecond after the one before. The minutes from a find are counted from the find's own time, not from the same picture already on it. Add photos writes no Share line, neither per photo nor the summary.
+  - Cards by their number and Ekitag screenshots are named as before.
+- **"Put back"** (Skipped): the photo returns to its group. The note at the top keeps counting the photos still skipped ("Skipped 4 photos.") and goes only when none is.
+- **Sheet: "Skip"**: leaves the photo out; it moves to Skipped, and the note at the top counts the photos skipped now ("Skipped 3 photos."). **"Done"**: keeps the answers; the row moves to the group they lead to. Back with changes asks "Discard changes?".
+- **Sheet: "Search your regions"**: the sheet moves above the keyboard and the results scroll into view, so they can be tapped with the keyboard open.
+- **"Add N photos"** (pinned)
+  - Does: adds every photo in New and Adds photos; Needs you rows not answered and Already added rows are left out. Disabled with nothing to add ("Nothing to add").
+  - Then: the screen stays as "Added N photos", with the same groups.
+- **After Add: a row** (with an arrow)
+  - Does: opens that item's page. Back from the page returns to this list at the same scroll place.
+- **After Add: "Done"**, the cross and Back
+  - Do: close the list and return to where Add photos was opened. There is no "Open My Book".
+- Haptic: none.
+- Status: Owner rule (2026-12-23) for the grouping, the rows without ticks and the list after Add; owner rule (2026-12-26) for Already added; the rest as built, to confirm.
 
 ## Share (`ui/ShareScreen.kt`, "Add N photos")
 Photos shared into Meguri from another app, or from Settings' review.

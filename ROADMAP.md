@@ -2,23 +2,27 @@
 
 What's coming to Meguri, roughly in order. Each item has an issue where you can follow it or add your thoughts, and everything is on the [project board](https://github.com/users/thisisartman/projects/2), with each version's issues under its [milestone](https://github.com/thisisartman/Meguri/milestones). Plans change, so treat this as a direction rather than a promise.
 
-## Done: 0.8.3
+## Done: 0.8.4
 
-[Released 2026-12-14](https://github.com/thisisartman/Meguri/releases/tag/v0.8.3): a page for each station, with its Ekitag as the station's picture; trips by train or by car, from a Google Maps link or planned in the app; a welcome screen for a first start. Every earlier version is in the [changelog](CHANGELOG.md), and in [pictures](docs/changelog-visual/README.md).
+[Released 2026-12-27](https://github.com/thisisartman/Meguri/releases/tag/v0.8.4): Add photos reworked, with photos already in Meguri caught; categories in four groups; a stamp for each operator and an Ekitag for each line; photos cut by what they show; every railway line in Niigata, Tokyo and Saitama; search that finds every town in Japan. Every earlier version is in the [changelog](CHANGELOG.md), and in [pictures](docs/changelog-visual/README.md).
 
-## Now: 0.8.4
+## Now: 0.8.5, polish
 
-- **Tablets.** Trip draws its route on the main map beside the plan; Settings pages line up on one edge. ([#352](https://github.com/thisisartman/Meguri/issues/352), [#346](https://github.com/thisisartman/Meguri/issues/346))
-- **Driving trips, next steps.** Alerts while driving, then planning a road trip both ways with Google Maps. ([#218](https://github.com/thisisartman/Meguri/issues/218), [#7](https://github.com/thisisartman/Meguri/issues/7))
+- **Item pages.** Each place gets its own page with three tabs: Info, Stamps and Ekitags, and Photos.
+- **My Book cleanup.** Rapid check goes: instead, you select several items and add them at once, inside the add and import flow you already use. Timeline moves into My Map, as a map and a timeline side by side. ([#185](https://github.com/thisisartman/Meguri/issues/185))
+- **Catalogue updates in the app.** Meguri checks for a newer catalogue and offers it.
+- **Notifications**, refined. ([#363](https://github.com/thisisartman/Meguri/issues/363))
+- **Back on every page** and every state, on phones and tablets. ([#288](https://github.com/thisisartman/Meguri/issues/288))
+- **Page review.** The rest of the findings from the 0.8.0 page review, and the polish left from testing. ([#324](https://github.com/thisisartman/Meguri/issues/324), [#282](https://github.com/thisisartman/Meguri/issues/282), [#269](https://github.com/thisisartman/Meguri/issues/269), [#268](https://github.com/thisisartman/Meguri/issues/268))
 - **Galaxy Z Fold inner screen.** The Nearby list docks beside the map when the Fold is open sideways. ([#333](https://github.com/thisisartman/Meguri/issues/333))
-- **Polish** from the 0.8.0 page review and testing: Back on every page, Rapid check, docs. ([#324](https://github.com/thisisartman/Meguri/issues/324), [#288](https://github.com/thisisartman/Meguri/issues/288), [#185](https://github.com/thisisartman/Meguri/issues/185), [#269](https://github.com/thisisartman/Meguri/issues/269), [#282](https://github.com/thisisartman/Meguri/issues/282), [#268](https://github.com/thisisartman/Meguri/issues/268))
+- **Trip report templates**, if there is time.
 
 ## Next: 0.9
 
 - **Animations.** Smooth movement between states across the app: pins, sheets, Collect and Undo, Settings, the photo editor. ([#183](https://github.com/thisisartman/Meguri/issues/183))
+- **Driving trips, next steps.** Alerts while driving, then planning a road trip both ways with Google Maps. ([#218](https://github.com/thisisartman/Meguri/issues/218), [#7](https://github.com/thisisartman/Meguri/issues/7))
 - **Share a Google Maps link to Meguri** and choose what to do with it: plan a trip, add it as a Place, or add it to a place. ([#313](https://github.com/thisisartman/Meguri/issues/313))
 - **Maps fine-tuning.** What OpenStreetMap and Google Maps are each used for. ([#314](https://github.com/thisisartman/Meguri/issues/314))
-- **Trip on lines the app doesn't carry yet.** ([#322](https://github.com/thisisartman/Meguri/issues/322))
 - **Share a find as an image**, with templates. ([#212](https://github.com/thisisartman/Meguri/issues/212))
 
 ## 1.0: stable

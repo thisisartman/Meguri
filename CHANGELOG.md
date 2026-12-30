@@ -1,8 +1,113 @@
 # Changelog
 
-All notable changes to Meguri are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each big release opens with the story behind it, then its highlights, then everything in it.
+All notable changes to Meguri are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each pull request adds its own lines under [Unreleased]; at release they become the version's list. The release page tells the story of each version, then lists everything in it.
 
 ## [Unreleased]
+
+## [0.8.4] - 2026-12-27
+
+### New
+- My Book: "Unclassified finds", a row with a count while finds wait for a choice. Its page lists each station whose old finds need a line (tap one for the "Which line is each?" choice) and each spot of your own that matches a catalogue station, with Link and Keep apart on the row. Nothing pops up at start any more, and the row goes once the list is empty
+- Search on Nearby finds every city, town, village and Tokyo ward in Japan and every prefecture, offline, also those with nothing to collect yet: "Tokamachi", "Setagaya", 檜原村. From the app's own list of about 1,700 places (Wikidata)
+- My Book: Your Categories shows four groups, Stamps, Cards, Digital and Your own, each with a ring, what you collected of the catalogue ("9 of 375") and how many categories. A group opens its own page with its categories, empty ones too, and Add category for that group. Spots are in Your own, its first row, not a tile of their own
+- Search on Nearby: places come first. Prefectures, cities and stations from the catalogue on your phone, in English or Japanese, each with a pin. Tap one and the map moves there, and the tiles follow it; no connection needed
+- Eight more manhole cards: seven from series 30 (Nagaoka, Sanjo and Sado in Niigata, Minato and Machida in Tokyo, Chichibu and Kasukabe in Saitama) and the UR card in Tokyo. Minato's card is handed out from 26 December 2026 and Kasukabe's from 17 January 2027
+- Every railway line in Niigata, with all its stations: Tokamachi, the Iiyama and Hokuhoku lines, the Hakushin, Uetsu, Ban'etsu West, Tadami, Oito and Yonesaka lines, both Echigo Tokimeki lines, the Hokuriku Shinkansen and the Shin'etsu Line from Naoetsu. That is 122 more stations, 20 more of them with Ekitag. Trip changes trains wherever these lines meet, and "Local lines" leaves out the Hokuriku Shinkansen too
+- Every railway line in Tokyo: the nine Tokyo Metro lines, the four Toei subway lines, the Arakawa tram and the Nippori-Toneri Liner, the Tokyu, Keio, Odakyu, Seibu, Tobu, Keisei, Keikyu and Hokuso lines, the Tokyo and Tama monorails, the Yurikamome, the Rinkai Line, the Tsukuba Express, the Takao and Mitake cable cars, the Tokaido and Tohoku Shinkansen, and the Yokosuka Line. Lines that run on into Saitama keep their Saitama stations, so Asaka to Ikebukuro on the Tobu Tojo Line now plans (#322). That is 586 more stations. Trip changes trains wherever two lines share a station, and "Local lines" leaves out the Tohoku and Tokaido Shinkansen too
+- Every railway line in Saitama: the Chichibu Railway from Hanyu to Mitsumineguchi, the Seibu Chichibu and Sayama lines, the Tobu Urban Park, Nikko and Ogose lines, and the New Shuttle from Omiya to Uchijuku. That is 74 more stations, 229 in Saitama in all. Trip changes trains where these lines meet the others, for example at Kumagaya, Yorii, Hanyu, Ogose, Agano and Omiya
+- Station page: an empty tile's menu has "Collected on…", to collect a stamp or Ekitag on an earlier day, as the calendar beside Collect does
+- Photos already in Meguri are cut the way new ones are, once after the update and after a restore, in the background: cards found, cut flat, turned upright and made clear; stamps cut to their shape and boosted; goshuin cut to their page; covers cut to their circle. Only when Meguri is sure, never a photo you edited by hand, and the photo as it was stays as its original, so Reset in the editor brings it back
+- A small mark in the corner of a photo shows when Boost image is on: on the photo squares, the station page's tiles, the photo dialog and the full-screen view
+- Manhole covers photographed at a slant come out as circles: Meguri finds the cover's oval rim and stretches it back to round before cutting
+- Oval stamps, such as the Matsudai Furusato Kaikan roadside station stamp, are cut as ovals. An oval on white paper stays an oval; on anything else it is a round thing seen at a slant and is made round
+- A stamp page photographed at a slant, with all its edges in view, is flattened by its edges first, so a round stamp on it comes out round
+- Add photos: a photo already in Meguri shows under "Already added" and is not added, also a copy saved again, sent through a chat app or made smaller. Its sheet says where it is, with "Add anyway" to add it all the same. A different photo of the same stamp is added as usual
+- Photo editor: three buttons, Circle, Square and Free. Free puts handles on the shape you chose: on Square it moves each corner, on Circle it stretches the circle into an oval. Place the oval on the rim: a cover comes out as a circle, a stamp keeps its oval. A rare many-sided stamp is fitted inside a circle
+- "Collected on…": a calendar beside Collect picks the day, for something collected before today (#361)
+
+### Improved
+- Catalogue: a region on the phone from an earlier version reads "Update available" with an Update button and its size, and the top button reads "Update all" when only updates are left; before, every region said "On this phone" under "Download all"
+- Add photos is reworked. The photos are grouped by what will happen: Needs you, New and Adds photos, each name pinned while you scroll. New is only for things not collected yet and new custom spots; a photo of something you already have is always under Adds photos, "To the 22 Dec 2026 find" within 30 minutes of that find, else "New visit, 23 Dec 2026". Each row is the picture, the name, its kind marks and one plain line, such as "Stamp, 22 Dec 2026" or "New custom spot", and an Adds photos row whose item has a picture says "Cover photo stays". No more ticks: every photo in New and Adds photos is added, and Skip in a photo's sheet leaves one out. A photo that needs you is answered in its row with Yes, or Change or Name it, and Add counts the photos it adds
+- Add photos: after Add the screen stays as "Added N photos" in the same groups. A row opens its page, Back returns to the list where you left it, and Done returns to where you started
+- Add photos: the sheet for one photo uses plainer words. A line at the top says what will happen ("New find: Kurosu Ten Tokamachi", or "Tokamachi-shi C001: New visit, 23 Dec 2026" for something you have) and follows your answers, also for something picked by search, and Type shows icons. The sheet sits above the keyboard, so search results can be tapped while you type
+- Add photos: a photo without a name, such as a stamp photo or a manhole cover, is offered the place it was taken at, from its own position ("Taken 30 m away"), or by its time: within 30 minutes of a find you already have or of a named photo in the batch, closest first ("Same visit as Kurosu Ten Tokamachi?"), under Needs you. A cover goes only by cards, a stamp never by cards. Positions stay on the phone
+- Add photos: a manhole cover is never offered a station from its text. A photo of many colours is never taken for a stamp, and a cover with its city printed on it is offered that city's cards
+- Add photos: a manhole cover taken within 30 minutes of a find of one card goes straight to Adds photos, "To the 22 Dec 2026 find", as a card's number does. A row that asks "Same visit as …?" no longer says "No name read" when text was read
+- Add photos: an Ekitag screenshot taken on its tag's day keeps its time (09:44), not noon. With no time saved in the photo, the time in its file name or the clock at the top of its screen is used
+- Add photos: in dev builds, Logs shows two short lines per photo, always in this order: what was made of it, with the type its sheet shows (a card photo says card), then the text read. Add photos writes no Share lines
+- Add photos: a station name that is not on the phone says "Not in your regions yet", with the region's download or update when Meguri knows the region
+- Add photos: a stamp photo is named from its text only when a name on the phone is printed on it in full. Part of a name, a close name or a misread is no longer offered: 道の駅スチン, a misread of Kurosu Ten's stamp, was offered Michi-no-Eki Chichibu. Such a photo is offered the place it was taken at, by its position or the batch's other photos, under Needs you, or says "No name read" with Name it
+- Add photos: after Put back the note at the top keeps counting the photos still skipped ("Skipped 4 photos."); it went away after one Put back
+- Trip: alerts use the trip's Distance from stops only once you tap Start trip; a plan not started keeps your usual alert distances
+- Adding a card photo is quicker: Meguri looks for the card once, not twice
+- A station on lines of different operators has a stamp for each operator and an Ekitag for each line, each its own tile on the station page with its line: Tokamachi has JR East's stamp and Ekitag for the Iiyama Line and Hokuetsu Express's for the Hokuhoku Line. Stamps you already collected stay collected, on the main operator's stamp
+- Once after the update, and after a restore, finds made before are put right: a catch-up dated from its photo takes the photo's time; a station you added yourself that the catalogue has is offered for linking ("Link “Tokamachi Station” to 十日町駅?"); a find holding stamps or Ekitags from two visits becomes a find per visit; an Ekitag screenshot on a station stamp moves to the station's Ekitag at its own time. Where a station has several lines, which line each photo is waits in My Book's Unclassified finds
+- Photos already in Meguri are looked at again with the new cover and stamp cuts, once after the update; photos you edited by hand stay as they are
+- A stamp page that came out with a strong colour cast, such as sky blue, is still read as paper
+- Region updates take away what the region no longer has: items you never touched and places on lines that left the file (#361)
+- During a trip, alerts use the trip's "Distance from stops", except station stamps and Ekitag, which alert at the stops (#361)
+- The shared trip text says the trip's distance in place of a fixed 2 km (#361)
+- On mobile data, the region's offline map starts unticked and says "uses mobile data" (#361)
+- Catalogue: while one region's card pictures download, the other regions say so under their greyed Download (#361)
+- Settings and My Book do less work: Settings reads the items once for its counts, and My Book sorts once per change (#361)
+- App guide brought up to date for 0.8.1 to 0.8.3, with how to take an Ekitag screenshot and the two-minute question at a station (#362)
+
+### Fixed
+- Station page: Your photos sits under the squares in its own space. Before, it was drawn on top of them, and tapping a square could open the Station photo choice. "Which line?" sits under a tile's name, no longer on top of it
+- Add photos: a station stamp that shows its station's name without 駅, such as 十日町 on Tokamachi Station's stamp, is offered that station under Needs you. A name in a line (飯山線) or a prefecture (新潟県) is not taken for a station
+- Add photos: Meguri keeps turning a stamp photo until it reads a name it can place, so a misread name no longer stops the reading early
+- Add photos: the reason beside each match agrees with where the photo sits. A card found by its number says "Card number matches"; "Read from the photo" shows the name found, not "No name found"
+- Dev app: the log records what Meguri read off each photo shared into Meguri, to help check why a photo found nothing. Add photos writes its own lines, last in the batch, so Logs opens on them
+- Add photos: the note after Skip counts the photos skipped ("Skipped 5 photos."); it said "Skipped 1 photo." after five skips
+- Add photos: a roadside station's stamp is counted as a stamp with the roadside mark, never as a station stamp
+- Station page: a tile's line name wraps to a second line instead of being cut ("Hokuhoku Li…" under Tokamachi's tiles)
+- Add photos: each stamp photo gets offers of its own, from its own text, then where and when it was taken. A card is offered only for a card or cover photo, a roadside stamp gets roadside stations first, and Kurosu Ten is found from クロステン十日町. A stamp photo starts on Type Stamp. Before, three stamp photos all got the same three offers, a card among them, and started on Other
+- Photo editor: turning Free off keeps the oval and only hides the handles; turning it on shows them on the same oval. Only switching between Circle and Square changes the shape. The straighten angle stays when you tap these
+- Station page: only collectibles have squares at the top, so "2 of 3" matches the squares you see. A card's cover photo and the station photos sit apart under Your photos, small and unticked
+- Trip: typing in the From or To station search no longer freezes the app. The search runs in the background a moment after you type and lists the first 200 stations
+- My Book: the Unclassified finds row and the new totals show straight after a catalogue update or a restore, not only after opening the app again
+- Search on Nearby: the first search after opening the app lists Places too; the place list is made in the background at start. Ekitag rows show their line, as stamp rows do
+- Catalogue: a downloaded region reads "On this phone", with "No offline map" on a line of its own when it has no map; it read "Downloaded, no map". The size at the top counts the cards and stamps too, so it changes after an update instead of staying at 20 kB
+- Photo editor: an oval stamp on a card, such as Matsudai's, opens in Circle with Free where it was cut, not on the card
+- Photo editor: a round or oval stamp saved in Free by an earlier version opens in Circle with Free on the corners you saved. An edit saved with the Oval button of a test build opens the same way
+- Search on Nearby: Ekitag rows show their line ("Iiyama Line"), also for Ekitags that came with the catalogue
+- Search on Nearby: typing no longer stalls or loses letters. The search runs in the background a moment after you type
+- Search on Nearby: a collectible you tap opens its own card over its place page; it opened only the place page
+- Station page: anything else at the station, such as a roadside station, has a square of its own, and "2 of 3" counts the things it has squares for; Matsudai Station said "2 of 3" beside two squares
+- Add photos: a roadside station's stamp (道の駅 on it, also misread, or a national road's number) is matched only against roadside stations, never a railway station; a name is never offered twice, and a stamp with nothing that fits says "No name found"
+- Add photos: a card photo starts on Card, and its row counts it as a card, not a station stamp
+- Add photos: photos added to something you already collected keep the picture it shows, and photos taken at another time that day are a find of their own at that time; photos taken within half an hour of a find still join it
+- Add photos: a card in the photo, also one lying on its side in its box, is cut flat and turned upright before its code is read, and its thumbnail shows the card that way
+- Add photos: a stamp whose name runs round its edge is cut to its shape and read again, turned in steps and with its edge unrolled flat; a stamp's name found in what was read is offered (Kurosu Ten, Matsudai)
+- Add photos: a photo that looks like a manhole cover stays "Manhole cover" when you pick the card; it became "Card". The Type follows the picked item only when the photo's kind is not known
+- Add photos: "Not an Ekitag screenshot" no longer shows on ordinary photos, only on one you marked as an Ekitag
+- Unclassified finds: the link question names your spot, then the catalogue station in Japanese and English once each ("Link “Tokamachi Station” to 十日町駅 (Tokamachi Station)?"); it said the English name twice
+- Add photos: an Ekitag read as 十日町駅 is only ever Tokamachi; it was offered as Muikamachi Station, a close match. A loose match goes under Needs you
+- Add photos: a weak read such as "ミい駅" is no longer made a new spot by itself. Any read name becomes a spot only on your tap, and a name a kana slip away from a station on the phone (まつたい for まつだい) is offered as that station
+- Search on Nearby: tapping a place such as Tokamachi moves the map; while the keyboard was closing the move could find no room and did nothing
+- Timeline: each find opens its own item. The Matsudai roadside station, Tokamachi's card A001 and Matsudai Station's stamp, all at one spot, each opened the station page; now a Timeline row for the roadside station or the card opens its own card over the page
+- Add photos: an Ekitag screenshot is filed as the station's Ekitag, also when its file does not look like a screenshot (the "スタンプ獲得" screen); it was added as a second station stamp
+- Add photos: picking an item for a photo sets its Type to that item's own square (a roadside station's stamp, a station stamp, a card, a goshuin) unless you chose a Type; it stayed "Other" and landed uncut. The Type choices are those the picked item has
+- Add photos: a stamp photo's station or roadside station name is read and shown, also from a name round the stamp's edge (the photo is read turned too), and offered against the names on the phone; a roadside station's stamp finds its roadside station
+- Add photos and Search on Nearby: a station's stamps and Ekitags of different lines show their line, so Tokamachi's two of each read apart
+- Nakano's manhole card (13-100-R101) now says it is no longer handed out: stock ran out (Nakano City, 30 October 2026)
+- The Tokyo Metropolitan Government Building card (13-100-P101) is in series 29, not 28
+- Timeline, Trip report and My book give the same count for a day. Trip report left out catch-ups and finds dated from a photo; now it counts every find of the day and lists catch-ups under "Caught up", and its photos are those of the finds it counts
+- A find dated from its photo shows the time the photo was taken, not a day only
+- A second stamp or Ekitag for a station, taken hours later or on another day, is a find of its own; before, it was added to the first find, so a day with two stamps counted one
+- Station page: the stamp and both Ekitags at a station with two operators' lines are separate tiles; before, there was one stamp for both lines
+- Trip: trains still change at a station where two operators' lines meet, such as the Iiyama and Hokuhoku lines at Tokamachi
+- Station page: the first-time tip speaks of tiles, as the page shows them
+- About and Privacy no longer name the document scanner: Scan uses the phone's own camera, and only the Japanese text reader runs through Google Play services
+- Manhole cards: a card on a white desk, small in the photo, seen at a slant or lying on its side is now found, cut flat and turned upright, from a tile, Add photo or Scan; before, it came in uncut and opened in the editor
+- Manhole cards: a card lying on its side in its translucent box, seen steeply or under the lid's glare, is now found, cut flat and turned upright; a stamp in a blue box the shape of a card is no longer cut as a card
+- Station page: holding a tile opens its menu, as the arrow under it does; holding an empty tile did nothing
+- Nearby search lists every match under the search bar, best first and then nearest, and the list scrolls; before, it stopped at the 8 nearest, so "Tokyo 23" searched from Niigata left out Tokyo 23-ku A001 and most of its series
+- A photo keeps the kind its square or tile asked for, also when Android restarts Meguri under the camera or the picker (#361)
+- The notebook and Scan close their text readers, also when you leave mid-read (#361)
+- About: no second "Copied" on Android 13 and later (#361)
+- The place page tour no longer mentions an address line (#361)
+- App guide: "Collected on…", region updates, the trip distance and the mobile-data line (#371)
 
 ## [0.8.3] - 2026-12-14
 
@@ -82,6 +187,16 @@ Some improvements made in this version. The photo editing option is now a lot be
 - Photo editor: Circle and Square reach the edge of a straightened photo, a new Auto-crop button, and Edit from the item's own picture
 
 ### Everything in this release
+- Tablets: One-handed mode, a new switch in Settings › Appearance (off by default). It gathers +, Search, My book, My location, Nearby and Settings into one island in the bottom corner on your Interface alignment side, and every sheet opens right beside it, so the map stays in view on the other side. Upright the sheet opens halfway and drags up or down; Search on the island opens the search bar in the sheet. The tour on a tablet ends with a step that points to the switch (#306)
+- Tablets: every page's sheet has a handle like Nearby's. Drag it to full or half height, or down to the handle so the map shows; tap the handle or press Back to bring it up again (on My book and Settings, their island does it too). Turned sideways, the side panel stows to a strip at the bottom the same way (#309)
+- Tablets: one map and one sheet for the whole app. Going between Nearby, My book, Settings, Trip and any other page no longer reloads the map; each page gets its own view back as it left it, and the sheet stays on screen, moving to where the next page needs it while its content fades over (#309)
+- Tablets, upright: Nearby's search bar is at the bottom of the sheet, in thumb reach. Tapping it raises the sheet to full height, sitting on the keyboard, with the results above the bar and the best match nearest it; leaving an empty search puts the sheet back (#309)
+- Tablets: holding a tile fans out bigger buttons, with bigger names (#309)
+- Tablets: the + card opens just above the + button on the bottom-left island, and every page opens in a sheet between the corner islands instead of full screen or a narrow column: a scan's result, New item, notebook stamps, adding shared photos, a place opened from My book's map or anywhere outside Nearby, Timeline, Already went and the rest. "Where you collected" fills the window under the islands. The camera, the scanner and the photo viewer and editor stay full screen. An island tap on a page with unsaved changes asks "Discard changes?" first (#302)
+- Tablets: Trip, Trip report and Rapid check open in a sheet between the corner islands. Turned sideways, Trip shows the plan on the left and the route on a map on the right, Trip report the days on the left and the day's report on the right, and Rapid check the prefectures on the left and the card deck on the right; upright, each sits in a sheet over the map, the deck opening in the same sheet with a back arrow (#304)
+- Tablets: My book and Settings open in a sheet between the corner islands. Turned sideways, the list sits on the left and the category or settings page you pick on the right; upright, what you pick opens in the same sheet with a back arrow. What's new opens in a sheet over the map instead of a pop-up (#299)
+- Tablets: a place opens inside Nearby's sheet (full height sideways, halfway upright) with a back arrow, while the map pans to it; Back returns to the list where you left it (#292)
+- Tablets: corner islands take the place of the bottom bar, Nearby and + at the bottom left, My book and Settings at the bottom right. Nearby's list is a sheet beside them that you can drag to full height or stow down to its handle; tap Nearby to bring it back. Settings › Appearance › Interface alignment picks the side the sheet opens on. Phones are unchanged (#291)
 - Tablets and foldables: the map fills the screen, with every page in a sheet beside the corner islands; My book and Settings open full height, and stow to show the map (#302, #300, #301, #304)
 - Tablets: One-handed mode puts the buttons and the sheet on one side (#306)
 - New icon: a stamp with the 駅 kanji; test versions keep their DEV, ALPHA or BETA band
@@ -138,7 +253,7 @@ Some improvements made in this version. The photo editing option is now a lot be
 
 ## [0.8.0] - 2026-12-02
 
-Phones. The lines marked Tablets describe the large-screen layout, which is built in but switched off until 0.8.1; in 0.8.0 tablets use the phone layout.
+Phones. The tablet layout was built during 0.8.0 but switched on in 0.8.1, so its lines are listed there.
 
 ### Everything in this release
 - Fixed the map turning blank around a box when zoomed out (Where you collected, Catalogue): with a connection the map is now always the online one, which covers everywhere; the downloaded maps are used when there is no connection
@@ -166,18 +281,8 @@ Phones. The lines marked Tablets describe the large-screen layout, which is buil
 - My book's small map: the button says Open map, and the Timeline's line and its dots are easier to see (#305)
 - My book: a collection page shows Collected or All, one choice, Collected first. Collection check is now Rapid check and sits under Your collections. The Timeline draws a line through the days, each day with its date, how many you collected and those finds beside it. On tablets, collection pages, line stamp books, the Timeline and items open inside My book's sheet, and Back steps out one level at a time (#301)
 - Tile size: + makes the tiles bigger and − smaller, and the number shows the size (1 to 4) instead of how many fit in a row (#303)
-- Tablets: One-handed mode, a new switch in Settings › Appearance (off by default). It gathers +, Search, My book, My location, Nearby and Settings into one island in the bottom corner on your Interface alignment side, and every sheet opens right beside it, so the map stays in view on the other side. Upright the sheet opens halfway and drags up or down; Search on the island opens the search bar in the sheet. The tour on a tablet ends with a step that points to the switch (#306)
-- Tablets: every page's sheet has a handle like Nearby's. Drag it to full or half height, or down to the handle so the map shows; tap the handle or press Back to bring it up again (on My book and Settings, their island does it too). Turned sideways, the side panel stows to a strip at the bottom the same way (#309)
-- Tablets: one map and one sheet for the whole app. Going between Nearby, My book, Settings, Trip and any other page no longer reloads the map; each page gets its own view back as it left it, and the sheet stays on screen, moving to where the next page needs it while its content fades over (#309)
 - What's new has chips for the three latest versions at the top, each showing only that version's notes, and More, which opens the new Changelog page (Help and about): every version Meguri carries with its date and notes, and a button to all releases on GitHub. On tablets, going to another page puts What's new away instead of leaving it over My book or Settings (#309)
-- Tablets, upright: Nearby's search bar is at the bottom of the sheet, in thumb reach. Tapping it raises the sheet to full height, sitting on the keyboard, with the results above the bar and the best match nearest it; leaving an empty search puts the sheet back (#309)
 - My location puts you in the middle of the map you can see, above the sheet (or beside it), instead of the middle of the screen (#309)
-- Tablets: holding a tile fans out bigger buttons, with bigger names (#309)
-- Tablets: the + card opens just above the + button on the bottom-left island, and every page opens in a sheet between the corner islands instead of full screen or a narrow column: a scan's result, New item, notebook stamps, adding shared photos, a place opened from My book's map or anywhere outside Nearby, Timeline, Already went and the rest. "Where you collected" fills the window under the islands. The camera, the scanner and the photo viewer and editor stay full screen. An island tap on a page with unsaved changes asks "Discard changes?" first (#302)
-- Tablets: Trip, Trip report and Rapid check open in a sheet between the corner islands. Turned sideways, Trip shows the plan on the left and the route on a map on the right, Trip report the days on the left and the day's report on the right, and Rapid check the prefectures on the left and the card deck on the right; upright, each sits in a sheet over the map, the deck opening in the same sheet with a back arrow (#304)
-- Tablets: My book and Settings open in a sheet between the corner islands. Turned sideways, the list sits on the left and the category or settings page you pick on the right; upright, what you pick opens in the same sheet with a back arrow. What's new opens in a sheet over the map instead of a pop-up (#299)
-- Tablets: a place opens inside Nearby's sheet (full height sideways, halfway upright) with a back arrow, while the map pans to it; Back returns to the list where you left it (#292)
-- Tablets: corner islands take the place of the bottom bar, Nearby and + at the bottom left, My book and Settings at the bottom right. Nearby's list is a sheet beside them that you can drag to full height or stow down to its handle; tap Nearby to bring it back. Settings › Appearance › Interface alignment picks the side the sheet opens on. Phones are unchanged (#291)
 - Settings rows say what is inside each section, listed with commas like Android's own Settings ("Theme, colours, Nearby, language") (#290, #299)
 - Small fixes in the notebook, Trip, Trip report, Share and New item pages, and buttons now use their standard names: My location, More options, Cover photo, Search (#286)
 - Trip report image: full place names, every left-out find counted, and one total (#284)

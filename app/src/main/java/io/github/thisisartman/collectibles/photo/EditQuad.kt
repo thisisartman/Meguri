@@ -35,6 +35,56 @@ object EditQuad {
 
     private fun side(q: FloatArray, a: Int, b: Int) = hypot(q[2 * b] - q[2 * a], q[2 * b + 1] - q[2 * a + 1])
 
+    /**
+     * Oval (2026-12-22): the quad whose sides touch ellipse [e] at the ends of its axes, corners in quad order. Warped
+     * to a square ([PhotoStore.render]) it makes the ellipse a circle, as for a cover seen at a slant.
+     */
+    fun aroundEllipse(e: Ellipse): FloatArray {
+        // Turn the axes so the frame leans no more than 45 degrees, keeping corner order
+        var a = e.a; var b = e.b; var t = e.angle.toDouble()
+        while (t > Math.PI / 4) { t -= Math.PI / 2; val s = a; a = b; b = s }
+        while (t <= -Math.PI / 4) { t += Math.PI / 2; val s = a; a = b; b = s }
+        val c = kotlin.math.cos(t).toFloat(); val s = kotlin.math.sin(t).toFloat()
+        val us = floatArrayOf(-a, a, a, -a); val vs = floatArrayOf(-b, -b, b, b)
+        return FloatArray(SIZE) { i ->
+            val k = i / 2
+            if (i % 2 == 0) e.cx + us[k] * c - vs[k] * s else e.cy + us[k] * s + vs[k] * c
+        }
+    }
+
+    /**
+     * [aroundEllipse] for an oval on a page that was flattened first (round 6 on the phone: the Matsudai oval stamp on
+     * its card opened in Free on the card): [e] in the flat page's own units, [pageW] by [pageH], its quad taken back
+     * onto the photo through [page], the page's corners in the photo (quad order). The oval inside the quad that comes
+     * back is the stamp's outline on the photo. Null when the page makes no shape.
+     */
+    fun aroundEllipseOnPage(e: Ellipse, pageW: Float, pageH: Float, page: FloatArray): FloatArray? {
+        if (page.size != SIZE || pageW <= 0f || pageH <= 0f) return null
+        val m = CardTrim.homography(page) ?: return null
+        val q = aroundEllipse(e)
+        return FloatArray(SIZE).also { out ->
+            for (k in 0 until 4) {
+                val u = q[2 * k] / pageW; val v = q[2 * k + 1] / pageH
+                val d = m[6] * u + m[7] * v + 1
+                out[2 * k] = ((m[0] * u + m[1] * v + m[2]) / d).toFloat()
+                out[2 * k + 1] = ((m[3] * u + m[4] * v + m[5]) / d).toFloat()
+            }
+        }
+    }
+
+    /** The oval inside quad [q], touching each side at its middle, as [n] points x, y: the circle a square would hold. */
+    fun ovalOutline(q: FloatArray, n: Int = 72): FloatArray? {
+        val m = CardTrim.homography(q) ?: return null
+        val out = FloatArray(2 * n)
+        for (k in 0 until n) {
+            val t = 2 * Math.PI * k / n
+            val u = 0.5 + 0.5 * kotlin.math.cos(t); val v = 0.5 + 0.5 * kotlin.math.sin(t)
+            val d = m[6] * u + m[7] * v + 1
+            out[2 * k] = ((m[0] * u + m[1] * v + m[2]) / d).toFloat(); out[2 * k + 1] = ((m[3] * u + m[4] * v + m[5]) / d).toFloat()
+        }
+        return out
+    }
+
     /** The corner nearest [x], [y] within [slop], or null when none is that close. */
     fun nearest(q: FloatArray, x: Float, y: Float, slop: Float): Int? {
         var best: Int? = null; var bestD = slop

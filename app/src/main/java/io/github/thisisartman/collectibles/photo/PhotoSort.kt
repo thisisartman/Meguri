@@ -39,7 +39,19 @@ object PhotoSort {
      */
     data class Facts(val card: CardTrim.Result? = null, val screenshot: Boolean = false, val stamp: Boolean = false)
 
-    data class Decision(val kind: String, val crop: Crop)
+    /**
+     * The slot and the cut. [cardCorners]: for [Crop.CARD], the card's corners [CardTrim] found when it looked at the
+     * picture, so the cut uses them and the card is not looked for a second time (2026-12-18: up to 400 ms a look).
+     */
+    data class Decision(val kind: String, val crop: Crop, val cardCorners: List<Float>? = null)
+
+    /**
+     * Whether a cut is kept as it is, without asking (owner, 2026-12-16, "instant when sure"): the picture was cut
+     * ([cut]), and a card only when its code was read ([cardCode]) and is this card's ([itemCode]; none known counts).
+     * New photos open in the edit screen when not sure; photos already in the book are then left as they are ([PhotoRecut]).
+     */
+    fun sure(crop: Crop, cut: Boolean, cardCode: String?, itemCode: String?): Boolean =
+        cut && (crop != Crop.CARD || (cardCode != null && (itemCode == null || cardCode == itemCode)))
 
     fun isCardType(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD
 

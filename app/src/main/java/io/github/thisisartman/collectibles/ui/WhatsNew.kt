@@ -38,6 +38,32 @@ object WhatsNew {
     /** Notes for this version; empty means nothing to show. */
     val current: List<Section> = listOf(
         Section(
+            "New in 0.8.4", "0.8.4の新機能",
+            listOf(
+                "Add photos: photos grouped by what will happen, one plain line each, and the list stays after Add" to "写真の追加：これからどうなるかでまとめ、1行で説明。追加後も一覧が残ります",
+                "Already added: a photo already in Meguri is skipped, with Add anyway" to "追加済み：Meguriにある写真は追加しません。「それでも追加」もできます",
+                "Photo editor: Circle, Square and Free; Free puts handles on your shape" to "写真の編集：円・四角・自由。「自由」で形にハンドルが付きます",
+                "Stations with two operators: a stamp for each operator and an Ekitag for each line" to "2社の駅：会社ごとのスタンプと、路線ごとの駅タグ",
+                "My Book: your categories in four groups, Stamps, Cards, Digital and Your own" to "マイブック：カテゴリーを「スタンプ」「カード」「デジタル」「自分の」の4つにまとめました",
+                "Search finds every city, town and village in Japan, offline" to "検索：日本のすべての市町村をオフラインで探せます",
+                "Every railway line in Niigata, Tokyo and Saitama" to "新潟・東京・埼玉のすべての鉄道路線",
+            ),
+        ),
+        Section(
+            "Fixed in 0.8.4", "0.8.4の修正",
+            listOf(
+                "Stamps are named only when the name is read in full, never from a misread" to "スタンプの名前は、全部読めたときだけ表示します。読み間違いからは出しません",
+                "Photos you added before are cut the new way: round covers, oval stamps, flat cards" to "追加済みの写真も新しい切り抜きに：丸いふた、楕円のスタンプ、まっすぐなカード",
+                "Your photos no longer sit on top of the station page's squares" to "駅のページで「あなたの写真」が枠に重ならなくなりました",
+                "Typing a station name in Trip no longer freezes the app" to "トリップで駅名を入力しても止まらなくなりました",
+                "Timeline, Trip report and My Book count a day the same way" to "タイムライン・旅のまとめ・マイブックで1日の数がそろいます",
+            ),
+        ),
+    )
+
+    /** 0.8.3's notes as it shipped, for the version chips and Changelog. */
+    private val v083: List<Section> = listOf(
+        Section(
             "New in 0.8.3", "0.8.3の新機能",
             listOf(
                 "Station page: a big picture of the station, chips to collect its stamp, Ekitag or goshuin, and your photos grouped by kind" to "駅のページ：駅の大きな画像、スタンプ・駅タグ・御朱印を集めるチップ、種類ごとにまとめた写真",
@@ -163,7 +189,7 @@ object WhatsNew {
 
     /** Release dates from GitHub; 0.4.0 and older were put on GitHub later, so their dates there are not theirs. */
     private val DATES = mapOf(
-        "0.8.2" to "2026-12-08", "0.8.1" to "2026-12-04", "0.8.0" to "2026-12-02",
+        "0.8.3" to "2026-12-13", "0.8.2" to "2026-12-08", "0.8.1" to "2026-12-04", "0.8.0" to "2026-12-02",
         "0.7.4" to "2026-11-29", "0.7.3" to "2026-11-29", "0.7.2" to "2026-11-29", "0.7.1" to "2026-11-28",
         "0.7.0" to "2026-11-26", "0.6.0" to "2026-11-19", "0.5.0" to "2026-11-19",
     )
@@ -177,6 +203,7 @@ object WhatsNew {
      */
     val releases: List<Release> = listOf(
         Release(BuildConfig.VERSION_NAME.substringBefore('-'), current),
+        Release("0.8.3", v083),
         Release("0.8.2", v082),
         Release("0.8.1", v081),
         Release("0.8.0", v080),

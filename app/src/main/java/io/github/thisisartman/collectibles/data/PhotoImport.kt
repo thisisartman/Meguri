@@ -161,13 +161,13 @@ class PhotoImport @Inject constructor(
                 // On another thing at the item's place (#296): the item is still collected on the row's day, but the
                 // picture is not stored a second time
                 if (SamePhoto.isIn(row.photo, file.length(), repo.photosAtPlace(itemId, mates))) {
-                    repo.findOf(itemId, PhotoBundle.findDate(row, now)); already++; continue
+                    repo.findOf(itemId, row.date?.let { PhotoBundle.findDate(row, now) }); already++; continue
                 }
                 // Sorted on the photo as it is in the file, before any cut (photo/PhotoSort.kt): a card filed as a cover
                 // goes to the card, a screenshot of a station to its Ekitag; a stamp photo is cut to its stamp, as from a
                 // notebook page, and with no stamp found it stays whole
                 val ok = repo.addOldPhoto(
-                    itemId, Uri.fromFile(file), PhotoBundle.findDate(row, now), kind,
+                    itemId, Uri.fromFile(file), row.date?.let { PhotoBundle.findDate(row, now) }, kind,
                     name = row.photo, size = file.length(), tag = "PhotoFile", cutStamps = true,
                 )
                 if (ok) added++ else failed++
