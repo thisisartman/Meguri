@@ -17,6 +17,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -61,17 +69,27 @@ fun profileTotals(rows: List<ItemRow>, now: Long = System.currentTimeMillis(), f
 }
 
 /**
- * The top of My book (was the profile page, #72; merged into My book, owner 2026-11-08): totals, a small map of where
- * you collected, and what you collected last, each opening its page (where photos are added). The collections and
- * their progress follow below, in My book's own sections.
+ * The top of My book (was the profile page, #72; merged into My book, owner 2026-11-08): the totals, then two squares
+ * side by side (0.8.5, owner 2026-12-30): My Map, your finds on a small map, opening the full map; and Timeline, the
+ * latest day with its count and a few of its finds, opening the Timeline ([onTimeline]; beside My book on a tablet,
+ * [timelineSelected] while it shows there). The groups and their progress follow below, in My book's own sections.
  */
 @Composable
-fun BookSummary(vm: MainViewModel, nav: NavHostController) {
+fun BookSummary(vm: MainViewModel, nav: NavHostController, timelineSelected: Boolean = false, onTimeline: () -> Unit = { nav.openBookPage(BookPage.Timeline) }) {
     val rows by vm.rows.collectAsStateWithLifecycle()
-    val summaries by vm.summaries.collectAsStateWithLifecycle()
     val times by vm.findTimes.collectAsStateWithLifecycle()
     val totals = remember(rows, times) { profileTotals(rows, findTimes = times) }
     val pins = remember(rows) { rows.filter { it.collected }.mapNotNull { it.toPin() } }
+    // The Timeline's own days, from the same finds, so the square and the page agree
+    val byId = remember(rows) { rows.associateBy { it.item.id } }
+    val finds by remember { vm.findsBetween(0L, Long.MAX_VALUE) }.collectAsState(emptyList())
+    val glance = remember(finds, byId, times) {
+        val days = TimelineDays.byDay(
+            finds.mapNotNull { f -> val at = f.find.acquiredAt ?: return@mapNotNull null; byId[f.find.itemId]?.let { at to it } },
+            at = { it.first },
+        )
+        TimelineDays.glance(days, count = { TripReport.countOn(times, it) }, key = { it.second.item.id })
+    }
 
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Surface(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -83,27 +101,64 @@ fun BookSummary(vm: MainViewModel, nav: NavHostController) {
                 Total(totals.today, stringResource(R.string.profile_today), Modifier.weight(1f))
             }
         }
-        if (pins.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            Surface(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(170.dp),
-                shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    MeguriMap(pins, null, Modifier.fillMaxSize(), interactive = false, onPinTap = { nav.openItem(it) }, onMapTap = { nav.openMap(MapSection.COLLECTED) }, memoryKey = null, inCard = true)
-                    // Surface's own onClick: the press stays inside its pill (#316)
-                    Surface(
-                        onClick = { nav.openMap(MapSection.COLLECTED) },
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).heightIn(min = 40.dp),
-                        shape = RoundedCornerShape(20.dp), shadowElevation = 2.dp,
-                    ) {
-                        Text(stringResource(R.string.profile_open_map), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val openMap = { nav.openMap(MapSection.COLLECTED) }
+            // My Map: with no finds yet, the map without dots
+            SummarySquare(stringResource(R.string.map_title_collected), selected = false, onClick = openMap, modifier = Modifier.weight(1f)) {
+                Box(Modifier.fillMaxWidth().height(SQUARE_BODY).clip(RoundedCornerShape(12.dp))) {
+                    MeguriMap(pins, null, Modifier.fillMaxSize(), interactive = false, onPinTap = { openMap() }, onMapTap = openMap, memoryKey = null, inCard = true)
+                }
+            }
+            SummarySquare(stringResource(R.string.timeline_title), selected = timelineSelected, onClick = onTimeline, modifier = Modifier.weight(1f)) {
+                // The day at the top, a few of its finds at the bottom of the square
+                Column(Modifier.fillMaxWidth().heightIn(min = SQUARE_BODY), verticalArrangement = Arrangement.SpaceBetween) {
+                    if (glance == null) {
+                        Text(stringResource(R.string.book_no_finds), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                            Spacer(Modifier.width(8.dp))
+                            Text(dateText(glance.start), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        }
+                        Text(
+                            pluralStringResource(R.plurals.timeline_count, glance.count, glance.count), Modifier.padding(start = 18.dp),
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (glance != null) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        glance.shown.forEach { (_, row) -> Mark(row, 30.dp) }
+                        if (glance.more > 0) Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            Text("+${glance.more}", Modifier.padding(horizontal = 6.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        }
                     }
                 }
             }
         }
         // Recently collected moved into each kind's page (B1, 2026-11-08)
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** How tall the small map and the Timeline's day are inside their squares. */
+private val SQUARE_BODY = 120.dp
+
+/** One of My book's two squares: its title and an arrow, then [content]; the whole square opens its page. */
+@Composable
+private fun SummarySquare(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
+    // Surface's own onClick: the press stays inside its rounded square (#316)
+    Surface(
+        onClick = onClick, modifier = modifier.then(if (selected) Modifier.semantics { this.selected = true } else Modifier),
+        shape = RoundedCornerShape(20.dp),
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Box(Modifier.padding(end = 8.dp)) { content() }
+        }
     }
 }
 
