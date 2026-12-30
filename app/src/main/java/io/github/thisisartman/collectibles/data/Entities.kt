@@ -9,8 +9,11 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 
 /** The four built-in kinds, and CUSTOM for an item in one of your own collections (its `customTypeId`, schema v2). */
-/** Kinds of collectible. Stored by name, so new kinds go at the end with no migration (dam cards, museum stamps: #55). */
-enum class ItemType { MANHOLE_CARD, GOSHUIN, EKI_STAMP, EKITAG, CUSTOM, DAM_CARD, MUSEUM_STAMP, ROADSIDE_STATION, PLACE }
+/**
+ * Kinds of collectible. Stored by name, so new kinds go at the end with no migration (dam cards, museum stamps: #55;
+ * place cards (mountain, ropeway and similar cards, with a front and a back) and ferry stamps: item pages, 2026-12-21).
+ */
+enum class ItemType { MANHOLE_CARD, GOSHUIN, EKI_STAMP, EKITAG, CUSTOM, DAM_CARD, MUSEUM_STAMP, ROADSIDE_STATION, PLACE, PLACE_CARD, FERRY_STAMP }
 
 /**
  * One of your own collections (#64, schema v2): a name, a colour and an icon, and whether its collections record
@@ -46,6 +49,10 @@ object PhotoKind {
     const val GOSHUIN = "goshuin"
     const val PROOF = "proof"
     const val OTHER = "other"
+    /** A card's back (item pages, owner 2026-12-21: every card, built-in or your own, can hold its back). */
+    const val BACK = "back"
+    /** A station's sign: a label only (item pages, Photos tab), never an empty square of its own. */
+    const val SIGN = "sign"
 }
 
 /**
@@ -56,7 +63,9 @@ object PhotoKind {
 object AutoCover {
     fun makesCover(type: ItemType, role: String): Boolean = when (type) {
         ItemType.MANHOLE_CARD -> role == PhotoKind.STAMP || role == PhotoKind.PROOF
-        ItemType.DAM_CARD -> role == PhotoKind.STAMP
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> role == PhotoKind.STAMP
+        // Museum stamps take none (they fall to else); a ferry stamp shows its stamp (item pages, 2026-12-21)
+        ItemType.FERRY_STAMP -> role == PhotoKind.STAMP
         ItemType.EKI_STAMP, ItemType.EKITAG -> role == PhotoKind.EKITAG
         ItemType.GOSHUIN -> role == PhotoKind.STAMP
         else -> false

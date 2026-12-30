@@ -51,6 +51,7 @@ private val RETYPE = listOf(
     io.github.thisisartman.collectibles.data.ItemType.GOSHUIN, io.github.thisisartman.collectibles.data.ItemType.MUSEUM_STAMP,
     io.github.thisisartman.collectibles.data.ItemType.MANHOLE_CARD, io.github.thisisartman.collectibles.data.ItemType.DAM_CARD,
     io.github.thisisartman.collectibles.data.ItemType.ROADSIDE_STATION,
+    io.github.thisisartman.collectibles.data.ItemType.PLACE_CARD, io.github.thisisartman.collectibles.data.ItemType.FERRY_STAMP,
 )
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)

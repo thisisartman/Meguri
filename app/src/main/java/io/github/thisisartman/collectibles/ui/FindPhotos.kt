@@ -72,15 +72,28 @@ class FindPhotoActions(
  * The photo kinds for a type, in order (owner, 2026-11-07: like Google Maps' "Add menu photos", one dotted square
  * per kind). The first is the collectible itself.
  */
-fun photoKinds(type: ItemType): List<String> = when (type) {
-    ItemType.EKI_STAMP, ItemType.EKITAG -> listOf(PhotoKind.STAMP, PhotoKind.EKITAG, PhotoKind.PLACE)
-    ItemType.MANHOLE_CARD -> listOf(PhotoKind.STAMP, PhotoKind.MANHOLE, PhotoKind.PLACE)
-    ItemType.GOSHUIN -> listOf(PhotoKind.STAMP, PhotoKind.PLACE)
-    ItemType.CUSTOM, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION -> listOf(PhotoKind.STAMP, PhotoKind.PLACE)
-    // Your own place: the place itself. Its Stamp and Goshuin squares are retired (#296, owner 2026-12-01): what it
-    // hands out is a thing of its own at the place. Photos kept with those kinds still show, after the squares
-    ItemType.PLACE -> listOf(PhotoKind.PLACE)
+fun photoKinds(
+    type: ItemType,
+    group: io.github.thisisartman.collectibles.data.CollectibleGroup? = io.github.thisisartman.collectibles.data.CollectibleGroups.of(type),
+): List<String> {
+    val kinds = when (type) {
+        ItemType.EKI_STAMP, ItemType.EKITAG -> listOf(PhotoKind.STAMP, PhotoKind.EKITAG, PhotoKind.PLACE)
+        ItemType.MANHOLE_CARD -> listOf(PhotoKind.STAMP, PhotoKind.MANHOLE, PhotoKind.PLACE)
+        ItemType.GOSHUIN -> listOf(PhotoKind.STAMP, PhotoKind.PLACE)
+        ItemType.CUSTOM, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE_CARD, ItemType.FERRY_STAMP ->
+            listOf(PhotoKind.STAMP, PhotoKind.PLACE)
+        // Your own place: the place itself. Its Stamp and Goshuin squares are retired (#296, owner 2026-12-01): what it
+        // hands out is a thing of its own at the place. Photos kept with those kinds still show, after the squares
+        ItemType.PLACE -> listOf(PhotoKind.PLACE)
+    }
+    // Every card, built-in or your own, holds its back, in the square after the card's own (owner, 2026-12-21)
+    return if (io.github.thisisartman.collectibles.data.isCardKind(type, group)) listOf(kinds.first(), PhotoKind.BACK) + kinds.drop(1) else kinds
 }
+
+/** An item's group, its category's for one of your own (for [photoKinds]: only cards have a Back square). */
+@Composable
+fun groupOf(item: io.github.thisisartman.collectibles.data.Item): io.github.thisisartman.collectibles.data.CollectibleGroup? =
+    io.github.thisisartman.collectibles.data.CollectibleGroups.ofItem(item.type, LocalCustomTypes.current[item.customTypeId.orEmpty()])
 
 /**
  * The item page's squares: one per kind in [kinds] with the first photo of that kind (or empty to add one), then
@@ -108,16 +121,19 @@ fun kindLabel(type: ItemType, kind: String): Int = when (kind) {
         ItemType.MANHOLE_CARD -> R.string.kind_card
         ItemType.GOSHUIN -> R.string.kind_goshuin
         ItemType.CUSTOM -> R.string.kind_item
-        ItemType.DAM_CARD -> R.string.kind_card
-        ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE -> R.string.photo_kind_stamp
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> R.string.kind_card
+        ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE, ItemType.FERRY_STAMP -> R.string.photo_kind_stamp
     }
     PhotoKind.GOSHUIN -> R.string.kind_goshuin
     PhotoKind.EKITAG -> R.string.kind_ekitag
     PhotoKind.MANHOLE -> R.string.kind_manhole
+    PhotoKind.BACK -> R.string.kind_back
+    PhotoKind.SIGN -> R.string.kind_sign
     PhotoKind.PLACE -> when (type) {
         ItemType.EKI_STAMP, ItemType.EKITAG -> R.string.kind_station
         ItemType.GOSHUIN -> R.string.kind_shrine
-        ItemType.MANHOLE_CARD, ItemType.CUSTOM, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE -> R.string.kind_place
+        ItemType.MANHOLE_CARD, ItemType.CUSTOM, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE,
+        ItemType.PLACE_CARD, ItemType.FERRY_STAMP -> R.string.kind_place
     }
     // 0.3's "proof" was an Ekitag screenshot or a card photo
     PhotoKind.PROOF -> if (type == ItemType.MANHOLE_CARD) R.string.kind_card else R.string.kind_ekitag
@@ -149,6 +165,8 @@ fun ItemPhotos(
     hasStamp: Boolean = true,
     // The squares' side margin; the place page's sheet is padded already
     edge: androidx.compose.ui.unit.Dp = 16.dp,
+    // The item's group (its category's for one of your own): a card has a Back square
+    group: io.github.thisisartman.collectibles.data.CollectibleGroup? = io.github.thisisartman.collectibles.data.CollectibleGroups.of(type),
 ) {
     var adding by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Photo?>(null) }
@@ -179,7 +197,7 @@ fun ItemPhotos(
         if (uri != null) actions.pickPhoto(uri, pendingKind)
     }
     val sorted = photos.sortedBy { it.createdAt }
-    val kinds = photoKinds(type).filter { k ->
+    val kinds = photoKinds(type, group).filter { k ->
         (k != PhotoKind.EKITAG || hasEkitag || sorted.any { sameKind(it.role, k, type) }) &&
             (k != PhotoKind.STAMP || hasStamp || sorted.any { sameKind(it.role, k, type) })
     }
@@ -259,7 +277,7 @@ fun ItemPhotos(
                         boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(type, p),
                         onFullscreen = { fullscreen = p.contentUri },
                     )
-                    KindChips(type, kind) { kind = it }
+                    KindChips(type, kind, group) { kind = it }
                     if (kind == PhotoKind.OTHER) androidx.compose.material3.OutlinedTextField(
                         value = otherName, onValueChange = { otherName = it.take(40) },
                         label = { Text(stringResource(R.string.photo_other_name)) }, singleLine = true,
@@ -335,7 +353,7 @@ fun PhotoSourceDialog(title: String, onCamera: () -> Unit, onGallery: () -> Unit
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PhotoKindMenu(type: ItemType, expanded: Boolean, onDismiss: () -> Unit, onPick: (String) -> Unit, onCamera: ((String) -> Unit)? = null) {
+fun PhotoKindMenu(type: ItemType, expanded: Boolean, onDismiss: () -> Unit, onPick: (String) -> Unit, onCamera: ((String) -> Unit)? = null, group: io.github.thisisartman.collectibles.data.CollectibleGroup? = io.github.thisisartman.collectibles.data.CollectibleGroups.of(type)) {
     // A Material bottom sheet with a list, not a floating menu (owner, 2026-11-07)
     if (!expanded) return
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -344,7 +362,7 @@ fun PhotoKindMenu(type: ItemType, expanded: Boolean, onDismiss: () -> Unit, onPi
             Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
             style = MaterialTheme.typography.titleMedium,
         )
-        (photoKinds(type) + PhotoKind.OTHER).forEach { k ->
+        (photoKinds(type, group) + PhotoKind.OTHER).forEach { k ->
             androidx.compose.material3.ListItem(
                 headlineContent = { Text(stringResource(kindLabel(type, k))) },
                 leadingContent = { KindAddIcon(type, k) },
@@ -417,7 +435,7 @@ private fun EmptySquare(label: String, onClick: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun KindChips(type: ItemType, selected: String, onSelect: (String) -> Unit) {
+private fun KindChips(type: ItemType, selected: String, group: io.github.thisisartman.collectibles.data.CollectibleGroup?, onSelect: (String) -> Unit) {
     // A compact dropdown, not a row of chips (owner, 2026-11-07)
     var open by remember { mutableStateOf(false) }
     androidx.compose.material3.ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
@@ -431,7 +449,7 @@ private fun KindChips(type: ItemType, selected: String, onSelect: (String) -> Un
             modifier = Modifier.fillMaxWidth().menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            (photoKinds(type) + PhotoKind.OTHER).forEach { k ->
+            (photoKinds(type, group) + PhotoKind.OTHER).forEach { k ->
                 DropdownMenuItem(
                     text = { Text(stringResource(kindLabel(type, k))) },
                     leadingIcon = { Icon(painterResource(kindIcon(type, k)), contentDescription = null, modifier = Modifier.size(20.dp)) },
@@ -453,10 +471,13 @@ fun kindIcon(type: ItemType, kind: String): Int = when (kind) {
         ItemType.ROADSIDE_STATION -> R.drawable.ic_type_roadside
         ItemType.CUSTOM -> R.drawable.ic_add_photo
         ItemType.PLACE -> R.drawable.ic_type_stamp
+        ItemType.PLACE_CARD -> R.drawable.ic_type_place_card
+        ItemType.FERRY_STAMP -> R.drawable.ic_type_ferry
     }
     PhotoKind.GOSHUIN -> R.drawable.ic_type_goshuin
     PhotoKind.EKITAG -> R.drawable.ic_type_ekitag
     PhotoKind.MANHOLE -> R.drawable.ic_type_manhole
+    PhotoKind.BACK -> R.drawable.ic_type_card
     PhotoKind.PLACE -> when (type) {
         ItemType.EKI_STAMP, ItemType.EKITAG -> R.drawable.ic_type_station
         ItemType.GOSHUIN -> R.drawable.ic_type_shrine

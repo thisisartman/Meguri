@@ -88,7 +88,7 @@ fun CollectionCheckFlow(vm: MainViewModel, onBack: () -> Unit, backdrop: @Compos
     // Everything, as My book counts it (owner, R1 A, #324: catalogue-only counts differed from My book's)
     val categories = remember(rows, customTypes, ja) {
         val candidates = rows
-        val builtIn = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION)
+        val builtIn = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.PLACE_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP)
             .mapNotNull { t -> candidates.filter { it.item.type == t }.takeIf { it.isNotEmpty() }?.let { CheckCategory(t.name, context.getString(t.pluralLabel()), t, it) } }
         val custom = candidates.filter { it.item.type == ItemType.CUSTOM }.groupBy { it.item.customTypeId.orEmpty() }
             .map { (id, l) -> CheckCategory("c:$id", customTypes[id]?.name ?: context.getString(R.string.type_custom), ItemType.CUSTOM, l) }

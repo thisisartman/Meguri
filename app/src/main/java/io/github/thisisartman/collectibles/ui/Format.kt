@@ -99,6 +99,8 @@ fun ItemType.label(): Int = when (this) {
     ItemType.MUSEUM_STAMP -> R.string.type_museum
     ItemType.ROADSIDE_STATION -> R.string.type_roadside
     ItemType.PLACE -> R.string.type_place
+    ItemType.PLACE_CARD -> R.string.type_place_card
+    ItemType.FERRY_STAMP -> R.string.type_ferry
 }
 
 /** Short text inside a seal: the design code for manhole cards, else the start of the name. */
@@ -201,5 +203,7 @@ fun ItemType.pluralLabel(): Int = when (this) {
     ItemType.ROADSIDE_STATION -> R.string.type_roadside_plural
     ItemType.PLACE -> R.string.type_place_plural
     ItemType.EKITAG -> R.string.type_ekitag_plural
+    ItemType.PLACE_CARD -> R.string.type_place_card_plural
+    ItemType.FERRY_STAMP -> R.string.type_ferry_plural
     else -> label()
 }

@@ -100,6 +100,9 @@ data class TypeColors(
     val dam: Color, val museum: Color, val roadside: Color,
     /** Places of interest (2026-11-15) */
     val place: Color = Color(0xFFB0306A),
+    /** Place cards and ferry stamps (item pages, 2026-12-21); provisional, looks come later (spec) */
+    val placeCard: Color = Color(0xFF6B5B95),
+    val ferry: Color = Color(0xFF1F6F9E),
 ) {
     /** A built-in kind's colour; your own collections use their chosen colour (see [colorOf]), this is the fallback. */
     fun of(type: ItemType): Color = when (type) {
@@ -112,6 +115,8 @@ data class TypeColors(
         ItemType.MUSEUM_STAMP -> museum
         ItemType.ROADSIDE_STATION -> roadside
         ItemType.PLACE -> place
+        ItemType.PLACE_CARD -> placeCard
+        ItemType.FERRY_STAMP -> ferry
     }
 }
 
@@ -122,7 +127,8 @@ private val StampRedLight = Color(0xFFC62845)
 private val StampRedDark = Color(0xFFF25C6E)
 
 private val LightTypes = TypeColors(Color(0xFF3A5BA8), Color(0xFFB83A1E), StampRedLight, Color(0xFF00806A), Color.White, Color(0xFF8E8E94), Color(0xFF7A5AA8), Color(0xFF5A6470), Color(0xFF5F6B12), Color(0xFFB85C00))
-private val DarkTypes = TypeColors(Color(0xFF6A87D2), Color(0xFFE2603F), StampRedDark, Color(0xFF2EA88B), Color(0xFF16161A), Color(0xFF6E6E76), Color(0xFFA88AD2), Color(0xFF9AA6B2), Color(0xFFA8B84E), Color(0xFFE89A4A), place = Color(0xFFE0709E))
+private val DarkTypes = TypeColors(Color(0xFF6A87D2), Color(0xFFE2603F), StampRedDark, Color(0xFF2EA88B), Color(0xFF16161A), Color(0xFF6E6E76), Color(0xFFA88AD2), Color(0xFF9AA6B2), Color(0xFFA8B84E), Color(0xFFE89A4A), place = Color(0xFFE0709E),
+    placeCard = Color(0xFFA898CC), ferry = Color(0xFF5AA8D6))
 
 val LocalTypeColors = staticCompositionLocalOf { LightTypes }
 

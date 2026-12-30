@@ -237,6 +237,8 @@
     <string name="kind_card">Card</string>
     <string name="kind_manhole">Manhole cover</string>
     <string name="kind_place">Location</string>
+    <string name="kind_back">Back</string>
+    <string name="kind_sign">Sign</string>
     <string name="kind_goshuin">Goshuin</string>
     <string name="kind_shrine">Shrine or temple</string>
     <string name="item_map_not_saved">The map for this place is not saved on this phone, so it needs internet here.</string>
@@ -532,6 +534,10 @@
     <string name="photo_edit_failed">Couldn\'t save the photo</string>
     <string name="type_roadside">Roadside station</string>
     <string name="type_roadside_plural">Roadside stations</string>
+    <string name="type_place_card">Place card</string>
+    <string name="type_place_card_plural">Place cards</string>
+    <string name="type_ferry">Ferry stamp</string>
+    <string name="type_ferry_plural">Ferry stamps</string>
     <string name="type_place">Spot</string>
     <string name="edit_type">Type</string>
     <string name="type_place_plural">Spots</string>
