@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +25,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -82,6 +86,8 @@ fun NewItemScreen(
     forNotebook: Boolean = false,
     // Add photos (owner, 2026-12-06): the photos picked go to the review
     onPhotos: ((List<android.net.Uri>) -> Unit)? = null,
+    // Bulk add (0.8.5, owner 2026-12-30): the card beside From your photos
+    onBulk: (() -> Unit)? = null,
 ) {
     val customTypes by vm.collectionTypes.collectAsStateWithLifecycle()
     val rows by vm.rows.collectAsStateWithLifecycle()
@@ -211,8 +217,17 @@ fun NewItemScreen(
                 val pickPhotos = androidx.activity.compose.rememberLauncherForActivityResult(
                     androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(),
                 ) { picked -> if (picked.isNotEmpty()) onPhotos(picked) }
-                FromYourPhotosCard {
-                    pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                // Two cards side by side, the same height (mockup 4)
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AddWayCard(
+                        Icons.Filled.PhotoLibrary, stringResource(R.string.addp_from_photos), stringResource(R.string.addp_from_photos_sub), stringResource(R.string.addp_choose),
+                        onPick = { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    if (onBulk != null) AddWayCard(
+                        Icons.Outlined.CheckBox, stringResource(R.string.bulk_title), stringResource(R.string.bulk_card_text), stringResource(R.string.bulk_choose),
+                        onPick = onBulk, modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
                 }
                 Text(stringResource(R.string.addp_or_type), style = MaterialTheme.typography.titleSmall)
             }

@@ -94,23 +94,26 @@ import java.util.Locale
 private val ORANGE = Color(0xFFF0A44B)
 private val GREEN = Color(0xFF5DBB8A)
 
-/** The "From your photos" card at the top of New collectible (the add-photos mockup, step 1). */
+/**
+ * One of the two ways to add many at once, side by side at the top of New collectible: "From your photos" (the
+ * add-photos mockup, step 1) and "Bulk add" (0.8.5, owner 2026-12-30). The same size, the button at the bottom.
+ */
 @Composable
-fun FromYourPhotosCard(onPick: () -> Unit) {
+fun AddWayCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String, button: String, onPick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth().clickable(onClick = onPick),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), modifier = modifier.clickable(onClick = onPick),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.PhotoLibrary, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.addp_from_photos), style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.padding(12.dp)) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Explain(text)
+            Spacer(Modifier.height(12.dp).weight(1f))
+            Button(onClick = onPick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text(button, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
-            Spacer(Modifier.height(6.dp))
-            Explain(stringResource(R.string.addp_from_photos_sub))
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onPick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.addp_choose)) }
         }
     }
 }
