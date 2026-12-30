@@ -35,14 +35,9 @@
     <string name="here">here</string>
 
     <string name="book_title">My Book</string>
-    <string name="book_fold">Fold</string>
-    <string name="book_unfold">Unfold</string>
     <string name="complete">Complete</string>
     <string name="book_other_stations">Other stations</string>
     <string name="book_no_prefecture">No prefecture</string>
-    <string name="book_mark_owned">Rapid Check</string>
-    <string name="book_mark_done">Mark %1$d as collected</string>
-    <string name="book_marked">Marked %1$d</string>
     <string name="cancel">Cancel</string>
 
     <string name="item_your_record">Finds</string>
@@ -62,7 +57,6 @@
     <string name="item_wave_only">Wave %1$s</string>
     <string name="back">Back</string>
     <string name="nearby_finding">Finding your position…</string>
-    <string name="book_mark_choose">Choose the ones you have</string>
     <string name="item_finding_position">Finding location…</string>
     <string name="item_position_saved">Location saved</string>
     <string name="item_find_map">Map</string>
@@ -271,8 +265,6 @@
     <string name="a11y_less">Decrease</string>
     <string name="a11y_more">Increase</string>
     <string name="nearby_tab_mine">Other</string>
-    <string name="check_title">Rapid Check</string>
-    <string name="check_hint">Tick what you already have. Swipe left or right for the next group.</string>
     <string name="check_nothing">Load a catalogue first; then you can tick what you already have.</string>
     <string name="check_tick_some">Tick the ones you have</string>
     <string name="check_added_count">Added %1$d to your collection</string>
@@ -364,9 +356,8 @@
     <string name="settings_collections_sub">None yet</string>
     <string name="photo_kind_label">Type</string>
     <string name="profile_today">today</string>
-    <string name="profile_open_map">Open map</string>
     <string name="profile_collections">Collections</string>
-    <string name="map_title_collected">Where you collected</string>
+    <string name="map_title_collected">My Map</string>
     <plurals name="profile_finds">
         <item quantity="one">find</item>
         <item quantity="other">finds</item>
@@ -382,7 +373,7 @@
     <string name="onb_backup_link">Have a Meguri backup? Import it</string>
     <string name="onb_already_how">How do you want to bring it in?</string>
     <string name="onb_manual">Add manually</string>
-    <string name="onb_manual_sub">Location by location, quickly select what you already have. You can add photos later.</string>
+    <string name="onb_manual_sub">Tick what you already have, group by group, with a search. You can add photos later.</string>
     <string name="onb_perm_title">What Meguri needs</string>
     <string name="onb_perm_sub">Android asks for each one next. You can change them any time in Settings.</string>
     <string name="onb_perm_location">Location</string>
@@ -747,16 +738,6 @@
     <string name="privacy_play">Position for alerts and reading cards run through Google Play services on this phone</string>
     <string name="photo_cover_auto">The first photo is shown until you choose one.</string>
     <string name="photo_cover_keep">Keep as cover photo</string>
-    <string name="check_no_prefecture">No prefecture</string>
-    <plurals name="check_left">
-        <item quantity="one">%1$d to check</item>
-        <item quantity="other">%1$d to check</item>
-    </plurals>
-    <string name="check_have">Collect</string>
-    <string name="check_not_yet">Not yet</string>
-    <string name="check_all_had">You have them all</string>
-    <string name="check_done">All checked</string>
-    <string name="check_pick_another">Choose another prefecture</string>
     <string name="remove">Remove</string>
     <string name="more_options">More options</string>
     <string name="item_remove">Remove collectible</string>
@@ -848,7 +829,6 @@
     <string name="wide_sheet_handle">Drag handle</string>
     <string name="wide_sheet_show">Show list</string>
     <string name="wide_sheet_show_page">Show page</string>
-    <string name="wide_check_pick">Choose a category, then a prefecture</string>
     <!-- Settings rows: what is inside each section, like Android's own Settings (owner, 2026-12-01) -->
     <string name="settings_sub_look">Theme, colours, Nearby, language</string>
     <string name="settings_sub_look_wide">Theme, colours, Nearby, alignment, language</string>
@@ -862,7 +842,7 @@
     <string name="trip_link_paste">Paste a Google Maps link</string>
     <!-- Add photos (owner, 2026-12-06) -->
     <string name="addp_from_photos">From your photos</string>
-    <string name="addp_from_photos_sub">Pick one or many. You check what Meguri read before anything is added.</string>
+    <string name="addp_from_photos_sub">Add collectibles from your photos</string>
     <string name="addp_choose">Choose photos</string>
     <string name="addp_or_type">Or type it in</string>
     <string name="addp_reading">Reading %1$d of %2$d</string>
