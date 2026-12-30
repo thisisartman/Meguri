@@ -28,7 +28,13 @@ class CatalogueReportTest {
     ) = Report(issue, whenAt, note, item, appVersion = "0.8.5 (85)", today = LocalDate.of(2027, 1, 3))
 
     @Test fun subjectFollowsTheFixedFormat() =
-        assertEquals("Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock", CatalogueReport.subject(report()))
+        assertEquals("[Meguri feedback] Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock", CatalogueReport.subject(report()))
+
+    /** The owner's feedback collector picks mails by the feedback tag, so reports carry the same one. */
+    @Test fun subjectStartsWithTheFeedbackTag() {
+        assertEquals("[Meguri feedback]", CatalogueReport.MAIL_TAG)
+        ReportIssue.entries.forEach { assertTrue(CatalogueReport.subject(report(issue = it)).startsWith(CatalogueReport.MAIL_TAG + " ")) }
+    }
 
     @Test fun bodyHasEveryFieldInOrder() {
         val lines = CatalogueReport.body(report(whenAt = ReportWhen.Until(LocalDate.of(2027, 1, 10)), note = "箱が空")).lines()
@@ -47,7 +53,7 @@ class CatalogueReportTest {
         val r = report(item = card.copy(code = null, placeName = null, municipality = null, address = null), note = "a, \"b\"\nc: d")
         val subject = CatalogueReport.subject(r)
         assertFalse('\n' in subject)
-        assertEquals("Availability: 新潟市 古町, out of stock", subject)
+        assertEquals("[Meguri feedback] Availability: 新潟市 古町, out of stock", subject)
         val body = CatalogueReport.body(r)
         assertTrue(body.contains("Code: -"))
         assertTrue(body.contains("Place: -"))
@@ -68,7 +74,7 @@ class CatalogueReportTest {
     @Test fun everyIssueNamesItsKindAndItself() {
         ReportIssue.entries.forEach { issue ->
             val subject = CatalogueReport.subject(report(issue = issue))
-            assertTrue(subject, subject.startsWith(issue.kind.mailLabel + ": "))
+            assertTrue(subject, subject.startsWith("[Meguri feedback] " + issue.kind.mailLabel + ": "))
             assertTrue(subject, subject.endsWith(", " + issue.mailText))
             assertTrue(CatalogueReport.body(report(issue = issue)).lines().contains("Issue: " + issue.mailText))
         }
@@ -82,15 +88,15 @@ class CatalogueReportTest {
     }
 
     @Test fun aStationStampUsesItsNameAndTown() {
-        assertEquals("Correction: 長岡駅 長岡市, hours", CatalogueReport.subject(report(issue = ReportIssue.HOURS, item = stamp)))
+        assertEquals("[Meguri feedback] Correction: 長岡駅 長岡市, hours", CatalogueReport.subject(report(issue = ReportIssue.HOURS, item = stamp)))
         val lines = CatalogueReport.body(report(issue = ReportIssue.HOURS, item = stamp)).lines()
         assertTrue("Code: -" in lines)
         assertTrue("Place: 長岡市" in lines)
     }
 
     @Test fun aSpotWithNothingKnownHasNoStraySpaces() {
-        assertEquals("Availability: My spot, something else", CatalogueReport.subject(report(issue = ReportIssue.OTHER, item = spot)))
-        assertEquals("Add: My spot, new place", CatalogueReport.subject(report(issue = ReportIssue.NEW_PLACE, item = spot)))
+        assertEquals("[Meguri feedback] Availability: My spot, something else", CatalogueReport.subject(report(issue = ReportIssue.OTHER, item = spot)))
+        assertEquals("[Meguri feedback] Add: My spot, new place", CatalogueReport.subject(report(issue = ReportIssue.NEW_PLACE, item = spot)))
         assertTrue(CatalogueReport.body(report(issue = ReportIssue.NEW_PLACE, item = spot)).lines().contains("Position: -"))
     }
 

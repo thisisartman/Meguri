@@ -56,7 +56,7 @@ object Feedback {
     /** Where feedback goes: the owner's address, the one their GitHub uses (owner, 2026-11-15). */
     const val TO = "omniversal07@gmail.com"
     /** Every feedback mail's subject starts with this, so the pull script finds them. */
-    const val TAG = "[Meguri feedback]"
+    const val TAG = CatalogueReport.MAIL_TAG
 
     fun subject(text: String): String =
         TAG + " " + text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(60).orEmpty().ifEmpty { "(no text)" }
