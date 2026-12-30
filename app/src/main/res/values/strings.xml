@@ -728,6 +728,7 @@
     <string name="credit_mlit_dams">Dam card list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">Roadside station list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_wikidata">Positions of some dams, and the list of cities, towns and villages for place search</string>
+    <string name="credit_wikipedia">Colours of railway lines missing from OpenStreetMap</string>
     <string name="credit_gsi">Shrine and temple map symbols. 出典：国土地理院</string>
     <string name="credit_noto">Map labels</string>
     <string name="credit_mplus">Names on Ekitag pictures</string>

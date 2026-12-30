@@ -706,6 +706,7 @@
     <string name="credit_mlit_dams">ダムカードの一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">道の駅の一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_wikidata">一部のダムの位置、場所検索の市区町村一覧</string>
+    <string name="credit_wikipedia">OpenStreetMap にない路線の色</string>
     <string name="credit_gsi">神社・寺院の地図記号。出典：国土地理院</string>
     <string name="credit_noto">地図の文字</string>
     <string name="credit_mplus">エキタグ画像の駅名</string>
