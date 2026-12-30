@@ -459,7 +459,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         Sheet(vm, nav, WideRoutes.PLACE) {
                             PlaceScreen(
                                 vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popBackStack() }, inSheet = wide != null,
-                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
                             )
                         }
                     }
@@ -468,7 +468,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                         Sheet(vm, nav, WideRoutes.ITEM) {
                             ItemPageScreen(
                                 vm, it.arguments?.getString("id").orEmpty(), itemPage = true, openArg = null, onBack = { nav.popBackStack() }, inSheet = wide != null,
-                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
                             )
                         }
                     }

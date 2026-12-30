@@ -127,6 +127,8 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
                         is BookPage.Item -> ItemPageScreen(
                             vm, page.id, itemPage = true, openArg = null, onBack = onBack ?: {}, inSheet = true,
                             onOpenItem = { open(BookPage.Item(it)) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                            // A line label opens the line's page in the same sheet, so Back returns here
+                            onOpenLine = { l -> open(BookPage.Line(l)) },
                         )
                     }
                 }
