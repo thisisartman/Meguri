@@ -16,11 +16,18 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A goshuin's Info shows its listed price, or "Unknown" with "Add price"; Edit Details has "Listed price" for a goshuin
 - The collectibles tab of every place is one grid of squares, with the kinds there as filters above it and how many of each are collected and still to collect. Tap a kind to see only those; the cross shows all again
 - Every photo shows its label on a strip at its foot. Tap the strip to change it: pick one of the labels for that kind of place (Station stamp, Ekitag, Station photo and Sign at a station; Card, Back, Manhole cover and Location for a card), one you typed before, or type a new one. A photo opens full screen with a tap
+- Bulk add: + › Add › "Bulk add" ticks what you already have from the whole catalogue, a group per page, with a search for stations, cards and places. "Collected: Today" sets one day for the whole batch (no future days), and "Add N" adds them, with Undo. The welcome screen's "Add manually" opens it too
+- My Book: two squares under the totals. My Map shows your finds on a small map and opens the full map; Timeline shows the latest day, its count and a few of its finds, and opens the Timeline
 
 ### Improved
 - A station's photos and a collectible's second photos are on the Photos tab, not under the squares
 - Report availability, Suggest a correction and Add something here open a short form in Meguri instead of a GitHub page: pick what is wrong (for availability also when: now, until a day, or from one day to another), add a note if you like, and your mail app opens with the report ready to send. A station tile's "Tell the catalogue" opens the same form. Nothing is sent until you press Send in your mail app, and no GitHub account is needed. The email's subject starts with [Meguri feedback], as Send feedback's does
 - Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
+- Add page: "From your photos" and "Bulk add" sit side by side at the top, the same size
+- My Map: the full map of your finds is called My Map (was "Where you collected")
+- Catalogue: while card pictures aren't on the phone, a banner at the top offers to download them, asking first with how many and about how big. It was on the Rapid check page
+- My Book: Rapid check is gone (Bulk add replaces it), and the Timeline row is now the Timeline square
+- App guide updated for Bulk add, My Map and the Timeline square
 
 ### Fixed
 - Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call

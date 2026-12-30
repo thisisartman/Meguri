@@ -34,15 +34,10 @@
     <string name="here">ここ</string>
     <string name="m">%1$s m</string>
 
-    <string name="book_fold">たたむ</string>
-    <string name="book_unfold">開く</string>
     <string name="complete">コンプリート</string>
     <string name="book_title">コレクション</string>
     <string name="book_other_stations">その他の駅</string>
     <string name="book_no_prefecture">都道府県なし</string>
-    <string name="book_mark_owned">クイックチェック</string>
-    <string name="book_mark_done">%1$d件を取得済みにする</string>
-    <string name="book_marked">%1$d件を登録</string>
     <string name="cancel">キャンセル</string>
 
     <string name="item_your_record">記録</string>
@@ -64,7 +59,6 @@
     <string name="item_wave_only">第%1$s弾</string>
     <string name="back">戻る</string>
     <string name="nearby_finding">現在地を取得中…</string>
-    <string name="book_mark_choose">持っているものを選択</string>
     <string name="item_finding_position">位置を取得中…</string>
     <string name="item_position_saved">位置あり</string>
     <string name="item_find_map">地図</string>
@@ -274,8 +268,6 @@
     <string name="a11y_less">減らす</string>
     <string name="a11y_more">増やす</string>
     <string name="nearby_tab_mine">その他</string>
-    <string name="check_title">クイックチェック</string>
-    <string name="check_hint">持っているものにチェックを付けます。左右にスワイプすると次のグループです。</string>
     <string name="check_nothing">先にカタログを読み込むと、持っているものにチェックを付けられます。</string>
     <string name="check_tick_some">持っているものを選んでください</string>
     <string name="check_added_count">%1$d件をコレクションに追加しました</string>
@@ -364,9 +356,8 @@
     <string name="settings_collections_sub">まだありません</string>
     <string name="photo_kind_label">種類</string>
     <string name="profile_today">今日</string>
-    <string name="profile_open_map">地図を開く</string>
     <string name="profile_collections">コレクション</string>
-    <string name="map_title_collected">集めた場所</string>
+    <string name="map_title_collected">マイマップ</string>
     <plurals name="profile_finds">
         <item quantity="other">取得</item>
     </plurals>
@@ -381,7 +372,7 @@
     <string name="onb_backup_link">Meguriのバックアップがありますか？取り込む</string>
     <string name="onb_already_how">どうやって取り込みますか？</string>
     <string name="onb_manual">手で追加する</string>
-    <string name="onb_manual_sub">場所ごとに、持っているものをすばやく選べます。写真はあとで追加できます。</string>
+    <string name="onb_manual_sub">持っているものをグループごとにチェックできます。検索もできます。写真はあとで追加できます。</string>
     <string name="onb_perm_title">Meguriに必要な許可</string>
     <string name="onb_perm_sub">このあとAndroidが一つずつ確認します。設定からいつでも変更できます。</string>
     <string name="onb_perm_location">位置情報</string>
@@ -735,15 +726,6 @@
     <string name="privacy_play">通知のための現在地とカードの読み取りは、スマホのGoogle Playサービスを使います</string>
     <string name="photo_cover_auto">選ぶまでは最初の写真を表示します。</string>
     <string name="photo_cover_keep">カバー写真のままにする</string>
-    <string name="check_no_prefecture">都道府県なし</string>
-    <plurals name="check_left">
-        <item quantity="other">残り%1$d</item>
-    </plurals>
-    <string name="check_have">集める</string>
-    <string name="check_not_yet">まだ</string>
-    <string name="check_all_had">すべて持っています</string>
-    <string name="check_done">チェック完了</string>
-    <string name="check_pick_another">ほかの都道府県を選ぶ</string>
     <string name="remove">削除</string>
     <string name="more_options">その他のオプション</string>
     <string name="item_remove">アイテムを削除</string>
@@ -833,7 +815,6 @@
     <string name="wide_sheet_handle">ドラッグハンドル</string>
     <string name="wide_sheet_show">一覧を表示</string>
     <string name="wide_sheet_show_page">ページを表示</string>
-    <string name="wide_check_pick">カテゴリーを選んでから、都道府県を選んでください</string>
     <string name="settings_sub_look">テーマ、色、近く、言語</string>
     <string name="settings_sub_look_wide">テーマ、色、近く、配置、言語</string>
     <string name="settings_sub_alerts">通知モード、距離、更新頻度、カテゴリー、おやすみ時間モード</string>
@@ -846,7 +827,7 @@
     <string name="trip_link_paste">Googleマップのリンクを貼り付け</string>
     <!-- Add photos (owner, 2026-12-06) -->
     <string name="addp_from_photos">写真から</string>
-    <string name="addp_from_photos_sub">1枚でも何枚でも。追加する前に、Meguriが読み取った内容を確認できます。</string>
+    <string name="addp_from_photos_sub">写真からアイテムを追加</string>
     <string name="addp_choose">写真を選ぶ</string>
     <string name="addp_or_type">または入力する</string>
     <string name="addp_reading">読み取り中 %1$d / %2$d</string>
