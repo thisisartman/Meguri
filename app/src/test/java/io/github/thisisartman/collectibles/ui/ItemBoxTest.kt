@@ -15,6 +15,7 @@ import io.github.thisisartman.collectibles.ui.ItemPageTest.Companion.placeOf
 import io.github.thisisartman.collectibles.ui.ItemPageTest.Companion.row
 import io.github.thisisartman.collectibles.ui.ItemPageTest.Companion.tokamachi
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -95,5 +96,26 @@ class ItemBoxTest {
         val b = row("c2", ItemType.CUSTOM, lat = 35.0, lng = 135.0, customTypeId = "coins", found = 1)
         val p = Places.placeOf(all + a + b, "c1")!!
         assertEquals(listOf("other", "custom:coins", "custom:pins"), typeMarks(pageOf(p, null)).map { it.key }.let { listOf(it[0]) + it.drop(1).sorted() })
+    }
+
+
+    // Task 5.4: Info's Price row is the listed price, else Unknown with Add price, collected or not; never a find's cost
+    @Test fun thePriceRowIsTheListedPrice() {
+        val r = row("hakusan", ItemType.GOSHUIN, priceYen = 500)
+        assertEquals(PriceRow.Known(500), priceRow(r, finds))
+    }
+
+    @Test fun noListedPriceIsUnknownCollectedOrNot() {
+        assertEquals(PriceRow.Unknown, priceRow(row("hakusan", ItemType.GOSHUIN), finds))
+        assertEquals(PriceRow.Unknown, priceRow(row("hakusan", ItemType.GOSHUIN, found = 1), listOf(find("hakusan", 1L))))
+    }
+
+    @Test fun aFindsCostAloneGivesUnknown() =
+        assertEquals(PriceRow.Unknown, priceRow(row("hakusan", ItemType.GOSHUIN, found = 1), listOf(find("hakusan", 1L, costYen = 300))))
+
+    @Test fun onlyAGoshuinHasAPriceRow() {
+        assertTrue(hasPriceRow(ItemType.GOSHUIN))
+        assertFalse(hasPriceRow(ItemType.EKI_STAMP))
+        assertFalse(hasPriceRow(ItemType.MANHOLE_CARD))
     }
 }

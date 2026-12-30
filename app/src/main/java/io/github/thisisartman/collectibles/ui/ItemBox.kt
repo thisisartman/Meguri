@@ -92,9 +92,28 @@ fun typeMarks(p: PageOf): List<TypeMark> {
     val place = when (p) { is PageOf.APlace -> p.place; is PageOf.One -> p.at }
     val things = pageThings(p).filter { !isPlaceItself(it.item.type) }
     val placeMark = place?.let { TypeMark(it.kind.name.lowercase(), placeKind = true, collected = 0, toCollect = 0, place = it.kind) }
-    fun keyOf(r: ItemRow) = if (r.item.type == ItemType.CUSTOM && r.item.customTypeId != null) "custom:" + r.item.customTypeId else r.item.type.name
-    val kinds = things.groupBy(::keyOf).map { (k, l) ->
+    val kinds = things.groupBy(::kindKey).map { (k, l) ->
         TypeMark(k, placeKind = false, collected = l.count { it.collected }, toCollect = l.count { !it.collected && !it.noneHere }, type = l.first().item.type, sample = l.first())
     }
     return listOfNotNull(placeMark) + kinds
 }
+
+/** A collectible's kind as the type marks and the Collectibles tab's filters key it: its type, or its category of your own. */
+fun kindKey(r: ItemRow): String =
+    if (r.item.type == ItemType.CUSTOM && r.item.customTypeId != null) "custom:" + r.item.customTypeId else r.item.type.name
+
+/** Info's Price row (Task 5.4): the listed price, or Unknown with Add price beside it. */
+sealed interface PriceRow {
+    data class Known(val yen: Int) : PriceRow
+    data object Unknown : PriceRow
+}
+
+/**
+ * The Price row of [row]: its listed price (owner, 2026-12-30: one price field, the listed price), collected or not, so
+ * Add price is offered before a visit too. A find's own cost is what was paid that time, never the listed price.
+ */
+@Suppress("UNUSED_PARAMETER")
+fun priceRow(row: ItemRow, finds: List<FindWithPhotos>): PriceRow = row.item.priceYen?.let { PriceRow.Known(it) } ?: PriceRow.Unknown
+
+/** Which kinds show a Price row on Info: a goshuin, as on the box (Round 5). */
+fun hasPriceRow(type: ItemType): Boolean = type == ItemType.GOSHUIN
