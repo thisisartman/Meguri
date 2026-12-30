@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 
 /** Reports from an item's page are a ready email with a fixed subject and body (0.8.5, item pages phase 3). */
@@ -113,5 +114,13 @@ class CatalogueReportTest {
     @Test fun mailtoCarriesAddressSubjectAndBody() {
         val uri = CatalogueReport.mailto("a@b.c", "Availability: x, out of stock", "Issue: out of stock\nNote: 50% & more")
         assertEquals("mailto:a@b.c?subject=Availability%3A%20x%2C%20out%20of%20stock&body=Issue%3A%20out%20of%20stock%0ANote%3A%2050%25%20%26%20more", uri)
+    }
+
+    @Test fun itemPagesHaveNoGitHubLinkLeft() {
+        listOf("ui/PlaceScreen.kt", "ui/StationTiles.kt").forEach { path ->
+            val text = File("src/main/java/io/github/thisisartman/collectibles/$path").readText()
+            assertFalse(path, text.contains("github.com"))
+            assertFalse(path, text.contains("CatalogueReport.url"))
+        }
     }
 }

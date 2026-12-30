@@ -11,6 +11,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A thing's hours show the week, Monday to Sunday, under "Open now": closed days faint and struck through, today in bold
 
 ### Improved
+- Report availability, Suggest a correction and Add something here open a short form in Meguri instead of a GitHub page: pick what is wrong (for availability also when: now, until a day, or from one day to another), add a note if you like, and your mail app opens with the report ready to send. A station tile's "Tell the catalogue" opens the same form. Nothing is sent until you press Send in your mail app, and no GitHub account is needed
 - Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
 
 ### Fixed

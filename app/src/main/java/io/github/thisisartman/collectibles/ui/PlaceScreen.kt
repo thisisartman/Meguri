@@ -97,7 +97,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.thisisartman.collectibles.R
-import io.github.thisisartman.collectibles.data.CatalogueReport
 import io.github.thisisartman.collectibles.data.FindWithPhotos
 import io.github.thisisartman.collectibles.data.Item
 import io.github.thisisartman.collectibles.data.ItemRow
@@ -106,6 +105,7 @@ import io.github.thisisartman.collectibles.data.Origin
 import io.github.thisisartman.collectibles.data.Photo
 import io.github.thisisartman.collectibles.data.PhotoBundle
 import io.github.thisisartman.collectibles.data.PhotoKind
+import io.github.thisisartman.collectibles.data.ReportKind
 
 /**
  * The place page (0.8.3, owner approved boards 5 to 7, 2026-12-08), the one page for every thing at a place: its
@@ -379,6 +379,11 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                 }
                 val anyTag = tiles.collectibles.any { it.row.item.type == ItemType.EKITAG && it.collected }
                 val placeTile = tiles.photos.lastOrNull { it.stationPhoto }
+                // Tell the catalogue: the availability form, ending in a ready email (0.8.5; was a GitHub form)
+                var reportOn by remember { mutableStateOf<Item?>(null) }
+                reportOn?.let { item ->
+                    ReportSheet(item, ReportKind.AVAILABILITY, onDismiss = { reportOn = null }, onSent = { vm.log.i("Report", "Sent the availability report") })
+                }
                 StationTiles(
                     tiles,
                     modifier = Modifier.tourTarget(TourStep.PHOTO),
@@ -396,10 +401,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     // Collected on a past day: the same path as the calendar beside Collect in a thing's sheet
                     onCollectOn = { t, day -> collectOn(t.row, day) },
                     onNoneHere = { t -> vm.setNoneHere(t.row.item.id, true) },
-                    onTellCatalogue = { t ->
-                        vm.log.i("Report", "Opened the availability form")
-                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(CatalogueReport.url(CatalogueReport.Kind.AVAILABILITY, t.row.item)))) }
-                    },
+                    onTellCatalogue = { t -> reportOn = t.row.item },
                     // + Ekitag: another tag here, through Which tag? (its line and design)
                     onAddTag = if (anyTag) ({
                         pickFor = shown.first().item.id + "|" + PhotoKind.EKITAG
@@ -1017,9 +1019,12 @@ private fun ThingSheet(
 /** The card's ⋮ menu: Edit, the three catalogue reports, and Remove (your own thing) or Remove from collection. */
 @Composable
 private fun ThingMenu(t: ItemRow, onEdit: () -> Unit, onRemove: () -> Unit, vm: MainViewModel) {
-    val context = LocalContext.current
     val own = t.item.origin == Origin.USER
     var more by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf<ReportKind?>(null) }
+    reporting?.let { kind ->
+        ReportSheet(t.item, kind, onDismiss = { reporting = null }, onSent = { vm.log.i("Report", "Sent the ${kind.name.lowercase()} report") })
+    }
     Box {
         IconButton(onClick = { more = true }) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.more_options))
@@ -1027,19 +1032,15 @@ private fun ThingMenu(t: ItemRow, onEdit: () -> Unit, onRemove: () -> Unit, vm: 
         DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
             // Edit its name, place or position (owner, 2026-11-08)
             DropdownMenuItem(text = { Text(stringResource(R.string.edit_title)) }, onClick = { more = false; onEdit() })
-            // Catalogue reports (0.6, #1): the form on GitHub opens with this thing filled in
+            // Catalogue reports: a short form in Meguri that ends in a ready email (0.8.5; were GitHub forms, 0.6 #1)
             listOf(
-                CatalogueReport.Kind.AVAILABILITY to R.string.report_availability,
-                CatalogueReport.Kind.CORRECTION to R.string.report_correction,
-                CatalogueReport.Kind.ADD to R.string.report_add,
+                ReportKind.AVAILABILITY to R.string.report_availability,
+                ReportKind.CORRECTION to R.string.report_correction,
+                ReportKind.ADD to R.string.report_add,
             ).forEach { (kind, label) ->
                 DropdownMenuItem(
                     text = { Text(stringResource(label)) },
-                    onClick = {
-                        more = false
-                        vm.log.i("Report", "Opened the ${kind.name.lowercase()} form")
-                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(CatalogueReport.url(kind, t.item)))) }
-                    },
+                    onClick = { more = false; reporting = kind },
                 )
             }
             // Remove (owner, 2026-11-09): a thing you added goes entirely; a catalogue thing leaves your collection

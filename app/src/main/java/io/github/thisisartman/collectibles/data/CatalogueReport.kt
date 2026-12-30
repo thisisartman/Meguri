@@ -59,31 +59,6 @@ data class Report(
  * field per line, so the mailbox can be read by eye or by a script.
  */
 object CatalogueReport {
-    private const val NEW_ISSUE = "https://github.com/thisisartman/Meguri/issues/new"
-
-    enum class Kind(val template: String, val prefix: String) {
-        AVAILABILITY("availability.yml", "[Availability] "),
-        CORRECTION("data_correction.yml", "[Correction] "),
-        ADD("new_place.yml", "[Add] "),
-    }
-
-    fun url(kind: Kind, item: Item): String {
-        val fields = linkedMapOf("template" to kind.template)
-        when (kind) {
-            Kind.AVAILABILITY, Kind.CORRECTION -> {
-                fields["title"] = kind.prefix + label(item)
-                fields["item"] = label(item)
-            }
-            Kind.ADD -> {
-                fields["title"] = kind.prefix
-                val where = listOfNotNull(item.placeName?.takeIf { it.isNotBlank() } ?: item.nameJa, item.address?.takeIf { it.isNotBlank() }).joinToString(", ")
-                val map = if (item.lat != null && item.lng != null) " https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=18/${item.lat}/${item.lng}" else ""
-                fields["location"] = where + map
-            }
-        }
-        return NEW_ISSUE + "?" + fields.entries.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8").replace("+", "%20") }
-    }
-
     /** How the item is named: "名前 (Romaji), code". */
     fun label(item: Item): String = buildString {
         append(item.nameJa)

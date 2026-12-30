@@ -57,7 +57,7 @@ Title "<Station>, <Line>", line and design as chips, the date, the note, then ph
   - empty: Collect, "Collected on…" (a date picker, for a stamp or Ekitag collected on an earlier day; the same
     as the calendar beside Collect in its sheet), Report availability. The station photo tile has no "Collected on…";
   - collected: Details, Report availability.
-  - Report availability offers "None here" (marks it on this phone) and "Tell the catalogue" (the GitHub form).
+  - Report availability offers "None here" (marks it on this phone) and "Tell the catalogue" (the availability report form, ending in a ready email; 0.8.5, was the GitHub form).
 - The cover swipes through the pictures of the station's collectibles, starting at the cover, and returns to
   the cover when the page is opened again. Tapping the picture opens that collectible's page. A small chip on
   the picture says what it is; it stays in place and its label fades. Dots on the picture count only the

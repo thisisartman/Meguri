@@ -434,7 +434,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **"More options"** (TalkBack, ⋮ on the card) → menu
   - "Edit details": opens the edit sheet (`PlaceScreen.kt:518`).
-  - "Report availability" / "Suggest a correction" / "Add something here": open the GitHub form in a browser, with this thing filled in (`:520-533`).
+  - "Report availability" / "Suggest a correction" / "Add something here": open the report form in Meguri (`ui/ReportSheet.kt`); "Send by email" opens the mail app with a ready email (0.8.5; was the GitHub form in a browser).
   - "Remove collectible" (your own thing) or "Remove from my collection" (a collected catalogue thing): asks first, then removes (`:535-538`, `:404-417`). Removing the only thing at a place closes the page (`:225`).
   - Haptic: none.
   - Status: As built, to confirm.

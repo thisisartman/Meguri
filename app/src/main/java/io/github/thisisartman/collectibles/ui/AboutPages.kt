@@ -196,7 +196,6 @@ fun PrivacyPage() {
         Credit("FOSSGIS routing", R.string.privacy_route, "Privacy", "https://routing.openstreetmap.de", "https://www.fossgis.de/datenschutzerkl%C3%A4rung/"),
         // Region downloads come from the meguri-data releases (was missing from this list, found 2026-11-20)
         Credit("GitHub", R.string.privacy_regions, "Privacy", "https://github.com/thisisartman/meguri-data", "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"),
-        Credit("GitHub", R.string.privacy_reports, "Privacy", "https://github.com/thisisartman/Meguri/issues", "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"),
         // Check for updates (#131), only with its switch on in Help and about
         Credit("GitHub", R.string.privacy_updates, "Privacy", "https://github.com/thisisartman/Meguri/releases", "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"),
         Credit("Eki kara Manhole", R.string.privacy_cards, "Site", "https://ekikaramanhole.whitebeach.org/", "https://ekikaramanhole.whitebeach.org/"),
@@ -206,6 +205,8 @@ fun PrivacyPage() {
         Credit("WebDAV", R.string.privacy_webdav, null, null, null),
         // B2: Send feedback mails the developer
         Credit(stringResource(R.string.feedback_title), R.string.privacy_feedback, null, null, null),
+        // Reports from an item's page mail the developer too (0.8.5; were GitHub forms)
+        Credit(stringResource(R.string.report_privacy_name), R.string.privacy_reports, null, null, null),
         Credit("Google Play services", R.string.privacy_play, "Privacy", "https://developers.google.com/ml-kit", "https://policies.google.com/privacy"),
     ).forEach { CreditRow(it) }
 }
