@@ -8,9 +8,13 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Two new categories: Place cards, for mountain, ropeway and similar cards such as the Hakkaisan Ropeway's, and Ferry stamps. Add them by hand from Add; they are in My Book under Cards and Stamps
 - Every card, built-in or one of your own in Cards, has a "Back" photo square after the card's own, for the back of the card
 - Edit Details: "Where in the building", one or two short lines on where the stamp or card is inside the place
+- A thing's hours show the week, Monday to Sunday, under "Open now": closed days faint and struck through, today in bold
 
 ### Improved
 - Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
+
+### Fixed
+- Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
 
 ## [0.8.4] - 2026-12-27
 

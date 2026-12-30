@@ -54,6 +54,8 @@
     <string name="open_closed_today">本日は休み</string>
     <string name="open_today">本日は営業日</string>
     <string name="open_may_vary">・時期は変わることあり</string>
+    <string name="open_week_open">営業日: %1$s</string>
+    <string name="open_week_closed">休み: %1$s</string>
     <string name="item_office">授与所</string>
     <string name="item_office_hours">受付時間</string>
     <string name="item_station">駅</string>
