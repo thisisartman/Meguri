@@ -139,7 +139,7 @@
    "name_ja": "ほくほく線",
    "colour": "",
    "source": "",
-   "why_empty": "Japanese Wikipedia disagrees with itself: the line article gives red (#E8204E), the colour list purple (#6633FF); no operator colour found",
+   "why_empty": "Japanese Wikipedia disagrees with itself: the line article gives red (#E8204E), the colour list purple (#6633FF); no operator colour found; a web search (2026-12-31) found no page of Hokuetsu Express stating a colour value",
    "osm_result": "no colour tag in OSM",
    "osm": [
     "route/1924551 ほくほく線 (track)"
@@ -885,7 +885,7 @@
    "name_ja": "西武国分寺線",
    "colour": "#33CC66",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
-   "note": "Green, one of OSM's two values (#33CC66, #00CC00)",
+   "note": "Green, one of OSM's two values (#33CC66, #00CC00); a web search (2026-12-31) found no page of Seibu stating a colour value",
    "osm_result": "OSM gives more than one colour: #00CC00, #33CC66",
    "osm": [
     "route_master/11722739 西武国分寺線 [#33CC66]",
@@ -897,7 +897,7 @@
    "name_ja": "西武西武園線",
    "colour": "#33CC66",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
-   "note": "Green, as the Kokubunji Line since 2013; one of OSM's two values",
+   "note": "Green, as the Kokubunji Line since 2013; one of OSM's two values; a web search (2026-12-31) found no page of Seibu stating a colour value",
    "osm_result": "OSM gives more than one colour: #00CC00, #33CC66",
    "osm": [
     "route_master/11722742 西武園線 [#33CC66]",
@@ -940,7 +940,7 @@
    "name_ja": "東武スカイツリーライン",
    "colour": "#0067C0",
    "source": "wikipedia:東武伊勢崎線",
-   "note": "Blue of the Skytree Line section; the colour list gives the same; OSM had #0F6CC3 and the word blue",
+   "note": "Blue of the Skytree Line section; the colour list gives the same; OSM had #0F6CC3 and the word blue; a web search (2026-12-31) found no page of Tobu stating a colour value",
    "osm_result": "OSM gives more than one colour: #0F6CC3, blue",
    "osm": [
     "route_master/9504528 東武スカイツリーライン [#0f6cc3]",
@@ -954,7 +954,7 @@
    "name_ja": "東武スカイツリーライン（押上）",
    "colour": "#0067C0",
    "source": "wikipedia:東武伊勢崎線",
-   "note": "Part of the Skytree Line",
+   "note": "Part of the Skytree Line; a web search (2026-12-31) found no page of Tobu stating a colour value",
    "osm_result": "OSM gives more than one colour: #0F6CC3, blue",
    "osm": [
     "route_master/9504528 東武スカイツリーライン [#0f6cc3]",
@@ -968,7 +968,7 @@
    "name_ja": "東武亀戸線",
    "colour": "#0067C0",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
-   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue",
+   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue; a web search (2026-12-31) found no page of Tobu stating a colour value",
    "osm_result": "OSM gives only a colour word: blue",
    "osm": [
     "route_master/11065562 東武鉄道亀戸線 [blue]",
@@ -980,7 +980,7 @@
    "name_ja": "東武大師線",
    "colour": "#0067C0",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
-   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue",
+   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue; a web search (2026-12-31) found no page of Tobu stating a colour value",
    "osm_result": "OSM gives only a colour word: blue",
    "osm": [
     "route_master/11065563 東武大師線 [blue]",
@@ -1005,7 +1005,7 @@
    "name_ja": "京成本線",
    "colour": "#005AAA",
    "source": "wikipedia:京成本線",
-   "note": "Blue, the value of OSM's route master; a member route had #014EA0",
+   "note": "Blue: the line article and OSM's route master give #005AAA, the colour list the same blue (青) as #0060B0; a member route had #014EA0; a web search (2026-12-31) found no page of Keisei stating a colour value",
    "osm_result": "OSM gives more than one colour: #005AAA, #014EA0",
    "osm": [
     "route_master/9479858 京成本線 (京成上野 ↔ 成田空港) [#005aaa]",
@@ -1023,7 +1023,7 @@
    "name_ja": "京成押上線",
    "colour": "",
    "source": "",
-   "why_empty": "Sources disagree: the line article and OSM route master give blue (#005AAA), the colour list article #CD66FF, another OSM route #0000CD",
+   "why_empty": "Sources disagree: the line article and OSM route master give blue (#005AAA), the colour list article #CD66FF, another OSM route #0000CD; a web search (2026-12-31) found no page of Keisei stating a colour value",
    "osm_result": "OSM gives more than one colour: #0000CD, #005AAA",
    "osm": [
     "route_master/9480127 京成押上線 (青砥 ↔ 押上) [#005aaa]",
@@ -1083,7 +1083,7 @@
    "name_ja": "東京モノレール",
    "colour": "#003686",
    "source": "wikipedia:東京モノレール羽田空港線",
-   "note": "Blue; OSM's master gives #003685, the other OSM colours are its rapid services",
+   "note": "Blue from the line article's infobox; OSM's route master agrees (#003685), the other OSM colours are its rapid services; a web search (2026-12-31) found no page of Tokyo Monorail stating a colour value",
    "osm_result": "OSM gives more than one colour: #003685, #E60013, #F16D00",
    "osm": [
     "route_master/9251277 東京モノレール羽田空港線 [#003685]",
@@ -1150,7 +1150,7 @@
    "name_ja": "高尾登山電鉄ケーブルカー",
    "colour": "",
    "source": "",
-   "why_empty": "Cable car: no colour in OSM, and none found in the Japanese Wikipedia colour list; the task keeps cable cars neutral unless the operator states one",
+   "why_empty": "Cable car: no colour in OSM or in the Japanese Wikipedia colour list; a web search (2026-12-31) found no page of Takao Tozan Railway stating a colour, so it stays neutral",
    "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/10939594 高尾登山電鉄",
@@ -1162,7 +1162,7 @@
    "name_ja": "御岳登山鉄道ケーブルカー",
    "colour": "",
    "source": "",
-   "why_empty": "Cable car: no colour in OSM, and none found in the Japanese Wikipedia colour list; the task keeps cable cars neutral unless the operator states one",
+   "why_empty": "Cable car: no colour in OSM or in the Japanese Wikipedia colour list; a web search (2026-12-31) found no page of Mitake Tozan Railway stating a colour, so it stays neutral",
    "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/10939606 御岳登山鉄道",
@@ -1186,7 +1186,7 @@
    "name_ja": "東武日光線",
    "colour": "",
    "source": "",
-   "why_empty": "Orange, but no source gives one value: Wikipedia says only orange, OSM has two (#F68B1E, #F5A300)",
+   "why_empty": "Orange, but no source gives one value: Wikipedia says only orange, OSM has two (#F68B1E, #F5A300); a web search (2026-12-31) found no page of Tobu stating a colour value",
    "osm_result": "OSM gives more than one colour: #F5A300, #F68B1E",
    "osm": [
     "route_master/11801775 東武日光線 [#f68b1e]",
@@ -1230,7 +1230,7 @@
    "name_ja": "秩父鉄道秩父本線",
    "colour": "",
    "source": "",
-   "why_empty": "OSM's only colour (#4169E1, the CSS name royalblue) is on the track relation, not on any train route; neither the Wikipedia article nor the colour list gives the line a colour",
+   "why_empty": "OSM's only colour (#4169E1, the CSS name royalblue) is on the track relation, not on any train route; neither the Wikipedia article nor the colour list gives the line a colour; a web search (2026-12-31) found no page of Chichibu Railway stating a colour value",
    "osm_result": "#4169E1",
    "osm": [
     "route/223061 秩父本線 (track)",

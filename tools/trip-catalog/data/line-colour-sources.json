@@ -1,39 +1,175 @@
 {
- "about": "Lines whose colour OpenStreetMap does not settle, decided from open sources read 2026-12-31 (no Google Maps). line_colours.py reads this file; an entry wins over OSM. colour: #RRGGBB, or empty to keep the line neutral grey. source: operator:<url> or wikipedia:<ja article title>; empty when neutral. note: why this colour, or why none.",
+ "about": "Lines whose colour OpenStreetMap does not settle, decided from open sources read 2026-12-31 (no Google Maps). line_colours.py reads this file; an entry wins over OSM. colour: #RRGGBB, or empty to keep the line neutral grey. source: operator:<url> or wikipedia:<ja article title>; empty when neutral. note: why this colour, or why none. Two values count as disagreeing when they are different colours (blue and purple), not two shades of one named colour (#005AAA and #0060B0, both 青). No railway operator's page stated a colour value for these lines, so no source is operator:<url> yet.",
  "lines": {
-  "JR_JOETSU": {"colour": "#00B3E6", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (sky blue), from its route map as the article cites it"},
-  "JR_GALA_YUZAWA": {"colour": "#00B3E6", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Branch of the Joetsu Line, which it takes the colour of"},
-  "JR_YAHIKO": {"colour": "#922790", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (purple)"},
-  "JR_ECHIGO": {"colour": "#40934D", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (green); the line article gives the same"},
-  "JR_SHINETSU": {"colour": "#00B3E6", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour for Naoetsu to Niigata (sky blue)"},
-  "JR_HAKUSHIN": {"colour": "#F387B7", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (pink)"},
-  "JR_UETSU": {"colour": "#16C0E9", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (sky blue)"},
-  "JR_BANETSU_WEST": {"colour": "#CB7B35", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East colour (brown); the line article gives the same for the whole line"},
-  "JR_TADAMI": {"colour": "#008DD1", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (blue)"},
-  "JR_YONESAKA": {"colour": "#9E7EB9", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East Niigata branch colour (purple)"},
-  "JR_IIYAMA": {"colour": "#7BC24B", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "JR East colour (yellow-green)"},
-  "JR_OITO": {"colour": "", "source": "", "note": "The catalogue's stations (Hiraiwa to Itoigawa) are JR West's section, and JR West's Kanazawa branch assigns no line colours; JR East's purple covers its own section only"},
-  "JR_HOKURIKU_SHINKANSEN": {"colour": "", "source": "", "note": "Two colours by operator: JR East's section green (#008000), JR West's blue; the catalogue's stations span both (Joetsumyoko is JR East, Itoigawa JR West)"},
-  "JR_JOETSU_SHINKANSEN": {"colour": "#008000", "source": "wikipedia:上越新幹線", "note": "JR East green, its corporate colour, as the line colour; Tokyo, Ueno and Omiya departure boards use their own colour (toki pink) for the line"},
-  "JR_TOHOKU_SHINKANSEN": {"colour": "#008000", "source": "wikipedia:東北新幹線", "note": "JR East green, its corporate colour, as the line colour"},
-  "JR_TOKAIDO_SHINKANSEN": {"colour": "#0072BA", "source": "wikipedia:東海道新幹線", "note": "Blue; the colour list article gives the same"},
-  "HOKUETSU_HOKUHOKU": {"colour": "", "source": "", "note": "Japanese Wikipedia disagrees with itself: the line article gives red (#E8204E), the colour list purple (#6633FF); no operator colour found"},
-  "ETR_MYOKO_HANEUMA": {"colour": "#35C98E", "source": "wikipedia:えちごトキめき鉄道妙高はねうまライン", "note": "Green; the colour list article gives the same"},
-  "ETR_NIHONKAI_HISUI": {"colour": "#3782BD", "source": "wikipedia:えちごトキめき鉄道日本海ひすいライン", "note": "Blue; the colour list article gives the same"},
-  "CHICHIBU_MAIN": {"colour": "", "source": "", "note": "OSM's only colour (#4169E1, the CSS name royalblue) is on the track relation, not on any train route; neither the Wikipedia article nor the colour list gives the line a colour"},
-  "JR_CHUO": {"colour": "#F15A22", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Vermilion (朱); OSM had two oranges (#F15620, #F49824)"},
-  "JR_JOBAN": {"colour": "#00B261", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Emerald green, the colour of both the rapid and the local trains the catalogue's stations take; OSM had blue, green and grey"},
-  "SEIBU_KOKUBUNJI": {"colour": "#33CC66", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Green, one of OSM's two values (#33CC66, #00CC00)"},
-  "SEIBU_SEIBUEN": {"colour": "#33CC66", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Green, as the Kokubunji Line since 2013; one of OSM's two values"},
-  "TOBU_SKYTREE": {"colour": "#0067C0", "source": "wikipedia:東武伊勢崎線", "note": "Blue of the Skytree Line section; the colour list gives the same; OSM had #0F6CC3 and the word blue"},
-  "TOBU_SKYTREE_OSHIAGE": {"colour": "#0067C0", "source": "wikipedia:東武伊勢崎線", "note": "Part of the Skytree Line"},
-  "TOBU_KAMEIDO": {"colour": "#0067C0", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Shares the Skytree Line colour (TS); OSM had only the word blue"},
-  "TOBU_DAISHI": {"colour": "#0067C0", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "Shares the Skytree Line colour (TS); OSM had only the word blue"},
-  "TOBU_NIKKO": {"colour": "", "source": "", "note": "Orange, but no source gives one value: Wikipedia says only orange, OSM has two (#F68B1E, #F5A300)"},
-  "KEISEI_MAIN": {"colour": "#005AAA", "source": "wikipedia:京成本線", "note": "Blue, the value of OSM's route master; a member route had #014EA0"},
-  "KEISEI_OSHIAGE": {"colour": "", "source": "", "note": "Sources disagree: the line article and OSM route master give blue (#005AAA), the colour list article #CD66FF, another OSM route #0000CD"},
-  "TOKYO_MONORAIL": {"colour": "#003686", "source": "wikipedia:東京モノレール羽田空港線", "note": "Blue; OSM's master gives #003685, the other OSM colours are its rapid services"},
-  "TAKAO_CABLE": {"colour": "", "source": "", "note": "Cable car: no colour in OSM, and none found in the Japanese Wikipedia colour list; the task keeps cable cars neutral unless the operator states one"},
-  "MITAKE_CABLE": {"colour": "", "source": "", "note": "Cable car: no colour in OSM, and none found in the Japanese Wikipedia colour list; the task keeps cable cars neutral unless the operator states one"}
+  "JR_JOETSU": {
+   "colour": "#00B3E6",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (sky blue), from its route map as the article cites it"
+  },
+  "JR_GALA_YUZAWA": {
+   "colour": "#00B3E6",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Branch of the Joetsu Line, which it takes the colour of"
+  },
+  "JR_YAHIKO": {
+   "colour": "#922790",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (purple)"
+  },
+  "JR_ECHIGO": {
+   "colour": "#40934D",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (green); the line article gives the same"
+  },
+  "JR_SHINETSU": {
+   "colour": "#00B3E6",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour for Naoetsu to Niigata (sky blue)"
+  },
+  "JR_HAKUSHIN": {
+   "colour": "#F387B7",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (pink)"
+  },
+  "JR_UETSU": {
+   "colour": "#16C0E9",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (sky blue)"
+  },
+  "JR_BANETSU_WEST": {
+   "colour": "#CB7B35",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East colour (brown); the line article gives the same for the whole line"
+  },
+  "JR_TADAMI": {
+   "colour": "#008DD1",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (blue)"
+  },
+  "JR_YONESAKA": {
+   "colour": "#9E7EB9",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (purple)"
+  },
+  "JR_IIYAMA": {
+   "colour": "#7BC24B",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East colour (yellow-green)"
+  },
+  "JR_OITO": {
+   "colour": "",
+   "source": "",
+   "note": "The catalogue's stations (Hiraiwa to Itoigawa) are JR West's section, and JR West's Kanazawa branch assigns no line colours; JR East's purple covers its own section only"
+  },
+  "JR_HOKURIKU_SHINKANSEN": {
+   "colour": "",
+   "source": "",
+   "note": "Two colours by operator: JR East's section green (#008000), JR West's blue; the catalogue's stations span both (Joetsumyoko is JR East, Itoigawa JR West)"
+  },
+  "JR_JOETSU_SHINKANSEN": {
+   "colour": "#008000",
+   "source": "wikipedia:上越新幹線",
+   "note": "JR East green, its corporate colour, as the line colour; Tokyo, Ueno and Omiya departure boards use their own colour (toki pink) for the line"
+  },
+  "JR_TOHOKU_SHINKANSEN": {
+   "colour": "#008000",
+   "source": "wikipedia:東北新幹線",
+   "note": "JR East green, its corporate colour, as the line colour"
+  },
+  "JR_TOKAIDO_SHINKANSEN": {
+   "colour": "#0072BA",
+   "source": "wikipedia:東海道新幹線",
+   "note": "Blue; the colour list article gives the same"
+  },
+  "HOKUETSU_HOKUHOKU": {
+   "colour": "",
+   "source": "",
+   "note": "Japanese Wikipedia disagrees with itself: the line article gives red (#E8204E), the colour list purple (#6633FF); no operator colour found; a web search (2026-12-31) found no page of Hokuetsu Express stating a colour value"
+  },
+  "ETR_MYOKO_HANEUMA": {
+   "colour": "#35C98E",
+   "source": "wikipedia:えちごトキめき鉄道妙高はねうまライン",
+   "note": "Green; the colour list article gives the same"
+  },
+  "ETR_NIHONKAI_HISUI": {
+   "colour": "#3782BD",
+   "source": "wikipedia:えちごトキめき鉄道日本海ひすいライン",
+   "note": "Blue; the colour list article gives the same"
+  },
+  "CHICHIBU_MAIN": {
+   "colour": "",
+   "source": "",
+   "note": "OSM's only colour (#4169E1, the CSS name royalblue) is on the track relation, not on any train route; neither the Wikipedia article nor the colour list gives the line a colour; a web search (2026-12-31) found no page of Chichibu Railway stating a colour value"
+  },
+  "JR_CHUO": {
+   "colour": "#F15A22",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Vermilion (朱); OSM had two oranges (#F15620, #F49824)"
+  },
+  "JR_JOBAN": {
+   "colour": "#00B261",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Emerald green, the colour of both the rapid and the local trains the catalogue's stations take; OSM had blue, green and grey"
+  },
+  "SEIBU_KOKUBUNJI": {
+   "colour": "#33CC66",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Green, one of OSM's two values (#33CC66, #00CC00); a web search (2026-12-31) found no page of Seibu stating a colour value"
+  },
+  "SEIBU_SEIBUEN": {
+   "colour": "#33CC66",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Green, as the Kokubunji Line since 2013; one of OSM's two values; a web search (2026-12-31) found no page of Seibu stating a colour value"
+  },
+  "TOBU_SKYTREE": {
+   "colour": "#0067C0",
+   "source": "wikipedia:東武伊勢崎線",
+   "note": "Blue of the Skytree Line section; the colour list gives the same; OSM had #0F6CC3 and the word blue; a web search (2026-12-31) found no page of Tobu stating a colour value"
+  },
+  "TOBU_SKYTREE_OSHIAGE": {
+   "colour": "#0067C0",
+   "source": "wikipedia:東武伊勢崎線",
+   "note": "Part of the Skytree Line; a web search (2026-12-31) found no page of Tobu stating a colour value"
+  },
+  "TOBU_KAMEIDO": {
+   "colour": "#0067C0",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue; a web search (2026-12-31) found no page of Tobu stating a colour value"
+  },
+  "TOBU_DAISHI": {
+   "colour": "#0067C0",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue; a web search (2026-12-31) found no page of Tobu stating a colour value"
+  },
+  "TOBU_NIKKO": {
+   "colour": "",
+   "source": "",
+   "note": "Orange, but no source gives one value: Wikipedia says only orange, OSM has two (#F68B1E, #F5A300); a web search (2026-12-31) found no page of Tobu stating a colour value"
+  },
+  "KEISEI_MAIN": {
+   "colour": "#005AAA",
+   "source": "wikipedia:京成本線",
+   "note": "Blue: the line article and OSM's route master give #005AAA, the colour list the same blue (青) as #0060B0; a member route had #014EA0; a web search (2026-12-31) found no page of Keisei stating a colour value"
+  },
+  "KEISEI_OSHIAGE": {
+   "colour": "",
+   "source": "",
+   "note": "Sources disagree: the line article and OSM route master give blue (#005AAA), the colour list article #CD66FF, another OSM route #0000CD; a web search (2026-12-31) found no page of Keisei stating a colour value"
+  },
+  "TOKYO_MONORAIL": {
+   "colour": "#003686",
+   "source": "wikipedia:東京モノレール羽田空港線",
+   "note": "Blue from the line article's infobox; OSM's route master agrees (#003685), the other OSM colours are its rapid services; a web search (2026-12-31) found no page of Tokyo Monorail stating a colour value"
+  },
+  "TAKAO_CABLE": {
+   "colour": "",
+   "source": "",
+   "note": "Cable car: no colour in OSM or in the Japanese Wikipedia colour list; a web search (2026-12-31) found no page of Takao Tozan Railway stating a colour, so it stays neutral"
+  },
+  "MITAKE_CABLE": {
+   "colour": "",
+   "source": "",
+   "note": "Cable car: no colour in OSM or in the Japanese Wikipedia colour list; a web search (2026-12-31) found no page of Mitake Tozan Railway stating a colour, so it stays neutral"
+  }
  }
 }
