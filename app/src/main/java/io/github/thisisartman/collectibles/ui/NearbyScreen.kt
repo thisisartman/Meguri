@@ -841,8 +841,8 @@ fun NearbyScreen(
                                         p, tile, Places.name(p, ja),
                                         // Around a place picked in search, no distances from you (mockup 08)
                                         if (p.noneHere) stringResource(noneHereLabel(p.anchor.item.type)) else if (lookKey != null) null else distanceText(placeDist(p)),
-                                        // One page per place, with the first thing still to get open (owner, 2026-11-26)
-                                        onOpen = { tick(); if (wide != null) openHere(p.id, Places.toOpen(p)) else nav.openPlace(p.id, open = Places.toOpen(p)) },
+                                        // The place's own page, opening on Info (item pages, 0.8.5; was the first thing still to get open)
+                                        onOpen = { tick(); if (wide != null) openHere(p.id, null) else nav.openPlace(p.id) },
                                         onCollect = quickCollect,
                                     )
                                 }
@@ -1216,7 +1216,11 @@ fun NearbyScreen(
                         if (shown != null) Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                             // A new place starts afresh: its open card and known things belong to the one before
                             androidx.compose.runtime.key(shown) {
-                                PlaceScreen(vm, shown.first, shown.second, onBack = { leavePlace() }, inSheet = true)
+                                // A collectible tile or search result opens that collectible's own page; a Places tile the place's
+                                ItemPageScreen(
+                                    vm, shown.first, itemPage = shown.second != null, openArg = null, onBack = { leavePlace() }, inSheet = true,
+                                    onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                                )
                             }
                         }
                     }

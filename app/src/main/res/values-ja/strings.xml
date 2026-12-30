@@ -1020,4 +1020,15 @@
     <!-- 写真から追加（2026-12-22） -->
     <string name="addp_region_download">%1$sをダウンロード</string>
     <string name="addp_region_update">%1$sを更新</string>
+    <!-- 項目ページ：すべての場所とコレクションに一つのページ（0.8.5） -->
+    <string name="page_tab_info">情報</string>
+    <string name="page_tab_stamps_ekitags">スタンプとエキタグ</string>
+    <string name="page_title_stamp">%1$sのスタンプ</string>
+    <string name="page_title_ekitag">%1$sのエキタグ</string>
+    <string name="page_show_on_map">地図で見る</string>
+    <string name="page_open_info">情報を開く</string>
+    <string name="page_report">報告</string>
+    <string name="page_share">共有</string>
+    <string name="page_price">%1$s円</string>
+    <string name="page_mark_counts">%1$s：%2$d件取得済み、残り%3$d件</string>
 </resources>

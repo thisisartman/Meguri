@@ -9,9 +9,12 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Every card, built-in or one of your own in Cards, has a "Back" photo square after the card's own, for the back of the card
 - Edit Details: "Where in the building", one or two short lines on where the stamp or card is inside the place
 - A thing's hours show the week, Monday to Sunday, under "Open now": closed days faint and struck through, today in bold
+- One page for every place and collectible. At the top, the picture beside a box of key facts (a wide picture goes across the top instead): the name, the day collected, the lines or the card's series, the city and prefecture, a goshuin's price, and icons for the kind of place and each kind to collect there, with how many are collected and still to collect. Under it the tabs Info, the place's collectibles ("Stamps and Ekitags" on a station) and Photos; every page opens on Info. A bar stays at the bottom: Call, Report and Collect before collecting; Share, Add photo and Report after
+- A stamp, an Ekitag or a card opened by itself, from a list, a search, a pin, the Timeline, an alert or Add photos, opens its own page with Info and Photos. Back returns to where you were
+- "Show on the map" in a page's top bar opens the map with that pin picked
 
 ### Improved
-- Report availability, Suggest a correction and Add something here open a short form in Meguri instead of a GitHub page: pick what is wrong (for availability also when: now, until a day, or from one day to another), add a note if you like, and your mail app opens with the report ready to send. A station tile's "Tell the catalogue" opens the same form. Nothing is sent until you press Send in your mail app, and no GitHub account is needed
+- Report availability, Suggest a correction and Add something here open a short form in Meguri instead of a GitHub page: pick what is wrong (for availability also when: now, until a day, or from one day to another), add a note if you like, and your mail app opens with the report ready to send. A station tile's "Tell the catalogue" opens the same form. Nothing is sent until you press Send in your mail app, and no GitHub account is needed. The email's subject starts with [Meguri feedback], as Send feedback's does
 - Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
 
 ### Fixed

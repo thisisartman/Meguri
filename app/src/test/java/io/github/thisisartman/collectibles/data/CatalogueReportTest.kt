@@ -123,7 +123,7 @@ class CatalogueReportTest {
     }
 
     @Test fun itemPagesHaveNoGitHubLinkLeft() {
-        listOf("ui/PlaceScreen.kt", "ui/StationTiles.kt").forEach { path ->
+        listOf("ui/PlaceScreen.kt", "ui/ItemPageScreen.kt", "ui/StationTiles.kt").forEach { path ->
             val text = File("src/main/java/io/github/thisisartman/collectibles/$path").readText()
             assertFalse(path, text.contains("github.com"))
             assertFalse(path, text.contains("CatalogueReport.url"))
