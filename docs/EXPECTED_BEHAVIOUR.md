@@ -945,11 +945,12 @@ Photos shared into Meguri from another app, or from Settings' review.
 - Status: As built, to confirm.
 
 ## Item photos (`ui/FindPhotos.kt`, on the place page)
-- **Photo square** (★ marks the cover): opens the photo dialog (`:187`, `:357`).
+- **Photo square** (★ marks the cover): opens the photo full screen (0.8.5).
+- **Label strip** at the foot of a photo square: opens the Label sheet (0.8.5, `ui/PhotoLabels.kt`).
 - **Empty square** ("Add: …"), or "Another photo"
   - Does: offers "Take a photo", "Choose from the gallery" or "Cancel" (`:188`, `:198-206`).
-- In the photo dialog:
-  - **"Type"** and **"Name (optional)"**: apply only on "Done" (`:241-246`).
+- In the Label sheet:
+  - **A label row** or **"Add a label"**: applies only on "Done"; a listed kind sets the photo's kind, a typed label keeps it.
   - **"Set as cover photo" / "Remove cover photo"**: change the cover and close (`:257`, `:261`).
   - **"Done"**: saves and closes (`:268`).
   - **"Remove photo"**: asks "Remove this photo?" (`:273-279`).

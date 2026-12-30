@@ -121,13 +121,13 @@ import kotlinx.coroutines.launch
  *
  * [itemPage] is the item route (`item/{id}`, a collectible's own page); otherwise [id] names any thing at a place and
  * the place's page opens, with [openArg] a find row's ask for one of its collectibles ([focusTarget]). [onOpenItem]
- * opens a collectible's own page from the grid; [onShowOnMap] shows a thing on the map.
+ * opens a collectible's own page from the grid; [onShowOnMap] shows a thing on the map; [onOpenLine] a line's page.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ItemPageScreen(
     vm: MainViewModel, id: String, itemPage: Boolean, openArg: String?, onBack: () -> Unit, inSheet: Boolean = false,
-    onOpenItem: (String) -> Unit = {}, onShowOnMap: ((ItemRow) -> Unit)? = null,
+    onOpenItem: (String) -> Unit = {}, onShowOnMap: ((ItemRow) -> Unit)? = null, onOpenLine: ((String) -> Unit)? = null,
 ) {
     val ja = isJapanese()
     val rows by vm.rows.collectAsStateWithLifecycle()
@@ -202,6 +202,7 @@ fun ItemPageScreen(
                 }
             },
             setKind = vm::setPhotoKind,
+            setLabel = vm::setPhotoLabel,
             remove = vm::removePhoto,
             setCover = { pid -> vm.setCover(s.main.item.id, pid) },
             edit = vm::editPhoto,
@@ -257,10 +258,10 @@ fun ItemPageScreen(
 
     // Every line through the station, each operator's stamp on its own lines (2026-12-22: Iiyama and Hokuhoku at Tokamachi)
     val placeIds = ids.toSet()
-    val hereLines = lines.filter { l -> stations.any { it.lineId == l.id && it.itemId in placeIds } }
-    fun lineLabel(l: Line) = if (ja) l.nameJa else l.nameRomaji ?: l.nameJa
-    val linesById = remember(hereLines, stations, ids) { ids.associateWith { iid -> hereLines.filter { l -> stations.any { it.lineId == l.id && it.itemId == iid } } } }
-    fun tagLine(name: String?) = name?.let { n -> hereLines.firstOrNull { it.nameJa == n || it.nameRomaji == n }?.let(::lineLabel) ?: n }
+    val hereLines = remember(lines, stations, placeIds) { io.github.thisisartman.collectibles.ui.hereLines(placeIds, lines, stations) }
+    fun lineLabel(l: Line) = lineName(l, ja)
+    val linesById = remember(hereLines, stations, ids) { linesByItem(ids, hereLines, stations) }
+    fun tagLine(name: String?) = tagLineName(name, hereLines, ja)
 
     // The top picture: a place's own picture, or the collectible's photo, else a manhole card's catalogue picture
     val cards by io.github.thisisartman.collectibles.photo.CardPictures.have.collectAsStateWithLifecycle()
@@ -357,6 +358,15 @@ fun ItemPageScreen(
         )
     }
 
+    // Labels typed on photos anywhere, offered again at the same kind of place (Task 5.7)
+    val customTypes = LocalCustomTypes.current
+    val labelRows by vm.photoLabels.collectAsStateWithLifecycle()
+    val usedLabels = remember(labelRows, customTypes) {
+        labelRows.map { r ->
+            UsedLabel(r.label, r.type, io.github.thisisartman.collectibles.data.isCardKind(r.type, io.github.thisisartman.collectibles.data.CollectibleGroups.ofItem(r.type, r.customTypeId?.let { customTypes[it] })))
+        }
+    }
+
     val scroll = rememberScrollState()
     var tabsAt by remember { mutableIntStateOf(0) }
     val collected = pageCollected(page)
@@ -438,27 +448,37 @@ fun ItemPageScreen(
                         OneInfo(
                             one, vm, findsById[one.item.id].orEmpty(),
                             onSuggest = { m -> suggest = m; editing = true },
+                            onEdit = { suggest = null; editing = true },
+                            lines = (if (one.item.type == ItemType.EKITAG) hereLines.filter { l -> one.item.lineName == l.nameJa || one.item.lineName == l.nameRomaji } else linesById[one.item.id].orEmpty())
+                                .map { LineLabel(it, it.colour) },
+                            onOpenLine = onOpenLine,
                             lineAsk = if (one.item.type == ItemType.EKITAG && one.collected && one.item.lineName == null && hereLines.isNotEmpty())
                                 LineAsk(lineGuess, lineReading, onYes = { l -> confirm(); vm.changeTag(one.item.id, l, one.item.subTypeId, null) }, onChange = { editTag = one.item.id })
                             else null,
                         )
                     } else PlaceInfo(
-                        place, main, vm, ja,
+                        place, page, main, vm, ja,
                         counted = pageThings(page),
-                        lineNames = hereLines.map(::lineLabel),
+                        lines = hereLines.map { LineLabel(it, it.colour) },
                         meters = here.fix?.let { Places.nearestM(place, it.lat, it.lng) },
+                        finds = findsById[main.item.id].orEmpty(),
+                        onOpenLine = onOpenLine,
+                        onEdit = { suggest = null; editing = true },
                     )
-                    Tab.COLLECTIBLES -> if (atStation) {
+                    Tab.COLLECTIBLES -> {
+                        var picked by rememberSaveable(place.id) { mutableStateOf<String?>(null) }
                         val stationPhotoLabel = stringResource(R.string.tile_station_photo)
                         val tileNames = shown.associate { it.item.id to kindName(it.item) }
                         fun photosOf(t: ItemRow) = findsById[t.item.id].orEmpty().flatMap { it.photos }.filter { !it.missing }
                         val photoLabels = shown.flatMap { t -> photosOf(t).map { p -> p.id to stringResource(kindLabel(t.item.type, p.role)) } }.toMap()
                         val askLine = hereLines.isNotEmpty()
-                        // One square per collectible the count has (its first photo, else empty), then the station photos
-                        val tiles = remember(shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
+                        // Everything to collect here, one square each (a station's as its count has them), filtered by kind
+                        val grid = remember(shown, atStation) { if (atStation) Places.stationThings(shown) else shown }
+                        val filters = remember(page) { gridFilters(page) }
+                        val tiles = remember(grid, picked, shown, findsById, ja, tileNames, photoLabels, askLine, hereLines, stations) {
                             val stamps = shown.filter { it.item.type == ItemType.EKI_STAMP }
                             stationSquares(
-                                Places.stationThings(shown), shown, ::photosOf,
+                                filtered(grid, picked), shown, ::photosOf,
                                 name = { t -> tileNames.getValue(t.item.id) },
                                 // A stamp says its lines where the station has a stamp for each operator
                                 detail = { t ->
@@ -469,59 +489,35 @@ fun ItemPageScreen(
                                 needsLine = { t -> askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null },
                                 boosted = { t, ph -> io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph) },
                                 stationPhotoLabel = stationPhotoLabel,
-                            )
+                            ).copy(photos = emptyList())
                         }
-                        val anyTag = tiles.collectibles.any { it.row.item.type == ItemType.EKITAG && it.collected }
-                        val placeTile = tiles.photos.lastOrNull { it.stationPhoto }
+                        val anyTag = atStation && grid.any { it.item.type == ItemType.EKITAG && it.collected }
                         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                            if (filters.isNotEmpty()) FilterRow(filters, grid, picked) { picked = it }
                             StationTiles(
                                 tiles,
+                                modifier = Modifier.padding(top = 8.dp),
                                 onOpen = { t -> open(t.row) },
-                                onTake = { t ->
-                                    val kind = if (t.stationPhoto) PhotoKind.PLACE else defaultKind(t.row.item.type)
-                                    actionsFor(PhotoSection(t.row, null)).takePhoto(kind)
-                                },
-                                onChoose = { t -> choose(t.row, if (t.stationPhoto) PhotoKind.PLACE else defaultKind(t.row.item.type)) },
-                                morePlace = placeTile?.takeIf { it.collected },
-                                onCollect = { t -> if (t.stationPhoto) actionsFor(PhotoSection(t.row, null)).takePhoto(PhotoKind.PLACE) else collect(t.row, openIt = true) },
+                                onTake = { t -> actionsFor(PhotoSection(t.row, null)).takePhoto(defaultKind(t.row.item.type)) },
+                                onChoose = { t -> choose(t.row, defaultKind(t.row.item.type)) },
+                                morePlace = null,
+                                onCollect = { t -> collect(t.row, openIt = true) },
                                 // Collected on a past day: the same path as the calendar beside Collect
                                 onCollectOn = { t, day -> collectOn(t.row, day, openIt = true) },
                                 onNoneHere = { t -> vm.setNoneHere(t.row.item.id, true) },
                                 // Tell the catalogue: the availability form, ending in a ready email (0.8.5; was a GitHub form)
                                 onTellCatalogue = { t -> reporting = t.row.item to ReportKind.AVAILABILITY },
                                 // + Ekitag: another tag here, through Which tag? (its line and design)
-                                onAddTag = if (anyTag) ({ choose(shown.first(), PhotoKind.EKITAG) }) else null,
+                                onAddTag = if (anyTag && picked == null) ({ choose(shown.first(), PhotoKind.EKITAG) }) else null,
                             )
                         }
-                    } else Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                        val kinds = shown.map { kindName(it.item) }
-                        fun chipLabel(i: Int) = if (kinds.count { it == kinds[i] } > 1) shown[i].item.displayName(ja) else kinds[i]
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            shown.forEachIndexed { i, t ->
-                                val label = chipLabel(i)
-                                ThingChip(
-                                    t, label,
-                                    onTap = { if (t.collected || t.noneHere) open(t) else collect(t, openIt = true) },
-                                    onHold = { camera(t) },
-                                    holdLabel = when {
-                                        hasPhoto(t) -> stringResource(R.string.place_chip_open, label)
-                                        t.item.type == ItemType.EKITAG -> stringResource(R.string.place_chip_screenshot)
-                                        else -> stringResource(R.string.place_chip_camera)
-                                    },
-                                )
-                            }
-                        }
-                        if (shown.any { !it.collected }) Text(
-                            stringResource(R.string.place_chip_hint), Modifier.padding(top = 8.dp),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                     Tab.PHOTOS -> if (one != null) {
                         val photos = findsById[one.item.id].orEmpty().flatMap { it.photos }
                         ItemPhotos(
                             one.item.type, photos, thingActions(one), coverId = one.item.coverPhotoId, shownUri = one.photoUri,
                             hasEkitag = one.item.type != ItemType.EKI_STAMP, hasStamp = one.item.type != ItemType.EKITAG,
-                            group = groupOf(one.item),
+                            group = groupOf(one.item), usedLabels = usedLabels,
                         )
                     } else {
                         val sections = remember(shown, rows) { photoSections(shown, rows) }
@@ -547,7 +543,7 @@ fun ItemPageScreen(
                                     s.main.item.type, sectionPhotos[i], actionsFor(s), coverId = s.main.item.coverPhotoId, shownUri = s.main.photoUri,
                                     // A station without an Ekitag here has no Ekitag screenshot square (#153)
                                     hasEkitag = s.main.item.type != ItemType.EKI_STAMP || s.ekitag != null,
-                                    group = groupOf(s.main.item),
+                                    group = groupOf(s.main.item), usedLabels = usedLabels,
                                 )
                             }
                         }
@@ -558,7 +554,7 @@ fun ItemPageScreen(
         }
         // The fixed bar (spec, layout 2): before collecting Call, Report and Collect; after, Share, Add photo and Report
         val phone = main.item.placePhone?.takeIf { it.isNotBlank() }
-        // The number the hours reader found, as Facts dials it
+        // The number the hours reader found, as the Open block dials it
         val readPhone = openBlock(main.item)?.phone
         val target = collectTarget(page)
         HorizontalDivider()
@@ -792,7 +788,7 @@ private fun BoxRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: 
 
 /** A type mark: a rounded square for the place's kind, a circle for a kind of collectible, with its counts. */
 @Composable
-private fun TypeMarkIcon(m: TypeMark) {
+internal fun TypeMarkIcon(m: TypeMark) {
     val c = MaterialTheme.colorScheme
     val sample = m.sample
     val colour = if (sample != null) colorOf(sample.item) else c.tertiary
@@ -826,59 +822,79 @@ private fun TypeMarkIcon(m: TypeMark) {
     }
 }
 
+/** The page's Open block now: none for a digital collectible ([OpenBlock.forPage]); worked out again when the minute changes. */
+@Composable
+private fun pageOpen(page: PageOf, group: io.github.thisisartman.collectibles.data.CollectibleGroup?): OpenBlock? {
+    val item = mainRow(page).item
+    val now = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Tokyo"))
+    return remember(item.hoursText, item.closedDays, item.placePhone, group, now.withSecond(0).withNano(0)) { OpenBlock.forPage(page, now, group) }
+}
+
 /**
- * Info on a place page (Phase 4; Phase 5 fills it out): the name in the other language, the kind with its lines, the
- * distance and how many are collected, then the main thing's hours, place and phone, and Directions.
+ * Info on a place page (item pages, Phase 5; Round 5): the lines as labels in their colours (a station), the name in
+ * the other language with the kind, distance and how many are collected, the note, then Open, Way there and Ask at for
+ * the place's main thing.
  */
 @Composable
-private fun PlaceInfo(place: Place, main: ItemRow, vm: MainViewModel, ja: Boolean, counted: List<ItemRow>, lineNames: List<String>, meters: Double?) {
-    val context = LocalContext.current
+private fun PlaceInfo(
+    place: Place, page: PageOf, main: ItemRow, vm: MainViewModel, ja: Boolean, counted: List<ItemRow>, lines: List<LineLabel>, meters: Double?,
+    finds: List<FindWithPhotos>, onOpenLine: ((String) -> Unit)?, onEdit: () -> Unit,
+) {
     val item = main.item
+    val group = groupOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        if (lines.isNotEmpty()) InfoSection(stringResource(R.string.info_lines), Modifier.padding(bottom = 8.dp)) {
+            LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } })
+        }
         Places.name(place, !ja).takeIf { it != Places.name(place, ja) }?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
             listOfNotNull(
                 stringResource(place.kind.one()),
-                lineNames.takeIf { it.isNotEmpty() }?.joinToString(if (ja) "・" else ", "),
                 distanceText(meters),
                 stringResource(R.string.place_of, counted.count { it.collected }, counted.size),
             ).joinToString(sep()),
             Modifier.padding(top = 4.dp),
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (hasFacts(context, item, main.collected)) Facts(item, Modifier.fillMaxWidth().padding(top = 12.dp), collected = main.collected)
-        val toPlace = item.lat != null && item.lng != null && (meters == null || meters >= HERE_M)
-        if (toPlace) FilledTonalButton(onClick = { openDirections(context, item, vm.distanceTo(main)) }, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) {
-            Icon(painterResource(R.drawable.ic_directions), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(distanceText(meters)?.let { stringResource(R.string.item_directions, it) } ?: stringResource(R.string.item_directions_plain), maxLines = 1)
-        }
+        NotesSection(item, main.collected)
+        OpenSection(pageOpen(page, group), item.placePhone)
+        WayThereSection(
+            item, lastConfirmed(main, finds, group), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
+            meters = meters, coverMeters = vm.distanceToCover(item),
+        )
+        staffLine(item.type, group)?.let { AskAtSection(item, it, onEdit) }
     }
 }
 
 /**
- * Info on one collectible's page (what its sheet held, 0.8.3; Phase 5 fills it out): its names, line and design, the
- * line asked for an Ekitag, the missing name to add, the day collected (to change) or None here, where to get it,
- * Directions and Cover directions, and each time you collected it.
+ * Info on one collectible's page (item pages, Phase 5; Round 5): its names, its lines as labels (a station stamp, an
+ * Ekitag) and design, the line asked for an Ekitag, the missing name to add, the day collected (to change) or None
+ * here, a goshuin's price, the note, then Open, Way there (Hand-out place on a card), Ask at, and each time you
+ * collected it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OneInfo(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, onSuggest: (MissingName) -> Unit, lineAsk: LineAsk?) {
+private fun OneInfo(
+    t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, onSuggest: (MissingName) -> Unit, onEdit: () -> Unit,
+    lines: List<LineLabel>, onOpenLine: ((String) -> Unit)?, lineAsk: LineAsk?,
+) {
     val ja = isJapanese()
-    val context = LocalContext.current
     val tick = rememberTick()
     val item = t.item
     val name = item.displayName(ja)
+    val group = groupOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         ThingNameLines(item, ja)
-        // Its line and design as chips (board 14); Regular shows no design chip
+        // Its lines as labels in their colours (Task 5.5); a line not in the station data, and the design, as chips (board 14)
+        LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } }, Modifier.padding(top = 8.dp))
         val subs by vm.subTypes.collectAsStateWithLifecycle()
         val design = item.subTypeId?.let { sid -> subs.firstOrNull { it.id == sid } }
-        if (item.lineName != null || design != null) {
+        val lineChip = item.lineName?.takeIf { lines.isEmpty() }
+        if (lineChip != null || design != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.lineName?.let { l -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(l) }) }
+                lineChip?.let { l -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(l) }) }
                 design?.let { d -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(if (ja) d.nameJa ?: d.name else d.name) }) }
             }
         }
@@ -900,35 +916,19 @@ private fun OneInfo(t: ItemRow, vm: MainViewModel, finds: List<FindWithPhotos>, 
             }
             if (pickDay) DateDialog(latest.acquiredAt, onClose = { pickDay = false }) { day -> vm.setFindDate(latest.id, day) }
         } else if (!t.collected) {
-            // Found nothing at the place (owner, 2026-11-07): mark it, so it stops being "to get"
+            // Found nothing at the place (owner, 2026-11-07): mark it, so it stops being "to collect"
             NoneHereRow(item, t.noneHere, onSet = { tick(); vm.setNoneHere(item.id, it) })
         }
-        if (hasFacts(context, item, t.collected)) Facts(item, Modifier.fillMaxWidth().padding(top = 12.dp), collected = t.collected)
-        val meters = vm.distanceTo(t)
-        val toPlace = item.lat != null && item.lng != null && (meters == null || meters >= HERE_M)
-        // A card's cover, where the card says it is (#203)
-        val cLat = item.coverLat
-        val cLng = item.coverLng
-        val coverMeters = vm.distanceToCover(item)
-        val toCover = (item.type == ItemType.MANHOLE_CARD || item.type == ItemType.DAM_CARD) && cLat != null && cLng != null &&
-            (coverMeters == null || coverMeters >= HERE_M)
-        if (toPlace || toCover) FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (toPlace) FilledTonalButton(onClick = { openDirections(context, item, meters) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Icon(painterResource(R.drawable.ic_directions), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(distanceText(meters)?.let { stringResource(R.string.item_directions, it) } ?: stringResource(R.string.item_directions_plain), maxLines = 1)
-            }
-            if (toCover && cLat != null && cLng != null) OutlinedButton(onClick = { openCoverDirections(context, cLat, cLng, coverMeters) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                val dam = item.type == ItemType.DAM_CARD
-                Icon(painterResource(if (dam) R.drawable.ic_type_dam else R.drawable.ic_type_manhole), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    distanceText(coverMeters)?.let { stringResource(if (dam) R.string.item_dam_directions else R.string.item_cover_directions, it) }
-                        ?: stringResource(if (dam) R.string.item_dam_directions_plain else R.string.item_cover_directions_plain),
-                    maxLines = 1,
-                )
-            }
-        }
+        // A goshuin's listed price, or Unknown with Add price (Task 5.4)
+        if (hasPriceRow(item.type)) PriceSection(priceRow(t, finds), onAdd = onEdit)
+        NotesSection(item, t.collected)
+        val page = PageOf.One(t, null)
+        OpenSection(pageOpen(page, group), item.placePhone)
+        WayThereSection(
+            item, lastConfirmed(t, finds, group), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
+            meters = vm.distanceTo(t), coverMeters = vm.distanceToCover(item),
+        )
+        staffLine(item.type, group)?.let { AskAtSection(item, it, onEdit) }
         // Each time you collected it, newest first: tap one for how many and what you paid; Map; remove
         if (finds.isNotEmpty()) {
             Text(

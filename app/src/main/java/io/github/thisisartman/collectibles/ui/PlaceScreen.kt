@@ -115,8 +115,8 @@ import io.github.thisisartman.collectibles.data.ReportKind
 @Composable
 fun PlaceScreen(
     vm: MainViewModel, id: String, openArg: String?, onBack: () -> Unit, inSheet: Boolean = false,
-    onOpenItem: (String) -> Unit = {}, onShowOnMap: ((ItemRow) -> Unit)? = null,
-) = ItemPageScreen(vm, id, itemPage = false, openArg = openArg, onBack = onBack, inSheet = inSheet, onOpenItem = onOpenItem, onShowOnMap = onShowOnMap)
+    onOpenItem: (String) -> Unit = {}, onShowOnMap: ((ItemRow) -> Unit)? = null, onOpenLine: ((String) -> Unit)? = null,
+) = ItemPageScreen(vm, id, itemPage = false, openArg = openArg, onBack = onBack, inSheet = inSheet, onOpenItem = onOpenItem, onShowOnMap = onShowOnMap, onOpenLine = onOpenLine)
 
 /**
  * A stamp photo the app has not tidied: kept whole (no cut, so no original kept) and never boosted or turned down.
@@ -134,42 +134,6 @@ internal fun rememberTidyNotNow(context: Context): TidyNotNow {
     val prefs = remember { context.getSharedPreferences("place_page", Context.MODE_PRIVATE) }
     var set by remember { mutableStateOf(prefs.getStringSet("tidy_not_now", emptySet()).orEmpty().toSet()) }
     return TidyNotNow(set) { id -> set = set + id; prefs.edit().putStringSet("tidy_not_now", set).apply() }
-}
-
-/**
- * A thing to collect, as a chip (board 7): still to get, "+" and its kind; collected, gold with a check; none here,
- * plain. Tap collects it (or opens it once collected); hold opens the camera. TalkBack offers both as actions.
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun ThingChip(t: ItemRow, label: String, onTap: () -> Unit, onHold: () -> Unit, holdLabel: String) {
-    val c = MaterialTheme.colorScheme
-    val shape = CircleShape
-    val bg = if (t.collected) c.primary else if (t.noneHere) Color.Transparent else c.surfaceContainerHighest
-    val fg = if (t.collected) c.onPrimary else if (t.noneHere) c.onSurfaceVariant else c.onSurface
-    val icon = when {
-        t.collected -> Icons.Filled.Check
-        t.noneHere -> Icons.Outlined.DoNotDisturbOn
-        else -> Icons.Filled.Add
-    }
-    val state = stringResource(if (t.collected) R.string.state_collected else if (t.noneHere) noneHereLabel(t.item.type) else R.string.state_to_get)
-    val tapLabel = if (t.collected || t.noneHere) stringResource(R.string.place_chip_open, label) else stringResource(R.string.quick_collect_action, label)
-    Surface(
-        shape = shape, color = bg, contentColor = fg,
-        border = if (t.collected) null else BorderStroke(1.dp, if (t.noneHere) c.outlineVariant else c.outline),
-        modifier = Modifier.heightIn(min = 48.dp).padding(vertical = 4.dp).clip(shape)
-            .combinedClickable(
-                onClickLabel = tapLabel, onLongClickLabel = holdLabel,
-                onClick = onTap, onLongClick = onHold,
-            )
-            .semantics { stateDescription = state },
-    ) {
-        Row(Modifier.padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = if (t.collected || t.noneHere) fg else c.primary, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (t.collected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
-        }
-    }
 }
 
 /** "Tidy this photo?" under a photo the app kept whole: Crop, Boost (stamps), or Not now; a caret points up at it. */
