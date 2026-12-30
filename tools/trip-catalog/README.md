@@ -111,8 +111,8 @@ python tools/trip-catalog/refine_saitama.py app/src/main/assets/catalogue/trip-n
 - No Ekitag: no list in this repository names Saitama stations with one.
 - `make_packs.py`: JP-11 stations 155 → 229 items (6,429 → 9,181 bytes); every other pack is byte-identical.
 
-## Line colours (2026-12-30)
-Each line's official colour for its labels on station pages (item pages, schema 12): the `line_colour` column, `#RRGGBB`, the same on every row of a line. `line_colours.py` reads the `colour` tags of OpenStreetMap's rail route_master and route relations, saved by `fetch_osm_lines.py --colours` (one request per prefecture, cached):
+## Line colours (2026-12-30, 2026-12-31)
+Each line's official colour for its labels on station pages (item pages, schema 12): the `line_colour` column, `#RRGGBB`, the same on every row of a line. `line_colours.py` reads the `colour` tags of OpenStreetMap's rail route_master and route relations, and of the track's railway relations, saved by `fetch_osm_lines.py --colours` (one request per prefecture, cached); `data/line-colour-sources.json` decides the lines OpenStreetMap leaves open:
 
 ```
 python tools/trip-catalog/fetch_osm_lines.py --colours JP-15 <dir>/osm-colours-JP-15.json
@@ -122,11 +122,16 @@ python tools/trip-catalog/line_colours.py app/src/main/assets/catalogue/trip-nii
 python -m unittest tools/trip-catalog/test_line_colours.py
 ```
 
-- Matching: the catalogue's `line_name_ja` against each relation's `name`, `name:ja` and `official_name`, without termini in brackets, spaces or a leading JR, with operators' long names in their short form (京王電鉄京王線 is 京王線) and 本線 or a final 線 optional. A branch the catalogue keeps as its own line takes its line's colour (丸ノ内線（方南町支線）). Where the names differ, `ALIASES` in the script names the OSM line. No line, station or row is added; only the column changes.
-- A colour is written only when every matching relation, and every route of a matching route_master, that has a colour tag gives the same hex value. Otherwise the line stays empty and the app draws it in neutral grey. The result, with the relations read and their tags, is in `data/line-colours.json`.
-- Read 2026-12-30: 107 lines, 73 with a colour (for example 山手線 #B1CB39, 東京メトロ銀座線 #FF9500, 都営浅草線 #E85298). 34 without:
-  - No OSM route relation of that name (12): 上越線 and its Gala Yuzawa branch, 弥彦線, 越後線, 信越本線, 白新線, 磐越西線, ほくほく線, 秩父鉄道秩父本線, and the Hokuriku, Joetsu and Tokaido Shinkansen (OSM has only their trains' masters, such as とき and かがやき).
-  - No colour tag (10): 飯山線, 羽越本線, 只見線, 米坂線, 大糸線, 妙高はねうまライン, 日本海ひすいライン, 東北新幹線, and the Takao and Mitake cable cars.
-  - More than one colour (10): 中央線快速 (#F15620, #F49824), 常磐線 (rapid, local and the line master: #3CB371, #808080, #0000FF), 西武国分寺線 and 西武園線 (#33CC66, #00CC00), 東武スカイツリーライン and its Oshiage part (#0F6CC3, "blue"), 京成本線 (#005AAA, #014EA0), 京成押上線 (#005AAA, #0000CD), 東京モノレール (#003685, #E60013, #F16D00), 東武日光線 (#F68B1E, #F5A300).
-  - Only a colour word (2): 東武亀戸線 and 東武大師線 ("blue"), a mapper's guess rather than a published colour.
-- A colour fixed in OpenStreetMap reaches the catalogue at the next fetch and run. Saved snapshots are not in the repository; the record file is.
+- Matching: the catalogue's `line_name_ja` against each relation's `name`, `name:ja` and `official_name`, with full-width letters as half-width (ＪＲ is JR), without termini in brackets, spaces or a leading JR, with operators' long names in their short form (京王電鉄京王線 is 京王線), a small operator's name in front optional (北越急行ほくほく線, 秩父鉄道秩父本線), and 本線 or a final 線 optional. The big operators' names stay, so 東武日光線 never matches JR日光線. A branch the catalogue keeps as its own line takes its line's colour (丸ノ内線（方南町支線）). Where the names differ, `ALIASES` in the script names the OSM line. No line, station or row is added; only the column changes.
+- OSM: a colour is written only when every matching train relation, and every route of a matching route_master, that has a colour tag gives the same hex value. The track's railway relations count only when no train relation has a colour (Seibu Shinjuku's track says #01A4B0, its trains #00A6BF).
+- The 12 lines "not found" on 2026-12-30 were not name mismatches: OSM maps the Niigata JR lines, ほくほく線, 秩父本線 and the Shinkansen only as track relations or as trains' masters (とき, かがやき, こだま), and none of those Niigata relations has a colour tag (re-read 2026-12-31 with the track relations).
+- Other sources (owner, 2026-12-30; open sources only, no Google Maps): a railway operator's own line-colour page, or Japanese Wikipedia (路線色 in the infobox, ラインカラー in the text, and the list article 日本の鉄道ラインカラー一覧, which takes the JR East Niigata colours from the Niigata branch's route map). Each decision is in `data/line-colour-sources.json` with its source, and `data/line-colours.json` records every line's colour, its source (`osm`, `operator:<url>` or `wikipedia:<ja article title>`), what OSM alone gave and the relations read. Where the sources disagree or none states a colour, the line stays empty and the app draws it in neutral grey. Wikipedia's text is CC BY-SA; a colour value is a fact, and the README credits the sources.
+- Read 2026-12-31: 107 lines, 99 with a colour: 73 from OSM (for example 山手線 #B1CB39, 東京メトロ銀座線 #FF9500, 都営浅草線 #E85298) and 26 from Japanese Wikipedia (上越線 #00B3E6, 越後線 #40934D, 磐越西線 #CB7B35, 中央線快速 #F15A22, 常磐線 #00B261, 東武スカイツリーライン #0067C0, 東北新幹線 #008000, 東海道新幹線 #0072BA ...). No operator page was needed. 8 without:
+  - 大糸線: the catalogue's stations are JR West's section, and JR West's Kanazawa branch has no line colours.
+  - 北陸新幹線: green on JR East's section, blue on JR West's; the catalogue's stations span both.
+  - ほくほく線: the line article says red (#E8204E), the colour list purple (#6633FF).
+  - 京成押上線: the line article and OSM's route master say blue (#005AAA), the colour list #CD66FF.
+  - 東武日光線: orange, but Wikipedia gives no value and OSM gives two (#F68B1E, #F5A300).
+  - 秩父鉄道秩父本線: OSM's only colour (#4169E1, the CSS name royalblue) is on the track, and Wikipedia gives none.
+  - The Takao and Mitake cable cars: no colour in OSM or the colour list.
+- A colour fixed in OpenStreetMap reaches the catalogue at the next fetch and run, unless `line-colour-sources.json` decides that line. Saved snapshots are not in the repository; the record files are.

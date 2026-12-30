@@ -1,116 +1,169 @@
 {
- "about": "Each catalogue line's colour from the colour tags of OpenStreetMap (ODbL) route_master and route relations, written by line_colours.py. Empty: OSM gives no colour, more than one, or only a colour word, and the app draws the line in neutral grey. Relations are listed with their colour tag.",
+ "about": "Each catalogue line's colour, written by line_colours.py: from the colour tags of OpenStreetMap (ODbL) route_master and route relations (source osm), or as line-colour-sources.json gives it from the operator or Japanese Wikipedia (source operator:<url> or wikipedia:<ja article title>). Empty: no source settles one colour (why_empty says why), and the app draws the line in neutral grey. OSM relations are listed with their colour tag; osm_result is what OSM alone gave.",
  "lines": {
   "JR_JOETSU": {
    "name_ja": "上越線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#00B3E6",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (sky blue), from its route map as the article cites it",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1924544 上越線 (track)"
+   ]
   },
   "JR_YAHIKO": {
    "name_ja": "弥彦線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#922790",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (purple)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1876845 弥彦線 (track)"
+   ]
   },
   "JR_ECHIGO": {
    "name_ja": "越後線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#40934D",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (green); the line article gives the same",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1949284 JR越後線 (track)"
+   ]
   },
   "JR_SHINETSU": {
    "name_ja": "信越本線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#00B3E6",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour for Naoetsu to Niigata (sky blue)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1876844 信越本線 (track)"
+   ]
   },
   "JR_IIYAMA": {
    "name_ja": "飯山線",
-   "colour": "",
+   "colour": "#7BC24B",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East colour (yellow-green)",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route/1924552 飯山線"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "JR_HAKUSHIN": {
    "name_ja": "白新線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#F387B7",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (pink)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1876846 JR白新線 (track)"
+   ]
   },
   "JR_UETSU": {
    "name_ja": "羽越本線",
-   "colour": "",
+   "colour": "#16C0E9",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (sky blue)",
+   "osm_result": "no colour tag in OSM",
    "osm": [
+    "route/1876848 羽越本線 (track)",
     "route/9107849 JR羽越線（下り）",
     "route/9368753 JR羽越線（上り）"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "JR_BANETSU_WEST": {
    "name_ja": "磐越西線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#CB7B35",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East colour (brown); the line article gives the same for the whole line",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/17425406 JR磐越西線 (track)"
+   ]
   },
   "JR_TADAMI": {
    "name_ja": "只見線",
-   "colour": "",
+   "colour": "#008DD1",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (blue)",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route/1924545 JR只見線"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "JR_YONESAKA": {
    "name_ja": "米坂線",
-   "colour": "",
+   "colour": "#9E7EB9",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Niigata branch colour (purple)",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/9090181 JR米坂線",
     "route/8633055 JR米坂線（下り）",
     "route/9090180 JR米坂線（上り）"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "JR_OITO": {
    "name_ja": "大糸線",
    "colour": "",
+   "source": "",
+   "why_empty": "The catalogue's stations (Hiraiwa to Itoigawa) are JR West's section, and JR West's Kanazawa branch assigns no line colours; JR East's purple covers its own section only",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route/1871691 JR大糸線"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "JR_GALA_YUZAWA": {
    "name_ja": "上越線（ガーラ湯沢支線）",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#00B3E6",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Branch of the Joetsu Line, which it takes the colour of",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1924544 上越線 (track)"
+   ]
   },
   "JR_HOKURIKU_SHINKANSEN": {
    "name_ja": "北陸新幹線",
    "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "source": "",
+   "why_empty": "Two colours by operator: JR East's section green (#008000), JR West's blue; the catalogue's stations span both (Joetsumyoko is JR East, Itoigawa JR West)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1926393 北陸新幹線 (track)"
+   ]
   },
   "HOKUETSU_HOKUHOKU": {
    "name_ja": "ほくほく線",
    "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "source": "",
+   "why_empty": "Japanese Wikipedia disagrees with itself: the line article gives red (#E8204E), the colour list purple (#6633FF); no operator colour found",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1924551 ほくほく線 (track)"
+   ]
   },
   "ETR_MYOKO_HANEUMA": {
    "name_ja": "妙高はねうまライン",
-   "colour": "",
+   "colour": "#35C98E",
+   "source": "wikipedia:えちごトキめき鉄道妙高はねうまライン",
+   "note": "Green; the colour list article gives the same",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/17401038 妙高はねうまライン",
     "route/17401036 妙高はねうまライン",
-    "route/17401037 妙高はねうまライン"
-   ],
-   "why_empty": "no colour tag in OSM"
+    "route/17401037 妙高はねうまライン",
+    "route/4669041 えちごトキめき鉄道妙高はねうまライン (track)"
+   ]
   },
   "ETR_NIHONKAI_HISUI": {
    "name_ja": "日本海ひすいライン",
-   "colour": "",
+   "colour": "#3782BD",
+   "source": "wikipedia:えちごトキめき鉄道日本海ひすいライン",
+   "note": "Blue; the colour list article gives the same",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/17346077 日本海ひすいライン",
     "route/17346075 日本海ひすいライン",
@@ -120,33 +173,39 @@
     "route/17399793 日本海ひすいライン",
     "route_master/17401038 妙高はねうまライン",
     "route/17401036 妙高はねうまライン",
-    "route/17401037 妙高はねうまライン"
-   ],
-   "why_empty": "no colour tag in OSM"
+    "route/17401037 妙高はねうまライン",
+    "route/4669042 えちごトキめき鉄道日本海ひすいライン (track)"
+   ]
   },
   "JR_YAMANOTE": {
    "name_ja": "山手線",
    "colour": "#B1CB39",
+   "source": "osm",
    "osm": [
     "route_master/1139468 JR山手線 [#B1CB39]",
     "route/1972960 JR山手線 [#B1CB39]",
-    "route/1972920 JR山手線 [#B1CB39]"
+    "route/1972920 JR山手線 [#B1CB39]",
+    "route/5376382 山手線 (track) [#B1CB39]",
+    "route/5429559 山手線 (大崎支線) (track)"
    ]
   },
   "JR_CHUO": {
    "name_ja": "中央線快速",
-   "colour": "",
+   "colour": "#F15A22",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Vermilion (朱); OSM had two oranges (#F15620, #F49824)",
+   "osm_result": "OSM gives more than one colour: #F15620, #F49824",
    "osm": [
     "route_master/10363877 JR中央線快速 [#F15620]",
     "route/10363876 JR中央線快速（下り） [#F15620]",
     "route/10363875 JR中央線快速（上り） [#F15620]",
     "route/1957502 JR中央線快速 [#f49824]"
-   ],
-   "why_empty": "OSM gives more than one colour: #F15620, #F49824"
+   ]
   },
   "JR_CHUO_SOBU": {
    "name_ja": "中央・総武線各駅停車",
    "colour": "#FFD700",
+   "source": "osm",
    "osm": [
     "route_master/10312072 JR中央・総武緩行線 (三鷹 ↔ 千葉) [#FFD700]",
     "route/10312043 JR中央・総武緩行線 (三鷹 → 千葉) [#FFD700]",
@@ -157,6 +216,7 @@
   "JR_KEIHIN_TOHOKU": {
    "name_ja": "京浜東北線",
    "colour": "#00BFFF",
+   "source": "osm",
    "osm": [
     "route_master/5454995 JR京浜東北線・根岸線 (大船 ↔ 大宮) [#00BFFF]",
     "route/5195692 JR京浜東北線・根岸線 各駅停車 (大船 → 大宮) [#00BFFF]",
@@ -174,7 +234,11 @@
   "JR_SAIKYO": {
    "name_ja": "埼京線",
    "colour": "#2E8B57",
+   "source": "osm",
    "osm": [
+    "route_master/1956420 JR埼京線 (大崎 ↔ 大宮) (track) [#2E8B57]",
+    "route/10372985 JR埼京線 (大崎 → 大宮) (track) [#2E8B57]",
+    "route/10372984 JR埼京線 (大宮 → 大崎) (track) [#2E8B57]",
     "route_master/10372993 JR埼京線 (大崎 ↔ 大宮) [#2E8B57]",
     "route/21361897 JR埼京線 (大崎 → 大宮) [#2E8B57]",
     "route/21361895 JR埼京線 (新宿 → 大宮) [#2E8B57]",
@@ -184,24 +248,29 @@
   "JR_KAWAGOE": {
    "name_ja": "川越線",
    "colour": "#00B48D",
+   "source": "osm",
    "osm": [
     "route_master/11953397 川越線 [#00B48D]",
     "route/11953294 川越線 [#00B48D]",
-    "route/5486040 川越線 [#00B48D]"
+    "route/5486040 川越線 [#00B48D]",
+    "route/5575989 川越線 (track)"
    ]
   },
   "JR_TAKASAKI": {
    "name_ja": "高崎線",
    "colour": "#F68B1E",
+   "source": "osm",
    "osm": [
     "route_master/5430811 JR高崎線 [#f68b1e]",
     "route/5430810 JR高崎線 (下り)",
-    "route/5430809 JR高崎線 (上り)"
+    "route/5430809 JR高崎線 (上り)",
+    "route/223038 高崎線 (Takasaki Line) (track)"
    ]
   },
   "JR_UTSUNOMIYA": {
    "name_ja": "宇都宮線",
    "colour": "#F68B1E",
+   "source": "osm",
    "osm": [
     "route_master/12216636 JR宇都宮線",
     "route/12210362 JR宇都宮線 [#f68b1e]",
@@ -211,7 +280,10 @@
   },
   "JR_JOBAN": {
    "name_ja": "常磐線",
-   "colour": "",
+   "colour": "#00B261",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Emerald green, the colour of both the rapid and the local trains the catalogue's stations take; OSM had blue, green and grey",
+   "osm_result": "OSM gives more than one colour: #0000FF, #3CB371, #808080",
    "osm": [
     "route_master/8391469 JR常磐線 各駅停車 (北千住・綾瀬 ↔ 我孫子・取手) [#808080]",
     "route/10025277 JR常磐線 各駅停車 (取手 → 綾瀬) [#808080]",
@@ -224,45 +296,55 @@
     "route/8506268 JR常磐線（上り） [#0000FF]",
     "route_master/10757874 常磐線快速 [#3CB371]",
     "route/10757872 JR常磐線快速（上り） [#3CB371]",
-    "route/10757873 JR常磐線快速（下り） [#3CB371]"
-   ],
-   "why_empty": "OSM gives more than one colour: #0000FF, #3CB371, #808080"
+    "route/10757873 JR常磐線快速（下り） [#3CB371]",
+    "route_master/10837309 常磐線 (track) [darkblue]",
+    "route/9069181 常磐線（下り） (track) [darkblue]",
+    "route/9069180 常磐線（上り） (track) [darkblue]",
+    "route/20424033 常磐線 (track)"
+   ]
   },
   "JR_SOBU": {
    "name_ja": "総武快速線",
    "colour": "#000080",
+   "source": "osm",
    "osm": [
     "route_master/9475340 JR総武快速線 (東京 ↔ 千葉) [#000080]",
     "route/1904851 JR総武快速線 (千葉 → 東京) [#000080]",
-    "route/9475339 JR総武快速線 (東京 → 千葉) [#000080]"
+    "route/9475339 JR総武快速線 (東京 → 千葉) [#000080]",
+    "route/15094614 JR総武快速線 (track)"
    ]
   },
   "JR_KEIYO": {
    "name_ja": "京葉線",
    "colour": "#DC143C",
+   "source": "osm",
    "osm": [
     "route_master/9474346 JR京葉線 (東京 ↔ 蘇我) [#DC143C]",
     "route/9474241 JR京葉線 各駅停車 (蘇我 → 東京) [#DC143C]",
     "route/5326726 JR京葉線 各駅停車 (東京 → 蘇我) [#DC143C]",
     "route/10355300 JR京葉線 快速 (蘇我 → 東京) [#DC143C]",
-    "route/10355301 JR京葉線 快速 (東京 → 蘇我) [#DC143C]"
+    "route/10355301 JR京葉線 快速 (東京 → 蘇我) [#DC143C]",
+    "route/9297740 京葉線 (track)"
    ]
   },
   "JR_TOKAIDO": {
    "name_ja": "東海道線",
    "colour": "#FFA500",
+   "source": "osm",
    "osm": [
     "route_master/11680904 JR東海道本線 [#FFA500]",
     "route/11680902 JR東海道本線 [#FFA500]",
     "route/11680903 JR東海道本線 [#FFA500]",
     "route_master/12014318 JR東海道本線 [#FFA500]",
     "route/12014184 JR東海道本線 [#FFA500]",
-    "route/12014185 JR東海道本線 [#FFA500]"
+    "route/12014185 JR東海道本線 [#FFA500]",
+    "route/1830049 東海道本線 (track)"
    ]
   },
   "JR_MUSASHINO": {
    "name_ja": "武蔵野線",
    "colour": "#FF4500",
+   "source": "osm",
    "osm": [
     "route_master/9486467 JR武蔵野線 (西船橋 ↔ 府中本町) [#FF4500]",
     "route/14656631 JR武蔵野線 (東京 → 府中本町) [#FF4500]",
@@ -274,17 +356,20 @@
   "JR_NAMBU": {
    "name_ja": "南武線",
    "colour": "#FFFF00",
+   "source": "osm",
    "osm": [
     "route_master/9555851 JR南武線 [#FFFF00]",
     "route/1834403 JR南武線 各駅停車 (川崎 => 立川) [#FFFF00]",
     "route/9555849 JR南武線 各駅停車 (立川 => 川崎) [#FFFF00]",
     "route/19903351 JR南武線 快速 (川崎 => 立川) [#FFFF00]",
-    "route/19903350 JR南武線 快速 (立川 => 川崎) [#FFFF00]"
+    "route/19903350 JR南武線 快速 (立川 => 川崎) [#FFFF00]",
+    "route/9555850 JR南武線 (track) [#FFFF00]"
    ]
   },
   "JR_YOKOHAMA": {
    "name_ja": "横浜線",
    "colour": "#9ACD32",
+   "source": "osm",
    "osm": [
     "route_master/11157166 JR横浜線 [#9acd32]",
     "route/10256351 JR横浜線 各駅停車 (桜木町 => 八王子) [#9acd32]",
@@ -299,15 +384,18 @@
   "JR_OME": {
    "name_ja": "青梅線",
    "colour": "#FE642E",
+   "source": "osm",
    "osm": [
     "route_master/11814889 JR青梅線 [#FE642E]",
     "route/11814887 JR青梅線 [#FE642E]",
-    "route/11814888 JR青梅線 [#FE642E]"
+    "route/11814888 JR青梅線 [#FE642E]",
+    "route/1984870 JR青梅線 (track)"
    ]
   },
   "JR_ITSUKAICHI": {
    "name_ja": "五日市線",
    "colour": "#FE642E",
+   "source": "osm",
    "osm": [
     "route_master/11814880 JR五日市線 [#FE642E]",
     "route/11814879 JR五日市線 [#FE642E]",
@@ -317,6 +405,7 @@
   "JR_HACHIKO": {
    "name_ja": "八高線",
    "colour": "#A8A39D",
+   "source": "osm",
    "osm": [
     "route_master/21268983 JR八高線 [#A8A39D]",
     "route/14323630 八高線 (八王子->高麗川) [#A8A39D]",
@@ -328,40 +417,55 @@
   },
   "JR_JOETSU_SHINKANSEN": {
    "name_ja": "上越新幹線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#008000",
+   "source": "wikipedia:上越新幹線",
+   "note": "JR East green, its corporate colour, as the line colour; Tokyo, Ueno and Omiya departure boards use their own colour (toki pink) for the line",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1860557 上越新幹線 (track)",
+    "route/18877841 上越新幹線 (track)"
+   ]
   },
   "JR_TOKAIDO_SHINKANSEN": {
    "name_ja": "東海道新幹線",
-   "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "colour": "#0072BA",
+   "source": "wikipedia:東海道新幹線",
+   "note": "Blue; the colour list article gives the same",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/5263977 東海道新幹線 (track)"
+   ]
   },
   "JR_TOHOKU_SHINKANSEN": {
    "name_ja": "東北新幹線",
-   "colour": "",
+   "colour": "#008000",
+   "source": "wikipedia:東北新幹線",
+   "note": "JR East green, its corporate colour, as the line colour",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/9349298 東北新幹線",
     "route/9326156 東北新幹線（下り）",
-    "route/9349293 東北新幹線（上り）"
-   ],
-   "why_empty": "no colour tag in OSM"
+    "route/9349293 東北新幹線（上り）",
+    "route/1860622 東北新幹線 (track)"
+   ]
   },
   "JR_YOKOSUKA": {
    "name_ja": "横須賀線",
    "colour": "#000080",
+   "source": "osm",
    "osm": [
     "route_master/9477157 JR横須賀線 (久里浜 ↔ 東京) [#000080]",
     "route/1832947 JR横須賀線 (久里浜 → 東京) [#000080]",
     "route/21262316 JR横須賀線 (久里浜 → 品川) [#000080]",
     "route/9477155 JR横須賀線 (東京 → 久里浜) [#000080]",
-    "route/21262315 JR横須賀線 (品川 → 久里浜) [#000080]"
+    "route/21262315 JR横須賀線 (品川 → 久里浜) [#000080]",
+    "route/18815741 JR横須賀線 (track)"
    ]
   },
   "METRO_GINZA": {
    "name_ja": "東京メトロ銀座線",
    "colour": "#FF9500",
+   "source": "osm",
    "osm": [
     "route_master/8026077 東京メトロ銀座線 [#FF9500]",
     "route/443281 東京メトロ銀座線 : 浅草→渋谷 [#FF9500]",
@@ -371,6 +475,7 @@
   "METRO_MARUNOUCHI": {
    "name_ja": "東京メトロ丸ノ内線",
    "colour": "#F62E36",
+   "source": "osm",
    "osm": [
     "route_master/8015940 東京メトロ 丸ノ内線 [#F62E36]",
     "route/8015932 東京メトロ丸ノ内線 : 池袋→荻窪 [#F62E36]",
@@ -382,6 +487,7 @@
   "METRO_MARUNOUCHI_HONANCHO": {
    "name_ja": "東京メトロ丸ノ内線（方南町支線）",
    "colour": "#F62E36",
+   "source": "osm",
    "osm": [
     "route_master/8015940 東京メトロ 丸ノ内線 [#F62E36]",
     "route/8015932 東京メトロ丸ノ内線 : 池袋→荻窪 [#F62E36]",
@@ -393,6 +499,7 @@
   "METRO_HIBIYA": {
    "name_ja": "東京メトロ日比谷線",
    "colour": "#B5B5AC",
+   "source": "osm",
    "osm": [
     "route_master/8026149 東京メトロ日比谷線 [#B5B5AC]",
     "route/8026155 東京メトロ日比谷線 : 北千住→中目黒 [#B5B5AC]",
@@ -402,6 +509,7 @@
   "METRO_TOZAI": {
    "name_ja": "東京メトロ東西線",
    "colour": "#009BBF",
+   "source": "osm",
    "osm": [
     "route_master/8026124 東京メトロ東西線 [#009BBF]",
     "route/5371620 東京メトロ東西線 各駅停車 : 中野→西船橋 [#009BBF]",
@@ -414,6 +522,7 @@
   "METRO_CHIYODA": {
    "name_ja": "東京メトロ千代田線",
    "colour": "#00A650",
+   "source": "osm",
    "osm": [
     "route_master/8026069 東京メトロ千代田線 (代々木上原 ↔ 北綾瀬) [#00A650]",
     "route/21780070 東京メトロ千代田線 (代々木上原 → 北綾瀬) [#00A650]",
@@ -427,6 +536,7 @@
   "METRO_CHIYODA_KITA_AYASE": {
    "name_ja": "東京メトロ千代田線（北綾瀬支線）",
    "colour": "#00A650",
+   "source": "osm",
    "osm": [
     "route_master/8026069 東京メトロ千代田線 (代々木上原 ↔ 北綾瀬) [#00A650]",
     "route/21780070 東京メトロ千代田線 (代々木上原 → 北綾瀬) [#00A650]",
@@ -440,6 +550,7 @@
   "METRO_YURAKUCHO": {
    "name_ja": "東京メトロ有楽町線",
    "colour": "#C1A470",
+   "source": "osm",
    "osm": [
     "route_master/8026115 東京メトロ有楽町線 [#C1A470]",
     "route/443269 東京メトロ有楽町線 : 和光市→新木場 [#C1A470]",
@@ -449,6 +560,7 @@
   "METRO_HANZOMON": {
    "name_ja": "東京メトロ半蔵門線",
    "colour": "#8F76D6",
+   "source": "osm",
    "osm": [
     "route_master/8026157 東京メトロ半蔵門線 [#8F76D6]",
     "route/443279 東京メトロ半蔵門線 : 渋谷→押上 [#8F76D6]",
@@ -458,6 +570,7 @@
   "METRO_NAMBOKU": {
    "name_ja": "東京メトロ南北線",
    "colour": "#00AC9B",
+   "source": "osm",
    "osm": [
     "route_master/8026071 東京メトロ南北線 [#00AC9B]",
     "route/7730199 東京メトロ南北線 : 目黒→ 赤羽岩淵 [#00AC9B]",
@@ -467,6 +580,7 @@
   "METRO_FUKUTOSHIN": {
    "name_ja": "東京メトロ副都心線",
    "colour": "#9C5E31",
+   "source": "osm",
    "osm": [
     "route_master/8026161 Tokyo Metro Fukutoshin Line [#9C5E31]",
     "route/5375678 東京メトロ副都心線 : 和光市→渋谷 [#9C5E31]",
@@ -479,6 +593,7 @@
   "TOEI_ASAKUSA": {
    "name_ja": "都営浅草線",
    "colour": "#E85298",
+   "source": "osm",
    "osm": [
     "route_master/8019854 都営浅草線 [#E85298]",
     "route/3302734 都営浅草線 : 西馬込→押上 [#E85298]",
@@ -488,6 +603,7 @@
   "TOEI_MITA": {
    "name_ja": "都営三田線",
    "colour": "#0079C2",
+   "source": "osm",
    "osm": [
     "route_master/8019914 都営三田線 [#0079C2]",
     "route/443286 都営三田線 : 目黒→西高島平 [#0079C2]",
@@ -497,6 +613,7 @@
   "TOEI_SHINJUKU": {
    "name_ja": "都営新宿線",
    "colour": "#6CBB5A",
+   "source": "osm",
    "osm": [
     "route_master/8019866 都営新宿線 [#6CBB5A]",
     "route/443259 都営新宿線 : 本八幡→新宿 [#6CBB5A]",
@@ -508,6 +625,7 @@
   "TOEI_OEDO": {
    "name_ja": "都営大江戸線",
    "colour": "#B6007A",
+   "source": "osm",
    "osm": [
     "route_master/8019893 都営大江戸線 [#B6007A]",
     "route/3355612 都営大江戸線 : 光が丘→都庁前 [#B6007A]",
@@ -517,6 +635,7 @@
   "TOEI_ARAKAWA": {
    "name_ja": "都電荒川線（東京さくらトラム）",
    "colour": "#D85B81",
+   "source": "osm",
    "osm": [
     "route_master/9254426 都電荒川線 [#D85B81]",
     "route/9254425 都電荒川線（三ノ輪橋⇒早稲田） [#D85B81]",
@@ -526,6 +645,7 @@
   "TOEI_NIPPORI_TONERI": {
    "name_ja": "日暮里・舎人ライナー",
    "colour": "#FF69B4",
+   "source": "osm",
    "osm": [
     "route_master/9253571 日暮里・舎人ライナー [#ff69b4]",
     "route/9253570 日暮里・舎人ライナー [#ff69b4]",
@@ -535,6 +655,7 @@
   "TOKYU_TOYOKO": {
    "name_ja": "東急東横線",
    "colour": "#DA0442",
+   "source": "osm",
    "osm": [
     "route_master/9288983 東急東横線 [#DA0442]",
     "route/9288982 東急東横線: 渋谷 => 横浜 [#DA0442]",
@@ -544,6 +665,7 @@
   "TOKYU_MEGURO": {
    "name_ja": "東急目黒線",
    "colour": "#009CD2",
+   "source": "osm",
    "osm": [
     "route_master/9340970 東急目黒線 [#009cd2]",
     "route/9340969 東急目黒線 [#009cd2]",
@@ -555,6 +677,7 @@
   "TOKYU_DEN_EN_TOSHI": {
    "name_ja": "東急田園都市線",
    "colour": "#20A288",
+   "source": "osm",
    "osm": [
     "route_master/9341816 東急田園都市線 [#20a288]",
     "route/9341815 東急田園都市線 (渋谷 -> 中央林間) [#20a288]",
@@ -564,6 +687,7 @@
   "TOKYU_OIMACHI": {
    "name_ja": "東急大井町線",
    "colour": "#F18C43",
+   "source": "osm",
    "osm": [
     "route_master/9341650 Tokyu Oimachi Line [#f18c43]",
     "route/9341647 東急大井町線(大井町=>溝の口) [#f18c43]",
@@ -573,6 +697,7 @@
   "TOKYU_IKEGAMI": {
    "name_ja": "東急池上線",
    "colour": "#EE86A7",
+   "source": "osm",
    "osm": [
     "route_master/9342009 東急池上線 [#ee86a7]",
     "route/9342008 東急池上線 (五反田 -> 蒲田) [#ee86a7]",
@@ -582,6 +707,7 @@
   "TOKYU_TAMAGAWA": {
    "name_ja": "東急多摩川線",
    "colour": "#AE0378",
+   "source": "osm",
    "osm": [
     "route_master/9343887 東急多摩川線 [#ae0378]",
     "route/9343886 東急多摩川線(多摩川->蒲田) [#ae0378]",
@@ -591,6 +717,7 @@
   "TOKYU_SETAGAYA": {
    "name_ja": "東急世田谷線",
    "colour": "#FCC70D",
+   "source": "osm",
    "osm": [
     "route_master/1994315 東急電鉄世田谷線 [#fcc70d]",
     "route/7215410 東急電鉄世田谷線 [#fcc70d]",
@@ -600,15 +727,18 @@
   "KEIO_KEIO": {
    "name_ja": "京王線",
    "colour": "#E50B84",
+   "source": "osm",
    "osm": [
     "route_master/11271046 京王電鉄京王線 [#E50B84]",
     "route/11271039 京王電鉄京王線 : 新宿→京王八王子 [#E50B84]",
-    "route/11271045 京王電鉄京王線 : 京王八王子→新宿 [#E50B84]"
+    "route/11271045 京王電鉄京王線 : 京王八王子→新宿 [#E50B84]",
+    "route/1942950 京王電鉄京王線 (track) [#E50B84]"
    ]
   },
   "KEIO_NEW": {
    "name_ja": "京王新線",
    "colour": "#E50B84",
+   "source": "osm",
    "osm": [
     "route_master/10056074 京王電鉄京王新線 [#E50B84]",
     "route/10056073 京王電鉄京王新線 : 笹塚→新線新宿 [#E50B84]",
@@ -618,24 +748,29 @@
   "KEIO_SAGAMIHARA": {
    "name_ja": "京王相模原線",
    "colour": "#E50B84",
+   "source": "osm",
    "osm": [
     "route_master/11299751 京王電鉄相模原線 [#E50B84]",
     "route/11299750 京王電鉄相模原線 : 調布→橋本 [#E50B84]",
-    "route/11299749 京王電鉄相模原線 : 橋本→調布 [#E50B84]"
+    "route/11299749 京王電鉄相模原線 : 橋本→調布 [#E50B84]",
+    "route/1942960 京王電鉄相模原線 (track) [#E50B84]"
    ]
   },
   "KEIO_TAKAO": {
    "name_ja": "京王高尾線",
    "colour": "#E50B84",
+   "source": "osm",
    "osm": [
     "route_master/15631464 京王電鉄高尾線 [#E50B84]",
     "route/14306815 京王電鉄高尾線 : 北野→高尾山口 [#E50B84]",
-    "route/14306814 京王電鉄高尾線 : 高尾山口→北野 [#E50B84]"
+    "route/14306814 京王電鉄高尾線 : 高尾山口→北野 [#E50B84]",
+    "route/1942961 京王電鉄高尾線 (track) [#DD0077]"
    ]
   },
   "KEIO_KEIBAJO": {
    "name_ja": "京王競馬場線",
    "colour": "#E50B84",
+   "source": "osm",
    "osm": [
     "route_master/11688293 京王競馬場線 [#E50B84]",
     "route/11688125 京王競馬場線 : 東府中→府中競馬正門前 [#E50B84]",
@@ -645,6 +780,7 @@
   "KEIO_DOBUTSUEN": {
    "name_ja": "京王動物園線",
    "colour": "#E50B84",
+   "source": "osm",
    "osm": [
     "route_master/11688295 京王電鉄動物園線 [#E50B84]",
     "route/11688292 京王電鉄動物園線 : 多摩動物公園→高原不動 [#E50B84]",
@@ -654,27 +790,33 @@
   "KEIO_INOKASHIRA": {
    "name_ja": "京王井の頭線",
    "colour": "#083476",
+   "source": "osm",
    "osm": [
     "route_master/11602297 京王電鉄井の頭線 [#083476]",
     "route/11602038 京王電鉄井の頭線 (渋谷=>吉祥寺) [#083476]",
     "route/11602293 京王電鉄井の頭線 (吉祥寺=.>渋谷) [#083476]",
     "route/11813272 京王電鉄井の頭線急行 (吉祥寺=.>渋谷) [#083476]",
     "route/11813271 京王電鉄井の頭線急行 (渋谷=>吉祥寺) [#083476]",
-    "route/2920278 京王電鉄井の頭線"
+    "route/119303 京王電鉄井の頭線 (track)",
+    "route/2920278 京王電鉄井の頭線",
+    "route/5326532 京王電鉄井の頭線 (track) [#000088]"
    ]
   },
   "ODAKYU_ODAWARA": {
    "name_ja": "小田急小田原線",
    "colour": "#0D82C7",
+   "source": "osm",
    "osm": [
     "route_master/9483256 小田急小田原線 [#0D82C7]",
     "route/9483158 小田急電鉄小田原線 [#0D82C7]",
-    "route/9483255 小田急電鉄小田原線 [#0D82C7]"
+    "route/9483255 小田急電鉄小田原線 [#0D82C7]",
+    "route/1942963 小田急小田原線 (track)"
    ]
   },
   "ODAKYU_TAMA": {
    "name_ja": "小田急多摩線",
    "colour": "#0D82C7",
+   "source": "osm",
    "osm": [
     "route_master/9504630 小田急電鉄多摩線 [#0D82C7]",
     "route/1942962 小田急電鉄多摩線 [#0D82C7]",
@@ -684,6 +826,7 @@
   "SEIBU_IKEBUKURO": {
    "name_ja": "西武池袋線",
    "colour": "#ED772D",
+   "source": "osm",
    "osm": [
     "route_master/9477761 西武池袋線 [#ED772D]",
     "route/9477760 西武鉄道池袋線 [#ED772D]",
@@ -698,15 +841,18 @@
   "SEIBU_TOSHIMA": {
    "name_ja": "西武豊島線",
    "colour": "#ED772D",
+   "source": "osm",
    "osm": [
     "route_master/10961875 西武豊島線 [#ED772D]",
     "route/10961873 西武豊島線 [#ED772D]",
-    "route/10961874 西武豊島線 [#ED772D]"
+    "route/10961874 西武豊島線 [#ED772D]",
+    "route/5486514 西武豊島線 (track)"
    ]
   },
   "SEIBU_YURAKUCHO": {
    "name_ja": "西武有楽町線",
    "colour": "#ED772D",
+   "source": "osm",
    "osm": [
     "route_master/10029925 西武有楽町線 [#ED772D]",
     "route/5486515 西武有楽町線 [#ED772D]",
@@ -716,53 +862,64 @@
   "SEIBU_SHINJUKU": {
    "name_ja": "西武新宿線",
    "colour": "#00A6BF",
+   "source": "osm",
    "osm": [
     "route_master/9507192 西武新宿線 [#00A6BF]",
     "route/9506864 西武新宿線 [#00A6BF]",
-    "route/9507191 西武新宿線 [#00A6BF]"
+    "route/9507191 西武新宿線 [#00A6BF]",
+    "route/1947333 西武新宿線 (track) [#01A4B0]"
    ]
   },
   "SEIBU_HAIJIMA": {
    "name_ja": "西武拝島線",
    "colour": "#00A6BF",
+   "source": "osm",
    "osm": [
     "route_master/21263047 西武拝島線 [#00A6BF]",
     "route/9507232 西武拝島線 [#00A6BF]",
-    "route/9507231 西武拝島線 [#00A6BF]"
+    "route/9507231 西武拝島線 [#00A6BF]",
+    "route/1947332 西武拝島線 (track)"
    ]
   },
   "SEIBU_KOKUBUNJI": {
    "name_ja": "西武国分寺線",
-   "colour": "",
+   "colour": "#33CC66",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Green, one of OSM's two values (#33CC66, #00CC00)",
+   "osm_result": "OSM gives more than one colour: #00CC00, #33CC66",
    "osm": [
     "route_master/11722739 西武国分寺線 [#33CC66]",
     "route/11722738 西武国分寺線 [#00CC00]",
     "route/1947329 西武国分寺線 [#00CC00]"
-   ],
-   "why_empty": "OSM gives more than one colour: #00CC00, #33CC66"
+   ]
   },
   "SEIBU_SEIBUEN": {
    "name_ja": "西武西武園線",
-   "colour": "",
+   "colour": "#33CC66",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Green, as the Kokubunji Line since 2013; one of OSM's two values",
+   "osm_result": "OSM gives more than one colour: #00CC00, #33CC66",
    "osm": [
     "route_master/11722742 西武園線 [#33CC66]",
     "route/5486513 西武園線(東村山->西武園) [#00CC00]",
     "route/11722741 西武園線(西武園->東村山) [#00CC00]"
-   ],
-   "why_empty": "OSM gives more than one colour: #00CC00, #33CC66"
+   ]
   },
   "SEIBU_TAMAKO": {
    "name_ja": "西武多摩湖線",
    "colour": "#FAAA27",
+   "source": "osm",
    "osm": [
     "route_master/9507253 西武多摩湖線 [#FAAA27]",
     "route/1947331 西武多摩湖線 [#FAAA27]",
-    "route/9507251 西武多摩湖線 [#FAAA27]"
+    "route/9507251 西武多摩湖線 [#FAAA27]",
+    "route/9507252 西武多摩湖線 (track)"
    ]
   },
   "SEIBU_TAMAGAWA": {
    "name_ja": "西武多摩川線",
    "colour": "#EF810F",
+   "source": "osm",
    "osm": [
     "route_master/11727093 西武多摩川線 [#EF810F]",
     "route/8061897 西武多摩川線 [#EF810F]",
@@ -772,6 +929,7 @@
   "SEIBU_YAMAGUCHI": {
    "name_ja": "西武山口線（レオライナー）",
    "colour": "#EF473D",
+   "source": "osm",
    "osm": [
     "route_master/9338171 西武山口線 [#EF473D]",
     "route/9338170 西武山口線 [#EF473D]",
@@ -780,62 +938,75 @@
   },
   "TOBU_SKYTREE": {
    "name_ja": "東武スカイツリーライン",
-   "colour": "",
+   "colour": "#0067C0",
+   "source": "wikipedia:東武伊勢崎線",
+   "note": "Blue of the Skytree Line section; the colour list gives the same; OSM had #0F6CC3 and the word blue",
+   "osm_result": "OSM gives more than one colour: #0F6CC3, blue",
    "osm": [
     "route_master/9504528 東武スカイツリーライン [#0f6cc3]",
     "route/5392090 東武スカイツリーライン [blue]",
     "route/9504526 東武スカイツリーライン [#0f6cc3]",
     "route/11065584 東武スカイツリーライン [#0f6cc3]",
     "route/11065585 東武スカイツリーライン [#0f6cc3]"
-   ],
-   "why_empty": "OSM gives more than one colour: #0F6CC3, blue"
+   ]
   },
   "TOBU_SKYTREE_OSHIAGE": {
    "name_ja": "東武スカイツリーライン（押上）",
-   "colour": "",
+   "colour": "#0067C0",
+   "source": "wikipedia:東武伊勢崎線",
+   "note": "Part of the Skytree Line",
+   "osm_result": "OSM gives more than one colour: #0F6CC3, blue",
    "osm": [
     "route_master/9504528 東武スカイツリーライン [#0f6cc3]",
     "route/5392090 東武スカイツリーライン [blue]",
     "route/9504526 東武スカイツリーライン [#0f6cc3]",
     "route/11065584 東武スカイツリーライン [#0f6cc3]",
     "route/11065585 東武スカイツリーライン [#0f6cc3]"
-   ],
-   "why_empty": "OSM gives more than one colour: #0F6CC3, blue"
+   ]
   },
   "TOBU_KAMEIDO": {
    "name_ja": "東武亀戸線",
-   "colour": "",
+   "colour": "#0067C0",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue",
+   "osm_result": "OSM gives only a colour word: blue",
    "osm": [
     "route_master/11065562 東武鉄道亀戸線 [blue]",
     "route/5219680 東武鉄道亀戸線 [blue]",
     "route/5219681 東武鉄道亀戸線 [blue]"
-   ],
-   "why_empty": "OSM gives only a colour word: blue"
+   ]
   },
   "TOBU_DAISHI": {
    "name_ja": "東武大師線",
-   "colour": "",
+   "colour": "#0067C0",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "Shares the Skytree Line colour (TS); OSM had only the word blue",
+   "osm_result": "OSM gives only a colour word: blue",
    "osm": [
     "route_master/11065563 東武大師線 [blue]",
     "route/5219659 東武大師線 [blue]",
     "route/9504540 東武鉄道大師線 [blue]"
-   ],
-   "why_empty": "OSM gives only a colour word: blue"
+   ]
   },
   "TOBU_TOJO": {
    "name_ja": "東武東上線",
    "colour": "#004DA3",
+   "source": "osm",
    "osm": [
     "route_master/10032086 東武東上線 [#004DA3]",
     "route/10032017 東武東上線 [#004DA3]",
     "route/10032085 東武東上線 [#004DA3]",
     "route/10032125 東武東上線準急",
-    "route/11702746 東武東上線準急"
+    "route/11702746 東武東上線準急",
+    "route/1926310 東武東上線 (track)"
    ]
   },
   "KEISEI_MAIN": {
    "name_ja": "京成本線",
-   "colour": "",
+   "colour": "#005AAA",
+   "source": "wikipedia:京成本線",
+   "note": "Blue, the value of OSM's route master; a member route had #014EA0",
+   "osm_result": "OSM gives more than one colour: #005AAA, #014EA0",
    "osm": [
     "route_master/9479858 京成本線 (京成上野 ↔ 成田空港) [#005aaa]",
     "route/3336658 京成電鉄 京成本線 (成田空港 → 京成上野) [#005aaa]",
@@ -846,22 +1017,24 @@
     "route/3336657 京成電鉄 京成本線 快速 (京成上野 → 成田空港)",
     "route/19928462 京成本線 普通 (京成上野 => 京成津田沼) [#014ea0]",
     "route/19928461 京成本線 普通 (京成津田沼 => 京成上野) [#014ea0]"
-   ],
-   "why_empty": "OSM gives more than one colour: #005AAA, #014EA0"
+   ]
   },
   "KEISEI_OSHIAGE": {
    "name_ja": "京成押上線",
    "colour": "",
+   "source": "",
+   "why_empty": "Sources disagree: the line article and OSM route master give blue (#005AAA), the colour list article #CD66FF, another OSM route #0000CD",
+   "osm_result": "OSM gives more than one colour: #0000CD, #005AAA",
    "osm": [
     "route_master/9480127 京成押上線 (青砥 ↔ 押上) [#005aaa]",
     "route/3338455 京成電鉄 押上線 (青砥 → 押上) [#0000CD]",
     "route/9480126 京成電鉄 押上線 (押上 → 青砥) [#005aaa]"
-   ],
-   "why_empty": "OSM gives more than one colour: #0000CD, #005AAA"
+   ]
   },
   "KEISEI_KANAMACHI": {
    "name_ja": "京成金町線",
    "colour": "#0000CD",
+   "source": "osm",
    "osm": [
     "route_master/9480252 京成電鉄金町線 (京成金町 ↔ 京成高砂) [#0000CD]",
     "route/1927482 京成電鉄 金町線 (京成金町 → 京成高砂) [#0000CD]",
@@ -871,6 +1044,7 @@
   "HOKUSO": {
    "name_ja": "北総線",
    "colour": "#00BFFF",
+   "source": "osm",
    "osm": [
     "route_master/11702040 北総線 [#00BFFF]",
     "route/3340250 北総線各駅 [#00BFFF]",
@@ -884,18 +1058,21 @@
   "KEIKYU_MAIN": {
    "name_ja": "京急本線",
    "colour": "#00BFFF",
+   "source": "osm",
    "osm": [
     "route_master/11559411 京急本線 (品川 ↔ 浦賀) [#00BFFF]",
     "route/9498719 京急本線 普通 (品川 → 浦賀) [#00BFFF]",
     "route/1994313 京急本線 普通 (浦賀 → 品川) [#00BFFF]",
     "route/21311316 京急本線 特急 (泉岳寺 → 浦賀) [#00BFFF]",
     "route/21311314 京急本線 特急 (品川 → 浦賀) [#00BFFF]",
-    "route/21311315 京急本線 特急 (浦賀 → 品川) [#00BFFF]"
+    "route/21311315 京急本線 特急 (浦賀 → 品川) [#00BFFF]",
+    "route/9498744 京浜急行電鉄本線 (track)"
    ]
   },
   "KEIKYU_AIRPORT": {
    "name_ja": "京急空港線",
    "colour": "#00BFFF",
+   "source": "osm",
    "osm": [
     "route_master/11568311 京急空港線 (京急蒲田 ↔ 羽田空港第1・第2ターミナル) [#00BFFF]",
     "route/3340251 京急空港線 (京急蒲田 → 羽田空港第1・第2ターミナル) [#00BFFF]",
@@ -904,7 +1081,10 @@
   },
   "TOKYO_MONORAIL": {
    "name_ja": "東京モノレール",
-   "colour": "",
+   "colour": "#003686",
+   "source": "wikipedia:東京モノレール羽田空港線",
+   "note": "Blue; OSM's master gives #003685, the other OSM colours are its rapid services",
+   "osm_result": "OSM gives more than one colour: #003685, #E60013, #F16D00",
    "osm": [
     "route_master/9251277 東京モノレール羽田空港線 [#003685]",
     "route/9873751 東京モノレール羽田空港線 空港快速 (モノレール浜松町 => 羽田空港第2ターミナル) [#e60013]",
@@ -913,12 +1093,12 @@
     "route/9873752 東京モノレール羽田空港線 空港快速 (羽田空港第2ターミナル => モノレール浜松町) [#e60013]",
     "route/18769582 東京モノレール羽田空港線 区間快速 (羽田空港第2ターミナル => モノレール浜松町) [#f16d00]",
     "route/9251462 東京モノレール羽田空港線 普通 (羽田空港第2ターミナル => モノレール浜松町) [#003685]"
-   ],
-   "why_empty": "OSM gives more than one colour: #003685, #E60013, #F16D00"
+   ]
   },
   "YURIKAMOME": {
    "name_ja": "ゆりかもめ",
    "colour": "#1662B8",
+   "source": "osm",
    "osm": [
     "route_master/9221982 ゆりかもめ (新橋 ↔ 豊洲) [#1662B8]",
     "route/3300716 ゆりかもめ (新橋 → 豊洲) [#1662B8]",
@@ -928,15 +1108,18 @@
   "TWR_RINKAI": {
    "name_ja": "りんかい線",
    "colour": "#00389E",
+   "source": "osm",
    "osm": [
     "route_master/7963671 りんかい線 (新木場 ↔ 大崎) [#00389E]",
     "route/3304256 りんかい線 (新木場 → 大崎) [#00389E]",
-    "route/7963668 りんかい線 (大崎 → 新木場) [#00389E]"
+    "route/7963668 りんかい線 (大崎 → 新木場) [#00389E]",
+    "route/9282834 東京臨海高速鉄道りんかい線 (track)"
    ]
   },
   "TSUKUBA_EXPRESS": {
    "name_ja": "つくばエクスプレス",
    "colour": "#000084",
+   "source": "osm",
    "osm": [
     "route_master/4589047 つくばエクスプレス線 [#000084]",
     "route/2549404 つくばエクスプレス線上り [#000084]",
@@ -946,6 +1129,7 @@
   "TAMA_MONORAIL": {
    "name_ja": "多摩モノレール",
    "colour": "#22625E",
+   "source": "osm",
    "osm": [
     "route_master/9337953 多摩都市モノレール線 [#22625E]",
     "route/3417185 多摩都市モノレール線 [#22625E]",
@@ -955,6 +1139,7 @@
   "SAITAMA_RAILWAY": {
    "name_ja": "埼玉高速鉄道線",
    "colour": "#3564AF",
+   "source": "osm",
    "osm": [
     "route_master/9336150 埼玉高速鉄道線 [#3564AF]",
     "route/7002081 埼玉高速鉄道線（赤羽岩淵⇒浦和美園） [#3564AF]",
@@ -964,26 +1149,31 @@
   "TAKAO_CABLE": {
    "name_ja": "高尾登山電鉄ケーブルカー",
    "colour": "",
+   "source": "",
+   "why_empty": "Cable car: no colour in OSM, and none found in the Japanese Wikipedia colour list; the task keeps cable cars neutral unless the operator states one",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/10939594 高尾登山電鉄",
     "route/10939593 高尾登山ケーブル (清滝 => 高尾山)",
     "route/10939558 高尾登山ケーブル (高尾山 => 清滝)"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "MITAKE_CABLE": {
    "name_ja": "御岳登山鉄道ケーブルカー",
    "colour": "",
+   "source": "",
+   "why_empty": "Cable car: no colour in OSM, and none found in the Japanese Wikipedia colour list; the task keeps cable cars neutral unless the operator states one",
+   "osm_result": "no colour tag in OSM",
    "osm": [
     "route_master/10939606 御岳登山鉄道",
     "route/10939605 御岳登山鉄道",
     "route/10939612 御岳登山鉄道"
-   ],
-   "why_empty": "no colour tag in OSM"
+   ]
   },
   "TOBU_URBAN_PARK": {
    "name_ja": "東武アーバンパークライン",
    "colour": "#00BFFF",
+   "source": "osm",
    "osm": [
     "route_master/5372772 東武アーバンパークライン [#00BFFF]",
     "route/9486548 東武アーバンパークライン [#00BFFF]",
@@ -995,16 +1185,20 @@
   "TOBU_NIKKO": {
    "name_ja": "東武日光線",
    "colour": "",
+   "source": "",
+   "why_empty": "Orange, but no source gives one value: Wikipedia says only orange, OSM has two (#F68B1E, #F5A300)",
+   "osm_result": "OSM gives more than one colour: #F5A300, #F68B1E",
    "osm": [
     "route_master/11801775 東武日光線 [#f68b1e]",
     "route/1872553 東武日光線 [#F5A300]",
-    "route/11801773 東武日光線 [#f68b1e]"
-   ],
-   "why_empty": "OSM gives more than one colour: #F5A300, #F68B1E"
+    "route/11801773 東武日光線 [#f68b1e]",
+    "route/11801774 東武日光線 (track)"
+   ]
   },
   "TOBU_OGOSE": {
    "name_ja": "東武越生線",
    "colour": "#004DA3",
+   "source": "osm",
    "osm": [
     "route_master/11700880 東武越生線 [#004DA3]",
     "route/10443252 東武越生線(越生->坂戸) [#004DA3]",
@@ -1014,6 +1208,7 @@
   "SEIBU_CHICHIBU": {
    "name_ja": "西武秩父線",
    "colour": "#ED772D",
+   "source": "osm",
    "osm": [
     "route_master/11703137 西武鉄道西武秩父線 [#ED772D]",
     "route/1926312 西武鉄道西武秩父線 [#ED772D]",
@@ -1023,21 +1218,29 @@
   "SEIBU_SAYAMA": {
    "name_ja": "西武狭山線",
    "colour": "#ED772D",
+   "source": "osm",
    "osm": [
     "route_master/11703166 西武鉄道狭山線 [#ED772D]",
     "route/11587706 西武鉄道狭山線 [#ED772D]",
-    "route/11587709 西武鉄道狭山線 [#ED772D]"
+    "route/11587709 西武鉄道狭山線 [#ED772D]",
+    "route/1984872 西武鉄道狭山線 (track)"
    ]
   },
   "CHICHIBU_MAIN": {
    "name_ja": "秩父鉄道秩父本線",
    "colour": "",
-   "osm": [],
-   "why_empty": "no OSM line of this name"
+   "source": "",
+   "why_empty": "OSM's only colour (#4169E1, the CSS name royalblue) is on the track relation, not on any train route; neither the Wikipedia article nor the colour list gives the line a colour",
+   "osm_result": "#4169E1",
+   "osm": [
+    "route/223061 秩父本線 (track)",
+    "route/1926309 秩父本線 (track) [#4169E1]"
+   ]
   },
   "NEW_SHUTTLE": {
    "name_ja": "ニューシャトル",
    "colour": "#10A899",
+   "source": "osm",
    "osm": [
     "route_master/9346454 埼玉新都市交通伊奈線 [#10A899]",
     "route/9346453 埼玉新都市交通伊奈線 [#10A899]",

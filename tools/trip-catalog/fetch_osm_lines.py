@@ -10,8 +10,8 @@ existing output is not fetched again.
 
     python tools/trip-catalog/fetch_osm_lines.py --colours JP-13 <out.json>
 
-saves, instead, the tags of every rail route relation (train, subway, tram, monorail, light rail, funicular) with a
-member inside the prefecture, and the route_master relations above them with their member lists. Their `colour` tags
+saves, instead, the tags of every rail route relation (train, subway, tram, monorail, light rail, funicular, and the
+railway relations of the track, as OSM maps many JR, Shinkansen and private lines) with a member inside the prefecture, and the route_master relations above them with their member lists. Their `colour` tags
 are what `line_colours.py` writes into the catalogue.
 """
 import json
@@ -40,7 +40,7 @@ out body;
 
 COLOUR_QUERY = """[out:json][timeout:300];
 area["ISO3166-2"="{code}"]->.a;
-rel(area.a)[type=route][route~"^(train|subway|tram|monorail|light_rail|funicular)$"]->.r;
+rel(area.a)[type=route][route~"^(train|subway|tram|monorail|light_rail|funicular|railway)$"]->.r;
 .r out tags;
 rel(br.r)[type=route_master]->.m;
 .m out body;

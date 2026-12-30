@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from line_colours import colour, forms, norm, pick  # noqa: E402
+import json  # noqa: E402
+
+from line_colours import RECORD, colour, decide, forms, norm, pick  # noqa: E402
 
 
 def master(rid, name, tag="", members=()):
@@ -29,6 +31,47 @@ class LineColoursTest(unittest.TestCase):
         self.assertIn("東海道線", forms("JR東海道本線"))
         self.assertIn("つくばエクスプレス", forms("つくばエクスプレス線"))
         self.assertFalse(forms("京王線") & forms("西武線"))
+
+    def test_full_width_letters_and_small_operators_names_compare_away(self):
+        self.assertEqual("信越本線", norm("ＪＲ信越本線"))
+        self.assertEqual("越後線", norm("JR越後線 （吉田 ↔ 新潟）"))
+        self.assertTrue(forms("ほくほく線") & forms("北越急行ほくほく線"))
+        self.assertTrue(forms("秩父鉄道秩父本線") & forms("秩父本線"))
+        self.assertTrue(forms("妙高はねうまライン") & forms("えちごトキめき鉄道妙高はねうまライン"))
+        # A big operator's name stays, so its line never meets JR's of the same name
+        self.assertFalse(forms("東武日光線") & forms("JR日光線"))
+        self.assertFalse(forms("西武秩父線") & forms("秩父本線"))
+
+    def test_the_trains_relations_win_over_the_tracks(self):
+        lines = [master(1, "西武新宿線", "#00A6BF"),
+                 ("route", 2, {"name": "西武新宿線", "route": "railway", "colour": "#01A4B0"}, []),
+                 ("route", 3, {"name": "秩父本線", "route": "railway", "colour": "#4169E1"}, [])]
+        self.assertEqual("#00A6BF", pick("SEIBU_SHINJUKU", "西武新宿線", lines, {})[0])
+        # With no train relation, the track's colour is what OSM gives
+        self.assertEqual("#4169E1", pick("CHICHIBU_MAIN", "秩父鉄道秩父本線", lines, {})[0])
+
+    def test_a_decided_line_wins_over_osm_and_names_its_source(self):
+        lines = [master(1, "JR上越線"), master(2, "秩父本線", "#4169E1")]
+        decided = {"JR_JOETSU": {"colour": "#00b3e6", "source": "wikipedia:日本の鉄道ラインカラー一覧", "note": "sky blue"},
+                   "CHICHIBU_MAIN": {"colour": "", "source": "", "note": "no stated colour"}}
+        joetsu = decide("JR_JOETSU", "上越線", lines, {}, decided)
+        self.assertEqual(("#00B3E6", "wikipedia:日本の鉄道ラインカラー一覧"), (joetsu["colour"], joetsu["source"]))
+        chichibu = decide("CHICHIBU_MAIN", "秩父鉄道秩父本線", lines, {}, decided)
+        self.assertEqual(("", "", "no stated colour", "#4169E1"),
+                         (chichibu["colour"], chichibu["source"], chichibu["why_empty"], chichibu["osm_result"]))
+        self.assertEqual(("#B1CB39", "osm"), tuple(decide("JR_YAMANOTE", "山手線", [master(3, "JR山手線", "#b1cb39")], {}, {})[k]
+                                                   for k in ("colour", "source")))
+
+    def test_the_record_names_a_source_for_every_colour(self):
+        lines = json.loads(RECORD.read_text(encoding="utf-8"))["lines"]
+        for line_id, r in lines.items():
+            if r["colour"]:
+                self.assertRegex(r["source"], r"^(osm|operator:https?://\S+|wikipedia:\S+)$", line_id)
+            else:
+                self.assertTrue(r["why_empty"], line_id)
+        self.assertEqual("#CB7B35", lines["JR_BANETSU_WEST"]["colour"])
+        self.assertEqual("#0072BA", lines["JR_TOKAIDO_SHINKANSEN"]["colour"])
+        self.assertEqual("osm", lines["METRO_GINZA"]["source"])
 
     def test_one_colour_wins_and_anything_else_is_empty(self):
         lines = [master(1, "JR山手線", "#b1cb39", [10]), master(2, "JR中央線快速", "#F15620"),
