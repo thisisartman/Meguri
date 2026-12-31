@@ -317,6 +317,12 @@ class Ctx(val w: MatrixWorld) {
             val find = repo.findOf(id, taken, timed = taken != null, kind = kind)
             repo.attachFromGallery(w.ctx, find, uri, kind, review = true)
             if (find != latest) listOf(find) else emptyList()
+        } else if (CoverFind.starts(thing.type, kind, collected = false)) {
+            // A cover of a card not collected: a cover find (MainViewModel routeGallery)
+            val taken = repo.readShared(uri).takenAt
+            val f = repo.findOf(id, taken, timed = taken != null, kind = kind)
+            repo.attachFromGallery(w.ctx, f, uri, kind, review = true)
+            listOf(f)
         } else {
             val f = repo.logFindFromPhoto(id, uri)
             repo.attachFromGallery(w.ctx, f, uri, kind, review = true)
@@ -334,6 +340,10 @@ class Ctx(val w: MatrixWorld) {
             val latest = repo.latestFindId(id)
             find = repo.findOf(id, System.currentTimeMillis(), timed = true, kind = kind)
             handles = if (find != latest) listOf(find) else emptyList()
+        } else if (CoverFind.starts(item(id).type, kind, collected = false)) {
+            // A cover of a card not collected: a cover find now (PlaceScreen takePhoto, MainViewModel coverCamera)
+            find = repo.findOf(id, System.currentTimeMillis(), timed = true, kind = kind)
+            handles = listOf(find)
         } else {
             find = repo.logFind(id, Via.MANUAL)
             handles = listOf(find)
@@ -429,7 +439,8 @@ class Ctx(val w: MatrixWorld) {
     /** The counts every screen works from agree: rows, the database, My book's kinds and the places on Nearby. */
     suspend fun checkCounts() {
         val rows = dao.observeItemRows().first()
-        for (r in rows) check(r.findCount == dao.findCount(r.item.id)) { "count: ${r.item.nameJa} row says ${r.findCount} finds, database ${dao.findCount(r.item.id)}" }
+        // A cover find (quantity 0, CoverFind) collects nothing: rows count the finds that collect
+        for (r in rows) check(r.findCount == dao.collectingFindCount(r.item.id)) { "count: ${r.item.nameJa} row says ${r.findCount} finds, database ${dao.collectingFindCount(r.item.id)}" }
         val created = dao.allCollectionTypes().associate { it.id to it.createdAt }
         val kinds = BookKinds.kinds(rows, { emptySet() }, { created[it] ?: Long.MAX_VALUE })
         for (k in kinds) {
@@ -481,8 +492,9 @@ class Ctx(val w: MatrixWorld) {
             if (j == null) { fail("${i.nameJa} was deleted"); continue }
             check(j.type == i.type) { "${i.nameJa} changed kind from ${i.type} to ${j.type}" }
             check(j.customTypeId == i.customTypeId) { "${i.nameJa} moved category" }
-            val n0 = before.finds.count { it.itemId == id }
-            val n1 = after.finds.count { it.itemId == id }
+            // Finds that collect: a cover find (quantity 0, CoverFind) is no find of the card
+            val n0 = before.finds.count { it.itemId == id && CoverFind.counts(it) }
+            val n1 = after.finds.count { it.itemId == id && CoverFind.counts(it) }
             val want = if (id == collect) n0 + newFinds else n0
             if (n1 != want) {
                 val msg = "${name(id)}: ${n1 - n0} new finds, expected ${want - n0}"
@@ -757,7 +769,8 @@ object Matrix {
         val station = type == ItemType.EKI_STAMP || type == ItemType.EKITAG
         val collected = b.finds.any { it.itemId == id }
         // An Ekitag chosen at a station goes on the station's tag, or a new tag of its own (PlaceScreen.kt:205)
-        if (k == K.EKITAG && station && !addPhotos && !camera) {
+        // Add photos too (KindRoute, the kind-swap fix): an Ekitag picked for a station stamp goes on the station's Ekitag
+        if (k == K.EKITAG && station && !camera) {
             val after = snap()
             got += describe(b, after)
             val p = after.photos.firstOrNull { it.displayName == n }
