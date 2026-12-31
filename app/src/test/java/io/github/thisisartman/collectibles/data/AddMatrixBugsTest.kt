@@ -80,4 +80,19 @@ class AddMatrixBugsTest {
         val withFinds = setOf("got", "same")
         assertEquals(listOf(0), CatalogImportPlan.kindChanges(rows, existing) { it in withFinds }.map { it.index })
     }
+
+    // ---- A cover photo never collects the card ----
+
+    @Test fun `a cover photo with part of a card frame in it stays the cover`() {
+        val card = ItemType.MANHOLE_CARD
+        for (r in listOf(CardTrim.Result.FRAME_CUT_OFF, CardTrim.Result.ODD_SHAPE)) {
+            val d = PhotoSort.decide(card, PhotoKind.MANHOLE, PhotoSort.Facts(card = r))
+            assertEquals(PhotoKind.MANHOLE, d.kind)
+            assertFalse(CoverFind.collects(card, d.kind))
+        }
+    }
+
+    @Test fun `a cover photo that is a whole card is the card`() {
+        assertEquals(PhotoKind.STAMP, PhotoSort.decide(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, PhotoSort.Facts(card = CardTrim.Result.OK)).kind)
+    }
 }
