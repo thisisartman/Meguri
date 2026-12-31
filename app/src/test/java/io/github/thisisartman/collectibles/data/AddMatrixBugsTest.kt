@@ -65,4 +65,19 @@ class AddMatrixBugsTest {
         val other = tagHk.copy(id = "other", operator = null)
         assertTrue(EkitagScreen.answer("十日町駅", screen("JR東日本"), listOf(tagJr, other)) is EkitagScreen.Answer.Choose)
     }
+
+    // ---- A catalogue row reusing a collected thing's key ----
+
+    private fun row(type: ItemType, key: String) = CatalogRow.from(mapOf("type" to type.name, "catalog_key" to key, "name_ja" to "松代駅")).getOrThrow()
+
+    private fun item(id: String, type: ItemType, key: String) =
+        Item(id = id, type = type, catalogKey = key, nameJa = "松代駅", origin = Origin.CSV_IMPORT, createdAt = 0, updatedAt = 0)
+
+    @Test fun `a row can't change the kind of a thing with finds`() {
+        val rows = listOf(row(ItemType.GOSHUIN, "EKI_STAMP:松代駅"), row(ItemType.GOSHUIN, "EKI_STAMP:松代駅b"), row(ItemType.EKI_STAMP, "EKI_STAMP:松代駅c"))
+        val existing = listOf(item("got", ItemType.EKI_STAMP, "EKI_STAMP:松代駅"), item("not", ItemType.EKI_STAMP, "EKI_STAMP:松代駅b"), item("same", ItemType.EKI_STAMP, "EKI_STAMP:松代駅c"))
+            .associateBy { it.catalogKey }
+        val withFinds = setOf("got", "same")
+        assertEquals(listOf(0), CatalogImportPlan.kindChanges(rows, existing) { it in withFinds }.map { it.index })
+    }
 }

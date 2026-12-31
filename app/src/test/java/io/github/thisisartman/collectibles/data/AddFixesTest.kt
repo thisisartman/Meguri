@@ -40,4 +40,12 @@ class AddFixesTest {
         assertTrue(w.repo.pickedAlreadyHere(fx["yuzawaTag"], uri))
         assertFalse(w.repo.pickedAlreadyHere(fx["yuzawa"], w.photo(Look.STAMP_ON_PAPER, taken)))
     }
+
+    @Test fun `a catalogue row can't change the kind of a collected thing, and says so`() = runBlocking {
+        w.repo.logFind(fx["matsudai"], Via.MANUAL)
+        val r = w.catalogue.importCatalogText("type,catalog_key,name_ja,prefecture,lat,lng\nGOSHUIN,EKI_STAMP:まつだい駅,まつだい駅,新潟県,37.132214,138.613731")
+        assertEquals(ItemType.EKI_STAMP, w.dao.item(fx["matsudai"])!!.type)
+        assertEquals(1, r.skipped.size)
+        assertTrue(r.skipped.single(), r.skipped.single().contains("EKI_STAMP:まつだい駅"))
+    }
 }

@@ -297,7 +297,17 @@ class CatalogAndBackup @Inject constructor(
         val now = System.currentTimeMillis()
         val t0 = System.currentTimeMillis()
         val stages = mutableListOf<String>()
-        val parsed = maps.mapIndexedNotNull { i, m -> CatalogRow.from(m).getOrElse { skipped += "row ${i + 2}: ${it.message}"; null } }
+        val read = maps.mapIndexedNotNull { i, m -> CatalogRow.from(m).getOrElse { skipped += "row ${i + 2}: ${it.message}"; null }?.let { i + 2 to it } }
+        // A row never changes the kind of something you have found (CatalogImportPlan.kindChanges): left out and reported
+        val sameKeys = read.map { it.second.catalogKey }.distinct().chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
+        val kinds = read.map { it.second.catalogKey to it.second.type }.toSet()
+        val found = sameKeys.values.filter { e -> kinds.any { (k, t) -> k == e.catalogKey && t != e.type } && dao.findCount(e.id) > 0 }.map { it.id }.toSet()
+        val clash = CatalogImportPlan.kindChanges(read.map { it.second }, sameKeys, found::contains).map { it.index }.toSet()
+        clash.sorted().forEach { i ->
+            val (line, r) = read[i]
+            skipped += "row $line: ${r.catalogKey} is a ${sameKeys[r.catalogKey]?.type} you have found; a ${r.type} row can't change it"
+        }
+        val parsed = read.filterIndexed { i, _ -> i !in clash }.map { it.second }
         // A handful of queries for the whole file, not three per row: one row at a time took 36 s for 156 rows on the
         // emulator (2026-11-08), the "opening delay" the owner timed at 8 s on the S23
         stages += "rows ${System.currentTimeMillis() - t0}"
