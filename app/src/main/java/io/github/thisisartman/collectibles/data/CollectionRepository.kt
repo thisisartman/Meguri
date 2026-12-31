@@ -67,8 +67,18 @@ class CollectionRepository @Inject constructor(
      * the phone's position are never used. With no date at all the date stays empty, for "Add date"; such a find is a
      * day without a time (BULK), so the day added later shows as a day.
      */
-    suspend fun logFindFromPhoto(itemId: String, picked: android.net.Uri): String {
+    suspend fun logFindFromPhoto(itemId: String, picked: android.net.Uri, kind: String? = null): String {
         val p = kotlinx.coroutines.withContext(Dispatchers.IO) { SharedPhotoReader.read(context, picked) }
+        // The card's own photo for a card whose cover was photographed on this visit joins that cover find, which it
+        // then collects ([CoverFind.collects]), as Add photos does (adding matrix, 2026-12-31: two finds a minute apart)
+        val type = dao.item(itemId)?.type
+        if (kind != null && type == ItemType.MANHOLE_CARD && CoverFind.collects(type, kind)) {
+            val cover = dao.latestFindId(itemId)?.let { dao.find(it) }?.takeIf { !CoverFind.counts(it) }
+            if (cover != null && FindChoice.joins(cover, dao.photosOfFind(cover.id), p.takenAt, p.takenAt != null, type, kind)) {
+                log.i("Log", "Card photo for item $itemId joins its cover find ${cover.id}")
+                return cover.id
+            }
+        }
         val id = newId()
         dao.insertFind(
             Acquisition(

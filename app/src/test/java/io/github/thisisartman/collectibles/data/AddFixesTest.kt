@@ -48,6 +48,20 @@ class AddFixesTest {
         assertEquals(1, w.dao.allPhotos().size)
     }
 
+    @Test fun `a card photo chosen after its cover on one visit joins the cover find and collects the card`() = runBlocking {
+        val card = fx["card"]
+        val cover = w.photo(Look.COVER, taken)
+        val f1 = w.repo.findOf(card, taken, timed = true, kind = PhotoKind.MANHOLE)
+        w.repo.attachFromGallery(w.ctx, f1, cover, PhotoKind.MANHOLE)
+        assertEquals(0, w.dao.collectingFindCount(card))
+        val photo = w.photo(Look.CARD, taken + 3 * 60_000L)
+        val f2 = w.repo.logFindFromPhoto(card, photo, PhotoKind.STAMP)
+        w.repo.attachFromGallery(w.ctx, f2, photo, PhotoKind.STAMP)
+        assertEquals(f1, f2)
+        assertEquals(1, w.dao.findCount(card))
+        assertEquals(1, w.dao.collectingFindCount(card))
+    }
+
     @Test fun `a screenshot shared to a station's stamp goes on its Ekitag`() = runBlocking {
         val shot = w.photo(Look.SCREENSHOT, taken)
         val paper = w.photo(Look.STAMP_ON_PAPER, taken)

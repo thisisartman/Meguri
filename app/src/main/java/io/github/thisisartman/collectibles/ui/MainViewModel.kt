@@ -276,8 +276,11 @@ class MainViewModel @Inject constructor(
             // On the thing the photo's kind is ([routeGallery]): an Ekitag screenshot picked on a station's stamp goes on
             // the station's Ekitag, a cover of a card makes a cover find (owner, 2026-12-31)
             if (routeGallery(context, row.item, name, uri, kind)) return@launch
-            val id = repo.logFindFromPhoto(row.item.id, uri)
-            emit(Logged(id, name, System.currentTimeMillis()))
+            // A card's photo may join the cover find of this visit ([CollectionRepository.logFindFromPhoto]); Undo then
+            // would take the cover with it, so only a find of its own is offered to undo
+            val before = repo.latestFindId(row.item.id)
+            val id = repo.logFindFromPhoto(row.item.id, uri, kind)
+            if (id != before) emit(Logged(id, name, System.currentTimeMillis()))
             repo.attachFromGallery(context, id, uri, kind, review = true)
         }
     }
