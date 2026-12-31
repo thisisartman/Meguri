@@ -16,8 +16,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: two copies of one picture in the same batch, picked for the same thing, are added once. The second copy shows under "Already added", with "Add anyway" in its sheet
 - Add photos: Tokamachi's Ekitag "stamp acquired" screen naming JR East goes on JR East's Ekitag; before, it asked "Which railway's Ekitag?"
 - My book: categories of your own made at the same moment, such as two lists in one place list file, each have their own tile and page; before, they were shown as one
-- Loading a catalogue: a row that reuses the key of something you have collected, but names another kind, is left out and listed with the rows left out. Before, it changed that thing's kind (a collected station stamp became a goshuin)
-- A manhole cover photo in which part of a card's frame shows stays a cover photo. Before, it went in the card's square and collected the card; only a photo with the whole card in it does that now
+- Loading a catalogue: a row that reuses the key of something you have collected, but names another kind, is left out, and the message after loading says how many rows were left out. Before, it changed that thing's kind (a collected station stamp became a goshuin)
+- A manhole cover photo in which part of a card's frame shows stays a cover photo. Before, it went in the card's square and collected the card; only a photo with the whole card in it does that now. A cover shared with no type to a card you have not collected is read as a cover too, so it no longer collects the card
 - At a station with a stamp and an Ekitag for each company, such as Tokamachi, each company's stamp shows its own company's Ekitag on the station page and on Nearby, and the other tag is no longer hidden
 - A screenshot shared to a station's stamp, or chosen on New collectible for a new station stamp, goes on the station's Ekitag (a new Ekitag of your own there when it has none), as from the stamp's own tile. Other shared photos stay on the stamp
 - Notebook: the same stamp picture saved twice is added once
@@ -25,7 +25,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 
 ### Known limits
-- A backup made by this version and restored in an older version counts each "Manhole cover photographed" find as collected, so the card shows as collected there. The older version reads the backup's database as it is, and a find of quantity 0 cannot be hidden from it without stopping older versions from restoring the backup at all. Restoring in this version or a newer one counts them correctly
+- A backup made by this version and restored in an older version counts each "Manhole cover photographed" find as collected, so the card shows as collected there. The older version restores the backup's database as it is and counts every find. Restoring in this version or a newer one counts them correctly
 
 ## [0.8.4] - 2026-12-27
 
