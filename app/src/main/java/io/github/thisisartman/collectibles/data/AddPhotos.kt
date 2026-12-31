@@ -799,7 +799,7 @@ object AddPhotos {
         typeOf: (String) -> ItemType? = { null },
     ): List<Row> {
         val running = mutableMapOf<String, Pair<Acquisition?, List<Photo>>>()
-        val rows = groups(ps).map { g ->
+        val rows = groups(copiesInBatch(ps)).map { g ->
             val first = g.shots.first()
             when (g.section) {
                 Section.CHECK -> Row(g, Outcome.NEEDS_YOU, needsLine(first))
@@ -851,6 +851,22 @@ object AddPhotos {
             }
         }
         return rows.sortedBy { it.outcome.ordinal }
+    }
+
+    /**
+     * Copies of one picture in one batch, picked onto the same thing, are one photo (adding matrix, 2026-12-31: a copy
+     * saved in another folder was added twice): each later copy, by its look ([PictureLook]), shows as Already added on
+     * that thing and is left out of Add, unless added anyway from its sheet.
+     */
+    fun copiesInBatch(ps: List<P>): List<P> {
+        val kept = mutableListOf<P>()
+        return ps.map { p ->
+            val id = p.chosen?.itemId
+            val look = p.look
+            if (p.skipped || p.already != null || id == null || look == null) return@map p
+            val first = kept.firstOrNull { k -> k.chosen?.itemId == id && k.look?.let { PictureLook.same(it, look) } == true }
+            if (first != null && !p.addAnyway) p.copy(already = Already(id, byLook = true)) else p.also { kept += it }
+        }
     }
 
     /** What a row that needs you says: why the guess is offered, or why there is none. */
