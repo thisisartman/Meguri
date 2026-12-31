@@ -12,9 +12,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ### Improved
 - A tap on a backup, restore, Add from a backup or photo file notification opens Data & Backup instead of Nearby
 - The update notification no longer says "Tap to update.": its "Update" button says it
-- The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings now name Add from a backup, the weekly backup's failure and the reminder
+- The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings say the same short line, naming Add from a backup and reminders
 - The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
-- 「%1$sで降車」 is now 「%1$sで降りる」 in the get-off alert, as on the Trip page
+- In Japanese the get-off alert says 「浦佐で降りる」, as the Trip page does, instead of 「浦佐で降車」
 
 ## [0.8.4] - 2026-12-27
 

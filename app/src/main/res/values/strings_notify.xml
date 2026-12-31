@@ -9,7 +9,7 @@
     <string name="notify_suggestions">Suggestions</string>
     <string name="notify_suggestions_sub">Photo suggestions after you collect</string>
     <string name="notify_backups">Backups</string>
-    <string name="notify_backups_sub">Backups, restores and Add from a backup, a failed weekly backup, a reminder to back up</string>
+    <string name="notify_backups_sub">Backups, restores, Add from a backup, and reminders</string>
     <string name="notify_updates">Updates</string>
     <string name="notify_updates_sub">A new version, when Check for updates is on</string>
     <string name="notify_off_in_phone">Notifications are off for Meguri in your phone\'s settings.</string>

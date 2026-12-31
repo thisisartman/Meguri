@@ -1725,7 +1725,7 @@ Channels (`alerts/AlertNotifier.kt:30-56`; names as in Settings › Notification
 | "Suggestions" | "Photo suggestions after you collect or near something to get" | Default, no badge |
 | "Updates" | "A new version of Meguri" | Low |
 | "Travelling Alerts" | "Shown while Travelling Alerts are on" | Low, no badge |
-| "Backups" | "Backups, restores, Add from a backup and photo files, a failed weekly backup, and a reminder to back up" (0.8.5, #363) | Low, no badge |
+| "Backups" | "Backups, restores, Add from a backup, and reminders" (0.8.5, #363; the same line as the "Backups" switch in Settings) | Low, no badge |
 
 **Update notification** (0.8.1; `notifyUpdate`, `alerts/AlertNotifier.kt:212-227`). When the daily check finds a newer release (section 2.21.11), it is told about once: "Meguri %1$s is available", with "Update" (0.8.5, #363: the line "Tap to update." went, as the button says it). Tapping the notification opens Meguri on Settings, where the update note sits, in place of the release page in the browser; "Update" opens Meguri the same way and starts the download (`ui/App.kt:285-293`). A skipped version is not told about.
 

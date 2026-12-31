@@ -9,7 +9,7 @@
     <string name="notify_suggestions">提案</string>
     <string name="notify_suggestions_sub">集めたあとに写真を提案します</string>
     <string name="notify_backups">バックアップ</string>
-    <string name="notify_backups_sub">バックアップ、復元、バックアップから追加、毎週のバックアップの失敗、お知らせ</string>
+    <string name="notify_backups_sub">バックアップ、復元、バックアップから追加、お知らせ</string>
     <string name="notify_updates">アップデート</string>
     <string name="notify_updates_sub">新しいバージョン（「アップデートを確認」がオンのとき）</string>
     <string name="notify_off_in_phone">スマートフォンの設定でMeguriの通知がオフになっています。</string>

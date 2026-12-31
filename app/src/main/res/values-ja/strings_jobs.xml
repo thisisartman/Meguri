@@ -23,5 +23,5 @@
     <string name="job_try_again">もう一度試す</string>
     <string name="job_busy">実行中のバックアップや復元が終わるまでお待ちください</string>
     <string name="job_channel">バックアップと復元</string>
-    <string name="job_channel_sub">バックアップ、復元、バックアップから追加、写真ファイル、毎週のバックアップの失敗、バックアップのお知らせ</string>
+    <string name="job_channel_sub">バックアップ、復元、バックアップから追加、お知らせ</string>
 </resources>
