@@ -310,7 +310,12 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
             }
             // A backup notification (#363): Settings, at Data & backup; on Nearby, so Back goes there. Through
             // Tour.section, which reaches a Settings page already open too
-            is AppRequest.OpenPage -> { showLog = false; Tour.section = r.page; nav.navigate(MORE) { popUpTo(NEARBY); launchSingleTop = true } }
+            is AppRequest.OpenPage -> {
+                showLog = false
+                // The stacked Nearby alerts' summary (#363): Nearby itself
+                if (r.page == io.github.thisisartman.collectibles.alerts.NearbyStack.PAGE) nav.popBackStack(NEARBY, inclusive = false)
+                else { Tour.section = r.page; nav.navigate(MORE) { popUpTo(NEARBY); launchSingleTop = true } }
+            }
             // App shortcuts (#205): each page sits straight on Nearby, so Back goes to Nearby
             is AppRequest.Shortcut -> when (r.target) {
                 ShortcutTarget.ADD -> { nav.popBackStack(NEARBY, inclusive = false); showLog = true }

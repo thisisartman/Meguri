@@ -30,8 +30,9 @@ sealed interface AppRequest {
          */
         fun trusted(sent: String?, ours: String?): Boolean = sent != null && ours != null && sent == ours
 
-        /** Only the pages a notification opens; any other name opens nothing. */
-        fun openPage(page: String?): OpenPage? = page?.takeIf { it == MoreStart.DATA }?.let { OpenPage(it) }
+        /** Only the pages a notification opens (Data & backup; Nearby, from the stacked alerts, #363); any other name opens nothing. */
+        fun openPage(page: String?): OpenPage? =
+            page?.takeIf { it == MoreStart.DATA || it == io.github.thisisartman.collectibles.alerts.NearbyStack.PAGE }?.let { OpenPage(it) }
 
         /** A picture's address from the app's own hint: only a content address, never a file in the app's folders. */
         fun contentOnly(uri: String?): android.net.Uri? =

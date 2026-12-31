@@ -115,8 +115,10 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.alert_done), collect)
             .addAction(0, context.getString(R.string.alert_dismiss), dismiss)
+            .stack(NearbyStack.Kind.NEAR, id)
             .build()
         post(id, n)
+        NearbyStack.refresh(context, posted = id)
     }
 
     /**
@@ -166,11 +168,26 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setContentIntent(open)
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.undo), undo)
+            .stack(NearbyStack.Kind.LOGGED, id)
             .build()
         post(id, n)
+        NearbyStack.refresh(context, posted = id)
     }
 
-    fun cancel(itemId: String) = nm.cancel(notificationId(itemId))
+    fun cancel(itemId: String) {
+        val id = notificationId(itemId)
+        nm.cancel(id)
+        NearbyStack.refresh(context, removed = listOf(id))
+    }
+
+    /**
+     * Puts a Nearby alert in the stack (#363, option B): the summary counts it, and swiping it away updates the count.
+     * Other kinds are left on their own ([NearbyStack.group]).
+     */
+    private fun NotificationCompat.Builder.stack(kind: NearbyStack.Kind, id: Int): NotificationCompat.Builder {
+        val g = NearbyStack.group(kind) ?: return this
+        return setGroup(g).setDeleteIntent(broadcast(AlertReceiver.ACTION_GONE, id + 7) { putExtra(AlertReceiver.EXTRA_ID, id) })
+    }
 
     /**
      * Two minutes at a station (board 11): "You are at Asakadai Station / Available to collect: Ekitag & Stamp". It takes
@@ -201,6 +218,8 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .addAction(0, context.getString(R.string.alert_dismiss), dismiss)
             .build()
         post(id, n)
+        // On its own (owner, 2026-12-31): it takes the station's alert out of the stack
+        NearbyStack.refresh(context, removed = group.map { notificationId(it.id) } + id)
     }
 
     /**
