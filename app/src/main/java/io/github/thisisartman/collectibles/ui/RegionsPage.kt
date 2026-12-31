@@ -235,7 +235,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     // An update with both versions known says them: "2.1 → 2.2" (#394)
-                    val change = if (state == RegionState.UPDATE_AVAILABLE) CatalogueRegions.versionChange(packs.firstOrNull()?.code, idx, versions) else null
+                    val change = if (state == RegionState.UPDATE_AVAILABLE) CatalogueRegions.versionChange(packs.firstOrNull()?.code, idx, versions, installed) else null
                     val changeSaid = change?.let { stringResource(R.string.catalogue_state_version_said, it.first, it.second) }
                     Text(
                         change?.let { stringResource(R.string.catalogue_state_version, it.first, it.second) } ?: stateText(state, packs, installed, fraction),

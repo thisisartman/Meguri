@@ -69,11 +69,13 @@ internal object CatalogueRegions {
 
     /**
      * What a row with an update says instead of "Update available" (#394): the version on this phone ([known]) and
-     * the server's, as "2.1" and "2.2". Null unless both are known and the server's is newer.
+     * the server's, as "2.1" and "2.2". Null unless both are known, the server's is newer and a download of the region
+     * is still on the phone ([installed]): after Remove, a version recorded before no longer says what is here.
      */
-    fun versionChange(code: String?, index: PackIndex?, known: Map<String, String>): Pair<String, String>? {
+    fun versionChange(code: String?, index: PackIndex?, known: Map<String, String>, installed: Map<String, String>): Pair<String, String>? {
         code ?: return null
         val to = index?.regions?.get(code) ?: return null
+        if (index.packs.none { it.code == code && it.id in installed }) return null
         val from = known[code] ?: return null
         if (!io.github.thisisartman.collectibles.data.Versions.isNewer(to, from)) return null
         return shortVersion(from) to shortVersion(to)
