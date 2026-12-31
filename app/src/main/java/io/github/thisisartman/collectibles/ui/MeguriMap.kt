@@ -231,13 +231,15 @@ fun MeguriMap(
                     // Road numbers: OpenStreetMap writes "8;17" where two routes share a road; show the first (#150)
                     else if ("ref" in tf && "name" !in tf) runCatching { layer.setProperties(PropertyFactory.textField(FIRST_REF)) }
                 }
-                // Your position's soft halo, under the pins, so it never covers a pin. The dot itself is added last,
-                // above every pin and group (below)
+                // Your position's soft halo, under the pins, so it never covers a pin: 44 dp across with a fine blue
+                // edge (look C, owner 2026-12-31). The dot itself is added last, above every pin and group (below)
                 s.addSource(GeoJsonSource(SRC_HERE))
                 s.addLayer(
                     CircleLayer(LAYER_HERE_HALO, SRC_HERE).withProperties(
-                        PropertyFactory.circleRadius(Expression.literal(16f)),
-                        PropertyFactory.circleColor(Expression.color(0x332A6BE0)),
+                        PropertyFactory.circleRadius(Expression.literal(22f)),
+                        PropertyFactory.circleColor(Expression.color(0x382A6BE0)),
+                        PropertyFactory.circleStrokeWidth(Expression.literal(1f)),
+                        PropertyFactory.circleStrokeColor(Expression.color(0x995B8DEB.toInt())),
                     ),
                 )
                 // Chosen prefectures, shaded under everything else
@@ -297,12 +299,21 @@ fun MeguriMap(
                 s.addLayer(pinLayer(LAYER_OPEN, SRC_OPEN))
                 // Your position's dot, added last so it draws above every pin and group (owner, 2026-12-31, reversing
                 // the earlier choice to keep it under the pins: the dot was lost under gold groups). Only this
-                // callback adds layers, so nothing added later lands above it
+                // callback adds layers, so nothing added later lands above it. Larger in look C (owner, 2026-12-31): a
+                // 14 dp dot with a 3 dp white edge over a soft shadow, so it reads over the tiles
+                s.addLayer(
+                    CircleLayer(LAYER_HERE_SHADE, SRC_HERE).withProperties(
+                        PropertyFactory.circleRadius(Expression.literal(11f)),
+                        PropertyFactory.circleColor(Expression.color(0x73000000)),
+                        PropertyFactory.circleBlur(Expression.literal(0.4f)),
+                        PropertyFactory.circleTranslate(arrayOf(0f, 1f)),
+                    ),
+                )
                 s.addLayer(
                     CircleLayer(LAYER_HERE, SRC_HERE).withProperties(
-                        PropertyFactory.circleRadius(Expression.literal(6f)),
+                        PropertyFactory.circleRadius(Expression.literal(7f)),
                         PropertyFactory.circleColor(Expression.color(0xFF2A6BE0.toInt())),
-                        PropertyFactory.circleStrokeWidth(Expression.literal(2f)),
+                        PropertyFactory.circleStrokeWidth(Expression.literal(3f)),
                         PropertyFactory.circleStrokeColor(Expression.color(AColor.WHITE)),
                     ),
                 )
@@ -735,6 +746,7 @@ private const val SRC_ROUTE = "route"
 private const val LAYER_ROUTE = "route-line"
 private const val LAYER_HERE = "here-dot"
 private const val LAYER_HERE_HALO = "here-halo"
+private const val LAYER_HERE_SHADE = "here-shade"
 private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty"
 private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
 
