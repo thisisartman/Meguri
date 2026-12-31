@@ -136,6 +136,11 @@
     <string name="more_import">Load catalogue (CSV)</string>
     <string name="more_import_done">Catalogue loaded: %1$d new, %2$d updated, %3$d railway lines</string>
     <string name="more_import_same">Catalogue already up to date: %1$d collectibles, %2$d railway lines</string>
+    <!-- Catalogue rows left out because they would change the kind of something you have collected (adding matrix, 2026-12-31) -->
+    <plurals name="more_import_kinds_kept">
+        <item quantity="one">%d row was left out: it would change the kind of something you have collected.</item>
+        <item quantity="other">%d rows were left out: they would change the kind of things you have collected.</item>
+    </plurals>
     <string name="more_import_none">No catalogue rows found in that file. Is it the catalogue CSV?</string>
     <string name="more_import_failed">Couldn\'t read the catalogue: %1$s</string>
     <string name="more_logs">Logs</string>

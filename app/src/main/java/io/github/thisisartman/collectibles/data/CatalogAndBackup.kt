@@ -19,7 +19,11 @@ import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class ImportResult(val added: Int, val updated: Int, val lines: Int, val skipped: List<String>, val unchanged: Int = 0)
+data class ImportResult(
+    val added: Int, val updated: Int, val lines: Int, val skipped: List<String>, val unchanged: Int = 0,
+    /** Rows left out because they would change the kind of something you have found ([CatalogImportPlan.kindChanges]). */
+    val kindsKept: Int = 0,
+)
 
 /** Whether a catalogue row changes what is stored; a reload of the same file changes nothing. */
 fun catalogRowChanges(existing: Item?, incoming: Item): Boolean =
@@ -305,7 +309,7 @@ class CatalogAndBackup @Inject constructor(
         val clash = CatalogImportPlan.kindChanges(read.map { it.second }, sameKeys, found::contains).map { it.index }.toSet()
         clash.sorted().forEach { i ->
             val (line, r) = read[i]
-            skipped += "row $line: ${r.catalogKey} is a ${sameKeys[r.catalogKey]?.type} you have found; a ${r.type} row can't change it"
+            skipped += "row $line: ${r.catalogKey} has finds as ${sameKeys[r.catalogKey]?.type}; left out, as ${r.type} it would change kind"
         }
         val parsed = read.filterIndexed { i, _ -> i !in clash }.map { it.second }
         // A handful of queries for the whole file, not three per row: one row at a time took 36 s for 156 rows on the
@@ -376,7 +380,7 @@ class CatalogAndBackup @Inject constructor(
         // The station passes and Unclassified finds follow straight away, not at the next start (round 6 on the phone)
         if (added > 0 || updated > 0 || prune != null) CatalogueChanges.changed()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
-        return ImportResult(added, updated, lineIds.size, skipped, unchanged)
+        return ImportResult(added, updated, lineIds.size, skipped, unchanged, kindsKept = clash.size)
     }
 
     /**
