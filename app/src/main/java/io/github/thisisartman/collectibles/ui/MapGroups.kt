@@ -63,12 +63,20 @@ object MapGroups {
     private const val CELL_LNG = 0.00035
 
     /**
-     * Offsets in dp for [n] markers around one point, neighbours at least [stepDp] apart; a ring of [stepDp] for a
-     * few, wider for more. One marker stays on the point.
+     * The ring items on one spot sit on (look C, owner 2026-12-31): 30 dp across the middle, so three sit 52 dp apart,
+     * and wider for more so neighbours never come closer than [RING_GAP_DP], a finger's width. The old 24 dp ring put
+     * three only 42 dp apart.
      */
-    fun ring(n: Int, stepDp: Float): List<Pair<Float, Float>> {
+    const val RING_DP = 30f
+    const val RING_GAP_DP = 48f
+
+    /**
+     * Offsets in dp for [n] markers around one point: a ring of [radiusDp] for a few, wider for more, so neighbours
+     * stay at least [minGapDp] apart. One marker stays on the point.
+     */
+    fun ring(n: Int, radiusDp: Float = RING_DP, minGapDp: Float = RING_GAP_DP): List<Pair<Float, Float>> {
         if (n <= 1) return List(n) { 0f to 0f }
-        val r = maxOf(stepDp.toDouble(), stepDp / (2 * sin(PI / n)))
+        val r = maxOf(radiusDp.toDouble(), minGapDp / (2 * sin(PI / n)))
         return List(n) { i ->
             val a = 2 * PI * i / n - PI
             (r * cos(a)).toFloat() to (r * sin(a)).toFloat()
@@ -76,20 +84,20 @@ object MapGroups {
     }
 
     /** Where each item is drawn: alone, where it is; sharing a spot, on a ring around the spot's middle. */
-    fun spread(points: List<Pt>, stepDp: Float): Map<String, Placed> {
+    fun spread(points: List<Pt>): Map<String, Placed> {
         val out = HashMap<String, Placed>()
         spots(points).forEach { spot ->
             if (spot.size == 1) { val p = spot[0]; out[p.id] = Placed(p.lat, p.lng, 0f, 0f); return@forEach }
-            out += around(spot, stepDp)
+            out += around(spot)
         }
         return out
     }
 
     /** [points] on one ring around their middle (a spot, or a group opened by a tap). */
-    fun around(points: List<Pt>, stepDp: Float): Map<String, Placed> {
+    fun around(points: List<Pt>): Map<String, Placed> {
         val lat = points.sumOf { it.lat } / points.size
         val lng = points.sumOf { it.lng } / points.size
-        return points.zip(ring(points.size, stepDp)).associate { (p, o) -> p.id to Placed(lat, lng, o.first, o.second) }
+        return points.zip(ring(points.size)).associate { (p, o) -> p.id to Placed(lat, lng, o.first, o.second) }
     }
 
     /**

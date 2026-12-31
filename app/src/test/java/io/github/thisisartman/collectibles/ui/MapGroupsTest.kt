@@ -23,31 +23,47 @@ class MapGroupsTest {
     }
 
     @Test fun `an item alone is drawn where it is`() {
-        val off = MapGroups.spread(listOf(stamp, far), stepDp = 24f)
+        val off = MapGroups.spread(listOf(stamp, far))
         assertEquals(MapGroups.Placed(stamp.lat, stamp.lng, 0f, 0f), off["stamp"])
         assertEquals(MapGroups.Placed(far.lat, far.lng, 0f, 0f), off["far"])
     }
 
-    @Test fun `items sharing a spot sit apart, none on top of another`() {
-        val off = MapGroups.spread(listOf(stamp, tag, card), stepDp = 24f)
+    @Test fun `items sharing a spot sit a finger apart, none on top of another`() {
+        val off = MapGroups.spread(listOf(stamp, tag, card))
         assertEquals(3, off.size)
         // All drawn around one centre, so the few metres between them add nothing to the ring
         assertEquals(1, off.values.map { it.lat to it.lng }.distinct().size)
         val pts = off.values.toList()
         for (i in pts.indices) for (j in i + 1 until pts.size) {
             val d = hypot(pts[i].dx - pts[j].dx, pts[i].dy - pts[j].dy)
-            assertTrue("items $i and $j only $d dp apart", d >= 24f - 0.01f)
+            assertTrue("items $i and $j only $d dp apart", d >= 48f - 0.01f)
         }
     }
 
-    @Test fun `a ring of many items grows so neighbours stay a marker apart`() {
-        val ring = MapGroups.ring(12, stepDp = 24f)
-        assertEquals(12, ring.size)
-        for (i in ring.indices) {
-            val a = ring[i]; val b = ring[(i + 1) % ring.size]
-            assertTrue(hypot(a.first - b.first, a.second - b.second) >= 24f - 0.01f)
+    @Test fun `three on one spot sit on the mockup ring, 52 dp apart`() {
+        // Look C (owner, 2026-12-31): ring 30 dp, neighbours 52 dp; the old 24 dp ring gave 42 dp
+        val ring = MapGroups.ring(3)
+        ring.forEach { (x, y) -> assertEquals(30f, hypot(x, y), 0.01f) }
+        assertEquals(52f, hypot(ring[0].first - ring[1].first, ring[0].second - ring[1].second), 0.1f)
+    }
+
+    @Test fun `neighbours on a ring stay at least 48 dp apart, however many`() {
+        for (n in 2..20) {
+            val ring = MapGroups.ring(n)
+            assertEquals(n, ring.size)
+            for (i in ring.indices) for (j in i + 1 until ring.size) {
+                val d = hypot(ring[i].first - ring[j].first, ring[i].second - ring[j].second)
+                assertTrue("$n on a ring: $i and $j only $d dp apart", d >= MapGroups.RING_GAP_DP - 0.01f)
+            }
         }
-        assertEquals(listOf(0f to 0f), MapGroups.ring(1, 24f))
+        assertEquals(listOf(0f to 0f), MapGroups.ring(1))
+    }
+
+    @Test fun `a group opened by a tap uses the same ring`() {
+        val pts = MapGroups.around(listOf(stamp, tag, card, far)).values.toList()
+        for (i in pts.indices) for (j in i + 1 until pts.size) {
+            assertTrue(hypot(pts[i].dx - pts[j].dx, pts[i].dy - pts[j].dy) >= 48f - 0.01f)
+        }
     }
 
     @Test fun `a chain of items is not one huge spot`() {

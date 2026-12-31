@@ -384,12 +384,12 @@ fun MeguriMap(
         val added = addedTo[s] ?: return
         // Items on one spot never separate by zooming (Urasa's stamp hid under its Ekitag on the Poco), nor do items a
         // few metres apart look apart (Kawagoe station, owner 2026-12-31): once their group opens they sit side by side
-        // around the spot. A group opened by a tap sits around its own middle, outside the grouped source
-        val step = markerPx / context.resources.displayMetrics.density * 0.6f
+        // around the spot. A group opened by a tap sits around its own middle, outside the grouped source. The ring keeps
+        // neighbours at least 48 dp apart ([MapGroups.ring]); the tap test below reads the same offsets from "off"
         val open = opened?.ids.orEmpty()
         val (shut, shown) = looks.partition { (p, _) -> p.id !in open }
         fun pts(l: List<Pair<MapPin, MapMarkers.Look>>) = l.map { (p, _) -> MapGroups.Pt(p.id, p.lat, p.lng) }
-        val placed = MapGroups.spread(pts(shut), step) + MapGroups.around(pts(shown), step)
+        val placed = MapGroups.spread(pts(shut)) + MapGroups.around(pts(shown))
         fun features(l: List<Pair<MapPin, MapMarkers.Look>>) = FeatureCollection.fromFeatures(
             l.map { (p, look) ->
                 val at = placed[p.id] ?: MapGroups.Placed(p.lat, p.lng, 0f, 0f)
