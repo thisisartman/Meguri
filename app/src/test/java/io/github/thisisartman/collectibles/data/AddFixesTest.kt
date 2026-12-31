@@ -62,6 +62,14 @@ class AddFixesTest {
         assertEquals(1, w.dao.collectingFindCount(card))
     }
 
+    @Test fun `a cover shared to a card not collected is a cover photo that leaves the card to get`() = runBlocking {
+        val card = fx["card"]
+        w.repo.addShared(card, listOf(w.repo.readShared(w.photo(Look.COVER, taken))), null, PhotoKind.OTHER)
+        w.settle()
+        assertEquals(PhotoKind.MANHOLE, w.dao.allPhotos().single().role)
+        assertEquals(0, w.dao.collectingFindCount(card))
+    }
+
     @Test fun `a screenshot shared to a station's stamp goes on its Ekitag`() = runBlocking {
         val shot = w.photo(Look.SCREENSHOT, taken)
         val paper = w.photo(Look.STAMP_ON_PAPER, taken)
@@ -90,6 +98,7 @@ class AddFixesTest {
         val r = w.catalogue.importCatalogText("type,catalog_key,name_ja,prefecture,lat,lng\nGOSHUIN,EKI_STAMP:まつだい駅,まつだい駅,新潟県,37.132214,138.613731")
         assertEquals(ItemType.EKI_STAMP, w.dao.item(fx["matsudai"])!!.type)
         assertEquals(1, r.skipped.size)
+        assertEquals(1, r.kindsKept)
         assertTrue(r.skipped.single(), r.skipped.single().contains("EKI_STAMP:まつだい駅"))
     }
 }

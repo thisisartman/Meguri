@@ -561,6 +561,16 @@ class CollectionRepository @Inject constructor(
                 return@withContext tags + if (rest.isEmpty()) 0 else addShared(itemId, rest, centre, kind, originals, mates, onPhoto)
             }
         }
+        // Covers shared with no kind to a card not collected: cover photos, read as Add photos reads a cover's look
+        // ([io.github.thisisartman.collectibles.photo.PhotoText]), so they make a cover find and never collect the card
+        // (owner, 2026-12-31: only a card photo collects the card; the adding matrix's share of a cover collected it)
+        if (kind == PhotoKind.OTHER && dao.item(itemId)?.type == ItemType.MANHOLE_CARD && dao.collectingFindCount(itemId) == 0) {
+            val (covers, rest) = photos.partition { looksLikeCover(android.net.Uri.parse(it.uri)) }
+            if (covers.isNotEmpty()) {
+                val n = addShared(itemId, covers, centre, PhotoKind.MANHOLE, originals, mates, onPhoto)
+                return@withContext n + if (rest.isEmpty()) 0 else addShared(itemId, rest, centre, kind, originals, mates, onPhoto)
+            }
+        }
         // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
         val picked = itemId
         @Suppress("NAME_SHADOWING") val itemId = routedItem(picked, kind)
@@ -626,6 +636,26 @@ class CollectionRepository @Inject constructor(
         log.i("Photo", "A screenshot chosen for new station stamp $itemId goes on Ekitag $tag")
         attachFromGallery(context, find, picked, PhotoKind.EKITAG)
         return find
+    }
+
+    /**
+     * Whether a picked picture looks like a manhole cover and shows no card, as Add photos reads it
+     * ([io.github.thisisartman.collectibles.photo.PhotoText]: no card frame at all, and a cover's rim found). Read at
+     * about 1000 px; false when it can't be read.
+     */
+    private suspend fun looksLikeCover(uri: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        runCatching {
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+            var sample = 1
+            while (maxOf(o.outWidth, o.outHeight) / (sample * 2) >= 1000) sample *= 2
+            val bmp = context.contentResolver.openInputStream(uri)?.use {
+                android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+            } ?: return@runCatching false
+            try {
+                !io.github.thisisartman.collectibles.photo.CardTrim.looksLikeCard(bmp) && io.github.thisisartman.collectibles.photo.CoverCrop.find(bmp) != null
+            } finally { bmp.recycle() }
+        }.getOrDefault(false)
     }
 
     /** Each thing's place mates by id, as Nearby groups them ([io.github.thisisartman.collectibles.ui.Places.mates]). */
