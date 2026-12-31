@@ -72,6 +72,8 @@ object NearbyStack {
         val n = NotificationCompat.Builder(context, AlertNotifier.CH_ALERTS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(text)
+            // The line a collapsed stack's header tends to show on Android 7 and later, where the title often is not
+            .setSubText(text)
             .setGroup(GROUP)
             .setGroupSummary(true)
             // The alerts sound; the summary never does, so a new alert is heard once
