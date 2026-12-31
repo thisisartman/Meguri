@@ -324,9 +324,11 @@ class Ctx(val w: MatrixWorld) {
             repo.attachFromGallery(w.ctx, f, uri, kind, review = true)
             listOf(f)
         } else {
-            val f = repo.logFindFromPhoto(id, uri)
+            // A card photo may join the cover find of this visit (MainViewModel collectFromGallery)
+            val latest = repo.latestFindId(id)
+            val f = repo.logFindFromPhoto(id, uri, kind)
             repo.attachFromGallery(w.ctx, f, uri, kind, review = true)
-            listOf(f)
+            if (f != latest) listOf(f) else emptyList()
         }
     }
 
@@ -648,6 +650,17 @@ object Matrix {
                 share(id, listOf(uri)); w.settle()
                 val collected = b.finds.any { it.itemId == id }
                 val n = MatrixGallery.entries[uri.lastPathSegment]!!.name
+                if (k == K.EKITAG && item(id).type == ItemType.EKI_STAMP) {
+                    // A screenshot shared to a station stamp goes on the station's Ekitag (KindRoute, CollectionRepository.addShared)
+                    got += describe(b, snap())
+                    val p = dao.allPhotos().firstOrNull { it.displayName == n }
+                    val onItem = p?.let { pp -> dao.find(pp.acquisitionId)?.itemId }?.let { dao.item(it) }
+                    check(onItem?.type == ItemType.EKITAG && onItem.nameJa == item(id).nameJa) { "shared screenshot landed on ${onItem?.nameJa} (${onItem?.type})" }
+                    check(p?.role == PhotoKind.EKITAG) { "shared screenshot filed as ${p?.role}" }
+                    check(b.finds.count { it.itemId == id } == dao.findCount(id)) { "the stamp gained or lost a find" }
+                    checkCounts(); checkDuplicates()
+                    return@add
+                }
                 val coverOnCard = k == K.MANHOLE_COVER && item(id).type == ItemType.MANHOLE_CARD
                 expect(b, id, if (collected) 0 else if (coverOnCard) 0 else 1, photo = n, photoOn = id, never = k.never(item(id).type),
                     coverKnown = coverOnCard, collectsQuestion = k.collects == null)
