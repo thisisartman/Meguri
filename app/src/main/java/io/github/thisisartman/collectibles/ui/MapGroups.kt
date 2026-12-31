@@ -9,8 +9,9 @@ import kotlin.math.sin
  * How the map's items share a spot and how its groups open (owner, 2026-12-31, screenshots near Kawagoe station: a
  * group "3" stayed one circle at close zoom). Kawagoe's stamp and Ekitag stand at one point and its card 22 m away:
  * too far apart for the old same-point check, close enough to stay grouped through zoom 16. Now items within
- * [SPOT_M] of each other are drawn side by side around their spot, groups stop after [CLUSTER_MAX_ZOOM], and a group
- * whose items all share one spot opens where it is when tapped, since zooming in would never split it.
+ * [SPOT_M] of each other are drawn side by side around their spot, groups stop after [CLUSTER_MAX_ZOOM], and at close
+ * zoom a group whose items all share one spot opens where it is when tapped, since zooming in would only spread the
+ * same ring.
  */
 object MapGroups {
     /** Groups form up to this zoom; from the next level every item is its own pin. At 16 a group still covered about 40 m. */
@@ -92,12 +93,13 @@ object MapGroups {
     }
 
     /**
-     * A tap on a group of [leaves] at [zoom]. Items all at one spot open where they are, as no zoom splits them; so
-     * does a group already at or past the zoom where it splits ([expansionZoom], from the map). Otherwise the map
-     * glides in to that zoom, or two levels when it is not known, never past the level where groups stop.
+     * A tap on a group of [leaves] at [zoom]. At close zoom (the last level with groups) items all at one spot open
+     * where they are, as zooming further would only spread the same ring; so does a group already at or past the zoom
+     * where it splits ([expansionZoom], from the map). Otherwise the map glides in to that zoom, or two levels when it
+     * is not known, never past the level where groups stop; zoomed out, a group at one spot glides in as it always did.
      */
     fun tapAction(leaves: List<Pt>, zoom: Double, expansionZoom: Int?): Tap {
-        if (spots(leaves).size <= 1) return Tap.Open
+        if (zoom >= CLUSTER_MAX_ZOOM && spots(leaves).size <= 1) return Tap.Open
         val target = expansionZoom ?: minOf((zoom + 2).toInt(), CLUSTER_MAX_ZOOM + 1)
         return if (target <= zoom) Tap.Open else Tap.Zoom(target)
     }

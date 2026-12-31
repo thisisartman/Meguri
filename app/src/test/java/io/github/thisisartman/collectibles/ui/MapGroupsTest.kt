@@ -79,6 +79,11 @@ class MapGroupsTest {
         assertEquals(MapGroups.Tap.Open, a)
     }
 
+    @Test fun `zoomed out, a group at one spot still glides in`() {
+        // Urasa's "2" from far out zooms in until it opens, as the guide's Figure 2 shows
+        assertEquals(MapGroups.Tap.Zoom(16), MapGroups.tapAction(listOf(stamp, tag, card), zoom = 10.0, expansionZoom = 16))
+    }
+
     @Test fun `a group of items apart zooms in to split`() {
         assertEquals(MapGroups.Tap.Zoom(14), MapGroups.tapAction(listOf(stamp, far), zoom = 12.0, expansionZoom = 14))
     }
