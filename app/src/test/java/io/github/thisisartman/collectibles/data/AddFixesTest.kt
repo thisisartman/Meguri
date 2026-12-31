@@ -41,6 +41,13 @@ class AddFixesTest {
         assertFalse(w.repo.pickedAlreadyHere(fx["yuzawa"], w.photo(Look.STAMP_ON_PAPER, taken)))
     }
 
+    @Test fun `the same notebook stamp picture saved twice is added once`() = runBlocking {
+        val uri = w.photo(Look.STAMP_ON_PAPER, null)
+        assertTrue(w.repo.addNotebookStamp(fx["yuzawa"], uri, taken))
+        assertFalse(w.repo.addNotebookStamp(fx["yuzawa"], uri, taken))
+        assertEquals(1, w.dao.allPhotos().size)
+    }
+
     @Test fun `a screenshot shared to a station's stamp goes on its Ekitag`() = runBlocking {
         val shot = w.photo(Look.SCREENSHOT, taken)
         val paper = w.photo(Look.STAMP_ON_PAPER, taken)

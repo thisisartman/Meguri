@@ -632,8 +632,11 @@ class CollectionRepository @Inject constructor(
      * at home long after. An item already collected only gains the photo; otherwise it is found on [acquiredAt] when
      * the person gives a day, else today (#194: never "had before Meguri").
      */
-    suspend fun addNotebookStamp(itemId: String, picture: android.net.Uri, acquiredAt: Long?): Boolean =
-        addOldPhoto(itemId, picture, acquiredAt, PhotoKind.STAMP, tag = "Notebook")
+    suspend fun addNotebookStamp(itemId: String, picture: android.net.Uri, acquiredAt: Long?): Boolean {
+        // The same picture saved again is not added twice (adding matrix, 2026-12-31), as on the item page
+        if (pickedAlreadyHere(itemId, picture)) { log.i("Notebook", "Stamp picture for item $itemId is at its place already: not added again"); return false }
+        return addOldPhoto(itemId, picture, acquiredAt, PhotoKind.STAMP, tag = "Notebook")
+    }
 
     /**
      * A photo of something collected earlier: from a notebook page, or from a photo file (#188). An item already
