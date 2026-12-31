@@ -25,5 +25,5 @@
     <string name="job_try_again">Try again</string>
     <string name="job_busy">Wait for the backup or restore that\'s running</string>
     <string name="job_channel">Backup and restore</string>
-    <string name="job_channel_sub">Shown while a backup, restore or photo file takes a while</string>
+    <string name="job_channel_sub">Backups, restores, Add from a backup and photo files, a failed weekly backup, and a reminder to back up</string>
 </resources>
