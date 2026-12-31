@@ -1023,7 +1023,7 @@ The open section is saveable, so it survives rotation.
 - **"Alerts" / "Suggestions" / "Backups" / "Updates"** switches (all on by default)
   - Does: each allows or blocks that kind of notification (`:821-836`).
   - Also: turning "Suggestions" on asks for gallery access and starts the new-photo watcher. Turning it off stops the watcher (`:803-808`).
-  - "Backups" also covers the weekly backup's failure notice and the reminder after 14 days without a backup (0.8.5, #363; `alerts/BackupNotices.kt`, `data/BackupReminder.kt`). A tap on any Backups notification opens Data & Backup. Grouping of notifications is not built; the owner is deciding (#363).
+  - "Backups" also covers the weekly backup's failure notice and the reminder after 14 days without a backup (0.8.5, #363; `alerts/BackupNotices.kt`, `data/BackupReminder.kt`). A tap on any Backups notification opens Data & Backup. Nearby alerts stack under one summary, "3 places nearby", from the second alert; its tap opens Nearby. Get off, the two-minute station alert, Travelling Alerts and job notifications stay on their own (owner, 2026-12-31, option B, #363; `alerts/NearbyStack.kt`).
 
 ### Alerts (`ui/AlertsSection.kt`)
 Reacts to: returning to the page re-checks permissions and refreshes geofences (`:125-130`). The page redraws when alert settings change (`:120`).

@@ -1733,7 +1733,7 @@ Channels (`alerts/AlertNotifier.kt:30-56`; names as in Settings › Notification
 - Weekly backup failed: after a run that lost its folder or file at once, or after the last of three tries that failed. Title "Weekly backup", text the Weekly backup row's own state line ("The last weekly backup failed. Choose where to save it again.", or the server's "Last weekly backup failed: wrong user name or password." and the others). Once per failing spell: a backup that works clears it and takes the notification away. A backup kept because the new one had far fewer finds is not a failure and posts nothing.
 - Reminder: checked once a day by a background job, the weekly backup on or not. After `BackupNotices.REMIND_AFTER_DAYS` (14, an assumed value) days without a successful backup (the weekly backup, or "Back up now" in Data & Backup), counted from the first check on the phone when there has never been one: "No backup for %1$d days" (「%1$d日間バックアップしていません」), or "No backup yet" (「まだバックアップしていません」), then "Back up now, or turn on Weekly backup." (「今すぐバックアップするか、毎週のバックアップをオンにしてください。」); with the weekly backup on but failing, its state line instead. At most once every 14 days; never while the weekly backup is on and working; not before anything is collected.
 
-Grouping (which notifications stack together) is not built: the owner is deciding after an explainer (#363).
+**Stacked Nearby alerts** (0.8.5, #363, option B, owner 2026-12-31; `alerts/NearbyStack.kt`). Nearby alerts, and the "Collected" notification that takes an alert's place, stack under one summary on the Alerts channel: "%d places nearby" ("1 place nearby"; 「近くに%dか所」). One alert shows alone; the summary comes with the second. It stays while one alert is left, as a summary going takes its alerts with it, and goes with the last. The summary is silent, so each new alert sounds once, and a tap on it opens Nearby (`MainActivity.pageIntent`, `AppRequest.OpenPage`). Its count follows alerts posted, dismissed, collected, opened or swiped away. "Get off at …", "You are at …" after two minutes at a station (it takes the station's alert out of the stack), Travelling Alerts, photo suggestions, updates and the Backups notifications stay on their own.
 
 Each notification is in section 5.2. Nothing is posted while notifications are off for the app (`alerts/AlertNotifier.kt:46-47`).
 
@@ -1877,6 +1877,7 @@ Not confirmed from code: map pins have no screen-reader access of their own; the
 | Weekly backup failed (0.8.5) | "Backups" | "Weekly backup" | the Weekly backup row's state line | none | Opens Data & Backup |
 | Backup reminder (0.8.5) | "Backups" | "No backup for %1$d days" or "No backup yet" | "Back up now, or turn on Weekly backup." | none | Opens Data & Backup |
 | Collected (old alerts only) | "Alerts" (silent, 30 s) | "Collected %1$s" | none | "Undo" | none |
+| Nearby alerts summary (0.8.5, #363) | "Alerts" (silent) | "%d places nearby" / 「近くに%dか所」, over two or more stacked alerts | none | none | Opens Nearby |
 
 Sources: `alerts/AlertNotifier.kt:71-171`, `alerts/TripModeService.kt:102-137`. Opening the app for an item clears that item's alert (`ui/App.kt:180-192`).
 
