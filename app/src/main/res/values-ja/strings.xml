@@ -698,7 +698,7 @@
     <string name="about_privacy">プライバシー</string>
     <string name="about_privacy_sub">記録はこのスマホの中だけに残ります</string>
     <string name="about_developer">開発者</string>
-    <string name="credit_osm">地図データ、駅の位置、場所</string>
+    <string name="credit_osm">地図データ、駅の位置、路線の色、場所</string>
     <string name="credit_openfreemap">オンライン時の地図タイル</string>
     <string name="credit_protomaps">オフライン地図</string>
     <string name="credit_nominatim">アイテム追加時の場所検索</string>
@@ -706,6 +706,7 @@
     <string name="credit_mlit_dams">ダムカードの一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">道の駅の一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_wikidata">一部のダムの位置、場所検索の市区町村一覧</string>
+    <string name="credit_wikipedia">OpenStreetMap にない路線の色</string>
     <string name="credit_gsi">神社・寺院の地図記号。出典：国土地理院</string>
     <string name="credit_noto">地図の文字</string>
     <string name="credit_mplus">エキタグ画像の駅名</string>

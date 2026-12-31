@@ -137,6 +137,7 @@ Seen it too? A 👍 confirms it, and confirmed changes ship in the next data upd
 ## Thanks
 
 - Map data © OpenStreetMap contributors (ODbL), tiles by [Protomaps](https://protomaps.com), drawn with [MapLibre](https://maplibre.org)
+- Line colours: OpenStreetMap contributors and Japanese Wikipedia (CC BY-SA)
 - Station positions from OpenStreetMap, dam cards from the Ministry of Land, Infrastructure, Transport and Tourism, and Ekitag stations from JR East's announcements
 - Manhole card pictures via [駅からマンホール](https://ekikaramanhole.whitebeach.org/ext/manholecard/)
 - Icons from Mapbox Maki and Temaki (CC0), and the M PLUS Rounded 1c font (OFL)
