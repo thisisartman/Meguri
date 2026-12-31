@@ -379,8 +379,9 @@ class MainViewModel @Inject constructor(
             if (placeKind != null) repo.setPlaceKind(itemId, placeKind)
             emit(Logged(findId, nameRomaji?.ifBlank { null } ?: nameJa, System.currentTimeMillis()))
             onDone(itemId, findId)
-            // A gallery photo chosen on New collectible (S24 run, finding 6) goes on the new find, sorted like any other
-            gallery?.let { (context, uri) -> repo.attachFromGallery(context, findId, uri, io.github.thisisartman.collectibles.data.PhotoKind.OTHER) }
+            // A gallery photo chosen on New collectible (S24 run, finding 6) goes on the new find, sorted like any other;
+            // a screenshot for a new station stamp on the station's Ekitag ([CollectionRepository.addNewItemPhoto])
+            gallery?.let { (context, uri) -> repo.addNewItemPhoto(context, itemId, findId, uri) }
         }
     }
 

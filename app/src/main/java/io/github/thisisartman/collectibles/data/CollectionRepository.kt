@@ -542,6 +542,15 @@ class CollectionRepository @Inject constructor(
         // done reported, added or already there; all of it off the main thread
         mates: Map<String, List<String>>? = null, onPhoto: () -> Unit = {},
     ): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        // Screenshots shared to a station's stamp with no kind are Ekitags ([PhotoSort]): they go on the station's
+        // Ekitag as an Ekitag photo, the rest on the stamp (kind-swap leftover, 2026-12-31: they went on the stamp)
+        if (kind == PhotoKind.OTHER && dao.item(itemId)?.type == ItemType.EKI_STAMP) {
+            val (shots, rest) = photos.partition { pickedIsScreenshot(android.net.Uri.parse(it.uri)) }
+            if (shots.isNotEmpty()) {
+                val tags = addShared(itemId, shots, centre, PhotoKind.EKITAG, originals, mates, onPhoto)
+                return@withContext tags + if (rest.isEmpty()) 0 else addShared(itemId, rest, centre, kind, originals, mates, onPhoto)
+            }
+        }
         // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
         val picked = itemId
         @Suppress("NAME_SHADOWING") val itemId = routedItem(picked, kind)
@@ -588,6 +597,25 @@ class CollectionRepository @Inject constructor(
     suspend fun pickedAlreadyHere(itemId: String, picked: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val info = pickedInfo(picked)
         SamePhoto.isIn(info.displayName, info.sizeBytes, photosAtPlace(itemId, placeMates()))
+    }
+
+    /**
+     * A gallery photo chosen on New collectible (S24 run, finding 6), on the new thing's find [findId] and sorted like
+     * any other. A screenshot chosen for a new station stamp is an Ekitag ([PhotoSort]): it goes on the station's Ekitag,
+     * or a new one of your own there, as on the stamp's page ([KindRoute]; kind-swap leftover, 2026-12-31: it went on
+     * the stamp). Returns the find it went on.
+     */
+    suspend fun addNewItemPhoto(context: android.content.Context, itemId: String, findId: String, picked: android.net.Uri): String {
+        if (dao.item(itemId)?.type != ItemType.EKI_STAMP || !pickedIsScreenshot(picked)) {
+            attachFromGallery(context, findId, picked, PhotoKind.OTHER)
+            return findId
+        }
+        val tag = routedItem(itemId, PhotoKind.EKITAG)
+        val taken = readShared(picked).takenAt
+        val find = if (dao.latestFindId(tag) != null) findOf(tag, taken, timed = taken != null, kind = PhotoKind.EKITAG) else logFindFromPhoto(tag, picked)
+        log.i("Photo", "A screenshot chosen for new station stamp $itemId goes on Ekitag $tag")
+        attachFromGallery(context, find, picked, PhotoKind.EKITAG)
+        return find
     }
 
     /** Each thing's place mates by id, as Nearby groups them ([io.github.thisisartman.collectibles.ui.Places.mates]). */

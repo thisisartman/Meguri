@@ -347,7 +347,7 @@ class Ctx(val w: MatrixWorld) {
     suspend fun newItem(type: ItemType, name: String, custom: String? = null, gallery: android.net.Uri? = null, placeKind: String? = null): Pair<String, String> {
         val (itemId, findId) = repo.addItemWithFind(type, name, null, custom, null, null, fromPhoto = gallery)
         if (placeKind != null) repo.setPlaceKind(itemId, placeKind)
-        gallery?.let { repo.attachFromGallery(w.ctx, findId, it, PhotoKind.OTHER) }
+        gallery?.let { repo.addNewItemPhoto(w.ctx, itemId, findId, it) }
         return itemId to findId
     }
 

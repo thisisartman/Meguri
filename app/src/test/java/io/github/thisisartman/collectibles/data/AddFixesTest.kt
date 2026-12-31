@@ -41,6 +41,29 @@ class AddFixesTest {
         assertFalse(w.repo.pickedAlreadyHere(fx["yuzawa"], w.photo(Look.STAMP_ON_PAPER, taken)))
     }
 
+    @Test fun `a screenshot shared to a station's stamp goes on its Ekitag`() = runBlocking {
+        val shot = w.photo(Look.SCREENSHOT, taken)
+        val paper = w.photo(Look.STAMP_ON_PAPER, taken)
+        w.repo.addShared(fx["yuzawa"], listOf(w.repo.readShared(shot), w.repo.readShared(paper)), null, PhotoKind.OTHER)
+        w.settle()
+        val byName = w.dao.allPhotos().associateBy { it.displayName }
+        val s = byName.getValue(MatrixGallery.entries[shot.lastPathSegment]!!.name)
+        assertEquals(fx["yuzawaTag"], onItem(s))
+        assertEquals(PhotoKind.EKITAG, s.role)
+        // The stamp on paper stays on the stamp
+        assertEquals(fx["yuzawa"], onItem(byName.getValue(MatrixGallery.entries[paper.lastPathSegment]!!.name)))
+    }
+
+    @Test fun `a screenshot chosen on New collectible for a station stamp goes on an Ekitag`() = runBlocking {
+        val shot = w.photo(Look.SCREENSHOT, taken)
+        val (itemId, findId) = w.repo.addItemWithFind(ItemType.EKI_STAMP, "越後湯沢駅", null, null, null, null, fromPhoto = shot)
+        w.repo.addNewItemPhoto(w.ctx, itemId, findId, shot)
+        w.settle()
+        val p = w.dao.allPhotos().single()
+        assertEquals(ItemType.EKITAG, w.dao.item(onItem(p))!!.type)
+        assertEquals(PhotoKind.EKITAG, p.role)
+    }
+
     @Test fun `a catalogue row can't change the kind of a collected thing, and says so`() = runBlocking {
         w.repo.logFind(fx["matsudai"], Via.MANUAL)
         val r = w.catalogue.importCatalogText("type,catalog_key,name_ja,prefecture,lat,lng\nGOSHUIN,EKI_STAMP:まつだい駅,まつだい駅,新潟県,37.132214,138.613731")
