@@ -57,6 +57,15 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Back during the tour closed the page under it, or left Meguri, while the tour kept going. Back now goes one step back in the tour, and on the first step ends it, as "Skip tour" does
 - Back while a tile's Collect fan is open closes the fan first, without collecting
 - Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
+- Map: the blue dot showing where you are is drawn above every pin and group, so it is never hidden. Its soft halo stays under the pins
+- Map: things a few metres apart, such as Kawagoe Station's stamp and the manhole card at its tourist office, sit side by side around their spot, and groups open into single pins from one zoom level earlier. At close zoom, tapping a group whose things all share one spot shows them around it, without zooming; a tap on the map or zooming out puts them back in their group
+
+### Changed
+- Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected
+- Map: a group is a dark pill with its count in gold and dots in the colours of up to three kinds it holds, so you can see what is in it before you tap
+- Map: the blue dot showing where you are is larger, with a white edge and a soft shadow, and its halo is wider
+- Map: things on one spot spread wider, so each sits at least 48 dp from its neighbour and is easier to tap
+- Map: railway lines are a thin grey line, dashed only in tunnels, in place of the heavy black dashed line
 
 ## [0.8.4] - 2026-12-27
 

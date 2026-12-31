@@ -155,7 +155,8 @@ Shown on Nearby, My book, and every page that sits in a sheet (`App.kt:296`).
 
 ### The map itself (Nearby, full map, tablet backdrop)
 - **Pin tap**: opens the pin card (see below) (`NearbyScreen.kt:784`, `MapScreen.kt:123`). Haptic: tick.
-- **Cluster tap**: glides in to the cluster's expansion zoom over 650 ms (`MeguriMap.kt:313-318`). On a non-interactive map it counts as a map tap. Haptic: none.
+- **Cluster tap**: glides in to the cluster's expansion zoom over 650 ms. At close zoom (15), a cluster whose items all share one spot (within 25 m), or one already at its expansion zoom, opens in place instead: its items on a ring around it, back in their group after a tap on empty map or zooming out a level (owner, 2026-12-31; `MapGroups.tapAction`). On a non-interactive map it counts as a map tap. Haptic: none.
+- **Your dot**: drawn above every pin and cluster; its halo stays under the pins (owner, 2026-12-31).
 - **Map tap (empty spot)**:
   - closes the pin card, the search results list and the keyboard (`NearbyScreen.kt:784-788`);
   - during onboarding, closes "N added to My book".
