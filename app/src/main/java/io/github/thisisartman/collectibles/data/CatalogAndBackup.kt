@@ -229,15 +229,16 @@ class CatalogAndBackup @Inject constructor(
             db.withTransaction {
                 // Categories only: a sub-category (schema v11) never takes a CSV category by its name
                 val types = dao.allCollectionTypes().filter { it.parentType == null }.toMutableList()
-                val typeOf = names.associateWith { name ->
+                // Each new category a millisecond after the one before, so My book lists them in the file's order
+                val typeOf = names.withIndex().associate { (i, name) -> name to (
                     types.firstOrNull { it.name.trim().equals(name, ignoreCase = true) || it.nameJa?.trim()?.equals(name, ignoreCase = true) == true }
                         ?: run {
                             // A colour no category has yet, as a new category on New collectible gets
                             val colours = io.github.thisisartman.collectibles.ui.CUSTOM_COLORS
                             val colour = colours.firstOrNull { c -> types.none { it.color == c } } ?: colours[types.size % colours.size]
-                            CollectionType(id = UUID.randomUUID().toString(), name = name, color = colour, icon = "collect", createdAt = now)
+                            CollectionType(id = UUID.randomUUID().toString(), name = name, color = colour, icon = "collect", createdAt = now + i)
                                 .also { dao.upsertCollectionType(it); types += it }
-                        }
+                        })
                 }
                 val existing = read.rows.map { it.key }.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey!! }
                 PlaceList.merge(read.rows, existing, { typeOf.getValue(it).id }, now) { UUID.randomUUID().toString() }

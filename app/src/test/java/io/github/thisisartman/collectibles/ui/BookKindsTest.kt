@@ -36,6 +36,14 @@ class BookKindsTest {
         assertNull(k[2].total)
     }
 
+    // Adding matrix, 2026-12-31: categories of your own made at the same moment (one import) were one tile
+    @Test fun eachCategoryOfYourOwnHasItsOwnTileEvenMadeAtOneMoment() {
+        val own = listOf(row("f1", ItemType.CUSTOM, pref = null, got = true, custom = "ferry"), row("p1", ItemType.CUSTOM, pref = null, custom = "pins"))
+        assertEquals(listOf("custom:ferry", "custom:pins"), BookKinds.kinds(own, lineOf).map { it.key }.sorted())
+        assertEquals(2, BookKinds.kinds(own, lineOf, customOrder = { 7L }).size)
+        assertEquals(1, BookKinds.kinds(own, lineOf).first { it.key == "custom:ferry" }.collected)
+    }
+
     @Test fun stampsGroupByLineAndAStationOnTwoLinesCountsInBoth() {
         val g = BookKinds.groups("EKI_STAMP", rows, lineOf)
         assertEquals(listOf("l:echigo", "l:yahiko", "l:"), g.map { it.key })

@@ -105,7 +105,9 @@ object BookKinds {
             )
         }
         val custom = rows.filter { it.item.type == ItemType.CUSTOM }.groupBy { it.item.customTypeId.orEmpty() }
-            .toSortedMap(compareBy(customOrder))
+            // Ties broken by id: a sorted map takes keys that compare equal as one (adding matrix, 2026-12-31: categories
+            // made at the same moment, or any two with the default order, were one tile)
+            .toSortedMap(compareBy(customOrder).thenBy { it })
             .map { (id, of) -> Kind("custom:$id", ItemType.CUSTOM, id, of.count { it.collected }, of.size, 1) }
         return builtIn + custom
     }
