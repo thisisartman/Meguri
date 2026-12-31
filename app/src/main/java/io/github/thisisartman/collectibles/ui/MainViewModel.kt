@@ -790,7 +790,10 @@ class MainViewModel @Inject constructor(
                 val towns = repo.towns().map { it.nameJa to it.prefecture }
                 shots = shots.map { p ->
                     if (p.problem != io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE || p.read == null) p
-                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations, towns))
+                    // An Ekitag screen's station by the catalogue's stations only, never a town of its name (稚内駅 is
+                    // not a Hokkaido download): with none it says "Not in the catalogue yet"
+                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations,
+                        if (io.github.thisisartman.collectibles.data.EkitagScreen.isScreen(p.text)) emptyList() else towns))
                 }
                 val index = packs.cachedIndex()
                 val installed = packs.installed.value

@@ -23,16 +23,29 @@ object EkitagScreen {
     private fun lines(text: String): List<String> =
         Normalizer.normalize(text, Normalizer.Form.NFKC).lines().map { it.replace(Regex("[\\s\\u3000]+"), "") }.filter { it.isNotEmpty() }
 
-    /** Whether [text] is the Ekitag app's "stamp acquired" screen: スタンプ獲得 (or スタンプを獲得) on it. */
-    fun isScreen(text: String): Boolean = lines(text).any { ACQUIRED.containsMatchIn(it) } ||
-        ACQUIRED.containsMatchIn(lines(text).joinToString(""))
+    /**
+     * The line the screen hangs on: the first with スタンプ獲得 (or スタンプを獲得); else, as the reader may misread スタンプ
+     * (ス夕ンプ, a kanji 夕 for タ), the last line with 獲得 that has a 駅 name up to three lines above it or a day below
+     * it (the 10P bubble also says 獲得, but above the name); -1 when none.
+     */
+    private fun anchor(ls: List<String>): Int {
+        ls.indexOfFirst { ACQUIRED.containsMatchIn(it) }.takeIf { it >= 0 }?.let { return it }
+        val last = ls.indexOfLast { "獲得" in it }
+        if (last < 0) return -1
+        val nameAbove = (last - 1 downTo maxOf(0, last - 3)).any { NAME_AT_END.containsMatchIn(bare(ls[it])) }
+        val dayBelow = ls.drop(last + 1).any { DATE.containsMatchIn(it) }
+        return if (nameAbove || dayBelow) last else -1
+    }
+
+    /** Whether [text] is the Ekitag app's "stamp acquired" screen: スタンプ獲得 (or スタンプを獲得) on it ([anchor]). */
+    fun isScreen(text: String): Boolean = lines(text).let { ls -> anchor(ls) >= 0 || ACQUIRED.containsMatchIn(ls.joinToString("")) }
 
     private fun bare(line: String) = line.replace("JR東日本", " ")
 
     /** The station's name on the screen ("東飯能駅"); null when it is not the screen or no 駅 name was read. */
     fun station(text: String): String? {
         val ls = lines(text)
-        val at = ls.indexOfFirst { ACQUIRED.containsMatchIn(it) }
+        val at = anchor(ls)
         if (at < 0 && !isScreen(text)) return null
         if (at >= 0) {
             // The name and スタンプ獲得 read as one line ("東飯能駅スタンプ獲得！")
@@ -54,8 +67,8 @@ object EkitagScreen {
      */
     fun date(text: String): Long? {
         val ls = lines(text)
-        val at = ls.indexOfFirst { ACQUIRED.containsMatchIn(it) }
-        val after = if (at >= 0) ls.drop(at).firstNotNullOfOrNull { DATE.find(it) } else null
+        val at = anchor(ls)
+        val after =if (at >= 0) ls.drop(at).firstNotNullOfOrNull { DATE.find(it) } else null
         val m = after ?: ls.firstNotNullOfOrNull { DATE.find(it) } ?: return null
         val (y, mo, d) = m.destructured
         val month = mo.toInt(); val day = d.toInt()
@@ -70,7 +83,8 @@ object EkitagScreen {
 
     /** The companies with Ekitags, by the code the catalogue keys them by ([StationOperators.operatorOf]). */
     val OPERATORS: List<Operator> = listOf(
-        Operator(StationOperators.JR, "JR東日本", "JR East", listOf("JR東日本", "JR")),
+        // Not "JR" alone: a JR line's name on the dimmed page behind the card is not the stamp naming its company
+        Operator(StationOperators.JR, "JR東日本", "JR East", listOf("JR東日本")),
         Operator("TOBU", "東武", "Tobu", listOf("東武")),
         Operator("SEIBU", "西武", "Seibu", listOf("西武")),
         Operator("CHICHIBU", "秩父鉄道", "Chichibu Railway", listOf("秩父鉄道")),

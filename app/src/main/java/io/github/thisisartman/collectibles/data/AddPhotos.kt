@@ -741,6 +741,8 @@ object AddPhotos {
         data object WhichCompany : Line
         /** "No Ekitag here in the catalogue yet": an Ekitag screen of a station with only its stamps on the phone. */
         data object NoEkitag : Line
+        /** "Not in the catalogue yet": an Ekitag screen of a station no region of the catalogue has. */
+        data object NotInCatalogue : Line
         /** "Already added": the picture is in Meguri already, on the item [P.already] names. */
         data object Already : Line
     }
@@ -813,6 +815,8 @@ object AddPhotos {
         return when {
             p.problem == Problem.WHICH_COMPANY -> Line.WhichCompany
             p.problem == Problem.NO_EKITAG -> Line.NoEkitag
+            // An Ekitag screen's station that no region of the catalogue has ([P.region] none)
+            p.problem == Problem.NOT_ON_PHONE && p.region == null && EkitagScreen.isScreen(p.text) -> Line.NotInCatalogue
             n?.minutes != null && best?.itemId != null && n.otherId == best.itemId -> Line.SameVisit(best)
             best?.why == Why.VISIT && best.itemId != null -> Line.SameVisit(best)
             n?.metres != null && best?.itemId != null -> Line.Away(n.metres)
@@ -873,7 +877,8 @@ object AddPhotos {
             // An Ekitag screen ([screen]): what kept it from being taken
             p.chosen == null && p.problem == Problem.WHICH_COMPANY -> "tag screen, which company"
             p.chosen == null && p.problem == Problem.NO_EKITAG -> "tag screen, no tag in catalogue"
-            p.chosen == null && p.problem == Problem.NOT_ON_PHONE && EkitagScreen.isScreen(p.text) -> "tag screen, not on phone"
+            p.chosen == null && p.problem == Problem.NOT_ON_PHONE && EkitagScreen.isScreen(p.text) ->
+                if (p.region == null) "tag screen, not in catalogue" else "tag screen, not on phone"
             c?.why == Why.NAME && EkitagScreen.isScreen(p.text) -> "tag screen, name"
             c == null -> when (p.problem) {
                 Problem.NOT_ON_PHONE -> "not on phone"

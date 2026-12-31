@@ -433,6 +433,7 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
     AddPhotos.Line.Unknown -> stringResource(R.string.addp_line_unknown)
     AddPhotos.Line.WhichCompany -> stringResource(R.string.addp_line_which_company)
     AddPhotos.Line.NoEkitag -> stringResource(R.string.addp_line_no_ekitag)
+    AddPhotos.Line.NotInCatalogue -> stringResource(R.string.addp_line_not_in_catalogue)
     AddPhotos.Line.Already -> stringResource(R.string.addp_g_already)
 }
 

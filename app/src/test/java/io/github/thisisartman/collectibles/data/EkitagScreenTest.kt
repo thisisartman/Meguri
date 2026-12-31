@@ -100,8 +100,28 @@ class EkitagScreenTest {
         listOf(higashiHanno, kawagoe, hanno, nowhere, "ス タ ン プ 獲 得 ！", "スタンプを獲得しました", "スタンプ\n獲得！").forEach {
             assertTrue(it, EkitagScreen.isScreen(it))
         }
-        // The 10P bubble alone, a station stamp, an event page: not the screen
-        listOf("10P獲得！", "JR東日本\n十日町駅\n2026.12.20", "スタンプラリー\n獲得ポイント").forEach { assertFalse(it, EkitagScreen.isScreen(it)) }
+        // The 10P bubble alone, a points banner, a station stamp, an event page: not the screen
+        listOf("10P獲得！", "ポイント獲得！\nキャンペーン中", "JR東日本\n十日町駅\n2026.12.20", "スタンプラリー\n獲得ポイント").forEach {
+            assertFalse(it, EkitagScreen.isScreen(it))
+        }
+    }
+
+    @Test fun `スタンプ misread as ス夕ンプ, a kanji for タ, is still the screen, its name and day read`() {
+        val misread = higashiHanno.replace("スタンプ獲得！", "ス夕ンプ獲得！")
+        assertTrue(EkitagScreen.isScreen(misread))
+        assertEquals("東飯能駅", EkitagScreen.station(misread))
+        assertEquals(noon(2026, 12, 31), EkitagScreen.date(misread))
+        assertEquals(AddPhotos.Problem.WHICH_COMPANY, review(misread).problem)
+        // The line lost altogether: the 10P bubble's 獲得 with the stamp's name above it
+        val lost = "エリアで探す\n川越駅\nKAWAGOE Sta.\n10P獲得！\n2026.12.31"
+        assertTrue(EkitagScreen.isScreen(lost))
+        assertEquals("川越駅", EkitagScreen.station(lost))
+    }
+
+    @Test fun `a JR line on the dimmed page does not name the company`() {
+        val p = review(kawagoe.replace("JR東日本\n", "").replace("エリアで探す", "エリアで探す\nJR川越線"))
+        assertNull(p.pick)
+        assertEquals(AddPhotos.Problem.WHICH_COMPANY, p.problem)
     }
 
     @Test fun `the name is the 駅 line above スタンプ獲得, not the header or the stamp's text`() {
@@ -178,9 +198,15 @@ class EkitagScreenTest {
         assertEquals(AddPhotos.Problem.NOT_ON_PHONE, p.problem)
         // Only a spot of your own, on a tap; not 稚内西駅 or 椎内駅, a letter off
         assertEquals(listOf<String?>(null), p.cands.map { it.itemId })
-        assertEquals(AddPhotos.Line.NotInRegions, AddPhotos.needsLine(p))
+        // No region of the catalogue has it (none found by the catalogue's stations; never by a town of its name)
+        assertEquals(AddPhotos.Line.NotInCatalogue, AddPhotos.needsLine(p))
         assertNull(PhotoSuggest.suggestAll(listOf(PhotoSuggest.Read(nowhere, true)), known)[0])
-        assertTrue(AddPhotos.logLines(1, 1, p)[0].contains("not on phone"))
+        assertTrue(AddPhotos.logLines(1, 1, p)[0].contains("not in catalogue"))
+        assertNull(AddPhotos.regionFor("稚内駅", mapOf("川越" to "埼玉県"), emptyList()))
+        // A station in a region the phone does not have: that region's download, as for any name
+        val inPack = p.copy(region = "埼玉県")
+        assertEquals(AddPhotos.Line.NotInRegions, AddPhotos.needsLine(inPack))
+        assertTrue(AddPhotos.logLines(1, 1, inPack)[0].contains("not on phone"))
     }
 
     @Test fun `in 0_8_4 Higashi-Hanno's screen offers its stamps, saying it has no Ekitag yet, never Minami-Senju`() {
