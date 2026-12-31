@@ -75,6 +75,12 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Notebook: the same stamp picture saved twice is added once
 - The card's own photo chosen on a card's page after you photographed its cover on the same visit joins that "Manhole cover photographed" find and collects the card, as in Add photos; before, it made a second find a few minutes later
 - Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
+- Add photos: a photo added while Meguri is closed or stopped no longer leaves the thing collected without its photo. The photo is copied first, and the find and its photo are saved together, so either both are there or nothing is added
+- Add photos: a photo is only marked Already added when it is of the same thing. A stamp read as 八色駅 is no longer Already added to Kawagoe Station because it looks like Kawagoe's stamp, and an Ekitag screen of another day is a new visit, not Already added. Two screens of one station from two days in one batch are both added
+- Add photos: a Type you pick in a photo's sheet is kept, even when the picture looks like another kind. The row then says what it looks like, such as "Looks like an Ekitag screen", with Switch to change to that kind
+- Add photos: the Collected date picker opens on the photo's day, or today. Before, in the early morning in Japan it opened on the day before
+- Add photos: "No date on the tag" shows only for an Ekitag; a stamp or a cover photo with no date has no line under Collected
+- Add photos: the name of a spot of your own shows how many of its 80 letters are used once you are close to the limit
 
 ### Changed
 - Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected

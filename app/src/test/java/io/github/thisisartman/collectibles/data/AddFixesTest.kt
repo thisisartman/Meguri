@@ -1,6 +1,9 @@
 package io.github.thisisartman.collectibles.data
 
 import io.github.thisisartman.collectibles.data.MatrixPictures.Look
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -39,6 +42,44 @@ class AddFixesTest {
         // The station's Ekitag is at the same place: the picture is there already too, as a share finds it
         assertTrue(w.repo.pickedAlreadyHere(fx["yuzawaTag"], uri))
         assertFalse(w.repo.pickedAlreadyHere(fx["yuzawa"], w.photo(Look.STAMP_ON_PAPER, taken)))
+    }
+
+    @Test fun `Meguri closed while an added photo is copied leaves no find without it`() = runBlocking {
+        // Poco, 2027-01-01: closed right after Add 1 photo, Yairo Station was collected with no photo
+        val id = fx["yuzawa"]
+        assertEquals(0, w.dao.findCount(id))
+        val uri = w.photo(Look.STAMP_ON_PAPER, taken)
+        val job = launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            w.repo.addOldPhoto(id, uri, taken, PhotoKind.STAMP, tag = "AddPhotos", timed = true)
+        }
+        // Closed as soon as the picture is first read
+        MatrixGallery.onOpen = { job.cancel() }
+        try { job.start(); job.join() } finally { MatrixGallery.onOpen = null }
+        assertEquals(0, w.dao.findCount(id))
+        assertEquals(0, w.dao.allPhotos().size)
+        // Added again, the find and its photo are both there
+        assertTrue(w.repo.addOldPhoto(id, uri, taken, PhotoKind.STAMP, tag = "AddPhotos", timed = true))
+        assertEquals(1, w.dao.findCount(id))
+        assertEquals(id, onItem(w.dao.allPhotos().single()))
+    }
+
+    @Test fun `an Ekitag screen added as a station stamp by hand stays a stamp photo on the stamp`() = runBlocking {
+        // Owner, 2027-01-01: a Type picked by hand is kept
+        val id = fx["yuzawa"]
+        assertTrue(w.repo.addOldPhoto(id, w.photo(Look.SCREENSHOT, taken), taken, PhotoKind.STAMP, tag = "AddPhotos", timed = true, asked = true))
+        val p = w.dao.allPhotos().single()
+        assertEquals(id, onItem(p))
+        assertEquals(PhotoKind.STAMP, p.role)
+        // Not picked by hand, a screenshot for the stamp goes on the station's Ekitag as before
+        assertTrue(w.repo.addOldPhoto(id, w.photo(Look.SCREENSHOT, taken), taken, PhotoKind.EKITAG, tag = "AddPhotos", timed = true))
+        assertEquals(fx["yuzawaTag"], onItem(w.dao.allPhotos().single { it.id != p.id }))
+    }
+
+    @Test fun `a photo that can't be copied adds no find`() = runBlocking {
+        val id = fx["yuzawa"]
+        MatrixGallery.entries["gone"] = MatrixGallery.Entry(java.io.File(w.ctx.cacheDir, "gone.jpg"), "PXL_gone.jpg", taken, "DCIM/Camera/", "image/jpeg")
+        assertFalse(w.repo.addOldPhoto(id, MatrixGallery.uri("gone"), taken, PhotoKind.STAMP, tag = "AddPhotos", timed = true))
+        assertEquals(0, w.dao.findCount(id))
     }
 
     @Test fun `the same notebook stamp picture saved twice is added once`() = runBlocking {

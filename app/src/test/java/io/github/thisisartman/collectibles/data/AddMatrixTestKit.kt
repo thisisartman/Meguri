@@ -37,6 +37,8 @@ class MatrixGallery : ContentProvider() {
     companion object {
         const val AUTHORITY = "meguri.matrix.gallery"
         val entries = ConcurrentHashMap<String, Entry>()
+        /** Called each time a picture is opened, for a test that closes Meguri while one is read. */
+        @Volatile var onOpen: (() -> Unit)? = null
         fun uri(key: String): Uri = Uri.parse("content://$AUTHORITY/$key")
     }
 
@@ -60,6 +62,7 @@ class MatrixGallery : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val e = entries[uri.lastPathSegment] ?: return null
+        onOpen?.invoke()
         return ParcelFileDescriptor.open(e.file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
@@ -186,6 +189,7 @@ class MatrixWorld {
 
     init {
         MatrixGallery.entries.clear()
+        MatrixGallery.onOpen = null
         Robolectric.setupContentProvider(MatrixGallery::class.java, MatrixGallery.AUTHORITY)
         Robolectric.setupContentProvider(MatrixMediaStore::class.java, MediaStore.AUTHORITY)
     }

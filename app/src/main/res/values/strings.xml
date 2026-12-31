@@ -907,6 +907,11 @@
     <string name="addp_from_photo">From the photo.</string>
     <string name="addp_by_you">Set by you.</string>
     <string name="addp_no_date">No date on the tag.</string>
+    <string name="addp_looks_ekitag">Looks like an Ekitag screen</string>
+    <string name="addp_looks_stamp">Looks like a stamp</string>
+    <string name="addp_looks_card">Looks like a card</string>
+    <string name="addp_looks_cover">Looks like a manhole cover</string>
+    <string name="addp_looks_switch">Switch</string>
     <string name="addp_skip">Skip</string>
     <string name="addp_done">Done</string>
     <string name="addp_custom_sub">It stays yours. If a later update adds it, it moves into the list.</string>

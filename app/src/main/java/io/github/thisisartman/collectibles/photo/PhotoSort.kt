@@ -78,11 +78,18 @@ object PhotoSort {
     private fun sortsToStamp(type: ItemType) = type != ItemType.PLACE && type != ItemType.EKITAG && PhotoBundle.cropsStamp(type, PhotoKind.STAMP)
     // Nor an Ekitag (owner, 2026-12-31): its own picture is a screenshot, and a stamp on paper is the station's stamp
 
-    fun decide(type: ItemType?, requested: String?, facts: Facts, cutStamps: Boolean = true): Decision {
+    fun decide(type: ItemType?, requested: String?, facts: Facts, cutStamps: Boolean = true, asked: Boolean = false): Decision {
         val req = norm(requested)
         val anyFrame = facts.card != null && facts.card != CardTrim.Result.NO_FRAME
         val wholeCard = facts.card == CardTrim.Result.OK
         val kind = when {
+            // A Type picked by hand in Add photos is kept, whatever the picture looks like (owner, 2027-01-01); a card
+            // is still its Card square on a card, and has no square on anything else
+            asked && req != null -> when {
+                isCardType(type) && (req == PhotoBundle.CARD || req == PhotoKind.PROOF) -> PhotoKind.STAMP
+                !isCardType(type) && req == PhotoBundle.CARD -> PhotoKind.OTHER
+                else -> req
+            }
             isCardType(type) -> when (req) {
                 PhotoKind.PLACE -> PhotoKind.PLACE
                 PhotoBundle.CARD, PhotoKind.STAMP, PhotoKind.PROOF -> PhotoKind.STAMP
