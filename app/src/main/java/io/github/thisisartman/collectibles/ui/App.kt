@@ -453,7 +453,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     // of where you collected; a place opened from anywhere but Nearby (My book's map, a tile, an alert)
                     // takes the sheet where Nearby's sits, as a place does in Nearby
                     composable(WideRoutes.PLACE, listOf(navArgument("id") { type = NavType.StringType }, navArgument("open") { type = NavType.StringType; nullable = true; defaultValue = null })) {
-                        Sheet(vm, nav, WideRoutes.PLACE) { PlaceScreen(vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popBackStack() }, inSheet = wide != null) }
+                        Sheet(vm, nav, WideRoutes.PLACE) { PlaceScreen(vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popFrom(it) }, inSheet = wide != null) }
                     }
                     composable(WideRoutes.LINE, listOf(navArgument("id") { type = NavType.StringType })) {
                         val id = it.arguments?.getString("id").orEmpty().let { s -> if (s == "_other") "" else s }
@@ -499,7 +499,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     }
                     composable(WideRoutes.NEW) {
                         Sheet(vm, nav, WideRoutes.NEW) {
-                            NewItemScreen(vm, onBack = { nav.popBackStack() }, onSaved = { itemId, findId, withPhoto ->
+                            NewItemScreen(vm, onBack = { nav.popFrom(it) }, onSaved = { itemId, findId, withPhoto ->
                                 // The new item's page replaces the form, so Back goes to where + was pressed
                                 nav.popBackStack()
                                 nav.openItem(itemId)
@@ -512,10 +512,10 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     composable(WideRoutes.ADD_PHOTOS) {
                         Sheet(vm, nav, WideRoutes.ADD_PHOTOS) {
                             AddPhotosScreen(vm,
-                                onClose = { nav.popBackStack() },
+                                onClose = { nav.popFrom(it) },
                                 // Done after Add: back to where Add photos was opened. From a share there is no New
                                 // collectible behind it: then only the list closes
-                                onFinished = { if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack() },
+                                onFinished = { if (nav.currentBackStackEntry?.id == it.id && !nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popFrom(it) },
                                 // A row of the list after Add: its item's page, and Back returns to the list (round 2 Flow)
                                 onOpenItem = { id -> nav.openItem(id) },
                                 // A region a read name is in: Catalogue, where its download shows its size first
