@@ -956,7 +956,8 @@ class MainViewModel @Inject constructor(
             for (s in row.group.shots) {
                 val target = repo.routedItem(itemId, s.kind)
                 if (opens == null) opens = target
-                if (repo.addOldPhoto(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
+                // A Type picked by hand is kept as picked (owner, 2027-01-01)
+                if (repo.addOldPhoto(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s), asked = s.kindChosen)) photos++
             }
             added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId)
         }

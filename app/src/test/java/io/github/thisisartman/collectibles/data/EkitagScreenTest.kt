@@ -231,9 +231,13 @@ class EkitagScreenTest {
         // The same file is always already added; a look on the station it names counts too
         assertNotNull(AddPhotos.lookCounts(p, AddPhotos.Already("ms-stamp", byLook = false), known084).first)
         assertNotNull(AddPhotos.lookCounts(p, AddPhotos.Already("hh-stamp-seibu", byLook = true), known084).first)
-        // Any other photo goes by its look as before
+        // Any other photo goes by its look on the thing it names (Poco, 2027-01-01: a stamp read as 八色駅 was Already
+        // added to Kawagoe Station), and by its look alone when nothing is named
         val stamp = AddPhotos.build(SharedPhoto("s"), "南千住駅", false, null, known084)
-        assertNotNull(AddPhotos.lookCounts(stamp, AddPhotos.Already("hh-stamp-jr", byLook = true), known084).first)
+        assertNull(AddPhotos.lookCounts(stamp, AddPhotos.Already("hh-stamp-jr", byLook = true), known084).first)
+        assertNotNull(AddPhotos.lookCounts(stamp, AddPhotos.Already("ms-stamp", byLook = true), known084).first)
+        val unnamed = AddPhotos.build(SharedPhoto("s"), "", false, null, known084)
+        assertNotNull(AddPhotos.lookCounts(unnamed, AddPhotos.Already("hh-stamp-jr", byLook = true), known084).first)
     }
 
     @Test fun `a company comes from the key, else the line, else JR East for an Ekitag`() {
