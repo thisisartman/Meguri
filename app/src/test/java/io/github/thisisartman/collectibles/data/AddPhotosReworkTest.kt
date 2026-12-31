@@ -80,11 +80,18 @@ class AddPhotosReworkTest {
     }
 
     @Test fun `Cover photo stays only on Adds photos rows`() {
-        // Not collected, though it has a picture (a card picture from the catalogue): New, and no cover line
+        // Not collected, though it has a picture (a card picture from the catalogue): no cover line. A cover photo of a
+        // card not collected adds a photo and leaves the card to get (owner, 2026-12-31), so it is no New card
         val row = AddPhotos.plan(listOf(shot("a", "a001", kind = PhotoKind.MANHOLE)),
             mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, null, cover = "content://card"))).single()
-        assertEquals(AddPhotos.Outcome.NEW, row.outcome)
+        assertEquals(AddPhotos.Outcome.ADDS, row.outcome)
+        assertEquals(AddPhotos.Line.CoverOnly(at(22, 13)), row.line)
         assertNull(row.cover)
+        // The card itself on a card not collected is New, and no cover line
+        val card = AddPhotos.plan(listOf(shot("c", "a001", kind = PhotoKind.STAMP)),
+            mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, null, cover = "content://card"))).single()
+        assertEquals(AddPhotos.Outcome.NEW, card.outcome)
+        assertNull(card.cover)
         // Collected without a picture: no cover line either
         val f = find("f1", "a001", at(22, 13))
         assertNull(AddPhotos.plan(listOf(shot("b", "a001", at(22, 13, 5))), mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, f))).single().cover)

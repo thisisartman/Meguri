@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.thisisartman.collectibles.R
 import io.github.thisisartman.collectibles.data.AddPhotos
+import io.github.thisisartman.collectibles.data.EkitagScreen
 import io.github.thisisartman.collectibles.data.Item
 import io.github.thisisartman.collectibles.data.ItemRow
 import io.github.thisisartman.collectibles.data.ItemType
@@ -433,7 +434,12 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
     AddPhotos.Line.NotInRegions -> stringResource(R.string.addp_line_not_in_regions)
     AddPhotos.Line.Unclear -> stringResource(R.string.addp_line_unclear)
     AddPhotos.Line.Unknown -> stringResource(R.string.addp_line_unknown)
+    AddPhotos.Line.WhichCompany -> stringResource(R.string.addp_line_which_company)
+    AddPhotos.Line.NoEkitag -> stringResource(R.string.addp_line_no_ekitag)
+    AddPhotos.Line.NotInCatalogue -> stringResource(R.string.addp_line_not_in_catalogue)
     AddPhotos.Line.Already -> stringResource(R.string.addp_g_already)
+    is AddPhotos.Line.CoverOnly -> line.day?.takeIf { withDay }?.let { stringResource(R.string.addp_line_cover_only, addpDay(it, ja)) }
+        ?: stringResource(R.string.addp_line_cover_only_undated)
 }
 
 /** The place's kind as a rounded square, for the place an item of [type] is at; null for a thing with no place. */
@@ -542,7 +548,7 @@ private fun ReviewRow(
                             }
                         }
                     }
-                    if (p.screenshot && onCustom != null && !AddPhotos.canSayYes(p)) {
+                    if (p.screenshot && onCustom != null && !AddPhotos.canSayYes(p) && p.problem != AddPhotos.Problem.WHICH_COMPANY) {
                         TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
                     }
                 }
@@ -756,7 +762,9 @@ private fun OnePhotoSheet(
                             Column {
                                 Text(nameOf(m, ja).orEmpty())
                                 val why = when (m.why) {
-                                    AddPhotos.Why.NAME -> stringResource(R.string.addp_cand_name)
+                                    // One company's Ekitag or stamp of several of one name: the company says which
+                                    AddPhotos.Why.NAME -> EkitagScreen.operator(m.part)?.let { o -> if (ja) o.ja else o.en }
+                                        ?.let { stringResource(R.string.addp_cand_name_company, it) } ?: stringResource(R.string.addp_cand_name)
                                     AddPhotos.Why.CLOSE -> stringResource(R.string.addp_cand_close)
                                     AddPhotos.Why.CODE -> stringResource(R.string.addp_cand_code)
                                     AddPhotos.Why.ALSO_HAS -> stringResource(R.string.addp_cand_also, m.part.orEmpty())

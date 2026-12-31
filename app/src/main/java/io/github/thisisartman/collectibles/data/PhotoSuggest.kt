@@ -14,10 +14,13 @@ import java.text.Normalizer
  *  1. [Rule.CARD] A manhole card code (13-100-Y001) of a card on this phone: that card, the photo in its Card slot,
  *     with the cover position printed on it. A look-alike card letter (L read as I) only when one card fits.
  *  2. [Rule.GOSHUIN] 奉拝 with a date: a goshuin on the phone whose name is in the text.
- *  3. [Rule.EKITAG] A screenshot with a station name on it: that station's Ekitag.
+ *  3. [Rule.EKITAG] The Ekitag app's "stamp acquired" screen ([EkitagScreen]): the Ekitag of the station named on it,
+ *     by name only, exactly (one of several companies' only when the stamp names it), else its one station stamp
+ *     (where it becomes an Ekitag of your own at that station, [KindRoute]),
+ *     else nothing. Any other screenshot with a station name on it: that station's Ekitag.
  *  4. [Rule.OTHER_STAMP] 乗船記念, 搭乗記念 or 入館記念: a ferry or museum stamp on the phone whose name is in the text,
  *     even with a station's stamp on the same page.
- *  5. [Rule.STATION] A name ending in 駅: that station's stamp. First a station named exactly that (with the line
+ *  5. [Rule.STATION] A name ending in 駅 on a photo that is not a screenshot: that station's stamp. First a station named exactly that (with the line
  *     in the text deciding between two of one name: 浅草駅 of the 浅草線); then the notebook's station matcher
  *     ([StationMatch]), never taking a longer name that only starts with the one read (浅草 is not 浅草橋, as 駅
  *     follows straight after); then the last letters before 駅, for a line name misread in front of it; last, one
@@ -32,9 +35,15 @@ object PhotoSuggest {
     data class Known(
         val id: String, val type: ItemType, val nameJa: String, val nameRomaji: String? = null, val code: String? = null,
         val prefecture: String? = null,
+        /** A station's or Ekitag's railway company ([EkitagScreen.operatorOf]): what tells one company's Ekitag from another's. */
+        val operator: String? = null,
     )
 
-    fun known(items: List<Item>): List<Known> = items.map { Known(it.id, it.type, it.nameJa, it.nameRomaji, it.code, it.prefecture) }
+    fun known(items: List<Item>): List<Known> = items.map {
+        val station = it.type == ItemType.EKITAG || it.type == ItemType.EKI_STAMP
+        Known(it.id, it.type, it.nameJa, it.nameRomaji, it.code, it.prefecture,
+            if (station) EkitagScreen.operatorOf(it.type, it.catalogKey, it.lineName) else null)
+    }
 
     /** How many photos coming in at once get read: 1, so a single shared photo is read too (owner question open; 2 turns it off). */
     const val READ_FROM = 1
@@ -52,14 +61,12 @@ object PhotoSuggest {
     /** [cover]: it looks like a manhole cover; [preview]: a picture of the card in it, cut and upright (round 6 on the phone). */
     data class Read(val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null, val stamp: Boolean = false)
 
-    private val EKITAG_SCREEN = Regex("スタンプ獲得|スタンプを獲得")
-
     /**
      * Whether the text is the Ekitag app's own screen ("スタンプ獲得" over the station's name): an Ekitag screenshot even
      * when the file does not look like a screenshot (owner, 2026-12-22: the まつだい駅 Ekitag was filed as a second
      * station stamp, its file having lost the screenshot's name on the way).
      */
-    fun looksLikeEkitag(text: String): Boolean = EKITAG_SCREEN.containsMatchIn(fold(text).replace("\n", ""))
+    fun looksLikeEkitag(text: String): Boolean = EkitagScreen.isScreen(text)
 
     private val DATE = Regex("令和|平成|[0-9０-９一二三四五六七八九十元]+\\s*[年月日]")
     private val SHRINE = Regex("神社|寺|宮")
@@ -101,12 +108,25 @@ object PhotoSuggest {
         // Words only a goshuin, a ferry or a museum stamp says decide what it is: with nothing of that name here it stays
         // unsorted, never the station stamp also on the page
         if ("奉拝" in t && DATE.containsMatchIn(t)) return named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)
+        // The Ekitag app's screen: its station by name only, exactly, never a close or near one (owner, 2026-12-31:
+        // Higashi-Hanno's screen went to Minami-Senju); one company's Ekitag of several only when the stamp names it
+        if (EkitagScreen.isScreen(text)) {
+            val name = EkitagScreen.station(text) ?: return null
+            return when (val a = EkitagScreen.answer(name, text, known)) {
+                is EkitagScreen.Answer.One -> Suggestion(Rule.EKITAG, ItemType.EKITAG, Target.Existing(a.k.id), PhotoKind.EKITAG)
+                is EkitagScreen.Answer.NoTag ->
+                    a.stations.singleOrNull()?.let { Suggestion(Rule.EKITAG, ItemType.EKI_STAMP, Target.Existing(it.id), PhotoKind.EKITAG) }
+                else -> null
+            }
+        }
         if (screenshot) station(t, ItemType.EKITAG, Rule.EKITAG, PhotoKind.EKITAG, known, region)?.let { return it }
         if (STRONG_OTHER.containsMatchIn(t)) return named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)
         // A roadside station's stamp names it, 道の駅 and all (owner, 2026-12-22: 道の駅まつだいふるさと会館 read as nothing);
         // its 駅 is not a station's
         if ("道の駅" in t) roadside(t, known)?.let { return it }
-        station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
+        // A screenshot is an Ekitag's, never the station's stamp (owner, 2026-12-31: a station with an Ekitag per company,
+        // the screenshot naming none, fell through to here and its Ekitag was recorded as the stamp)
+        if (!screenshot) station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
         if (SHRINE.containsMatchIn(t)) named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)?.let { return it }
         if (OTHER.containsMatchIn(t)) named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)?.let { return it }
         return null

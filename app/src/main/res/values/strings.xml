@@ -132,6 +132,11 @@
     <string name="more_import">Load catalogue (CSV)</string>
     <string name="more_import_done">Catalogue loaded: %1$d new, %2$d updated, %3$d railway lines</string>
     <string name="more_import_same">Catalogue already up to date: %1$d collectibles, %2$d railway lines</string>
+    <!-- Catalogue rows left out because they would change the kind of something you have collected (adding matrix, 2026-12-31) -->
+    <plurals name="more_import_kinds_kept">
+        <item quantity="one">%d row was left out: it would change the kind of something you have collected.</item>
+        <item quantity="other">%d rows were left out: they would change the kind of things you have collected.</item>
+    </plurals>
     <string name="more_import_none">No catalogue rows found in that file. Is it the catalogue CSV?</string>
     <string name="more_import_failed">Couldn\'t read the catalogue: %1$s</string>
     <string name="more_logs">Logs</string>
@@ -268,6 +273,8 @@
     <string name="collection_has_cost">Note what I paid</string>
     <string name="more_my_collections">Categories</string>
     <string name="quantity_times">×%1$d</string>
+    <string name="find_cover_only">Manhole cover photographed</string>
+    <string name="find_cover_only_sub">The card stays to get until you add the card or tap Collect.</string>
     <string name="find_edit_title">This find</string>
     <string name="find_quantity">How many</string>
     <string name="find_cost">What you paid</string>
@@ -927,6 +934,8 @@
     <string name="addp_line_to_latest">To your latest find</string>
     <string name="addp_line_new_visit">New visit, %1$s</string>
     <string name="addp_line_new_visit_undated">New visit</string>
+    <string name="addp_line_cover_only">Manhole cover photographed, %1$s</string>
+    <string name="addp_line_cover_only_undated">Manhole cover photographed</string>
     <string name="addp_line_custom">New custom spot</string>
     <string name="addp_line_read_as">Read as %1$s</string>
     <string name="addp_line_same_visit">Same visit as %1$s?</string>
@@ -935,6 +944,10 @@
     <string name="addp_line_not_in_regions">Not in your regions yet</string>
     <string name="addp_line_unclear">Hard to read</string>
     <string name="addp_line_unknown">Not sure what it is</string>
+    <string name="addp_line_not_in_catalogue">Not in the catalogue yet</string>
+    <string name="addp_line_which_company">Which railway\'s Ekitag?</string>
+    <string name="addp_line_no_ekitag">No Ekitag here in the catalogue yet</string>
+    <string name="addp_cand_name_company">Name matches, %1$s</string>
     <string name="addp_ask">%1$s?</string>
     <string name="addp_yes">Yes</string>
     <string name="addp_name_it">Name it</string>

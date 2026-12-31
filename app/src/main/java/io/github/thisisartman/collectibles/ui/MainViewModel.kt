@@ -272,8 +272,15 @@ class MainViewModel @Inject constructor(
         lastGotIt = row.item.id to now
         log.d("Photo", "Gallery photo picked for ${row.item.id} (not collected yet), kind $kind")
         viewModelScope.launch {
-            val id = repo.logFindFromPhoto(row.item.id, uri)
-            emit(Logged(id, name, System.currentTimeMillis()))
+            if (alreadyHere(context, row.item.id, name, uri)) return@launch
+            // On the thing the photo's kind is ([routeGallery]): an Ekitag screenshot picked on a station's stamp goes on
+            // the station's Ekitag, a cover of a card makes a cover find (owner, 2026-12-31)
+            if (routeGallery(context, row.item, name, uri, kind)) return@launch
+            // A card's photo may join the cover find of this visit ([CollectionRepository.logFindFromPhoto]); Undo then
+            // would take the cover with it, so only a find of its own is offered to undo
+            val before = repo.latestFindId(row.item.id)
+            val id = repo.logFindFromPhoto(row.item.id, uri, kind)
+            if (id != before) emit(Logged(id, name, System.currentTimeMillis()))
             repo.attachFromGallery(context, id, uri, kind, review = true)
         }
     }
@@ -318,6 +325,7 @@ class MainViewModel @Inject constructor(
     fun fileTagNow(context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item, ontoId: String?, label: String) {
         log.d("Photo", "Ekitag screenshot at ${station.id}: ${if (ontoId != null) "on its tag" else "a new tag"}")
         viewModelScope.launch {
+            if (alreadyHere(context, station.id, label, uri)) return@launch
             val itemId = ontoId ?: repo.addOwnTag(station, null, null, null)
             val latest = repo.latestFindId(itemId)
             if (latest != null) {
@@ -374,8 +382,9 @@ class MainViewModel @Inject constructor(
             if (placeKind != null) repo.setPlaceKind(itemId, placeKind)
             emit(Logged(findId, nameRomaji?.ifBlank { null } ?: nameJa, System.currentTimeMillis()))
             onDone(itemId, findId)
-            // A gallery photo chosen on New collectible (S24 run, finding 6) goes on the new find, sorted like any other
-            gallery?.let { (context, uri) -> repo.attachFromGallery(context, findId, uri, io.github.thisisartman.collectibles.data.PhotoKind.OTHER) }
+            // A gallery photo chosen on New collectible (S24 run, finding 6) goes on the new find, sorted like any other;
+            // a screenshot for a new station stamp on the station's Ekitag ([CollectionRepository.addNewItemPhoto])
+            gallery?.let { (context, uri) -> repo.addNewItemPhoto(context, itemId, findId, uri) }
         }
     }
 
@@ -471,6 +480,9 @@ class MainViewModel @Inject constructor(
      */
     fun addItemPhoto(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri, kind: String) {
         viewModelScope.launch {
+            if (alreadyHere(context, itemId, name, uri)) return@launch
+            val item = repo.itemRowOnce(itemId)?.item
+            if (item != null && routeGallery(context, item, name, uri, kind)) return@launch
             val latest = repo.latestFindId(itemId)
             val taken = repo.readShared(uri).takenAt
             val find = repo.findOf(itemId, taken, timed = taken != null, kind = kind)
@@ -480,14 +492,68 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    /**
+     * A gallery photo picked on an item page that is at the place already ([CollectionRepository.pickedAlreadyHere]):
+     * nothing is added, no find made, and "Already added to …" says so. True when it was.
+     */
+    private suspend fun alreadyHere(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri): Boolean {
+        if (!repo.pickedAlreadyHere(itemId, uri)) return false
+        log.i("Photo", "Gallery photo picked for $itemId is at its place already: not added again")
+        work.say(context.getString(io.github.thisisartman.collectibles.R.string.addp_already_on, name))
+        return true
+    }
+
     /** The camera for something already collected: its latest find, or a new one now for a second stamp or tag hours later. */
     fun cameraFind(itemId: String, name: String, kind: String, onReady: (findId: String, isNew: Boolean) -> Unit) {
         viewModelScope.launch {
             val latest = repo.latestFindId(itemId)
             val find = repo.findOf(itemId, System.currentTimeMillis(), timed = true, kind = kind)
-            if (find != latest) emit(Logged(find, name, System.currentTimeMillis()))
+            // A cover find collects nothing, so no "Collected" for it ([io.github.thisisartman.collectibles.data.CoverFind])
+            val row = repo.itemRowOnce(itemId)
+            val cover = row != null && io.github.thisisartman.collectibles.data.CoverFind.starts(row.item.type, kind, row.collected)
+            if (find != latest && !cover) emit(Logged(find, name, System.currentTimeMillis()))
             nextPhotoKind(find, kind)
             onReady(find, find != latest)
+        }
+    }
+
+    /**
+     * A gallery photo picked for [item] that belongs on another thing, or on no find that collects (owner, 2026-12-31:
+     * stamps and Ekitags, covers and cards were swapped): a screenshot picked on a station's stamp is an Ekitag
+     * ([io.github.thisisartman.collectibles.photo.PhotoSort]) and goes on the station's Ekitag, or a new one of your own
+     * there; a stamp picked for an Ekitag goes on the station's stamp ([io.github.thisisartman.collectibles.data.KindRoute]);
+     * a cover of a card not collected is a cover find, the card still to get
+     * ([io.github.thisisartman.collectibles.data.CoverFind]). True when it was filed here; false to file it as before.
+     */
+    private suspend fun routeGallery(context: android.content.Context, item: io.github.thisisartman.collectibles.data.Item, name: String, uri: android.net.Uri, kind: String): Boolean {
+        val pk = io.github.thisisartman.collectibles.data.PhotoKind
+        val k = if (item.type == ItemType.EKI_STAMP && kind != pk.PLACE && kind != pk.EKITAG && repo.pickedIsScreenshot(uri)) pk.EKITAG else kind
+        val target = repo.routedItem(item.id, k)
+        val taken = repo.readShared(uri).takenAt
+        if (target == item.id && k == kind) {
+            val collected = repo.itemRowOnce(item.id)?.collected == true
+            if (!io.github.thisisartman.collectibles.data.CoverFind.starts(item.type, kind, collected)) return false
+            val find = repo.findOf(item.id, taken, timed = taken != null, kind = kind)
+            log.d("Photo", "Cover photo for card ${item.id}, not collected: cover find $find")
+            repo.attachFromGallery(context, find, uri, kind, review = true)
+            return true
+        }
+        log.d("Photo", "Gallery photo picked for ${item.id} as $kind goes on $target as $k")
+        val label = rows.value.firstOrNull { it.item.id == target }?.item?.let { it.nameRomaji ?: it.nameJa } ?: name
+        val latest = repo.latestFindId(target)
+        val find = if (latest != null) repo.findOf(target, taken, timed = taken != null, kind = k) else repo.logFindFromPhoto(target, uri)
+        if (find != latest) emit(Logged(find, label, System.currentTimeMillis()))
+        repo.attachFromGallery(context, find, uri, k, review = true)
+        return true
+    }
+
+    /** The camera for a cover of a card not collected: a cover find now, the card still to get ([io.github.thisisartman.collectibles.data.CoverFind]). */
+    fun coverCamera(itemId: String, onReady: (findId: String) -> Unit) {
+        viewModelScope.launch {
+            val kind = io.github.thisisartman.collectibles.data.PhotoKind.MANHOLE
+            val find = repo.findOf(itemId, System.currentTimeMillis(), timed = true, kind = kind)
+            nextPhotoKind(find, kind)
+            onReady(find)
         }
     }
 
@@ -768,7 +834,14 @@ class MainViewModel @Inject constructor(
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
                     stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
                     .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
-            }.let { ps -> val inMeguri = already.await(); ps.map { p -> p.copy(already = inMeguri.already[p.uri], look = inMeguri.looks[p.uri]) } }
+            }.let { ps ->
+                val inMeguri = already.await()
+                // An Ekitag screen found by its look only counts on an item of the station it names (owner, 2026-12-31)
+                ps.map { p ->
+                    val (on, off) = io.github.thisisartman.collectibles.data.AddPhotos.lookCounts(p, inMeguri.already[p.uri], known)
+                    p.copy(already = on, look = inMeguri.looks[p.uri], lookOff = off)
+                }
+            }
             // Photos without a name: the place they were taken at, from their position or the batch's other photos
             // (owner, 2026-12-22); worked out on the phone, positions go nowhere
             val items = rowsOrNull.value.orEmpty().map { it.item }
@@ -787,7 +860,10 @@ class MainViewModel @Inject constructor(
                 val towns = repo.towns().map { it.nameJa to it.prefecture }
                 shots = shots.map { p ->
                     if (p.problem != io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE || p.read == null) p
-                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations, towns))
+                    // An Ekitag screen's station by the catalogue's stations only, never a town of its name (稚内駅 is
+                    // not a Hokkaido download): with none it says "Not in the catalogue yet"
+                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations,
+                        if (io.github.thisisartman.collectibles.data.EkitagScreen.isScreen(p.text)) emptyList() else towns))
                 }
                 val index = packs.cachedIndex()
                 val installed = packs.installed.value
@@ -877,9 +953,16 @@ class MainViewModel @Inject constructor(
                     .also { id -> first.placeKind?.let { repo.setPlaceKind(id, it) } }
             }
             if (c.itemId == null) custom++ else inList++
-            // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day
-            for (s in row.group.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
-            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, itemId)
+            // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day.
+            // Each on the thing its kind is ([CollectionRepository.routedItem]): an Ekitag picked for a station's stamp on
+            // the station's Ekitag (owner, 2026-12-31), and the row opens that thing
+            var opens: String? = null
+            for (s in row.group.shots) {
+                val target = repo.routedItem(itemId, s.kind)
+                if (opens == null) opens = target
+                if (repo.addOldPhoto(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
+            }
+            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId)
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = _addPhotos.value?.addedAs(added, photos)

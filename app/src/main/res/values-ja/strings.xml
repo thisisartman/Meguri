@@ -131,6 +131,9 @@
     <string name="more_import">カタログを読み込む（CSV）</string>
     <string name="more_import_done">カタログを読み込みました：新規%1$d件、更新%2$d件、路線%3$d本</string>
     <string name="more_import_same">カタログは最新です：アイテム%1$d件、路線%2$d本</string>
+    <plurals name="more_import_kinds_kept">
+        <item quantity="other">%d行は読み込みませんでした：集めたものの種類が変わるためです。</item>
+    </plurals>
     <string name="more_import_none">このファイルにカタログの行がありません。カタログのCSVですか？</string>
     <string name="more_import_failed">カタログを読み込めませんでした：%1$s</string>
     <string name="more_logs">ログ</string>
@@ -265,6 +268,8 @@
     <string name="collection_has_cost">支払った金額を記録する</string>
     <string name="more_my_collections">カテゴリー</string>
     <string name="quantity_times">×%1$d</string>
+    <string name="find_cover_only">マンホールを撮影</string>
+    <string name="find_cover_only_sub">カードを追加するか「集める」を押すまで、カードは未収集のままです。</string>
     <string name="find_edit_title">この記録</string>
     <string name="find_quantity">数</string>
     <string name="find_cost">支払った金額</string>
@@ -899,6 +904,8 @@
     <string name="addp_line_to_latest">最新の記録へ</string>
     <string name="addp_line_new_visit">新しい訪問、%1$s</string>
     <string name="addp_line_new_visit_undated">新しい訪問</string>
+    <string name="addp_line_cover_only">マンホールを撮影、%1$s</string>
+    <string name="addp_line_cover_only_undated">マンホールを撮影</string>
     <string name="addp_line_custom">新しいカスタムスポット</string>
     <string name="addp_line_read_as">「%1$s」と読み取り</string>
     <string name="addp_line_same_visit">%1$sと同じ訪問？</string>
@@ -907,6 +914,10 @@
     <string name="addp_line_not_in_regions">まだ地域のリストにありません</string>
     <string name="addp_line_unclear">読み取りが不鮮明</string>
     <string name="addp_line_unknown">何か分かりません</string>
+    <string name="addp_line_not_in_catalogue">まだカタログにありません</string>
+    <string name="addp_line_which_company">どの鉄道会社のエキタグ？</string>
+    <string name="addp_line_no_ekitag">この駅のエキタグはまだカタログにありません</string>
+    <string name="addp_cand_name_company">名前が一致、%1$s</string>
     <string name="addp_ask">%1$s？</string>
     <string name="addp_yes">はい</string>
     <string name="addp_name_it">名前を付ける</string>
