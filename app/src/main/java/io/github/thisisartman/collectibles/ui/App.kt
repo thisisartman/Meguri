@@ -80,6 +80,15 @@ private const val TRIP_REPORT = WideRoutes.TRIP_REPORT
  * pages). The page finds the place from the thing (Places.placeOf), so this needs no rows and works before they load.
  */
 fun NavHostController.openItem(id: String) = openPlace(id, open = id)
+/**
+ * Add photos, replacing any Add photos list already open (and the pages opened from it). The list lives in one
+ * place, so a second share used to leave the first list under the new one, showing the finished batch as an empty
+ * page after Done (Poco, 2027-01-01).
+ */
+fun NavHostController.openAddPhotos() = navigate(WideRoutes.ADD_PHOTOS) {
+    popUpTo(WideRoutes.ADD_PHOTOS) { inclusive = true }
+    launchSingleTop = true
+}
 /** A place (#192), by any thing at it; [open] is the thing whose card shows open. */
 fun NavHostController.openPlace(id: String, open: String? = null) =
     navigate("place/" + android.net.Uri.encode(id) + (open?.let { "?open=" + android.net.Uri.encode(it) } ?: ""))
@@ -290,7 +299,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
             }
             AppRequest.StartTrip -> if (!startTrip(context, alertsVm, askFirst = true)) tripPerms.launch(foregroundAlertPermissions())
             // Photos shared from the gallery open the same review as Choose photos (trial 0.8.2, F27.44)
-            is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.navigate(WideRoutes.ADD_PHOTOS) }
+            is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.openAddPhotos() }
             is AppRequest.TripLink -> { vm.tripLink.value = r.text; nav.navigate("trip") { popUpTo(NEARBY); launchSingleTop = true } }
             is AppRequest.Attach -> vm.attachPhoto(r.itemId, r.uri) { nav.openItem(r.itemId) }
             // Take photo on the suggestion after a collect (#228): the camera, the picture as the find's place photo
@@ -505,7 +514,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                                 nav.openItem(itemId)
                                 if (withPhoto) photo.capture(findId)
                             }, onExisting = { itemId -> nav.popBackStack(); nav.openItem(itemId) },
-                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.navigate(WideRoutes.ADD_PHOTOS) })
+                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.openAddPhotos() })
                         }
                     }
                     // Add photos (owner, 2026-12-06): the review of photos picked in New collectible

@@ -6,6 +6,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ### Fixed
 
+- Sharing more photos while an Add photos list was open left the old list behind the new one, and Done then showed an empty page. A new share now replaces the open list.
 - A double tap on Done, or a second Back while a page was closing, could close the screen under it too and leave an empty page that Back could not leave. Back from Add photos, a place page or New item now closes only that screen, and never the last one.
 
 ## [0.8.4] - 2026-12-27
