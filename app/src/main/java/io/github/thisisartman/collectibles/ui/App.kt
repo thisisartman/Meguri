@@ -456,18 +456,20 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     // of where you collected; a place opened from anywhere but Nearby (My book's map, a tile, an alert)
                     // takes the sheet where Nearby's sits, as a place does in Nearby
                     composable(WideRoutes.PLACE, listOf(navArgument("id") { type = NavType.StringType }, navArgument("open") { type = NavType.StringType; nullable = true; defaultValue = null })) {
+                        PageBack(nav, it)
                         Sheet(vm, nav, WideRoutes.PLACE) {
                             PlaceScreen(
-                                vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popBackStack() }, inSheet = wide != null,
+                                vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.leavePage(it) }, inSheet = wide != null,
                                 onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
                             )
                         }
                     }
                     // One collectible's own page (item pages, 0.8.5): Back returns to where it was opened from
                     composable(WideRoutes.ITEM, listOf(navArgument("id") { type = NavType.StringType })) {
+                        PageBack(nav, it)
                         Sheet(vm, nav, WideRoutes.ITEM) {
                             ItemPageScreen(
-                                vm, it.arguments?.getString("id").orEmpty(), itemPage = true, openArg = null, onBack = { nav.popBackStack() }, inSheet = wide != null,
+                                vm, it.arguments?.getString("id").orEmpty(), itemPage = true, openArg = null, onBack = { nav.leavePage(it) }, inSheet = wide != null,
                                 onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
                             )
                         }
