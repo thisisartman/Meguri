@@ -386,7 +386,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Back arrow "Back"** (TalkBack)
   - Does: closes the page. In Nearby's tablet sheet it returns to the list and restores the sheet's earlier height (`PlaceScreen.kt:124`, `:131`; `NearbyScreen.kt:144`).
-  - Reacts to: system Back does the same.
+  - Reacts to: system Back does the same, except on a tab other than Info: there system Back selects Info first, and only on Info does it leave the page (owner, 2026-12-31; `tabBack` in `ItemPage.kt`, the BackHandler under `tab` in `ItemPageScreen.kt`). The back arrow always leaves. Sheets, dialogs and the full-screen photo over the page close first (they are composed after the handler or have their own window); so do the tour and the Collect fan (overlay priority). In a tablet sheet the same rule holds inside the sheet, after a stowed sheet comes back up; in Nearby's sheet a pin card closes first (`backToInfo = picked == null`).
   - Haptic: none.
   - Status: As built, to confirm.
 
