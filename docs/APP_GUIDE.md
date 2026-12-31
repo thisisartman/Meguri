@@ -1181,7 +1181,7 @@ One list of regions (#321). It replaces the three rows "Regions", "Installed cat
 **The list.** Regions with something on this phone first, then the rest; within each group the order of the download list (north to south). A region keeps its place while it downloads. Each region is a row:
 - Its name, its counts (such as "Manhole cards 48, Dam cards 32"), and its state:
   - "On this phone": cards and stamps, and the map when the region has one. One without its offline map adds "No offline map" on a line of its own (0.8.4 round 7; it used to say "Downloaded, no map").
-  - "Update available" (in the accent colour).
+  - "Update available" (in the accent colour). When the download list gives the region a version and the phone knows the one it has, the two versions instead, such as "2.1 → 2.2" (0.8.5, #394; read "Update available, version 2.1 to 2.2"). A version is MAJOR.MINOR.PATCH, shown without a last ".0": major means new kinds of place, minor new places, patch fixes (`tools/packs/README.md`). The phone records a region's version whenever every download of it on the phone is the list's current file (`RegionPacks.knownVersions`); a region downloaded before versions, or a list without them, keeps "Update available".
   - "Part of it is on this phone: %d download(s) missing" (red), after a download that stopped part way (#134).
   - "Not downloaded".
   - "On this phone": its cards and stamps came from a CSV file, with nothing to download for it. One that came with an earlier version or the app, with a pack on the server, says "Update available" (0.8.4 round 6): nothing records which version is on the phone, so the server's counts as newer.
@@ -1246,7 +1246,7 @@ Top to bottom (`ui/MoreScreen.kt:1058-1082`, `S_HELP`):
 **Update rows** (0.8.2; `UpdateRows` in `ui/MoreScreen.kt:1460-1539`, `data/UpdateCheck.kt`). The same rows sit in Help & About and, under the heading "Check for updates", in About. They replace the single "Check for updates" switch.
 - "Check for updates", with "Version %1$s" (this version), or "Checking for updates…" with a spinner while it asks. Tap: asks GitHub at once, whatever the switch below. A newer version opens the new-version sheet; otherwise a snackbar says "No new updates available", "No internet connection" or "Failed to check for updates". A version you skipped is offered again here, since you asked.
 - "Last checked", once any check has run: when, and what it found, for example "Today 8:46, No new updates available" (`ui/MoreScreen.kt:1498-1514`). Nothing on it can be tapped.
-- "Automatically check for updates" switch, "Once a day". On by default for new installs since 0.7.2; an install from before keeps the choice it had. When on, Meguri asks GitHub at most once a day (`checkIfDue`, `data/UpdateCheck.kt:156-163`), and each newer release is told about once in a notification (section 4.2), unless skipped.
+- "Automatically check for updates" switch, "Once a day". On by default for new installs since 0.7.2; an install from before keeps the choice it had. When on, Meguri asks GitHub at most once a day (`checkIfDue`, `data/UpdateCheck.kt:156-163`), and each newer release is told about once in a notification (section 4.2), unless skipped. The same switch runs the daily region pack check (0.8.5, #394, section 4.2).
 - "Update channel": two segmented buttons, "Stable" and "Pre-release", with the line "Versions that are ready for everyone" or "Get pre-release versions before they're ready for everyone". Stable follows GitHub's latest release; Pre-release takes the newest release, pre-releases included. Changing the channel forgets the last answer, so the next check asks again at once (`data/UpdateCheck.kt:117-125`).
 - The update note, while a newer version is known (also at the top of the Settings list; `UpdateNote` in `ui/AboutPages.kt:217-270`): "Update available: %1$s" with "Update". Update downloads the release's app file with "Downloading… %1$d%%" and a bar, then "Checking the download…", then "%1$s is ready to install" with "Install", which hands it to Android's installer. Failures read "Couldn't download the update", "The download didn't match the release, so it wasn't kept" or "This update isn't signed like your app, so it can't install", with "Release page". A release with no app file offers its page instead. Under the line, the text button "Play Protect warning? Here's what to do" opens Installing updates.
 - "Installing updates", with "What to do when Android or Play Protect warns you". Tap: the Installing updates page (below).
@@ -1705,13 +1705,14 @@ These are in the code but no control leads to them, or they cannot do what their
 |---|---|---|---|---|
 | Weekly backup | WorkManager periodic job `auto-backup-weekly`, every 7 days | Writes, checks and prunes a backup in the chosen folder | Turning "Weekly backup" on | `data/AutoBackup.kt:68-81` |
 | Backup now | WorkManager one-off job `auto-backup-now` | One backup, as above | Turning weekly backup on, "Back up now" on the Weekly backup page, or an app start when the last backup is over 7 days old | `data/AutoBackup.kt:92-101` |
+| Region pack check (0.8.5, #394) | WorkManager periodic job `pack_update_check`, once a day, with a connection | Reads the download list from the pack server and, when a region on the phone has a newer file, posts one notification naming the regions (section 4.2); the same list is told about once | "Automatically check for updates" on (scheduled at each app start while on, cancelled when turned off) | `data/PackUpdateCheck.kt` |
 | Photo suggestions | WorkManager one-off job `new-photo-hint`, woken by a new gallery picture | Looks at new camera photos and may post a suggestion; re-arms itself each run | "Suggest new photos" on; re-armed at each app start while on | `photo/NewPhotoWatcher.kt:103-122`, `CollectiblesApp.kt:41-42` |
 | Background alerts | Play services geofences, events to `GeofenceReceiver` | Alerts near items while the app is closed | "Always" | `alerts/Geofences.kt` |
 | Proximity mode | Foreground service of type location (`TripModeService`) | Checks your position every 20 s to 2 min and alerts; ongoing notification | "Travelling", "Start trip", the quick settings tile | `alerts/TripModeService.kt` |
 | Quick settings tile | Tile service "Proximity mode", "On" / "Off" | Off: opens the app and starts Proximity mode. On: stops it straight from the tile | You, from the phone's quick settings | `alerts/TripTileService.kt` |
 | Boot and update | Broadcast receiver | Registers geofences again; after a reboot, Proximity mode is switched off (Android does not allow it to start from here); after an update it restarts the next time the app is opened | Android | `alerts/Geofences.kt:173-186`, `MainActivity.kt:30-33` |
 
-**At every app start** (`CollectiblesApp.kt:27-48`), in order: install the crash logger; set English as the app language on Android 13+ if none is set; write the start line to the log; make a weekly backup if one is overdue; create the notification channels; register geofences again; read which card pictures are on the phone; re-arm photo suggestions if on. Then, in the background: carry on an unfinished photo relink, copy gallery-only photos into the app and remove unused copies, and refresh the bundled catalogue if it changed.
+**At every app start** (`CollectiblesApp.kt:27-48`), in order: install the crash logger; set English as the app language on Android 13+ if none is set; write the start line to the log; make a weekly backup if one is overdue; create the notification channels; register geofences again; schedule the daily region pack check if "Automatically check for updates" is on, or cancel it; read which card pictures are on the phone; re-arm photo suggestions if on. Then, in the background: carry on an unfinished photo relink, copy gallery-only photos into the app and remove unused copies, and refresh the bundled catalogue if it changed.
 
 **Each time the app comes to the front:** Proximity mode is started again if it is on but its service is gone (`MainActivity.kt:30-33`), and the app asks for a fresh position (`ui/App.kt:168-173`).
 
@@ -1723,11 +1724,13 @@ Channels (`alerts/AlertNotifier.kt:30-56`; names as in Settings › Notification
 |---|---|---|
 | "Alerts" | "When you are close to something you still need" | High |
 | "Suggestions" | "Photo suggestions after you collect or near something to get" | Default, no badge |
-| "Updates" | "A new version of Meguri" | Low |
+| "Updates" | "A new version of Meguri, and updates to your regions" | Low |
 | "Travelling Alerts" | "Shown while Travelling Alerts are on" | Low, no badge |
 | "Backups" | "Shown while a backup, restore or photo file takes a while" | Low, no badge |
 
 **Update notification** (0.8.1; `notifyUpdate`, `alerts/AlertNotifier.kt:212-227`). When the daily check finds a newer release (section 2.21.11), it is told about once: "Meguri %1$s is available", "Tap to update.", with "Update". Tapping the notification opens Meguri on Settings, where the update note sits, in place of the release page in the browser; "Update" opens Meguri the same way and starts the download (`ui/App.kt:285-293`). A skipped version is not told about.
+
+**Region pack update notification** (0.8.5, #394; `notifyPackUpdates`, `data/PackUpdateCheck.kt`). Once a day while "Automatically check for updates" is on, Meguri reads the download list from the same server the region downloads come from. When a region with a download on the phone has a newer file (cards and stamps or its map), one notification names those regions in the list's order: "Catalogue updates: Saitama, Tokyo" (Japanese "カタログの更新：埼玉県、東京都"), "Tap to update them in Catalogue." Tapping it opens Settings › Catalogue, also when Settings is already open on another page; "Update all" is there. A region that came with the app and was never downloaded is not named. Each list is told about once (its date and every file's checksum), so a region left for later is not told about again until a newer list. With the switch off it never asks; with Updates notifications off (in Settings › Notifications or the phone) it does not ask either.
 
 Each notification is in section 5.2. Nothing is posted while notifications are off for the app (`alerts/AlertNotifier.kt:46-47`).
 
@@ -1867,6 +1870,7 @@ Not confirmed from code: map pins have no screen-reader access of their own; the
 | Get off or stop (0.8.3 wording) | "Alerts" | "Get off at %1$s" (a station) or "Stop at %1$s" (a road stop) | "%1$s to go" | none | Opens the station's page, or the app for a road stop |
 | Ask to collect (0.8.4) | "Alerts" | "You are at %1$s" | "Available to collect: %1$s" ("Ekitag", "Stamp" or "Ekitag & Stamp") | "Collect" (opens the station's page), "Dismiss" | Opens the station's page |
 | Update | "Updates" | "Meguri %1$s is available" | "Tap to update." | "Update" (starts the download) | Opens Settings at the update note |
+| Region pack updates (0.8.5) | "Updates" | "Catalogue updates: %1$s" (the regions) | "Tap to update them in Catalogue." | none | Opens Settings › Catalogue |
 | Collected (old alerts only) | "Alerts" (silent, 30 s) | "Collected %1$s" | none | "Undo" | none |
 
 Sources: `alerts/AlertNotifier.kt:71-171`, `alerts/TripModeService.kt:102-137`. Opening the app for an item clears that item's alert (`ui/App.kt:180-192`).

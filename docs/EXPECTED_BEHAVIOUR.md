@@ -1108,6 +1108,7 @@ Custom types page:
 - On the Regions page:
   - Opening it refreshes the pack index (`:84`). Offline with no index, it says so; there is no retry button.
   - **"Update all (size)"**: downloads every changed pack (`:106-109`).
+  - A region with an update says "2.1 → 2.2" when the pack list gives its version and the phone knows its own, else "Update available" (0.8.5, #394, `CatalogueRegions.versionChange`).
   - **"Offline map (size)"** checkbox: starts unticked on a metered network (`:121`, `:143`).
   - **"Download (size)"**: downloads at once, with no confirm (`:146-152`).
   - **"Download the rest"** / **"Add map"**: download what is missing (`:164-181`).
@@ -1130,7 +1131,7 @@ Custom types page:
 - **"Shortcuts"**: a read-only list of the bar's holds and the launcher shortcuts (`:1105`, `:1163-1174`).
 - **"Take the tour again"**: starts the tour and closes Settings (`:1107`).
 - **"Show tips again"**: resets the tips and shows "Tips will show again." (`:1110-1112`).
-- **"Check for updates"**: once a day, from GitHub. On for a fresh install, off after an update from an older version (`:1115-1118`, `UpdateCheck.kt:80-90`).
+- **"Check for updates"**: once a day, from GitHub. On for a fresh install, off after an update from an older version (`:1115-1118`, `UpdateCheck.kt:80-90`). The same switch runs the daily region pack check (0.8.5, #394, `data/PackUpdateCheck.kt`); off, it never asks.
 - **"Logs"** (`:1120`) / **"About"** (`:1121`): open their pages.
 - About page:
   - **Version line**: copies the version and shows "Version copied" (`AboutPages.kt:131`).
@@ -1158,6 +1159,7 @@ Covered under Catalogue above. During onboarding, region choice happens in Nearb
 - **Trip notification**: a tap opens the app; "Stop" ends Trip.
 - **"Get off at …"**: a tap opens the station (`:232-263`).
 - **Update notification** "Meguri X is available" / "Tap to update.": opens the release page in the browser (`:207-221`).
+- **Region pack update notification** (0.8.5, #394) "Catalogue updates: Saitama, Tokyo" / "Tap to update them in Catalogue.": opens Settings › Catalogue, also when Settings is already open. Told once per pack list (`notifyPackUpdates`, `data/PackUpdateCheck.kt`).
 - **Job notification**: progress after 3 seconds, then the result. A tap opens the app (`DataJobs.kt:91-134`).
 - Haptic: the system's own notification sound and vibration; the app adds nothing.
 - Status: As built, to confirm.
