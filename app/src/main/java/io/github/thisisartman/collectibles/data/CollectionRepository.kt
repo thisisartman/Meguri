@@ -301,7 +301,8 @@ class CollectionRepository @Inject constructor(
         val made = mutableListOf<String>()
         db.withTransaction {
             for (id in itemIds) {
-                if (dao.findCount(id) > 0) continue
+                // A card with only its cover photographed is still to get ([CoverFind])
+                if (dao.collectingFindCount(id) > 0) continue
                 val f = newId()
                 dao.insertFind(Acquisition(id = f, itemId = id, acquiredAt = atMs, via = Via.BULK, createdAt = now()))
                 made += f
@@ -541,20 +542,28 @@ class CollectionRepository @Inject constructor(
         // done reported, added or already there; all of it off the main thread
         mates: Map<String, List<String>>? = null, onPhoto: () -> Unit = {},
     ): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
+        val picked = itemId
+        @Suppress("NAME_SHADOWING") val itemId = routedItem(picked, kind)
         // The latest find, unless these were taken on another day or are a second stamp or tag (FindChoice); then a
         // find of its own, at the time the newest was taken (#280) and where they were taken
         val at = ShareGrouping.findTime(photos, now())
         val timed = photos.any { it.takenAt != null }
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
-        val type = latest?.let { dao.item(itemId)?.type }
+        val itemType = dao.item(itemId)?.type
+        val type = latest?.let { itemType }
+        // Covers of a card not collected: a cover find, the card still to get (owner, 2026-12-31)
+        val cover = CoverFind.starts(itemType, kind, collected = dao.collectingFindCount(itemId) > 0)
         val joins = latest != null && FindChoice.joins(latest, dao.photosOfFind(latest.id), at.takeIf { timed }, timed, type, kind)
         val findId = if (joins) latest!!.id else newId().also { f ->
             dao.insertFind(
                 Acquisition(
                     id = f, itemId = itemId, acquiredAt = at,
                     lat = centre?.first, lng = centre?.second, via = Via.MANUAL, createdAt = now(),
+                    quantity = if (cover) CoverFind.QUANTITY else 1,
                 ),
             )
+            if (cover) log.i("Share", "Cover find $f for card $itemId: not collected")
         }
         // A picture already at the place, on this thing or another one there, is not added again (#296)
         val here = photosAtPlace(itemId, mates ?: placeMates())
@@ -596,6 +605,8 @@ class CollectionRepository @Inject constructor(
         itemId: String, picture: android.net.Uri, acquiredAt: Long?, kind: String,
         name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
     ): Boolean {
+        // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
+        @Suppress("NAME_SHADOWING") val itemId = routedItem(itemId, kind)
         val findId = findOf(itemId, acquiredAt, timed, kind)
         val ok = attachFromGallery(context, findId, picture, kind, name, size, cutStamps, keepCover = true)
         // Named as the review names it: a card's Card photo is a card, not a stamp (round 7 on the phone)
@@ -657,7 +668,7 @@ class CollectionRepository @Inject constructor(
     suspend fun addPhotosBefore(itemId: String, cover: String?): AddPhotos.Before? {
         val item = dao.item(itemId) ?: return null
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
-        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover)
+        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover, collected = dao.collectingFindCount(itemId) > 0)
     }
 
     /**
@@ -668,13 +679,39 @@ class CollectionRepository @Inject constructor(
      */
     suspend fun findOf(itemId: String, acquiredAt: Long?, timed: Boolean = false, kind: String? = null): String {
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
-        val type = if (kind != null && latest != null) dao.item(itemId)?.type else null
+        val itemType = if (kind != null) dao.item(itemId)?.type else null
+        val type = if (latest != null) itemType else null
+        // A cover photo of a card not collected: a cover find, the card still to get (owner, 2026-12-31)
+        val cover = kind != null && CoverFind.starts(itemType, kind, collected = dao.collectingFindCount(itemId) > 0)
         val photos = if (type != null && latest != null) dao.photosOfFind(latest.id) else emptyList()
         if (latest != null && FindChoice.joins(latest, photos, acquiredAt, timed, type, kind ?: PhotoKind.OTHER)) return latest.id
-        val f = FindChoice.newFind(newId(), itemId, acquiredAt, timed, now())
+        val f = if (cover) CoverFind.newFind(newId(), itemId, acquiredAt, timed, now()) else FindChoice.newFind(newId(), itemId, acquiredAt, timed, now())
         dao.insertFind(f)
-        log.i("Log", "Find ${f.id} for item $itemId from an old photo (${if (f.via == Via.BULK) "day only" else "with its time"}${if (latest != null) ", a find of its own" else ""})")
+        log.i("Log", "${if (cover) "Cover find" else "Find"} ${f.id} for item $itemId from an old photo (${if (f.via == Via.BULK) "day only" else "with its time"}${if (latest != null) ", a find of its own" else ""})")
         return f.id
+    }
+
+    /**
+     * The thing a photo of [kind] picked for [itemId] goes on ([KindRoute]): the station's Ekitag for an Ekitag picked
+     * for its stamp, its stamp for a stamp picked for an Ekitag, a new Ekitag of your own at a station with none; else
+     * [itemId] itself.
+     */
+    suspend fun routedItem(itemId: String, kind: String): String {
+        val item = dao.item(itemId) ?: return itemId
+        if (item.type != ItemType.EKI_STAMP && item.type != ItemType.EKITAG) return itemId
+        val mates = placeMates()[itemId].orEmpty().toSet()
+        val here = dao.allItems().filter { it.id in mates }
+        return when (val to = KindRoute.route(item, kind, here)) {
+            is KindRoute.To.Item -> to.id.also { if (it != itemId) log.i("Photo", "A $kind photo picked for $itemId (${item.type}) goes on $it") }
+            is KindRoute.To.NewTag -> addOwnTag(item, null, null, null).also { log.i("Photo", "An Ekitag photo picked for station stamp $itemId goes on a new Ekitag $it") }
+        }
+    }
+
+    /** Whether a picked picture is a phone screenshot ([io.github.thisisartman.collectibles.photo.PhotoSort.isScreenshot]), read from its size. */
+    suspend fun pickedIsScreenshot(picked: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { context.contentResolver.openInputStream(picked)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o) } }
+        isScreenshot(picked, o.outWidth.coerceAtLeast(0), o.outHeight.coerceAtLeast(0))
     }
 
     /**
@@ -709,6 +746,7 @@ class CollectionRepository @Inject constructor(
     suspend fun setPhotoKind(photoId: String, kind: String) {
         dao.setPhotoRole(photoId, kind)
         log.i("Photo", "Kind of $photoId is now $kind")
+        dao.photo(photoId)?.let { collectOnCard(it.acquisitionId, kind) }
         // Marking a photo as the item's main kind can make it the display picture too
         dao.photo(photoId)?.let { autoCover(photoId, it.acquisitionId) }
     }
@@ -1140,7 +1178,17 @@ class CollectionRepository @Inject constructor(
         }
         log.i("Photo", "Attached ${photo.displayName} to find $findId")
         if (role == PhotoKind.PLACE) nudge.placePhotoAdded(findId)
+        collectOnCard(findId, role)
         autoCover(id, findId, keepCover)
+    }
+
+    /** A cover find ([CoverFind]) given the card itself ([role]) becomes a find like any other: the card is collected. */
+    private suspend fun collectOnCard(findId: String, role: String) {
+        val f = dao.find(findId) ?: return
+        if (CoverFind.counts(f)) return
+        if (!CoverFind.collects(dao.itemOfFind(findId)?.type, role)) return
+        dao.setFindQuantity(findId, 1)
+        log.i("Log", "Cover find $findId has the card now: collected")
     }
 
     /**

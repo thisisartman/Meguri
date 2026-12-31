@@ -74,7 +74,8 @@ object PhotoSort {
      * A stamp type whose photo given no kind becomes its stamp when one is seen. Not your own Place (#296, owner
      * 2026-12-01): it has no Stamp square any more, since the stamp is a thing of its own at the place.
      */
-    private fun sortsToStamp(type: ItemType) = type != ItemType.PLACE && PhotoBundle.cropsStamp(type, PhotoKind.STAMP)
+    private fun sortsToStamp(type: ItemType) = type != ItemType.PLACE && type != ItemType.EKITAG && PhotoBundle.cropsStamp(type, PhotoKind.STAMP)
+    // Nor an Ekitag (owner, 2026-12-31): its own picture is a screenshot, and a stamp on paper is the station's stamp
 
     fun decide(type: ItemType?, requested: String?, facts: Facts, cutStamps: Boolean = true): Decision {
         val req = norm(requested)

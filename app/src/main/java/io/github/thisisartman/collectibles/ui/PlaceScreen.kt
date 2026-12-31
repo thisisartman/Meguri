@@ -192,13 +192,21 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
         fun actionsFor(s: PhotoSection): FindPhotoActions {
             val target = findsById[s.main.item.id]?.firstOrNull()?.find?.id
             val tagTarget = s.ekitag?.let { findsById[it.item.id]?.firstOrNull()?.find?.id }
-            fun owner(kind: String): Pair<ItemRow, String?> =
-                if (s.ekitag != null && kind == PhotoKind.EKITAG) s.ekitag to tagTarget else s.main to target
+            // Else the thing the photo's kind is at the station ([KindRoute], owner 2026-12-31): a stamp photo on an
+            // Ekitag's square goes on the station's stamp, an Ekitag photo on a stamp's square on the station's Ekitag
+            fun owner(kind: String): Pair<ItemRow, String?> {
+                if (s.ekitag != null && kind == PhotoKind.EKITAG) return s.ekitag to tagTarget
+                val to = io.github.thisisartman.collectibles.data.KindRoute.route(s.main.item, kind, shown.map { it.item })
+                val who = (to as? io.github.thisisartman.collectibles.data.KindRoute.To.Item)?.id?.let { id -> shown.firstOrNull { it.item.id == id } } ?: s.main
+                return if (who.item.id == s.main.item.id) s.main to target else who to findsById[who.item.id]?.firstOrNull()?.find?.id
+            }
             return FindPhotoActions(
                 takePhoto = { kind ->
                     val (who, t) = owner(kind)
                     // Collected already: the latest find, or a find of its own for a second stamp or tag (2026-12-22)
                     if (t != null) vm.cameraFind(who.item.id, named(who), kind) { id, isNew -> photo.capture(id, newFind = isNew) }
+                    // A cover of a card not collected: a cover find, the card still to get (owner, 2026-12-31)
+                    else if (io.github.thisisartman.collectibles.data.CoverFind.starts(who.item.type, kind, who.collected)) vm.coverCamera(who.item.id) { id -> photo.capture(id, newFind = true) }
                     else vm.gotIt(who, named(who)) { id -> vm.nextPhotoKind(id, kind); photo.capture(id, newFind = true) }
                 },
                 pickPhoto = { uri, kind ->

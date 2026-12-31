@@ -265,6 +265,8 @@
     <string name="collection_has_cost">Note what I paid</string>
     <string name="more_my_collections">Categories</string>
     <string name="quantity_times">×%1$d</string>
+    <string name="find_cover_only">Manhole cover photographed</string>
+    <string name="find_cover_only_sub">The card stays to get until you add the card or tap Collect.</string>
     <string name="find_edit_title">This find</string>
     <string name="find_quantity">How many</string>
     <string name="find_cost">What you paid</string>
@@ -927,6 +929,8 @@
     <string name="addp_line_to_latest">To your latest find</string>
     <string name="addp_line_new_visit">New visit, %1$s</string>
     <string name="addp_line_new_visit_undated">New visit</string>
+    <string name="addp_line_cover_only">Manhole cover photographed, %1$s</string>
+    <string name="addp_line_cover_only_undated">Manhole cover photographed</string>
     <string name="addp_line_custom">New custom spot</string>
     <string name="addp_line_read_as">Read as %1$s</string>
     <string name="addp_line_same_visit">Same visit as %1$s?</string>

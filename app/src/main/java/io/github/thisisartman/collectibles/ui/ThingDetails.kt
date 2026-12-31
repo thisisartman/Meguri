@@ -327,10 +327,17 @@ internal fun CollectionRow(
         now - (a.acquiredAt ?: 0L) < POSITION_WAIT_MS -> stringResource(R.string.item_finding_position)
         else -> null
     }
-    Row(Modifier.fillMaxWidth().tapShape { editing = true }.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    // A manhole cover photographed for a card not collected: it says so, and has no count or price to change (owner,
+    // 2026-12-31: the card stays to get until the card itself is added or Collect is tapped)
+    val coverOnly = !io.github.thisisartman.collectibles.data.CoverFind.counts(a)
+    Row(Modifier.fillMaxWidth().tapShape { if (!coverOnly) editing = true }.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.ic_history), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            if (coverOnly) {
+                Text(stringResource(R.string.find_cover_only), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.find_cover_only_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             // The date, then "×2" for duplicates and "¥500" when what you paid is noted
             val extra = listOfNotNull(
                 a.quantity.takeIf { it > 1 }?.let { stringResource(R.string.quantity_times, it) },

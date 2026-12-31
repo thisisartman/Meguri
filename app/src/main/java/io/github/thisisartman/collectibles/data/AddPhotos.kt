@@ -424,6 +424,9 @@ object AddPhotos {
         // A card on a card is its Card square (its stamp kind); a card has no square on anything else
         current == PhotoBundle.CARD -> if (isCard(type)) PhotoKind.STAMP else if (chosen) current else PhotoKind.OTHER
         chosen -> current
+        // A cover photo on anything but a manhole card is no stamp of it (owner, 2026-12-31: a cover was recorded as a
+        // station's stamp): it stays a photo
+        current == PhotoKind.MANHOLE && type != ItemType.MANHOLE_CARD -> PhotoKind.OTHER
         // A kind the item has a square for stays (a cover photo on its card, an Ekitag screenshot on a station)
         current != PhotoKind.OTHER && current in squares(type) -> current
         screenshot && (type == ItemType.EKI_STAMP || type == ItemType.EKITAG) -> PhotoKind.EKITAG
@@ -586,7 +589,8 @@ object AddPhotos {
                 // Taken right by a card's cover: a cover photo, filed as the card's cover once picked
                 val cover = coverNearest(own.first, own.second, spots)
                 val shot = if (cover && p.kind == PhotoKind.OTHER) p.copy(kind = PhotoKind.MANHOLE) else p
-                val ranked = rankNear(shot, found, own).ifEmpty { return@map p }
+                // Ranked by what the photo looks like: one only taken by a cover may still be a stamp (owner case, 2026-12-22)
+                val ranked = rankNear(p, found, own, alsoCards = shot !== p).ifEmpty { return@map p }
                 val metres = if (ranked.first().id == found.first().id) m else nearestPoint(own.first, own.second, ranked.first())
                 return@map offer(shot, ranked.map { Cand(it.id, it.nameJa, it.nameRomaji, Why.NEAR) }, Near(ranked.first().id, metres))
             }
@@ -659,10 +663,13 @@ object AddPhotos {
      * then stamps before cards as before; then the nearest to [at], where the photo (or the batch's photo it went with)
      * was taken. Never by how much of a name the text shares (owner, 2026-12-23: by position and time only).
      */
-    fun rankNear(p: P, found: List<Spot>, at: Pair<Double, Double>): List<Spot> {
+    fun rankNear(p: P, found: List<Spot>, at: Pair<Double, Double>, alsoCards: Boolean = false): List<Spot> {
         val cards = p.kind == PhotoBundle.CARD || p.kind == PhotoKind.MANHOLE
         val roadside = ReadName.roadside(p.text)
-        return found.filter { cards || !isCard(it.type) }
+        // A card or cover photo only a card's, as by time ([placeByPosition]): never the station's stamp beside the cover
+        // (owner, 2026-12-31: a cover was recorded as the station's stamp)
+        // ([alsoCards]: a photo only taken by a card's cover, stamps first and the card after them)
+        return found.filter { if (cards) isCard(it.type) else alsoCards || !isCard(it.type) }
             .sortedWith(
                 compareBy<Spot> { if (roadside && it.type != ItemType.ROADSIDE_STATION) 1 else 0 }
                     .thenBy { NEAR_TYPES.indexOf(it.type) }
@@ -725,7 +732,11 @@ object AddPhotos {
      * An item as it is before the batch is added: its kind, its latest find and that find's photos (for the 30-minute
      * rule, [FindChoice.joins]), and the picture it shows, which an added photo never replaces ([AutoCover.sets]).
      */
-    data class Before(val type: ItemType, val latest: Acquisition?, val photos: List<Photo> = emptyList(), val cover: String? = null)
+    data class Before(
+        val type: ItemType, val latest: Acquisition?, val photos: List<Photo> = emptyList(), val cover: String? = null,
+        /** Whether it is collected: a find that counts ([CoverFind.counts]); null to go by [latest]. */
+        val collected: Boolean? = null,
+    )
 
     /** The one plain line under a row's name. */
     sealed interface Line {
@@ -759,6 +770,8 @@ object AddPhotos {
         data object NotInCatalogue : Line
         /** "Already added": the picture is in Meguri already, on the item [P.already] names. */
         data object Already : Line
+        /** "Manhole cover photographed, 22 Dec 2026": covers of a card not collected, which stays to get ([CoverFind]). */
+        data class CoverOnly(val day: Long?) : Line
     }
 
     /** A row of the review: its photos, what happens to them, its line, and the picture that stays when there is one. */
@@ -789,6 +802,18 @@ object AddPhotos {
                 else -> {
                     val id = first.chosen!!.itemId!!
                     val b = before[id]
+                    val type = b?.type ?: typeOf(id)
+                    val rowDay = g.shots.mapNotNull { it.date }.minOrNull()
+                    // Ekitags picked for a station's stamp go on the station's Ekitag, or a new one of your own there
+                    // ([KindRoute]): never photos added to the stamp (owner, 2026-12-31)
+                    if (type == ItemType.EKI_STAMP && g.shots.all { it.kind == PhotoKind.EKITAG }) {
+                        return@map Row(g, Outcome.NEW, Line.Kind(Count.EKITAG, g.shots.size - 1, rowDay))
+                    }
+                    // Covers of a card not collected: a cover find, the card still to get ([CoverFind])
+                    val collected = b?.collected ?: (b?.latest?.let(CoverFind::counts) == true)
+                    if (type == ItemType.MANHOLE_CARD && !collected && g.shots.all { it.kind == PhotoKind.MANHOLE }) {
+                        return@map Row(g, Outcome.ADDS, Line.CoverOnly(rowDay))
+                    }
                     var (latest, photos) = running[id] ?: (b?.latest to b?.photos.orEmpty())
                     val old = latest?.id
                     var joinsOld = true
