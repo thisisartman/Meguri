@@ -177,6 +177,11 @@
     <string name="alert_text_here">%1$s, you are here</string>
     <string name="alert_done">Collect</string>
     <string name="alert_dismiss">Dismiss</string>
+    <!-- The summary over stacked Nearby alerts (#363, option B) -->
+    <plurals name="nearby_stack">
+        <item quantity="one">%d place nearby</item>
+        <item quantity="other">%d places nearby</item>
+    </plurals>
     <!-- Two minutes at a station (board 11) -->
     <string name="dwell_title">You are at %1$s</string>
     <string name="dwell_text">Available to collect: %1$s</string>

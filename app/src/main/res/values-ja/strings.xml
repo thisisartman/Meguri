@@ -176,6 +176,9 @@
     <string name="alert_text_here">%1$s・ここです</string>
     <string name="alert_done">集める</string>
     <string name="alert_dismiss">閉じる</string>
+    <plurals name="nearby_stack">
+        <item quantity="other">近くに%dか所</item>
+    </plurals>
     <!-- Two minutes at a station (board 11) -->
     <string name="dwell_title">%1$sにいます</string>
     <string name="dwell_text">集められるもの：%1$s</string>
