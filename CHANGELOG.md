@@ -4,6 +4,10 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### Fixed
+- Map: the blue dot showing where you are is drawn above every pin and gold group, so it is never hidden. Its soft halo stays under the pins
+- Map: things a few metres apart, such as Kawagoe Station's stamp and the manhole card at its tourist office, sit side by side around their spot, and groups open into single pins from one zoom level earlier. Tapping a group whose things all share one spot shows them around it, without zooming; a tap on the map or zooming out puts them back in their group
+
 ## [0.8.4] - 2026-12-27
 
 ### New
