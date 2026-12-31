@@ -580,6 +580,16 @@ class CollectionRepository @Inject constructor(
         copied
     }
 
+    /**
+     * Whether a picture picked on an item page is at [itemId]'s place already, on it or another thing there, by the name
+     * and size the gallery gives ([SamePhoto]), as a share checks (adding matrix, 2026-12-31: the same gallery photo
+     * chosen twice on a stamp's page was added twice). Asked before any find is made for it.
+     */
+    suspend fun pickedAlreadyHere(itemId: String, picked: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val info = pickedInfo(picked)
+        SamePhoto.isIn(info.displayName, info.sizeBytes, photosAtPlace(itemId, placeMates()))
+    }
+
     /** Each thing's place mates by id, as Nearby groups them ([io.github.thisisartman.collectibles.ui.Places.mates]). */
     suspend fun placeMates(): Map<String, List<String>> = kotlinx.coroutines.withContext(Dispatchers.Default) {
         io.github.thisisartman.collectibles.ui.Places.mates(dao.observeItemRows().first())

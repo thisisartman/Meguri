@@ -272,6 +272,7 @@ class MainViewModel @Inject constructor(
         lastGotIt = row.item.id to now
         log.d("Photo", "Gallery photo picked for ${row.item.id} (not collected yet), kind $kind")
         viewModelScope.launch {
+            if (alreadyHere(context, row.item.id, name, uri)) return@launch
             // On the thing the photo's kind is ([routeGallery]): an Ekitag screenshot picked on a station's stamp goes on
             // the station's Ekitag, a cover of a card makes a cover find (owner, 2026-12-31)
             if (routeGallery(context, row.item, name, uri, kind)) return@launch
@@ -321,6 +322,7 @@ class MainViewModel @Inject constructor(
     fun fileTagNow(context: android.content.Context, uri: android.net.Uri, station: io.github.thisisartman.collectibles.data.Item, ontoId: String?, label: String) {
         log.d("Photo", "Ekitag screenshot at ${station.id}: ${if (ontoId != null) "on its tag" else "a new tag"}")
         viewModelScope.launch {
+            if (alreadyHere(context, station.id, label, uri)) return@launch
             val itemId = ontoId ?: repo.addOwnTag(station, null, null, null)
             val latest = repo.latestFindId(itemId)
             if (latest != null) {
@@ -474,6 +476,7 @@ class MainViewModel @Inject constructor(
      */
     fun addItemPhoto(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri, kind: String) {
         viewModelScope.launch {
+            if (alreadyHere(context, itemId, name, uri)) return@launch
             val item = repo.itemRowOnce(itemId)?.item
             if (item != null && routeGallery(context, item, name, uri, kind)) return@launch
             val latest = repo.latestFindId(itemId)
@@ -483,6 +486,17 @@ class MainViewModel @Inject constructor(
             log.d("Photo", "Gallery photo picked for item $itemId, kind $kind, ${if (find == latest) "its latest find" else "a find of its own"}")
             repo.attachFromGallery(context, find, uri, kind, review = true)
         }
+    }
+
+    /**
+     * A gallery photo picked on an item page that is at the place already ([CollectionRepository.pickedAlreadyHere]):
+     * nothing is added, no find made, and "Already added to …" says so. True when it was.
+     */
+    private suspend fun alreadyHere(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri): Boolean {
+        if (!repo.pickedAlreadyHere(itemId, uri)) return false
+        log.i("Photo", "Gallery photo picked for $itemId is at its place already: not added again")
+        work.say(context.getString(io.github.thisisartman.collectibles.R.string.addp_already_on, name))
+        return true
     }
 
     /** The camera for something already collected: its latest find, or a new one now for a second stamp or tag hours later. */

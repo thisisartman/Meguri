@@ -1,0 +1,43 @@
+package io.github.thisisartman.collectibles.data
+
+import io.github.thisisartman.collectibles.data.MatrixPictures.Look
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The adding matrix's findings that need the repository (AddMatrixTest, 2026-12-31), on the same world: the app's real
+ * repository on a fresh database, a pretend gallery and the matrix's small catalogue. In the usual test run.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class AddFixesTest {
+    private lateinit var w: MatrixWorld
+    private lateinit var fx: Fixture
+    private val taken = System.currentTimeMillis() - 2 * 86_400_000L
+
+    @Before fun setUp() = runBlocking { w = MatrixWorld(); fx = Fixture.seed(w) }
+
+    @After fun tearDown() = w.close()
+
+    private suspend fun onItem(p: Photo) = w.dao.find(p.acquisitionId)!!.itemId
+
+    @Test fun `a photo picked again on an item page is known as already there`() = runBlocking {
+        val uri = w.photo(Look.STAMP_ON_PAPER, taken)
+        val f = w.repo.logFindFromPhoto(fx["yuzawa"], uri)
+        w.repo.attachFromGallery(w.ctx, f, uri, PhotoKind.STAMP)
+        assertTrue(w.repo.pickedAlreadyHere(fx["yuzawa"], uri))
+        // The station's Ekitag is at the same place: the picture is there already too, as a share finds it
+        assertTrue(w.repo.pickedAlreadyHere(fx["yuzawaTag"], uri))
+        assertFalse(w.repo.pickedAlreadyHere(fx["yuzawa"], w.photo(Look.STAMP_ON_PAPER, taken)))
+    }
+}

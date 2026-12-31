@@ -289,6 +289,8 @@ class Ctx(val w: MatrixWorld) {
      */
     suspend fun choosePhoto(id: String, kind: String, uri: android.net.Uri): List<String> {
         val thing = item(id)
+        // A picture at the place already is not added again (MainViewModel alreadyHere)
+        if (repo.pickedAlreadyHere(id, uri)) return emptyList()
         val station = thing.type == ItemType.EKI_STAMP || thing.type == ItemType.EKITAG
         if (kind == PhotoKind.EKITAG && station) {
             // The place's tag (owner of an Ekitag photo): the tag at this station of the item's own operator first
