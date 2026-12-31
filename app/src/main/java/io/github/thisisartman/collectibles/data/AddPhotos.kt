@@ -501,7 +501,11 @@ object AddPhotos {
      * counts for the 30-minute rule, but the minutes a photo is from a find are told from the find's own time (Poco check
      * of addphotos4: the very picture added was already on the find, so the log said "0 min").
      */
-    data class FindTime(val itemId: String, val at: Long, val own: Boolean = false)
+    data class FindTime(
+        val itemId: String, val at: Long, val own: Boolean = false,
+        /** The find collects its thing ([CoverFind.counts]): only such a find makes a cover sure ([placeByPosition]). */
+        val counts: Boolean = true,
+    )
 
     /**
      * The times of the finds on the phone within [SAME_TIME_MIN] of any of [times] (the batch's photos): each find's own
@@ -512,11 +516,11 @@ object AddPhotos {
         val window = SAME_TIME_MIN * 60_000L
         fun near(t: Long) = times.any { kotlin.math.abs(it - t) <= window }
         val byId = finds.associateBy { it.id }
-        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!, own = true) }
+        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!, own = true, counts = CoverFind.counts(it)) }
         val shots = photos.mapNotNull { ph ->
             val t = ph.takenAt ?: return@mapNotNull null
             val f = byId[ph.acquisitionId] ?: return@mapNotNull null
-            if (near(t)) FindTime(f.itemId, t) else null
+            if (near(t)) FindTime(f.itemId, t, counts = CoverFind.counts(f)) else null
         }
         return (own + shots).distinct()
     }
@@ -600,7 +604,7 @@ object AddPhotos {
             // can be (a cover or card photo a card's, anything else never a card's), closest first
             val cards = p.kind == PhotoKind.MANHOLE || p.kind == PhotoBundle.CARD
             fun fits(id: String) = byId[id]?.let { it.type in NEAR_TYPES && (if (cards) isCard(it.type) else !isCard(it.type)) } == true
-            val hits = (finds.map { Hit(it.itemId, kotlin.math.abs(it.at - t), find = true, own = it.own) } +
+            val hits = (finds.map { Hit(it.itemId, kotlin.math.abs(it.at - t), find = true, own = it.own, counts = it.counts) } +
                 named.filter { it.uri != p.uri }.map { Hit(it.chosen!!.itemId!!, kotlin.math.abs(it.photo.takenAt!! - t), find = false, own = false) })
                 .filter { it.dt <= window && fits(it.id) }
             val visits = hits.sortedBy { it.dt }.distinctBy { it.id }.map { it.id to minutesFrom(hits.filter { h -> h.id == it.id }) }
@@ -623,7 +627,9 @@ object AddPhotos {
             // A cover taken within the 30-minute rule of a find of one card, and of nothing else of its kind, is that
             // card's, as sure as its number would be (Poco check of addphotos4: the C001 cover 26 minutes after the C001
             // find was asked about)
-            val sure = p.kind == PhotoKind.MANHOLE && visits.size == 1 && hits.any { it.find && it.id == visits[0].first } &&
+            // Only a find of the card itself: a cover photographed for a card not collected ([CoverFind]) is no such find
+            // (owner, 2026-12-31: when a town has several cover designs and Meguri can't tell, it asks)
+            val sure = p.kind == PhotoKind.MANHOLE && visits.size == 1 && hits.any { it.find && it.counts && it.id == visits[0].first } &&
                 offered.cands.firstOrNull()?.itemId == visits[0].first
             if (sure) offered.copy(pick = 0, problem = null) else offered
         }
@@ -643,7 +649,7 @@ object AddPhotos {
     }
 
     /** One time a photo was taken near: of item [id], [dt] ms apart, a find's ([find]) own time ([own]) or a photo's. */
-    private data class Hit(val id: String, val dt: Long, val find: Boolean, val own: Boolean)
+    private data class Hit(val id: String, val dt: Long, val find: Boolean, val own: Boolean, val counts: Boolean = true)
 
     /**
      * The minutes a photo is from an item's times ([hits]): from the find's own time when it has one, else from a photo

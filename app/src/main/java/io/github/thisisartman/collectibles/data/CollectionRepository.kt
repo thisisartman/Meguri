@@ -698,7 +698,9 @@ class CollectionRepository @Inject constructor(
      */
     suspend fun routedItem(itemId: String, kind: String): String {
         val item = dao.item(itemId) ?: return itemId
-        if (item.type != ItemType.EKI_STAMP && item.type != ItemType.EKITAG) return itemId
+        // Only an Ekitag photo on a stamp or a stamp photo on an Ekitag goes elsewhere: nothing else reads the place
+        val swaps = (item.type == ItemType.EKI_STAMP && kind == PhotoKind.EKITAG) || (item.type == ItemType.EKITAG && kind == PhotoKind.STAMP)
+        if (!swaps) return itemId
         val mates = placeMates()[itemId].orEmpty().toSet()
         val here = dao.allItems().filter { it.id in mates }
         return when (val to = KindRoute.route(item, kind, here)) {

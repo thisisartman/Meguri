@@ -87,7 +87,44 @@ class KindSwapTest {
         assertEquals(AddPhotos.Count.EKITAG, (row.line as AddPhotos.Line.Kind).count)
     }
 
+    // As the catalogue keys them: the main company keeps the station's key, another company's is keyed by its code
+    // and points to the main one (StationOperators)
+    private val mainStamp = item("m-stamp", ItemType.EKI_STAMP, "EKI_STAMP:十日町駅")
+    private val mainTag = item("m-tag", ItemType.EKITAG, "EKITAG:十日町駅", line = "飯山線")
+    private val hkStamp = item("h-stamp", ItemType.EKI_STAMP, "EKI_STAMP:十日町駅:HOKUETSU").copy(parentItemId = "m-stamp")
+    private val hkTag = item("h-tag", ItemType.EKITAG, "EKITAG:十日町駅:HOKUETSU").copy(parentItemId = "m-tag")
+
+    @Test fun `with the catalogue's keys each stamp's Ekitag is its own company's`() {
+        val here = listOf(mainStamp, mainTag, hkStamp, hkTag)
+        assertEquals(KindRoute.To.Item("m-tag"), KindRoute.route(mainStamp, PhotoKind.EKITAG, here))
+        assertEquals(KindRoute.To.Item("h-tag"), KindRoute.route(hkStamp, PhotoKind.EKITAG, here))
+        assertEquals(KindRoute.To.Item("m-stamp"), KindRoute.route(mainTag, PhotoKind.STAMP, here))
+        assertEquals(KindRoute.To.Item("h-stamp"), KindRoute.route(hkTag, PhotoKind.STAMP, here))
+    }
+
+    @Test fun `a station with Ekitags never gets another of your own for an Ekitag photo`() {
+        // Two tags, neither the stamp's company nor main: one of them, not a new tag
+        val other = item("o-tag", ItemType.EKITAG, "EKITAG:十日町駅:TOBU").copy(parentItemId = "x")
+        val to = KindRoute.route(hkStamp, PhotoKind.EKITAG, listOf(hkStamp, other, hkTag.copy(id = "t2", catalogKey = "EKITAG:十日町駅:SEIBU")))
+        assertTrue(to is KindRoute.To.Item)
+    }
+
     // ---- Manhole cover and card ----
+
+    @Test fun `a cover photographed for one card is no visit that ticks another card's cover`() {
+        val spots = listOf(
+            AddPhotos.Spot("a001", ItemType.MANHOLE_CARD, "十日町市 A001", "Tokamachi-shi A001", 37.132612, 138.613829),
+            AddPhotos.Spot("c001", ItemType.MANHOLE_CARD, "十日町市 C001", "Tokamachi-shi C001", 37.141477, 138.755929),
+        )
+        // A001's cover photographed at 11:30, the card not collected: a cover find, quantity 0
+        val coverFind = CoverFind.newFind("fa", "a001", 41_400_000L, timed = true, now = 41_400_000L)
+        val coverPhoto = Photo("pa", "fa", "content://pa", PhotoKind.MANHOLE, 41_400_000L, createdAt = 41_400_000L)
+        val times = AddPhotos.findTimes(listOf(coverFind), listOf(coverPhoto), listOf(42_000_000L))
+        val p = AddPhotos.withLook(AddPhotos.build(SharedPhoto("c", takenAt = 42_000_000L), "", false, null, emptyList(), cover = true), cover = true, preview = null)
+        val placed = AddPhotos.placeByPosition(listOf(p), spots, times).single()
+        assertNull(placed.pick)
+        assertEquals("a001", placed.cands.firstOrNull()?.itemId)
+    }
 
     @Test fun `a cover photo picked for a station never becomes its stamp`() {
         assertNotEquals(PhotoKind.STAMP, AddPhotos.kindFor(ItemType.EKI_STAMP, PhotoKind.MANHOLE, chosen = false, screenshot = false))

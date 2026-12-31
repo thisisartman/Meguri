@@ -21,14 +21,14 @@ object KindRoute {
     /**
      * Where a photo of [kind] picked for [item] goes. [here]: the things at the same place (the station's stamps and
      * Ekitags; [item] may be among them). Between several, the one of [item]'s company; a station's main stamp (no
-     * company in its catalogue key) takes the main Ekitag. A stamp photo with no stamp to go to stays where it was
-     * picked.
+     * company in its catalogue key) takes the main Ekitag; else the first, never a new one of your own beside them. A
+     * stamp photo with no stamp to go to stays where it was picked.
      */
     fun route(item: io.github.thisisartman.collectibles.data.Item, kind: String, here: List<io.github.thisisartman.collectibles.data.Item>): To {
         val others = here.filter { it.id != item.id }
         return when {
             item.type == ItemType.EKI_STAMP && kind == PhotoKind.EKITAG ->
-                pick(item, others.filter { it.type == ItemType.EKITAG })?.let { To.Item(it.id) } ?: To.NewTag(item.id)
+                others.filter { it.type == ItemType.EKITAG }.let { tags -> if (tags.isEmpty()) To.NewTag(item.id) else To.Item((pick(item, tags) ?: tags.first()).id) }
             item.type == ItemType.EKITAG && kind == PhotoKind.STAMP ->
                 To.Item(pick(item, others.filter { it.type == ItemType.EKI_STAMP })?.id ?: item.id)
             else -> To.Item(item.id)
