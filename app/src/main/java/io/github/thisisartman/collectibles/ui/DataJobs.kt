@@ -90,22 +90,24 @@ class DataJobs @Inject constructor(
         _results.value = _results.value + (result.job to result)
         // A long run told about in a notification ends in one too, as the person may be in another app by now
         if (wasShown && notifier.canPost(io.github.thisisartman.collectibles.alerts.NotifyCategory.BACKUPS)) {
-            // Folded: "Restore finished" over "97 finds". Opened out: every count and the file's name, cut in the middle
-            // (owner, 2026-12-16). The notification's own header already shows the time
-            val res = context.resources
-            val title = DataJobText.doneTitle(result.job, result.ok)
-            val line = if (title == null) DataJobText.resultText(res, result) else DataJobText.firstCount(res, result) ?: ""
-            val all = if (title == null) line else DataJobText.countsText(res, result) ?: ""
-            val long = listOfNotNull(all.ifEmpty { null }, result.file?.takeIf { result.ok && it.isNotBlank() }?.let { DataJobText.middle(it) }).joinToString("\n")
-            NotificationManagerCompat.from(context).notify(
-                NOTIFICATION_ID,
-                base().setContentTitle(context.getString(title ?: titleOf(result.job)))
-                    .setContentText(line)
-                    .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(long))
-                    .setAutoCancel(true)
-                    .build(),
-            )
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, doneNotification(result))
         }
+    }
+
+    /** The notification a long run ends with; also posted by the dev build's notification tests. */
+    internal fun doneNotification(result: DataResult): android.app.Notification {
+        // Folded: "Restore finished" over "97 finds". Opened out: every count and the file's name, cut in the middle
+        // (owner, 2026-12-16). The notification's own header already shows the time
+        val res = context.resources
+        val title = DataJobText.doneTitle(result.job, result.ok)
+        val line = if (title == null) DataJobText.resultText(res, result) else DataJobText.firstCount(res, result) ?: ""
+        val all = if (title == null) line else DataJobText.countsText(res, result) ?: ""
+        val long = listOfNotNull(all.ifEmpty { null }, result.file?.takeIf { result.ok && it.isNotBlank() }?.let { DataJobText.middle(it) }).joinToString("\n")
+        return base(result.job).setContentTitle(context.getString(title ?: titleOf(result.job)))
+            .setContentText(line)
+            .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(long))
+            .setAutoCancel(true)
+            .build()
     }
 
     private fun stop() {
@@ -120,24 +122,26 @@ class DataJobs @Inject constructor(
         val run = _running.value ?: return
         if (!notifier.canPost(io.github.thisisartman.collectibles.alerts.NotifyCategory.BACKUPS)) return
         lastShownMs = System.currentTimeMillis()
-        val fraction = DataJobText.fraction(run)
-        NotificationManagerCompat.from(context).notify(
-            NOTIFICATION_ID,
-            base().setContentTitle(context.getString(titleOf(run.job)))
-                .setContentText(DataJobText.progressText(context.resources, run))
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setProgress(100, ((fraction ?: 0f) * 100).toInt(), fraction == null)
-                .build(),
-        )
+        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, progressNotification(run))
     }
 
-    private fun base() = NotificationCompat.Builder(context, AlertNotifier.CH_DATA)
+    /** The notification a long run shows while it goes on; also posted by the dev build's notification tests. */
+    internal fun progressNotification(run: DataRun): android.app.Notification {
+        val fraction = DataJobText.fraction(run)
+        return base(run.job).setContentTitle(context.getString(titleOf(run.job)))
+            .setContentText(DataJobText.progressText(context.resources, run))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setProgress(100, ((fraction ?: 0f) * 100).toInt(), fraction == null)
+            .build()
+    }
+
+    private fun base(job: DataJob) = NotificationCompat.Builder(context, AlertNotifier.CH_DATA)
         .setSmallIcon(R.drawable.ic_notification)
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setContentIntent(
             PendingIntent.getActivity(
-                context, NOTIFICATION_ID, MainActivity.pageIntent(context, tapPage(_running.value?.job ?: DataJob.BACKUP)),
+                context, NOTIFICATION_ID, MainActivity.pageIntent(context, tapPage(job)),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             ),
         )
@@ -172,7 +176,7 @@ class DataJobs @Inject constructor(
     }
 
     companion object {
-        private const val NOTIFICATION_ID = 7217
+        internal const val NOTIFICATION_ID = 7217
         private const val NOTIFY_AFTER_MS = 3_000L
         private const val NOTIFY_EVERY_MS = 500L
         private const val STATE_EVERY_MS = 100L
