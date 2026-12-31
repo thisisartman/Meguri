@@ -17,6 +17,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
 - In Japanese the get-off alert says 「浦佐で降りる」, as the Trip page does, instead of 「浦佐で降車」
 
+### Fixed
+- Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
+
 ## [0.8.4] - 2026-12-27
 
 ### New
