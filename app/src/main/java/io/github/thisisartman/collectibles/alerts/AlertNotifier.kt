@@ -362,6 +362,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(open)
             .setAutoCancel(true)
+            .stack(NearbyStack.Kind.UPDATE, PACKS_ID)
             .build()
         post(PACKS_ID, n)
     }
