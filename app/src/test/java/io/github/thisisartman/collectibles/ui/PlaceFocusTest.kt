@@ -41,6 +41,16 @@ class PlaceFocusTest {
         org.junit.Assert.assertFalse(Places.FindFocus.take("furusato"))
     }
 
+    @Test fun `a find row's ask on a place page opens the collectible's own page once, not again on return`() {
+        val place = Places.placeOf(rows, "matsudai")!!
+        Places.FindFocus.ask("a001")
+        assertEquals("a001", focusTarget(place, "a001"))
+        // Back on the place page: the ask is used up
+        assertNull(focusTarget(place, "a001"))
+        // A place opened with no ask (a Places tile names its first thing still to get) opens no page over it
+        assertNull(focusTarget(place, "furusato"))
+    }
+
     @Test fun `the page opened for its own title opens no card, and a thing elsewhere none`() {
         val place = Places.placeOf(rows, "matsudai")!!
         assertEquals("matsudai", place.anchor.item.id)

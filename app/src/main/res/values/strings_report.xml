@@ -4,5 +4,30 @@
     <string name="report_availability">Report availability</string>
     <string name="report_correction">Suggest a correction</string>
     <string name="report_add">Add something here</string>
-    <string name="privacy_reports">Catalogue reports from a collectible\'s page open a form on GitHub with that collectible filled in; nothing is sent until you submit it there</string>
+    <string name="privacy_reports">Report availability, Suggest a correction and Add something here, when you use them: what you picked, your note, the collectible\'s name, code, place and address (and its map position for Add something here), the app version and the date, mailed to the developer from your mail app. Never your own position</string>
+    <!-- The report form, ending in a ready email (0.8.5) -->
+    <string name="report_what_availability">What is wrong?</string>
+    <string name="report_what_correction">What needs correcting?</string>
+    <string name="report_what_add">What is new?</string>
+    <string name="report_issue_out_of_stock">Out of stock or hand-out ended</string>
+    <string name="report_issue_hours_wrong">The hours are wrong</string>
+    <string name="report_issue_not_here">Not handed out at this place</string>
+    <string name="report_issue_map_wrong">The map position is wrong</string>
+    <string name="report_issue_other">Something else</string>
+    <string name="report_issue_name">Name</string>
+    <string name="report_issue_place">Place or address</string>
+    <string name="report_issue_hours">Hours</string>
+    <string name="report_issue_code">Code or series</string>
+    <string name="report_issue_new_item">A new collectible here</string>
+    <string name="report_issue_new_place">A new place nearby</string>
+    <string name="report_when">When</string>
+    <string name="report_when_now">Now</string>
+    <string name="report_when_until">Until a day</string>
+    <string name="report_when_between">From one day to another</string>
+    <string name="report_pick_day">Pick a day</string>
+    <string name="report_from">From</string>
+    <string name="report_until">Until</string>
+    <string name="report_note">Note (optional)</string>
+    <string name="report_intro">Your mail app opens with this report ready. Nothing is sent until you press Send there.</string>
+    <string name="report_privacy_name">Catalogue reports</string>
 </resources>

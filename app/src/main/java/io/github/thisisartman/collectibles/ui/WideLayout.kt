@@ -294,6 +294,8 @@ object WideRoutes {
     const val CHECK = "check"
     const val TRIP_REPORT = "trip-report?day={day}"
     const val PLACE = "place/{id}?open={open}"
+    /** One collectible's own page (item pages, 0.8.5): a stamp, an Ekitag, a card, opened by itself. */
+    const val ITEM = "item/{id}"
     const val LINE = "line/{id}"
     const val MAP = "map/{section}?category={category}"
     const val CATEGORY = "category/{key}"
@@ -315,7 +317,7 @@ object WideRoutes {
     /** The sheet a route takes on a tablet; null for the two tabs (Nearby and My book, under the islands anyway). */
     fun sheetOf(route: String?): RouteSheet? = when (route) {
         MORE, TRIP, CHECK, TRIP_REPORT -> RouteSheet.OWN
-        PLACE, NEW, NEW_FOR_NOTEBOOK, ADD_PHOTOS, SHARE, STAMPS_MATCH, TIMELINE, TRIP_CHECK, UNCLASSIFIED, LINE, SHELF, CATEGORY, GROUP -> RouteSheet.SIDE
+        PLACE, ITEM, NEW, NEW_FOR_NOTEBOOK, ADD_PHOTOS, SHARE, STAMPS_MATCH, TIMELINE, TRIP_CHECK, UNCLASSIFIED, LINE, SHELF, CATEGORY, GROUP -> RouteSheet.SIDE
         STAMPS, LOGS -> RouteSheet.WIDE
         MAP -> RouteSheet.MAP
         else -> null

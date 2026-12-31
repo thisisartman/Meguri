@@ -148,4 +148,25 @@ class MigrationTest {
         assertEquals(null, one("SELECT original_uri FROM photo WHERE id = 'p1'"))
         db.close()
     }
+
+    /** Item pages (schema v12): v11 rows keep everything; the new fields are empty and the card details table is empty. */
+    @Test
+    fun v11RowsReachV12WithEmptyNewFields() {
+        helper.createDatabase("migration-test-11-12.db", 11).apply {
+            execSQL("INSERT INTO item (id, type, catalog_key, code, name_ja, origin, created_at, updated_at, line_name) VALUES ('i1', 'MANHOLE_CARD', 'MANHOLE_CARD:15-100-A001', '15-100-A001', '新潟市 A001', 'CSV_IMPORT', 1, 1, NULL)")
+            execSQL("INSERT INTO acquisition (id, item_id, acquired_at, before_app, via, created_at, quantity, cost_yen) VALUES ('f1', 'i1', 5, 0, 'MANUAL', 5, 1, 300)")
+            execSQL("INSERT INTO photo (id, acquisition_id, content_uri, role, missing, created_at) VALUES ('p1', 'f1', 'app:photos/p1.webp', 'stamp', 0, 9)")
+            execSQL("INSERT INTO line (id, name_ja) VALUES ('l1', '飯山線')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("migration-test-11-12.db", 12, true, *CollectiblesDb.MIGRATIONS)
+        fun one(sql: String): String? = db.query(sql).use { c -> if (c.moveToFirst()) (if (c.isNull(0)) null else c.getString(0)) else "no row" }
+        assertEquals("15-100-A001", one("SELECT code FROM item WHERE id = 'i1'"))
+        listOf("building_spot", "handout_status", "handout_since", "official_text", "price_yen").forEach { assertEquals(it, null, one("SELECT $it FROM item WHERE id = 'i1'")) }
+        assertEquals("300", one("SELECT cost_yen FROM acquisition WHERE id = 'f1'"))
+        assertEquals(null, one("SELECT label FROM photo WHERE id = 'p1'"))
+        assertEquals(null, one("SELECT colour FROM line WHERE id = 'l1'"))
+        assertEquals("0", one("SELECT COUNT(*) FROM item_detail"))
+        db.close()
+    }
 }

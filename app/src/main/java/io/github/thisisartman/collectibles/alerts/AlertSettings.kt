@@ -167,9 +167,10 @@ class AlertSettings @Inject constructor(
             ItemType.ROADSIDE_STATION to 1000,
             ItemType.MANHOLE_CARD to 1000,
             ItemType.DAM_CARD to 1000,
+            ItemType.PLACE_CARD to 1000,
         )
         /** Categories you usually reach by car (#218): their fences report an entry sooner. */
-        val DRIVE_TO = setOf(ItemType.ROADSIDE_STATION, ItemType.MANHOLE_CARD, ItemType.DAM_CARD)
+        val DRIVE_TO = setOf(ItemType.ROADSIDE_STATION, ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD)
         /** Saved for a category that was set back to the main distance. */
         const val SAME = -1
 

@@ -124,7 +124,12 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
                         is BookPage.Line -> LineScreen(vm, page.id, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Timeline -> TimelineScreen(vm, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Unclassified -> UnclassifiedScreen(vm, onBack = onBack, inSheet = true)
-                        is BookPage.Item -> PlaceScreen(vm, page.id, page.id, onBack = onBack ?: {}, inSheet = true)
+                        is BookPage.Item -> ItemPageScreen(
+                            vm, page.id, itemPage = true, openArg = null, onBack = onBack ?: {}, inSheet = true,
+                            onOpenItem = { open(BookPage.Item(it)) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                            // A line label opens the line's page in the same sheet, so Back returns here
+                            onOpenLine = { l -> open(BookPage.Line(l)) },
+                        )
                     }
                 }
             }
@@ -194,7 +199,7 @@ private fun BookHome(
         // Grouped and sorted once per change of the list, not again on every tap while marking (#269 P5)
         val manholeGroups = remember(rows) { rows.filter { it.item.type == ItemType.MANHOLE_CARD }.groupBy { it.item.prefecture.orEmpty() }.toSortedMap() }
         val openEnded = remember(rows, ja) {
-            listOf(ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION).associateWith { kind ->
+            listOf(ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.PLACE_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP).associateWith { kind ->
                 rows.filter { it.item.type == kind }
                     .sortedWith(compareByDescending<io.github.thisisartman.collectibles.data.ItemRow> { it.lastAt ?: 0L }.thenBy { it.item.displayName(ja) })
             }
@@ -281,7 +286,9 @@ private fun BookHome(
             }
             // Goshuin, dam cards, museum stamps (#55): one section each, open-ended (no fixed total)
             listOf(Triple(ItemType.GOSHUIN, R.string.type_goshuin, "h:g"), Triple(ItemType.DAM_CARD, R.string.type_dam_plural, "h:dam"),
-                Triple(ItemType.MUSEUM_STAMP, R.string.type_museum_plural, "h:mus"), Triple(ItemType.ROADSIDE_STATION, R.string.type_roadside_plural, "h:road")).forEach { (kind, label, hk) ->
+                Triple(ItemType.PLACE_CARD, R.string.type_place_card_plural, "h:pcard"),
+                Triple(ItemType.MUSEUM_STAMP, R.string.type_museum_plural, "h:mus"), Triple(ItemType.ROADSIDE_STATION, R.string.type_roadside_plural, "h:road"),
+                Triple(ItemType.FERRY_STAMP, R.string.type_ferry_plural, "h:ferry")).forEach { (kind, label, hk) ->
             val goshuin = openEnded[kind].orEmpty()
             if (goshuin.isNotEmpty()) {
                 stickyHeader(key = hk) {

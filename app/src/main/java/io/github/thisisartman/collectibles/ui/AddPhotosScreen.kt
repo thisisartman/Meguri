@@ -439,6 +439,7 @@ private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = 
     ItemType.ROADSIDE_STATION -> R.drawable.ic_type_roadside
     ItemType.MUSEUM_STAMP -> R.drawable.ic_type_museum
     ItemType.DAM_CARD -> R.drawable.ic_type_dam
+    ItemType.FERRY_STAMP -> R.drawable.ic_type_ferry
     ItemType.GOSHUIN -> goshuinIcon(item?.nameJa.orEmpty())
     ItemType.PLACE -> spotIcon(item?.spotKind())
     null -> placeKind?.let { k -> runCatching { PlaceKind.valueOf(k) }.getOrNull() }?.let { spotIcon(it) }
@@ -449,7 +450,7 @@ private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = 
 private fun thingIcon(type: ItemType?, kind: String): Int? = when (kind) {
     PhotoKind.STAMP -> when (type) {
         ItemType.MANHOLE_CARD -> R.drawable.ic_type_manhole
-        ItemType.DAM_CARD -> R.drawable.ic_type_card
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> R.drawable.ic_type_card
         ItemType.GOSHUIN -> R.drawable.ic_type_goshuin
         else -> R.drawable.ic_type_stamp
     }
@@ -606,7 +607,7 @@ private fun CollectedRow(date: Long?, ja: Boolean, onOpen: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit) {
+internal fun DateDialog(date: Long?, onClose: () -> Unit, allowFuture: Boolean = false, title: String? = null, onPick: (Long) -> Unit) {
     // The picker works in UTC days; a day picked is kept at noon here, as a find with a day and no time
     val utc = date?.let {
         val c = java.util.Calendar.getInstance().apply { timeInMillis = it }
@@ -616,9 +617,9 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
     }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = utc ?: System.currentTimeMillis(),
-        // No days after today
+        // No days after today for a find; a report's "until" may be any day (allowFuture)
         selectableDates = object : androidx.compose.material3.SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
+            override fun isSelectableDate(utcTimeMillis: Long) = allowFuture || Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
         },
     )
     DatePickerDialog(
@@ -635,7 +636,7 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(android.R.string.cancel)) } },
-    ) { DatePicker(state, title = { Text(stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
+    ) { DatePicker(state, title = { Text(title ?: stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
 }
 
 /**
