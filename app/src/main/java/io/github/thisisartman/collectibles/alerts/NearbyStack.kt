@@ -31,6 +31,17 @@ object NearbyStack {
         else -> null
     }
 
+    /** Where the groups of one of [groupOf] start. */
+    const val ALONE = "io.github.thisisartman.collectibles.ALONE."
+
+    /**
+     * The group a notification of [kind] with [id] is posted in: the Nearby stack ([group]), else a group of its own.
+     * Android bundles an app's notifications that have no group into one collapsed card of its own (Poco, 2027-01-01:
+     * "ranker_group" took Get off and the two-minute station alert, and showed only Get off), so a notification that
+     * stays on its own is never left without one.
+     */
+    fun groupOf(kind: Kind, id: Int): String = group(kind) ?: "$ALONE${kind.name}.$id"
+
     /** The stacked alerts' ids among [active] (id to group), with [posted] added and [removed] taken out. */
     fun stacked(active: Map<Int, String?>, posted: Int? = null, removed: Collection<Int> = emptyList()): Set<Int> =
         (active.filter { (id, g) -> g == GROUP && id != SUMMARY_ID }.keys + listOfNotNull(posted)) - removed.toSet()

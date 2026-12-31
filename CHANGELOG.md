@@ -97,6 +97,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ### Known
 - A backup made by this version and restored in an older version counts each "Manhole cover photographed" find as collected, so the card shows as collected there. The older version restores the backup's database as it is and counts every find. Restoring in this version or a newer one counts them correctly
 
+### Fixed
+- Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
+
 ## [0.8.4] - 2026-12-27
 
 ### New

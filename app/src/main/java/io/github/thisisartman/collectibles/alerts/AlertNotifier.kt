@@ -147,6 +147,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.photo_hint_attach), attach)
             .addAction(0, context.getString(R.string.photo_hint_pick), pick)
+            .stack(NearbyStack.Kind.PHOTO, id)
             .build()
         post(id, n)
     }
@@ -184,11 +185,12 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
 
     /**
      * Puts a Nearby alert in the stack (#363, option B): the summary counts it, and swiping it away updates the count.
-     * Other kinds are left on their own ([NearbyStack.group]).
+     * Other kinds stay on their own, each in a group of one, so Android does not bundle them into one card
+     * ([NearbyStack.groupOf], owner 2027-01-01).
      */
     private fun NotificationCompat.Builder.stack(kind: NearbyStack.Kind, id: Int): NotificationCompat.Builder {
-        val g = NearbyStack.group(kind) ?: return this
-        return setGroup(g).setDeleteIntent(broadcast(AlertReceiver.ACTION_GONE, id + 7) { putExtra(AlertReceiver.EXTRA_ID, id) })
+        if (NearbyStack.group(kind) == null) return setGroup(NearbyStack.groupOf(kind, id))
+        return setGroup(NearbyStack.groupOf(kind, id)).setDeleteIntent(broadcast(AlertReceiver.ACTION_GONE, id + 7) { putExtra(AlertReceiver.EXTRA_ID, id) })
     }
 
     /**
@@ -218,6 +220,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.alert_done), open)
             .addAction(0, context.getString(R.string.alert_dismiss), dismiss)
+            .stack(NearbyStack.Kind.DWELL, id)
             .build()
         post(id, n)
         // On its own (owner, 2026-12-31): it takes the station's alert out of the stack
@@ -249,6 +252,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setTimeoutAfter(NUDGE_TIMEOUT_MS)
             .addAction(0, context.getString(R.string.nudge_take), take)
             .addAction(0, context.getString(R.string.nudge_not_now), notNow)
+            .stack(NearbyStack.Kind.NUDGE, NUDGE_ID)
             .build()
         post(NUDGE_ID, built)
     }
@@ -274,6 +278,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setContentIntent(open)
             .addAction(0, context.getString(R.string.update_button), start)
             .setAutoCancel(true)
+            .stack(NearbyStack.Kind.UPDATE, UPDATE_ID)
             .build()
         post(UPDATE_ID, n)
     }
@@ -296,6 +301,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setStyle(NotificationCompat.BigTextStyle().bigText(line))
             .setCategory(NotificationCompat.CATEGORY_ERROR)
             .setContentIntent(dataPage(BACKUP_FAILED_ID))
+            .stack(NearbyStack.Kind.BACKUP, BACKUP_FAILED_ID)
             .setAutoCancel(true)
             .build()
         post(BACKUP_FAILED_ID, n)
@@ -320,6 +326,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setStyle(NotificationCompat.BigTextStyle().bigText(line))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(dataPage(BACKUP_REMIND_ID))
+            .stack(NearbyStack.Kind.BACKUP, BACKUP_REMIND_ID)
             .setAutoCancel(true)
             .build()
         post(BACKUP_REMIND_ID, n)
@@ -375,6 +382,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(if (road) R.string.trip_stop_here_at else R.string.get_off_title, name))
             .setContentText(context.getString(R.string.get_off_text, distance(meters)))
+            .stack(NearbyStack.Kind.GET_OFF, GET_OFF_ID)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(open)
@@ -395,6 +403,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setSilent(true)
             .setContentIntent(open)
             .addAction(0, context.getString(R.string.trip_stop), stop)
+            .stack(NearbyStack.Kind.TRIP, TRIP_ID)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
