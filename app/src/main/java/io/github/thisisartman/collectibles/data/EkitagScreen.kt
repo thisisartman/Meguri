@@ -148,7 +148,14 @@ object EkitagScreen {
         if (tags.size == 1) return Answer.One(tags[0])
         if (tags.size > 1) {
             val named = tags.filter { names(text, it.operator) }
-            return named.singleOrNull()?.let { Answer.One(it) } ?: Answer.Choose(tags)
+            named.singleOrNull()?.let { return Answer.One(it) }
+            // JR East's tag at a station of several companies keeps the station's key, and its line may name no company
+            // (飯山線 at Tokamachi), so its company is not known: a screen naming JR East is that tag when it is the only
+            // one of the name whose company is not known (adding matrix, 2026-12-31: Tokamachi's JR screen was asked about)
+            if (named.isEmpty() && names(text, StationOperators.JR)) {
+                tags.filter { it.operator == null }.singleOrNull()?.let { return Answer.One(it) }
+            }
+            return Answer.Choose(tags)
         }
         val stations = known.filter { it.type == ItemType.EKI_STAMP && same(it) }
         return if (stations.isEmpty()) Answer.Missing else Answer.NoTag(stations)

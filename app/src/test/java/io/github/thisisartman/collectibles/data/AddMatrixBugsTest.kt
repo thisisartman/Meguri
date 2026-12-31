@@ -39,4 +39,30 @@ class AddMatrixBugsTest {
         val elsewhere = AddPhotos.plan(listOf(shot("a", "stamp", 0x0F0F0F0FL), shot("copy", "tag", 0x0F0F0F0FL)), emptyMap())
         assertEquals(2, elsewhere.filter(AddPhotos::adds).sumOf { it.photos })
     }
+
+    // ---- Tokamachi's Ekitag screen naming JR East ----
+
+    // As the catalogue makes them: JR East's tag keeps the station's key and its line (飯山線) names no company
+    private val tagJr = PhotoSuggest.Known("toka-tag-jr", ItemType.EKITAG, "十日町駅", "Tokamachi Station",
+        operator = EkitagScreen.operatorOf(ItemType.EKITAG, "EKITAG:十日町駅", "飯山線"))
+    private val tagHk = PhotoSuggest.Known("toka-tag-hk", ItemType.EKITAG, "十日町駅", "Tokamachi Station",
+        operator = EkitagScreen.operatorOf(ItemType.EKITAG, "EKITAG:十日町駅:HOKUETSU", "ほくほく線"))
+
+    private fun screen(company: String?) = listOfNotNull("12:41", "エリアで探す", company, "十日町駅", "10P", "獲得！", "十日町駅", "スタンプ獲得！", "2026.12.29", "×").joinToString("\n")
+
+    @Test fun `a Tokamachi screen naming JR East is JR East's tag`() {
+        val text = screen("JR東日本")
+        assertEquals(EkitagScreen.Answer.One(tagJr), EkitagScreen.answer("十日町駅", text, listOf(tagJr, tagHk)))
+        val p = AddPhotos.build(SharedPhoto("s"), text, true, null, listOf(tagJr, tagHk))
+        assertEquals("toka-tag-jr", p.chosen?.itemId)
+        assertEquals(AddPhotos.Section.READY, p.section)
+    }
+
+    @Test fun `a Tokamachi screen naming no company or Hokuetsu is still answered as before`() {
+        assertTrue(EkitagScreen.answer("十日町駅", screen(null), listOf(tagJr, tagHk)) is EkitagScreen.Answer.Choose)
+        assertEquals(EkitagScreen.Answer.One(tagHk), EkitagScreen.answer("十日町駅", screen("北越急行"), listOf(tagJr, tagHk)))
+        // Two tags whose company is unknown: still asked
+        val other = tagHk.copy(id = "other", operator = null)
+        assertTrue(EkitagScreen.answer("十日町駅", screen("JR東日本"), listOf(tagJr, other)) is EkitagScreen.Answer.Choose)
+    }
 }
