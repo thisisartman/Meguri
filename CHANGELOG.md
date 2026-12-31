@@ -9,6 +9,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Ekitag at every Saitama, Tokyo and Gunma station that jeki's announcements name and Meguri has: 218 stations in Saitama, 335 in Tokyo and 8 in Gunma, from JR East, Tokyo Metro, Seibu, Tobu, Keio, Odakyu, Tokyu, Keisei, the Chichibu Railway, the New Shuttle, the Saitama Railway, the Rinkai Line, the Yurikamome and the Tokyo and Tama monorails. Where two operators each have a tag at a station, such as Ikebukuro with four, each is an Ekitag of its own. Niigata gains 24 Echigo Tokimeki and Hokuetsu Express tags
 
 ### Fixed
+- Add photos knows the Ekitag app's "stamp acquired" screen by its スタンプ獲得 line and files it as an Ekitag of the station named above it, on the day printed under it. The name is matched exactly, never a close or nearby station: a Higashi-Hanno screen was taken for Minami-Senju. Where a station has an Ekitag per company, the one the stamp names (JR東日本) is taken, else it asks "Which railway's Ekitag?". A station with no Ekitag in the catalogue yet says so and offers its stamps. Such a screen is no longer marked Already added because it looks like another station's screen
 - Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 
 ## [0.8.4] - 2026-12-27
