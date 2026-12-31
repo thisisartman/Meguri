@@ -19,7 +19,7 @@ Contents, in the owner's order:
 8. Trip
 9. Trip report
 10. My book
-11. Rapid check
+11. Bulk add
 12. Timeline
 13. Settings and subpages (Backup / restore and Regions are covered here)
 14. Alerts and notifications
@@ -64,7 +64,6 @@ Every haptic call in the code today:
 | `ui/OnboardingPicker.kt:144`, `:185` | Onboarding picker: tap a place tile; OK on a place's card | tick |
 | `ui/PlaceScreen.kt:450` | "No stamp here?" / "None here?" and "There is one" | tick |
 | `ui/PlaceScreen.kt:307` | "Collect" in the place page's bottom bar | confirm |
-| `ui/CollectionDeck.kt:310` | Rapid check: a card decided as "have" (swipe or button) | confirm |
 
 The Compose `LongPress` type maps to the platform's `LONG_PRESS`. `TextHandleMove` maps to `TEXT_HANDLE_MOVE`.
 
@@ -118,7 +117,7 @@ Shown only on Nearby and My book (`App.kt:290`, `:294`). Hidden on every other p
     - Hold, from any page, opens Settings (c514d4d, `App.kt` `onBookHold = settings`). **Owner rule (2026-12-02):** "pressing and holding on any button should execute the associated action no matter where the user is".
     - TalkBack action "Settings" (`App.kt:315`).
     - Tip "Hold My book to open Settings." points at it once (`TipId.BOOK_HOLD`).
-  - Reacts to: tablet, a page with unsaved changes asks "Discard changes?" first. Pages stacked over Nearby or My book (Settings, Trip, Trip report, Collection check) are closed first, so the tab does not bring them back (`App.kt:528-535`).
+  - Reacts to: tablet, a page with unsaved changes asks "Discard changes?" first. Pages stacked over Nearby or My book (Settings, Trip, Trip report) are closed first, so the tab does not bring them back (`App.kt:528-535`).
   - Haptic: tick on a tap. Hold: `LongPress` (`BottomBar.kt:66`, `WideLayout.kt:486`).
   - Source: `ui/App.kt:313-315`, `:347-354`, `:542`
   - Status: hold from any page is an **Owner rule (2026-12-02)**; the rest as built, to confirm.
@@ -176,10 +175,10 @@ A one-line card that grows out of the pin and stays on it as the map moves (`Map
   - Rotation keeps it open (`picked` is saveable, `NearbyScreen.kt:166`, `MapScreen.kt:106`).
 - Status: As built, to confirm. **Differs today:** no haptic on any of its buttons. Collect here has no confirm, unlike the place page.
 
-### Full map page ("Map", "Where you collected")
-Opened from My book's "Open map", a category's small map, and similar.
+### Full map page ("Map", "My Map")
+Opened from My book's "My Map" square, a category's small map, and similar.
 - **Back arrow "Back"** (TalkBack): closes the page (`MapScreen.kt:132`).
-- The pins are fitted to show them all for "Where you collected" and Other (`MapScreen.kt:119`).
+- The pins are fitted to show them all for "My Map" and Other (`MapScreen.kt:119`).
 - Back closes a pin card first (`MapScreen.kt:108`).
 - Tablet: drawn on the shared map; no sheet. The islands stay (`App.kt:371`).
 - Status: As built, to confirm.
@@ -510,24 +509,20 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Totals** (finds, collections started, today): display only (`ProfileScreen.kt:70-79`).
 
-- **Collected map card**
-  - Tap the map or "Open map": opens "Where you collected" full screen (`ProfileScreen.kt:87`, `:90`).
-  - The small map does not pan or zoom. A pin tap still opens the place (`:87`).
+- **"My Map" square** (0.8.5)
+  - Tap anywhere on it: opens "My Map" full screen (`ProfileScreen.kt`, `BookSummary`).
+  - The small map does not pan or zoom; a pin tap also opens "My Map". With nothing collected it shows the map without pins.
   - Haptic: none.
-  - Status: As built, to confirm.
+  - Status: owner's design, 2026-12-30.
+
+- **"Timeline" square** (0.8.5)
+  - Shows the latest day with finds, its count, up to three of its finds and "+N"; "No finds yet" with none.
+  - Tap: opens the Timeline. On a tablet it opens beside My book or in its sheet, highlighted while shown.
+  - Haptic: none.
+  - Status: owner's design, 2026-12-30.
 
 - **Category tiles** ("Your collections")
   - Does: opens that category. On a tablet it opens beside the list, or in the sheet (`BookKinds.kt:186`).
-  - Haptic: none.
-  - Status: As built, to confirm.
-
-- **"Rapid check"** (shown while some catalogue thing is still to get)
-  - Does: opens Collection check (`BookScreen.kt:208-210`). On a tablet it leaves My book's sheet for its own page. "Timeline" opens inside My book.
-  - Haptic: none.
-  - Status: As built, to confirm.
-
-- **"Timeline"**
-  - Does: opens the Timeline. On a tablet it opens beside My book or in its sheet (`BookScreen.kt:212-215`).
   - Haptic: none.
   - Status: As built, to confirm.
 
@@ -780,7 +775,7 @@ Controls:
   - Does: opens a dialog, prefilled from the clipboard when it holds a link. "Read", or the keyboard's Go, fills both ends (`:211`, `:537-569`).
   - Reacts to: errors show inline. Snackbars warn when a link's end is over 3 km from a station.
 - **"Shinkansen" / "Local lines"** chips (only when the two routes differ): choose the route (`:220-223`).
-- **"Already went"**: opens the tick page for this route (`:236`). See Rapid check.
+- **"Already went"**: opens the tick page for this route (`:236`). See Bulk add.
 - **Stop name, item rows**: open the item's page (`:405`, `:438`).
 - **"Get off"** chip: toggles getting off at that stop. Stamps count only where you get off (`:426`).
 - **"Start trip" / "Stop trip"**
@@ -797,7 +792,7 @@ Reacts to:
 - Status: As built, to confirm.
 
 ## Trip report (`ui/TripReportScreen.kt`)
-The chosen day is saveable. Finds made without a place (Rapid check, "Already went", notebook pages, photo files) are left out (`:124`, `CollectionDao.kt:123`).
+The chosen day is saveable. Finds made without a place (Bulk add, "Already went", notebook pages, photo files) are left out (`:124`, `CollectionDao.kt:123`).
 - **Back arrow**: leaves the page (`:246`, `:260`). There is no BackHandler.
 - **Day chips** ("date · N finds")
   - Phone and tablet upright: chips. Tablet sideways: a list on the left.
@@ -811,7 +806,7 @@ The chosen day is saveable. Finds made without a place (Rapid check, "Already we
 - Status: As built, to confirm.
 
 ## Timeline (`ui/Timeline.kt`)
-Lists every find, including Rapid check and "Already went" finds.
+Lists every find, including Bulk add and "Already went" finds.
 - **Back arrow**
   - Phone: only when there is somewhere to go back to. Tablet: in My book's sheet (`:83`, `:87`).
 - **Day node** ("date", "N finds")
@@ -822,31 +817,17 @@ Lists every find, including Rapid check and "Already went" finds.
 - Empty: "Nothing collected yet…".
 - Status: As built, to confirm.
 
-## Rapid check (`ui/CollectionDeck.kt`) and "Already went" (`ui/CollectionCheck.kt`)
-Opened from My book › "Rapid check" (title "Rapid check").
+## Bulk add and "Already went" (`ui/CollectionCheck.kt`, groups in `ui/CheckGroups.kt`)
+Rapid check (the card deck) is gone since 0.8.5. Bulk add opens from + › Add › "Bulk add" and from the welcome screen's "Add manually" (route `bulk-add`).
 
-### Rapid check deck
-- **Back arrow / system Back**
-  - Does: one level at a time: card deck, then prefectures, then categories, then leave (`:103-109`, `:143-150`, `:187`, `:192`).
-  - Reacts to: on a tablet, Back follows `WideLayout.checkBack`.
-- **Category rows, then prefecture rows** ("have / total")
-  - Does: pick the category, then the prefecture (`:121`, `:135`, `:274`).
-  - Reacts to: sideways on a tablet, the prefectures list sits beside the deck. With no catalogue, "Load a catalogue first…".
-- **"Download N"** (card pictures)
-  - Does: asks first, with the count and size, then downloads (`:235-236`, `:252`).
-- **Card swipe**
-  - Does: a swipe right past 28 % of the width collects it now. A swipe left moves on. A shorter swipe springs back (`:342-351`).
-  - Also: "Collect" or "Not yet" fades in while you drag.
-  - Haptic: confirm on collect (`:310`).
-- **"Collect"**: the same as a swipe right. Haptic: confirm (`:381`).
-- **"Not yet"**: the same as a swipe left (`:379`).
-- **"Undo"**: takes back the last decision and removes the find it made (`:316-322`, `:380`).
-- **"Choose another prefecture"** (on "All checked"): back to the list (`:335`).
-- Reacts to:
-  - Rotation keeps the card number (`index` is saveable, `:299`). The pile is rebuilt from what is still to get (`:297`), so cards can be skipped.
-  - Rotation loses Undo's history (`:98`, `:100`).
-  - An Undo tapped before the save callback returns leaves the find in place (`:310`, `:318`).
-- Status: As built, to confirm.
+### Bulk add (0.8.5, owner 2026-12-30)
+- **Back arrow**: leaves the page without asking, even with tiles ticked.
+- **Search** ("Search stations, cards, places"): filters the tiles; a group whose name matches keeps all its tiles. The pager goes back to the first page; ticks stay.
+- **Tiles** (checkbox): tick or untick a thing. Collected things show a small check and cannot be ticked. Swipe the pager for the next group.
+- **"Collected: Today"**: opens a date picker with no future days; after OK it reads the day ("Collected: 3 Mar 2024"). The whole batch gets that day.
+- **"Add N"**: saves the ticked things on that day and shows "Added N" with "Undo".
+- Haptic: none.
+- Status: owner's design, 2026-12-30.
 
 ### "Already went" (from Trip; `tripDay = true`, `App.kt:494`)
 - **Back arrow**: leaves the page without asking, even with tiles ticked (`:144`).
@@ -1209,11 +1190,11 @@ Still open:
 6. **Double buzz on holds.** Do holds on the bar and island buzz twice (Compose's built-in long-press haptic plus the app's own)? Check on the Poco and the Tab S9.
 7. **Fan hover tick.** Is `TextHandleMove`, as the finger slides over fan buttons, an accepted third haptic, or should it follow the tap rule?
 8. **Page sheets after background.** On a tablet, a stowed page sheet comes back to full when the app returns from the background (`WidePages.kt:109-118`). Intended?
-9. **Rotation losing work.** These close on a turn of the phone: a scan in progress, Edit photo, the feedback sheet, the server dialog, the onboarding, Rapid check's Undo, and the merge. Rapid check also skips cards. Which of these should survive a turn?
+9. **Rotation losing work.** These close on a turn of the phone: a scan in progress, Edit photo, the feedback sheet, the server dialog, the onboarding, and the merge. Which of these should survive a turn?
 10. **Discard questions.** These close without asking while their siblings ask: Edit details' "Cancel", the server dialog's "Cancel", the Custom type dialog, "Already went", merge "Pick what to keep", and the photo dialog's tap outside. Should all of them ask?
 11. **Dead marking mode in My book.** Marking mode (`BookScreen.kt:143`, `:219-302`) can no longer be reached. Remove it, or bring it back?
 12. **Trip's back stack.** Trip from My book's ⋮ stacks on My book; Trip from the + card stacks on Nearby (`MenuButton.kt:43` vs `App.kt:508`). Which should Back return to?
 13. **Trip's "Stop trip" state.** The Trip page can still show "Stop trip" after the notification's Stop or the end of the day (`TripScreen.kt:118-120`). Should it re-read the state on resume?
-14. **Timeline vs Trip report.** A Timeline day made only of Rapid check or "Already went" finds opens Trip report on a different day (`TripReportScreen.kt:124`, `Timeline.kt:109`). Intended?
+14. **Timeline vs Trip report.** A Timeline day made only of Bulk add or "Already went" finds opens Trip report on a different day (`TripReportScreen.kt:124`, `Timeline.kt:109`). Intended?
 15. **Backup texts.** The weekly-backup failure text says "Tap to choose where again", but the tap opens the Weekly backup page. The "Backups" notification switch promises results, but the weekly backup never posts one (`MoreScreen.kt:919`, `AutoBackup.kt:429-440`). Which should change: the words or the behaviour?
 

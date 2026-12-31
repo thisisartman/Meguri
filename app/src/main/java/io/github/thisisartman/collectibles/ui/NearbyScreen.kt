@@ -588,11 +588,13 @@ fun NearbyScreen(
                     loadCounts = { more.regionCounts() },
                     onLoad = { regions, withMap -> more.loadRegions(regions, withMap) },
                     mapBytes = { regions -> more.mapBytes(regions) },
-                    // Already have some: on to the picker of what you have (#81 O3). A load that did not finish
-                    // says so and points to Regions, which shows what is missing (#134)
+                    // Already have some: on to Bulk add, the same screen as + › Add › Bulk add (0.8.5, owner
+                    // 2026-12-30; it was the picker of places, #81 O3). A load that did not finish says so and points
+                    // to Regions, which shows what is missing (#134)
                     onFinished = { already, loaded ->
                         if (!loaded) more.work.say(partialText)
-                        onboarding.step = if (already) OnboardingStep.HAVE else OnboardingStep.START
+                        onboarding.step = OnboardingStep.START
+                        if (already) { onboarding.already = false; nav.navigate(WideRoutes.BULK_ADD) }
                     },
                     onRestore = restoreBackup,
                     restoring = restoringText,

@@ -71,7 +71,6 @@ private const val NEARBY = WideRoutes.NEARBY
 private const val BOOK = WideRoutes.BOOK
 private const val MORE = WideRoutes.MORE
 private const val TRIP = WideRoutes.TRIP
-private const val CHECK = WideRoutes.CHECK
 /** Trip report's route as the back stack names it, with its argument pattern. */
 private const val TRIP_REPORT = WideRoutes.TRIP_REPORT
 
@@ -191,7 +190,6 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     // Tablets (#151, option B): in a sheet where Nearby's sits instead (below, over the page)
     if (whatsNew && rememberWideLayout() == null) WhatsNewDialog(onDismiss = { WhatsNew.markSeen(appContext); whatsNew = false }, onMore = { WhatsNew.markSeen(appContext); whatsNew = false; MoreStart.changelog(); nav.openMore() })
     // The station repair's questions wait on My book's Unclassified finds (owner, 2026-12-22): nothing pops up at start
-    var bookMarking by remember { mutableStateOf(false) }
     // No tip over What's new or the + card (#315)
     androidx.compose.runtime.SideEffect { TipGate.whatsNew = whatsNew; TipGate.plusCard = showLog }
 
@@ -341,8 +339,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     val topLevel = route == null || route in setOf(NEARBY, BOOK)
     // Tablets (#151): corner islands in place of the bottom bar; null on phones, which keep the bar
     val wide = rememberWideLayout()
-    // Hidden while marking owned cards: the mark button takes the bottom of the screen
-    val showBar = topLevel && !(route == BOOK && bookMarking)
+    val showBar = topLevel
     // Tablets: the islands stay on every page, each in its sheet between them (#151, #302); phones keep the bar as it was
     val showIslands = wide != null && (showBar || WideRoutes.sheetOf(route) != null)
     // The bar's actions, shared by the bottom bar and the tablet's islands.
@@ -439,8 +436,8 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     // Tablets (#151): My book and Settings are sheets over a map, so no solid page under them (it hid the
                     // map's surface) and the full width
                     composable(BOOK) {
-                        if (wide != null) BookScreen(vm, nav, snackbar, onMarkingChange = { bookMarking = it })
-                        else Page { BookScreen(vm, nav, snackbar, onMarkingChange = { bookMarking = it }) }
+                        if (wide != null) BookScreen(vm, nav, snackbar)
+                        else Page { BookScreen(vm, nav, snackbar) }
                     }
                     composable(MORE) {
                         val rows by vm.rows.collectAsStateWithLifecycle()
@@ -522,7 +519,8 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                                 nav.openItem(itemId)
                                 if (withPhoto) photo.capture(findId)
                             }, onExisting = { itemId -> nav.popBackStack(); nav.openItem(itemId) },
-                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.navigate(WideRoutes.ADD_PHOTOS) })
+                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.navigate(WideRoutes.ADD_PHOTOS) },
+                                onBulk = { nav.navigate(WideRoutes.BULK_ADD) })
                         }
                     }
                     // Add photos (owner, 2026-12-06): the review of photos picked in New collectible
@@ -548,11 +546,9 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                             NewItemScreen(vm, forNotebook = true, onBack = { nav.popBackStack() }, onSaved = { itemId, _, _ -> use(itemId) }, onExisting = use)
                         }
                     }
-                    // Tablets (#151): Collection check, Trip and Trip report are sheets over a map, so no solid page under them
-                    composable(CHECK) {
-                        if (wide != null) CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() })
-                        else Page { CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() }) }
-                    }
+                    // Bulk add (0.8.5, owner 2026-12-30): from + › Add and the welcome screen's Add manually
+                    composable(WideRoutes.BULK_ADD) { Sheet(vm, nav, WideRoutes.BULK_ADD) { CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() }) } }
+                    // Tablets (#151): Trip and Trip report are sheets over a map, so no solid page under them
                     composable(TRIP) {
                         if (wide != null) TripScreen(vm, nav, snackbar, onBack = { nav.popBackStack() }, onAlready = { nav.navigate("trip-check") })
                         else Page { TripScreen(vm, nav, snackbar, onBack = { nav.popBackStack() }, onAlready = { nav.navigate("trip-check") }) }
