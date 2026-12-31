@@ -15,11 +15,12 @@ import java.text.Normalizer
  *     with the cover position printed on it. A look-alike card letter (L read as I) only when one card fits.
  *  2. [Rule.GOSHUIN] 奉拝 with a date: a goshuin on the phone whose name is in the text.
  *  3. [Rule.EKITAG] The Ekitag app's "stamp acquired" screen ([EkitagScreen]): the Ekitag of the station named on it,
- *     by name only, exactly (one of several companies' only when the stamp names it), else its one station stamp,
+ *     by name only, exactly (one of several companies' only when the stamp names it), else its one station stamp
+ *     (where it becomes an Ekitag of your own at that station, [KindRoute]),
  *     else nothing. Any other screenshot with a station name on it: that station's Ekitag.
  *  4. [Rule.OTHER_STAMP] 乗船記念, 搭乗記念 or 入館記念: a ferry or museum stamp on the phone whose name is in the text,
  *     even with a station's stamp on the same page.
- *  5. [Rule.STATION] A name ending in 駅: that station's stamp. First a station named exactly that (with the line
+ *  5. [Rule.STATION] A name ending in 駅 on a photo that is not a screenshot: that station's stamp. First a station named exactly that (with the line
  *     in the text deciding between two of one name: 浅草駅 of the 浅草線); then the notebook's station matcher
  *     ([StationMatch]), never taking a longer name that only starts with the one read (浅草 is not 浅草橋, as 駅
  *     follows straight after); then the last letters before 駅, for a line name misread in front of it; last, one
@@ -123,7 +124,9 @@ object PhotoSuggest {
         // A roadside station's stamp names it, 道の駅 and all (owner, 2026-12-22: 道の駅まつだいふるさと会館 read as nothing);
         // its 駅 is not a station's
         if ("道の駅" in t) roadside(t, known)?.let { return it }
-        station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
+        // A screenshot is an Ekitag's, never the station's stamp (owner, 2026-12-31: a station with an Ekitag per company,
+        // the screenshot naming none, fell through to here and its Ekitag was recorded as the stamp)
+        if (!screenshot) station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
         if (SHRINE.containsMatchIn(t)) named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)?.let { return it }
         if (OTHER.containsMatchIn(t)) named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)?.let { return it }
         return null

@@ -138,6 +138,8 @@ object AddPhotos {
     private val STATION = Regex("[\\u4E00-\\u9FFF\\u3040-\\u30FF\\u3005ヶヵ]{1,12}駅")
     private val DATE = Regex("(20\\d{2})\\s*[./年-]\\s*(\\d{1,2})\\s*[./月-]\\s*(\\d{1,2})")
     private val STATION_TYPES = setOf(ItemType.EKITAG, ItemType.EKI_STAMP, ItemType.PLACE)
+    /** What a screenshot's station name is matched to ([build]): an Ekitag, or a spot of your own. */
+    private val READ_TYPES = setOf(ItemType.EKITAG, ItemType.PLACE)
 
     /** A screenshot's station name ("新潟駅"), the first one read; spaces inside a line dropped, lines kept apart. */
     fun readName(text: String, screenshot: Boolean): String? =
@@ -231,8 +233,16 @@ object AddPhotos {
         val existing = match?.id
         val core = read?.removeSuffix("駅")
         // The read against every name on the phone: exactly, or a kana slip away (まつたい for まつだい)
-        val byRead = if (read != null && match == null) ReadName.match(read, known) else ReadName.Result(emptyList(), emptyList())
+        // A name read is a screenshot's: matched against Ekitags and your own spots only, never a station's stamp of the
+        // name listed first (owner, 2026-12-31: Ekitags recorded as the station's stamp); the stamp is still offered below
+        val byTag = if (read != null && match == null) ReadName.match(read, known, READ_TYPES) else ReadName.Result(emptyList(), emptyList())
+        // With no Ekitag or spot of the name, the station's stamps are offered, never ticked, as for the Ekitag app's
+        // screen ("No Ekitag here in the catalogue yet"): what is picked becomes the station's Ekitag ([KindRoute])
+        val stampsOnly = read != null && match == null && byTag.exact.isEmpty() && byTag.near.isEmpty()
+        val byRead = if (stampsOnly) ReadName.match(read!!, known) else byTag
         val named = byRead.exact.firstOrNull()
+        // One company's Ekitag of several of the name is never taken in passing: each is offered with its company
+        val companies = byRead.exact.distinctBy { it.id }.size > 1
         val cands = mutableListOf<Cand>()
         // Ticked and its reason from one place (round 10 on the phone: A001 was ticked under Sure matches while its sheet
         // said Close match): a card by its number, a name printed on it, a loose station match only offered
@@ -243,7 +253,8 @@ object AddPhotos {
             else -> Why.CLOSE
         }
         match?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, matchWhy) }
-        named?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+        if (companies) byRead.exact.distinctBy { it.id }.take(4).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME, part = it.operator) }
+        else named?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         byRead.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
         val top = match ?: named
         val also = if (core == null || core.length < 2) emptyList()
@@ -259,11 +270,13 @@ object AddPhotos {
         val pick = when {
             // A loose station match is offered, not ticked: only the name printed on it is sure
             match != null -> if (sure) 0 else null
-            named != null && !weak && also.isEmpty() -> 0
+            named != null && !weak && also.isEmpty() && !companies && !stampsOnly -> 0
             else -> null
         }
         val problem = when {
             pick != null -> null
+            companies && !stampsOnly -> Problem.WHICH_COMPANY
+            stampsOnly && named != null -> Problem.NO_EKITAG
             match != null || byRead.near.isNotEmpty() || named != null || also.isNotEmpty() -> Problem.UNSURE
             read != null && weak -> Problem.WEAK
             read != null -> Problem.NOT_ON_PHONE
@@ -308,7 +321,8 @@ object AddPhotos {
         }
         // Never the same thing twice (round 7: Tokamachi Station's two operators' stamps both offered, alike)
         val typeOf = known.filter { k -> cands.any { it.itemId == k.id } }.associate { it.id to it.type }
-        val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}" } ?: "own:${c.nameJa}" }
+        // but one company's Ekitag and another's of the same name are two things
+        val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}:${c.part.takeIf { companies }}" } ?: "own:${c.nameJa}" }
         cands.clear(); cands += unique
         val problemNow = if ((fromStamp || city != null) && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
