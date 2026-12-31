@@ -32,10 +32,11 @@ def tag_key(row):
     return row["catalog_key"] or f"EKITAG:{row['name_ja']}"
 
 
-def note(batch, collected):
+def note(batch):
+    # Public data: nothing about anyone's own collecting goes in a note
     when = (f"Ekitag since {batch['from']} ({batch['operator']})." if batch["from"]
             else f"Ekitag ({batch['operator']}), named in a release of {batch['listed']}.")
-    return " ".join(x for x in (when, "Collected 2026-12." if collected else "", WHERE, OSM_NOTE) if x)
+    return " ".join(x for x in (when, WHERE, OSM_NOTE) if x)
 
 
 def main(path, check):
@@ -90,11 +91,11 @@ def main(path, check):
             done.add(ident)
             there = have.get(ident)
             if there is None:
-                row["notes"] = note(batch, False)
+                row["notes"] = note(batch)
                 new.append(row)
                 have[ident] = row
             elif there["prefecture"] != "新潟県":
-                text = note(batch, "collected 2026-12" in there["notes"].lower())
+                text = note(batch)
                 if there["notes"] != text or there["source_url"] != src["url"]:
                     there.update(notes=text, source_url=src["url"])
                     updated += 1
