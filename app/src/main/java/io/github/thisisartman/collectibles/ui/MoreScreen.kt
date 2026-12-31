@@ -747,12 +747,8 @@ fun MoreScreen(
     val autoProblem = remember(autoTick) { vm.auto.lastProblem }
     val autoSub = when {
         !autoOn -> stringResource(R.string.more_auto_sub_off)
-        autoFailed && autoProblem == "fewer" -> stringResource(R.string.auto_kept_fewer)
-        autoFailed && autoProblem == "login" -> stringResource(R.string.auto_failed_login)
-        autoFailed && autoProblem == "certificate" -> stringResource(R.string.auto_failed_certificate)
-        autoFailed && autoProblem == "offline" -> stringResource(R.string.auto_failed_offline)
-        autoFailed && autoProblem == "space" -> stringResource(R.string.auto_failed_space)
-        autoFailed -> stringResource(R.string.more_auto_sub_failed)
+        // The same words as the failure notice (#363)
+        autoFailed -> stringResource(io.github.thisisartman.collectibles.alerts.BackupNotices.problemText(autoProblem))
         else -> autoLast?.let { stringResource(R.string.more_auto_sub_last, dateTimeText(it)) }
             ?: stringResource(R.string.more_auto_sub_on)
     }
@@ -1321,7 +1317,7 @@ private fun Note(text: String) = Text(
 private const val S_COLLECTIONS = "collections"
 private const val S_ALERTS = "alerts"
 private const val S_NOTIFY = "notifications"
-private const val S_DATA = "data"
+private const val S_DATA = MoreStart.DATA
 private const val S_LOOK = "look"
 private const val S_CATALOGUE = MoreStart.CATALOGUE
 private const val S_HELP = "help"

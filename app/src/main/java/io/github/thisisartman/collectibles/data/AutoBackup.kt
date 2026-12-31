@@ -432,6 +432,11 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val outcome = auto.runOnce(force = inputData.getBoolean(AutoBackup.FORCE, false))
         EntryPointAccessors.fromApplication(applicationContext, AutoBackupEntryPoint::class.java).log()
             .d("AutoBackup", "Worker attempt ${runAttemptCount + 1}: $outcome")
+        // A failure or a lost folder tells once (#363); a backup that works takes the notice away
+        runCatching {
+            EntryPointAccessors.fromApplication(applicationContext, BackupReminderEntryPoint::class.java).backupReminder()
+                .afterWeekly(outcome, runAttemptCount)
+        }
         return when (outcome) {
             AutoBackup.Outcome.Saved, AutoBackup.Outcome.NoFolder, AutoBackup.Outcome.Kept -> Result.success()
             AutoBackup.Outcome.LostAccess -> Result.failure()

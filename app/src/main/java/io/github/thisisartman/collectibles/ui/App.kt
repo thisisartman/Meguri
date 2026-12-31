@@ -308,6 +308,9 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                 val install = io.github.thisisartman.collectibles.data.UpdateInstall
                 if (r.start && release?.apk != null && install.state.value == null) install.start(context, release)
             }
+            // A backup notification (#363): Settings, at Data & backup; on Nearby, so Back goes there. Through
+            // Tour.section, which reaches a Settings page already open too
+            is AppRequest.OpenPage -> { showLog = false; Tour.section = r.page; nav.navigate(MORE) { popUpTo(NEARBY); launchSingleTop = true } }
             // App shortcuts (#205): each page sits straight on Nearby, so Back goes to Nearby
             is AppRequest.Shortcut -> when (r.target) {
                 ShortcutTarget.ADD -> { nav.popBackStack(NEARBY, inclusive = false); showLog = true }
