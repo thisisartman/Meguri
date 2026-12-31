@@ -67,6 +67,21 @@ internal object CatalogueRegions {
         return if (map != null && map.id !in installed) RegionState.DOWNLOADED_NO_MAP else RegionState.DOWNLOADED
     }
 
+    /**
+     * What a row with an update says instead of "Update available" (#394): the version on this phone ([known]) and
+     * the server's, as "2.1" and "2.2". Null unless both are known and the server's is newer.
+     */
+    fun versionChange(code: String?, index: PackIndex?, known: Map<String, String>): Pair<String, String>? {
+        code ?: return null
+        val to = index?.regions?.get(code) ?: return null
+        val from = known[code] ?: return null
+        if (!io.github.thisisartman.collectibles.data.Versions.isNewer(to, from)) return null
+        return shortVersion(from) to shortVersion(to)
+    }
+
+    /** "2.1.0" as "2.1"; "2.1.3" stays. */
+    fun shortVersion(version: String): String = if (version.count { it == '.' } == 2 && version.endsWith(".0")) version.removeSuffix(".0") else version
+
     /** The row's state: Downloading or Waiting while the queue holds it, else [base]. */
     fun state(prefecture: String, base: RegionState, queue: RegionQueue): RegionState = when {
         queue.running?.prefecture == prefecture -> RegionState.DOWNLOADING
