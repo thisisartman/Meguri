@@ -823,15 +823,19 @@ private fun flatten(s: Style, land: Int, water: Int, roads: Pair<Int, Int>?, rai
                 "dash" in id || "hatch" in id -> l.setProperties(PropertyFactory.visibility(org.maplibre.android.style.layers.Property.NONE))
                 "tunnel" in id -> railLine(l, tunnel, dashed = true)
                 else -> {
-                    val inTunnel = Expression.any(Expression.has("is_tunnel"), Expression.eq(Expression.get("brunnel"), Expression.literal("tunnel")))
-                    val old = l.filter
-                    tunnelCopies += l.id to org.maplibre.android.style.layers.LineLayer(l.id + "-tunnel", l.sourceId).apply {
+                    // In the layer's own filter syntax: MapLibre reads a filter mixing old and new syntax as old,
+                    // and its new parts then fail ([MapStyleRules.railFilters])
+                    val old = runCatching { l.filter?.let { com.google.gson.Gson().toJsonTree(it.toArray()) } }.getOrNull()
+                    val (open, under) = MapStyleRules.railFilters(old)
+                    val copy = org.maplibre.android.style.layers.LineLayer(l.id + "-tunnel", l.sourceId).apply {
                         sourceLayer = l.sourceLayer
-                        setFilter(if (old != null) Expression.all(old, inTunnel) else inTunnel)
+                        runCatching { setFilter(Expression.raw(under)) }
                         minZoom = l.minZoom; maxZoom = l.maxZoom
                         railLine(this, tunnel, dashed = true)
                     }
-                    l.setFilter(if (old != null) Expression.all(old, Expression.not(inTunnel)) else Expression.not(inTunnel))
+                    // A filter that did not take leaves the copy unfiltered, which would draw every road as rail
+                    if (runCatching { copy.filter }.getOrNull() != null) tunnelCopies += l.id to copy
+                    runCatching { l.setFilter(Expression.raw(open)) }
                     railLine(l, rail, dashed = false)
                 }
             }
