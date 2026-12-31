@@ -22,6 +22,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A screenshot shared to a station's stamp, or chosen on New collectible for a new station stamp, goes on the station's Ekitag (a new Ekitag of your own there when it has none), as from the stamp's own tile. Other shared photos stay on the stamp
 - Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 
+### Known limits
+- A backup made by this version and restored in an older version counts each "Manhole cover photographed" find as collected, so the card shows as collected there. The older version reads the backup's database as it is, and a find of quantity 0 cannot be hidden from it without stopping older versions from restoring the backup at all. Restoring in this version or a newer one counts them correctly
+
 ## [0.8.4] - 2026-12-27
 
 ### New
