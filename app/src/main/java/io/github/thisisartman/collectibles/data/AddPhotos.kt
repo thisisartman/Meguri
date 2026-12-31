@@ -33,9 +33,11 @@ object AddPhotos {
 
     /**
      * NOT_ON_PHONE: a clear station name nothing on the phone has (a region to download or update, [P.region], when
-     * known). WEAK: a read too odd to trust (one letter, mixed kana), shown as read.
+     * known). WEAK: a read too odd to trust (one letter, mixed kana), shown as read. For an Ekitag screen
+     * ([EkitagScreen]): WHICH_COMPANY, the station has an Ekitag per company and the stamp names none; NO_EKITAG, the
+     * station is on the phone but has no Ekitag in the catalogue yet.
      */
-    enum class Problem { NOT_EKITAG, NO_MATCH, NO_TEXT, UNSURE, NOT_ON_PHONE, WEAK }
+    enum class Problem { NOT_EKITAG, NO_MATCH, NO_TEXT, UNSURE, NOT_ON_PHONE, WEAK, WHICH_COMPANY, NO_EKITAG }
 
     /**
      * Why a photo without a name is offered a place: taken [metres] from it, or [minutes] from a find already on the
@@ -77,6 +79,8 @@ object AddPhotos {
         val addAnyway: Boolean = false,
         /** The picture's look ([PictureLook]), when read: two copies of one picture in a batch are one picture. */
         val look: Long? = null,
+        /** The item whose photo this one looked like but that names another station ([lookCounts]), for the log. */
+        val lookOff: String? = null,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         /** Whether the photo shows as Already added and is left out of Add. */
@@ -197,7 +201,8 @@ object AddPhotos {
         /** A card was found and cut in it ([PhotoSuggest.Read.preview]). */
         card: Boolean = false,
     ): P {
-        val suggested = (suggestion?.target as? PhotoSuggest.Target.Existing)?.id
+        if (EkitagScreen.isScreen(text)) return screen(photo, text, known)
+        val suggested =(suggestion?.target as? PhotoSuggest.Target.Existing)?.id
         val firstMatch = known.firstOrNull { it.id == suggested }
         // The matched item's name printed on the photo: an exact match, and the name to show as read. Otherwise the
         // first 駅 name read, which can be a sign in the picture (trial 0.8.2: みどりの窓口前駅 on an Omiya tag)
@@ -326,6 +331,55 @@ object AddPhotos {
         val kind = if (!screenshot && suggested0 == PhotoKind.OTHER && (roadside || fromStamp)) PhotoKind.STAMP else suggested0
         return P(photo.uri, shot, screenshot, read, tag, cands, pick, kind, date, problemNow,
             placeKind = if (read != null) "STATION" else null, stampRead = stampRead, text = text)
+    }
+
+    /**
+     * The Ekitag app's "stamp acquired" screen ([EkitagScreen], owner 2026-12-31: Higashi-Hanno's screen went to
+     * Minami-Senju): an Ekitag photo of the station named on it, by name only, exactly. One Ekitag of the name is taken;
+     * one per company is asked unless the stamp names the company (JR東日本); with no Ekitag of the name, the station's
+     * stamps are offered with "No Ekitag in the catalogue yet"; with nothing of the name, nothing is guessed. Never a
+     * close name, a near station or a time-based guess. The day printed under スタンプ獲得 is the day collected.
+     */
+    private fun screen(photo: SharedPhoto, text: String, known: List<PhotoSuggest.Known>): P {
+        val name = EkitagScreen.station(text)
+        val tag = EkitagScreen.date(text)
+        // The clock at the top of the screen on the tag's day when the file has no time; the time kept on the tag's day
+        val shot = if (photo.takenAt == null && tag != null) photo.copy(takenAt = clockOn(tag, text)) else photo
+        val date = when {
+            tag == null -> shot.takenAt
+            shot.takenAt != null && sameDay(shot.takenAt, tag) -> shot.takenAt
+            else -> tag
+        }
+        fun cand(k: PhotoSuggest.Known, company: Boolean) = Cand(k.id, k.nameJa, k.nameRomaji, Why.NAME, part = if (company) k.operator else null)
+        val answer = name?.let { EkitagScreen.answer(it, text, known) }
+        val cands: List<Cand>
+        val pick: Int?
+        val problem: Problem?
+        when (answer) {
+            null -> { cands = emptyList(); pick = null; problem = if (text.isBlank()) Problem.NO_TEXT else Problem.NO_MATCH }
+            is EkitagScreen.Answer.One -> { cands = listOf(cand(answer.k, false)); pick = 0; problem = null }
+            is EkitagScreen.Answer.Choose -> { cands = answer.ks.map { cand(it, true) }; pick = null; problem = Problem.WHICH_COMPANY }
+            is EkitagScreen.Answer.NoTag -> { cands = answer.stations.map { cand(it, answer.stations.size > 1) }; pick = null; problem = Problem.NO_EKITAG }
+            // A spot of your own only on the person's tap, as for any name nothing on the phone has
+            EkitagScreen.Answer.Missing -> { cands = listOf(Cand(null, name.orEmpty(), null, Why.READ));pick = null; problem = Problem.NOT_ON_PHONE }
+        }
+        return P(photo.uri, shot, true, name, tag, cands, pick, PhotoKind.EKITAG, date, problem,
+            placeKind = if (name != null) "STATION" else null, text = text)
+    }
+
+    /**
+     * Whether a photo found in Meguri already by its look ([alreadyIn]) is taken as already added: for an Ekitag screen
+     * only when the item it was found on has the name on the screen (owner, 2026-12-31: every "stamp acquired" screen is
+     * the same white card on a dimmed page, so a new station's screen looked like a Minami-Senju screen already added).
+     * The same file (name and size) always counts. The second value is the item's name when a look was set aside, for
+     * the log.
+     */
+    fun lookCounts(p: P, already: Already?, known: List<PhotoSuggest.Known>): Pair<Already?, String?> {
+        if (already == null || !already.byLook || !EkitagScreen.isScreen(p.text)) return already to null
+        val item = known.firstOrNull { it.id == already.itemId }
+        val name = EkitagScreen.station(p.text)
+        val same = item != null && name != null && StationMatch.foldJa(ReadName.core(item.nameJa)) == StationMatch.foldJa(ReadName.core(name))
+        return if (same) already to null else null to (item?.let { it.nameRomaji ?: it.nameJa } ?: already.itemId)
     }
 
     /**
@@ -683,6 +737,10 @@ object AddPhotos {
         data object Unclear : Line
         /** Nothing to go on. */
         data object Unknown : Line
+        /** "Which company's Ekitag?": an Ekitag screen of a station with one per company, the stamp naming none. */
+        data object WhichCompany : Line
+        /** "No Ekitag here in the catalogue yet": an Ekitag screen of a station with only its stamps on the phone. */
+        data object NoEkitag : Line
         /** "Already added": the picture is in Meguri already, on the item [P.already] names. */
         data object Already : Line
     }
@@ -753,6 +811,8 @@ object AddPhotos {
         val best = p.cands.firstOrNull()
         val n = p.near
         return when {
+            p.problem == Problem.WHICH_COMPANY -> Line.WhichCompany
+            p.problem == Problem.NO_EKITAG -> Line.NoEkitag
             n?.minutes != null && best?.itemId != null && n.otherId == best.itemId -> Line.SameVisit(best)
             best?.why == Why.VISIT && best.itemId != null -> Line.SameVisit(best)
             n?.metres != null && best?.itemId != null -> Line.Away(n.metres)
@@ -798,9 +858,11 @@ object AddPhotos {
             else -> fmt.format(java.util.Date(p.date))
         }
         val text = p.text.replace(Regex("[\\p{Cntrl}\\u2028\\u2029\\u0085]+"), " / ").replace(Regex("\\s+"), " ").trim().take(LOG_TEXT)
-        return listOf(
+        return listOfNotNull(
             "Photo $n/$total: $group, $who, $why, $time, ${typeWord(p, type)}".take(LOG_LINE),
             if (text.isEmpty()) "Photo $n/$total read nothing" else "Photo $n/$total read \"$text\"",
+            // A look set aside ([lookCounts]): why it is not Already added
+            p.lookOff?.let { "Photo $n/$total looks like a photo on ${it.take(40)}, names another station".take(LOG_LINE) },
         )
     }
 
@@ -808,6 +870,11 @@ object AddPhotos {
     private fun logReason(p: P, c: Cand?): String {
         val nr = p.near
         return when {
+            // An Ekitag screen ([screen]): what kept it from being taken
+            p.chosen == null && p.problem == Problem.WHICH_COMPANY -> "tag screen, which company"
+            p.chosen == null && p.problem == Problem.NO_EKITAG -> "tag screen, no tag in catalogue"
+            p.chosen == null && p.problem == Problem.NOT_ON_PHONE && EkitagScreen.isScreen(p.text) -> "tag screen, not on phone"
+            c?.why == Why.NAME && EkitagScreen.isScreen(p.text) -> "tag screen, name"
             c == null -> when (p.problem) {
                 Problem.NOT_ON_PHONE -> "not on phone"
                 Problem.WEAK -> "hard to read"
@@ -888,7 +955,9 @@ object AddPhotos {
     fun saysNoName(p: P): Boolean = p.read == null && p.stampRead == null
 
     /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */
-    fun canSayYes(p: P): Boolean = p.section == Section.CHECK && p.cands.firstOrNull()?.inList == true
+    fun canSayYes(p: P): Boolean = p.section == Section.CHECK && p.cands.firstOrNull()?.inList == true &&
+        // One company's Ekitag of several is never taken in passing: the sheet shows them all
+        p.problem != Problem.WHICH_COMPANY
 
     /** Yes in the row: the best guess is taken, and the photo's type follows the item ([kindFor]). */
     fun answerYes(p: P, type: ItemType?): P {
