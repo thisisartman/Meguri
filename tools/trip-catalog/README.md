@@ -92,7 +92,7 @@ python tools/trip-catalog/refine_tokyo.py app/src/main/assets/catalogue/trip-nii
 - Transfers under another name are not joined, since an item is one name: within 300 m for example 上野御徒町/御徒町, 浜松町/大門, 馬喰町/馬喰横山, 秋津/新秋津, 新宿西口/西武新宿, 三ノ輪/三ノ輪橋 (54 pairs, printed by `build_tokyo_lines.py`), and a little further 上野/京成上野 and 高尾山口/清滝. The cable cars are on no other line for that reason.
 - Tokyo station nodes on no line, with the reason: freight (東京貨物ターミナル), the Asukayama park slope car (山頂, 公園入口), two JR East nodes with no station (大田, 志茂田), and three temple nodes mistagged as stations. Placed under another name, so not on the list by their own: 新線新宿 (Keio New Line, at 新宿), モノレール浜松町 (at 浜松町) and the 町屋駅前, 王子駅前 and 大塚駅前 tram stop nodes.
 - `refine_niigata.py` now leaves alone the rows of a Niigata line outside Niigata (the Hokuriku Shinkansen from Tokyo), so both refine scripts rerun with no change.
-- No place list for Tokyo or Saitama, so positions are OSM only. No Ekitag added: Tokyo Metro has offered Ekitag since 2025-08-01 at 20 stations, but no list in this repository names them.
+- No place list for Tokyo or Saitama, so positions are OSM only. No Ekitag added then (Tokyo's came on 2026-12-31, see the Ekitag section below).
 - `make_packs.py`: JP-13 stations 141 → 648 items (6,096 → 28,684 bytes), JP-11 stations 76 → 155 (3,310 → 6,429); every other pack is byte-identical.
 
 ## Every Saitama line (2026-12-22)
@@ -108,5 +108,22 @@ python tools/trip-catalog/refine_saitama.py app/src/main/assets/catalogue/trip-n
 - Exceptions in the defs: the Seibu Chichibu table starts at Hanno, where its trains start, so it is cut `from` Agano; Hirosegawara (広瀬川原), a Chichibu Railway freight yard and depot, is dropped. Bushu-Haraya (武州原谷) is a station and a freight yard, and its OSM node is tagged `railway=yard`, so it is in `extra_nodes`.
 - Transfers joined (same name within 500 m, all within 250 m): Omiya, Kasukabe, Tobu-Dobutsu-Koen, Kurihashi, Sakado, Ogose, Agano, Nishi-Tokorozawa, Seibu-Kyujo-mae, Hanyu, Kumagaya and Yorii. Not joined, since an item is one name: Seibu-Chichibu and Ohanabatake (about 260 m apart).
 - Saitama station nodes on no line: the Tobu Zoo park train (東ゲート, リバティーランド, ハートフルランド) and the Railway Museum's miniature line (はくぶつかんちゅうおう, はくぶつかんきた). The Hodosan Ropeway is an aerial ropeway, not a railway, and is not added.
-- No Ekitag: no list in this repository names Saitama stations with one.
+- No Ekitag: no list in this repository named Saitama stations with one (added 2026-12-31, see the Ekitag section below).
 - `make_packs.py`: JP-11 stations 155 → 229 items (6,429 → 9,181 bytes); every other pack is byte-identical.
+
+## Ekitag in Saitama, Tokyo and Gunma (2026-12-31)
+ekitag.jp lists counts per prefecture only (its map of 2026-11-30: 新潟県 50, 埼玉県 227, 東京都 373, 群馬県 64), so the stations come from the news releases of jeki (株式会社ジェイアール東日本企画, which runs Ekitag), https://www.jeki.co.jp/info/, read 2026-12-31. `data/ekitag-stations.json` has one batch per release (its PDF, date and the stations it names); `add_ekitags.py` adds the rows:
+
+```
+python tools/trip-catalog/add_ekitags.py app/src/main/assets/catalogue/trip-niigata.csv
+```
+
+- One EKITAG row per station and operator, copied from the station row. A JR East tag has no line, as before; another operator's tag takes that operator's line at the station (no line_seq), so the app keys it `EKITAG:池袋駅:SEIBU` and points it to the station, as at Tokamachi. Ikebukuro has four (JR East, Tokyo Metro, Tobu, Seibu).
+- Rows: 埼玉県 3 → 228 (218 stations), 東京都 0 → 364 (335 stations), 群馬県 0 → 8, 新潟県 41 → 65 (the 13 Echigo Tokimeki and 12 Hokuetsu Express tags of the release of 2024-10-07; Tokamachi's Hokuetsu tag was there). Hanno's tag, added as JR East's, is Seibu's.
+- A release that only names a station as one with a tag (a stamp rally, for example) counts as a source, with the release date in the note instead of a start date: Fukaya only.
+- Release names that differ from the catalogue are in `aliases` (ケ/ヶ, モノレール浜松町, 小田急永山, and 西大塚 for 西大家 in the Ogose Line list).
+- Not placed: 57 Gunma tags the releases name, on lines the catalogue does not have (Ryomo, Shin'etsu, Agatsuma, Hachiko, the Takasaki Line in Gunma, the Hokuriku Shinkansen, Tobu, Watarase Keikoku, Jomo, Joshin), listed under `unplaced`; Takasaki is there but has no Joshin line. Stations in Chiba, Kanagawa and elsewhere were not taken.
+- How the map counts: one per operator tag, so rows, not stations. The tables in the releases show it: on 2024-10-07 Saitama 71 and Tokyo 169, on 2025-02-21 Saitama 72, Tokyo 169 and Gunma 25, each equal to the rows (for Gunma with the unplaced tags) of the releases up to that day.
+- Gap to the map of 2026-11-30, rows started by then against its count: Saitama 228/227, Tokyo 347/373 (Odakyu's 17 Tokyo tags of 2026-12-05 come after it), Gunma 8 placed and 57 unplaced against 64, Niigata 65/50. Tokyo's 26 are likely in JR East's own branch releases, which the jeki releases do not repeat: release 1549 points to https://www.jreast.co.jp/press/2026/hachioji/20260520_hc01.pdf for the 73 tagged stations of the Tama and Musashino area, and jreast.co.jp refuses scripted reads. Niigata's 50 has not moved since February 2025 while the releases name 65 tags there, so that figure looks stale.
+- No release names an Ekitag on Toei, Keikyu, Hokuso, the Tsukuba Express, the Nippori-Toneri Liner, the Arakawa tram or the cable cars.
+- `refine_niigata.py`, `refine_tokyo.py` and `refine_saitama.py` rerun with no change. Packs were not rebuilt.
