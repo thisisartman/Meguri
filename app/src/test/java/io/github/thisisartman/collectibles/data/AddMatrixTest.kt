@@ -524,7 +524,7 @@ class Ctx(val w: MatrixWorld) {
     private fun swap(a: String, b: String) = setOf(a, b) == setOf(PhotoKind.STAMP, PhotoKind.EKITAG) || setOf(a, b) == setOf(PhotoKind.STAMP, PhotoKind.MANHOLE)
 
     /** Undo on the "Collected · Undo" bar for each find the route offered (MainViewModel.kt:412 undo), then all as it was. */
-    suspend fun undoAndCompare(before: Snap, handles: List<String>, bulk: Boolean = false) {
+    suspend fun undoAndCompare(before: Snap, handles: List<String>, bulk: Boolean = false, ownItemStays: Boolean = false) {
         if (handles.isEmpty()) { got += "no Undo offered"; return }
         if (bulk) repo.removeFinds(handles) else handles.forEach { repo.undoFind(it) }
         w.settle()
@@ -532,7 +532,11 @@ class Ctx(val w: MatrixWorld) {
         val diff = describe(before, after)
         got += "after Undo: $diff"
         val items = { s: Snap -> s.items.values.map { it.copy(updatedAt = 0) }.sortedBy { it.id } }
-        check(items(before) == items(after)) { "Undo left items changed: $diff" }
+        val left = after.items.values.filter { it.id !in before.items }
+        val onlyOwnLeft = left.isNotEmpty() && left.all { it.origin == Origin.USER && after.finds.none { f -> f.itemId == it.id } } &&
+            items(before) == items(after.copy(items = after.items - left.map { it.id }.toSet()))
+        if (ownItemStays && onlyOwnLeft) ask(false) { "Undo leaves the new item ${left.joinToString { it.nameJa }}, not collected (as docs/APP_GUIDE.md:1380 says for an item of your own)" }
+        else check(items(before) == items(after)) { "Undo left items changed: $diff" }
         check(before.finds.map { it.id }.toSet() == after.finds.map { it.id }.toSet()) { "Undo left finds changed: $diff" }
         check(before.photos.map { it.id }.toSet() == after.photos.map { it.id }.toSet()) { "Undo left photos changed: $diff" }
         checkCounts()
@@ -638,13 +642,13 @@ object Matrix {
         // Notebook stamps: a stamp off a notebook page, with a day or none
         for (key in listOf("yuzawa", "tokaJR", "matsudai", "roadside", "shrine", "museum", "ferry", "card")) for (state in listOf("not collected", "already collected")) for (dated in listOf(true, false)) {
             add("Notebook page stamp", "$key, $state, ${if (dated) "day given" else "no day"}",
-                if (state == "already collected") "Already collected: only gains the photo (CollectionRepository.kt:586)" else "One find on the day given, else today, day only") {
+                if (state == "already collected") (if (dated) "Already collected on another day: a find of its own on the day given (docs/APP_GUIDE.md, Finds and their time)" else "Already collected: the photo joins its latest find") else "One find on the day given, else today, day only") {
                 val id = fx[key]; if (state == "already collected") collectBefore(id)
                 val b = snap()
                 val uri = w.photo(Look.STAMP_ON_PAPER, null)
                 repo.addNotebookStamp(id, uri, if (dated) noon(20) else null); w.settle()
                 val n = MatrixGallery.entries[uri.lastPathSegment]!!.name
-                if (state == "already collected") expect(b, id, 0, photo = n, photoOn = id)
+                if (state == "already collected") expect(b, id, if (dated) 1 else 0, photo = n, photoOn = id, findAt = if (dated) noon(20) else null, dayOnly = dated)
                 else expect(b, id, 1, photo = n, photoOn = id, findAt = if (dated) noon(20) else noon(0), dayOnly = true)
             }
         }
@@ -654,7 +658,8 @@ object Matrix {
             add("Scan", "${k.label}, $state", "Card collected now with the scan as its card photo (or joins the find); Undo when it collected") {
                 val id = fx[k.own]; if (state == "already collected") collectBefore(id) else if (state == "collected then removed") collectThenRemove(id)
                 val b = snap(); val wasCollected = state == "already collected"
-                val uri = w.photo(Look.CARD, at(0, 9))
+                // The scanner's picture is new, with no date or position in it (docs/APP_GUIDE.md:361)
+                val uri = w.photo(Look.CARD, null)
                 val h = scan(id, PhotoKind.STAMP, uri); w.settle()
                 val n = MatrixGallery.entries[uri.lastPathSegment]!!.name
                 expect(b, id, if (wasCollected) 0 else 1, photo = n, photoOn = id, role = PhotoKind.STAMP, never = k.never(item(id).type))
@@ -664,7 +669,7 @@ object Matrix {
         for (state in listOf("not collected", "already collected")) add("Scan", "cover photo onto a card nearby, $state", "Photo on the card as its cover; does not collect the card") {
             val id = fx["card"]; if (state == "already collected") collectBefore(id)
             val b = snap()
-            val uri = w.photo(Look.COVER, at(0, 9))
+            val uri = w.photo(Look.COVER, null)
             scanCoverNear(id, uri); w.settle()
             val n = MatrixGallery.entries[uri.lastPathSegment]!!.name
             expect(b, id, 0, photo = n, photoOn = id, role = PhotoKind.MANHOLE, never = K.MANHOLE_COVER.never(ItemType.MANHOLE_CARD), coverKnown = true)
@@ -685,7 +690,7 @@ object Matrix {
                 if (photo) check(after.photos.any { it.acquisitionId == findId }) { "gallery photo not on the new find" }
                 check(after.finds.size == b.finds.size + 1) { "${after.finds.size - b.finds.size} finds made" }
                 checkCounts(); checkDuplicates()
-                undoAndCompare(b, listOf(findId))
+                undoAndCompare(b, listOf(findId), ownItemStays = true)
             }
         }
         add("New item", "a name already in the catalogue (越後湯沢駅 as a station stamp)", "Says it exists, or adds to the catalogue's item; no second Echigo-Yuzawa") {
@@ -765,7 +770,7 @@ object Matrix {
             // Other things here untouched
             for ((iid, _) in b.items) if (iid != on) check(after.finds.count { it.itemId == iid } == b.finds.count { it.itemId == iid }) { "${name(iid)} gained or lost a find" }
             checkCounts(); checkDuplicates()
-            if (h.isNotEmpty()) undoAndCompare(b, h)
+            if (h.isNotEmpty()) undoAndCompare(b, h, ownItemStays = true)
             return
         }
         // An item of your own has one square for the thing itself (Stamp) and Other: either is right for a pin's photo
@@ -782,11 +787,16 @@ object Matrix {
             coverOnCard -> 0
             else -> 1
         }
-        expect(b, id, want, photo = n, photoOn = id, role = role, never = k.never(type),
+        val plainAsStamp = addPhotos && k.look == Look.PLACE && type != ItemType.PLACE && t != T.OWN
+        expect(b, id, want, photo = n, photoOn = id, role = if (plainAsStamp) null else role, never = if (plainAsStamp) k.never(type) - PhotoKind.STAMP else k.never(type),
             findAt = if (!collected && !camera && k.collects != false) taken else null,
             findNear = if ((!collected || newVisit) && camera) taken else null,
             coverKnown = coverOnCard, collectsQuestion = k.collects == null)
-        if (h.isNotEmpty()) undoAndCompare(b, h)
+        if (plainAsStamp) {
+            val r = dao.allPhotos().firstOrNull { it.displayName == n }?.role
+            ask(r != PhotoKind.STAMP) { "a plain photo picked onto ${name(id)} goes in as its stamp: Add photos files a photo in the thing's own square (AddPhotos.kt:418, owner's Kurosu Ten rule); the sheet can change it" }
+        }
+        if (h.isNotEmpty()) undoAndCompare(b, h, ownItemStays = true)
     }
 
     /** Add photos reading the text off each photo (the read given as the phone's reader gives it). */
@@ -916,7 +926,7 @@ object Matrix {
         }
         add(S, "Scan the same card twice", "The second joins the first find, photo not twice") {
             val id = fx["card"]; val b = snap()
-            val uri = w.photo(Look.CARD, at(0, 9))
+            val uri = w.photo(Look.CARD, null)
             scan(id, PhotoKind.STAMP, uri); w.settle(); scan(id, PhotoKind.STAMP, uri); w.settle()
             got += describe(b, snap())
             check(dao.findCount(id) == 1) { "${dao.findCount(id)} finds" }
