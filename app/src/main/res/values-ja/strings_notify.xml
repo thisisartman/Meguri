@@ -11,7 +11,7 @@
     <string name="notify_backups">バックアップ</string>
     <string name="notify_backups_sub">バックアップと復元の進み具合と結果</string>
     <string name="notify_updates">アップデート</string>
-    <string name="notify_updates_sub">新しいバージョン（「アップデートを確認」がオンのとき）</string>
+    <string name="notify_updates_sub">新しいバージョンと地域の更新（「アップデートを確認」がオンのとき）</string>
     <string name="notify_off_in_phone">スマートフォンの設定でMeguriの通知がオフになっています。</string>
     <string name="notify_open_phone">スマートフォンの設定を開く</string>
     <string name="channel_alerts">近くの通知</string>
@@ -19,7 +19,7 @@
     <string name="channel_suggestions_sub">集めたあとや、未取得のものの近くでの写真の提案</string>
     <string name="channel_backups">バックアップ</string>
     <string name="channel_updates">アップデート</string>
-    <string name="channel_updates_sub">Meguriの新しいバージョン</string>
+    <string name="channel_updates_sub">Meguriの新しいバージョンと、地域の更新</string>
     <string name="nudge_title">%1$sを集めました</string>
     <string name="nudge_text">この場所の写真か、一緒に自撮りを撮りますか？</string>
     <string name="nudge_names_sep">"、"</string>
@@ -27,4 +27,7 @@
     <string name="nudge_not_now">後で</string>
     <string name="update_notify_title">Meguri %1$sを利用できます</string>
     <string name="update_notify_text">タップしてアップデートします。</string>
+    <!-- Region pack updates found by the daily check (#394) -->
+    <string name="packs_notify_title">カタログの更新：%1$s</string>
+    <string name="packs_notify_text">タップしてカタログで更新します。</string>
 </resources>

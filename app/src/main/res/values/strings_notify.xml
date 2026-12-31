@@ -11,7 +11,7 @@
     <string name="notify_backups">Backups</string>
     <string name="notify_backups_sub">Progress and results of backups and restores</string>
     <string name="notify_updates">Updates</string>
-    <string name="notify_updates_sub">A new version, when Check for updates is on</string>
+    <string name="notify_updates_sub">A new version or region updates, when Check for updates is on</string>
     <string name="notify_off_in_phone">Notifications are off for Meguri in your phone\'s settings.</string>
     <string name="notify_open_phone">Open phone settings</string>
     <string name="channel_alerts">Alerts</string>
@@ -19,7 +19,7 @@
     <string name="channel_suggestions_sub">Photo suggestions after you collect or near something to get</string>
     <string name="channel_backups">Backups</string>
     <string name="channel_updates">Updates</string>
-    <string name="channel_updates_sub">A new version of Meguri</string>
+    <string name="channel_updates_sub">A new version of Meguri, and updates to your regions</string>
     <string name="nudge_title">Collected %1$s</string>
     <string name="nudge_text">Take a photo of the place, or a selfie with it?</string>
     <string name="nudge_names_sep">", "</string>
@@ -27,4 +27,7 @@
     <string name="nudge_not_now">Not now</string>
     <string name="update_notify_title">Meguri %1$s is available</string>
     <string name="update_notify_text">Tap to update.</string>
+    <!-- Region pack updates found by the daily check (#394) -->
+    <string name="packs_notify_title">Catalogue updates: %1$s</string>
+    <string name="packs_notify_text">Tap to update them in Catalogue.</string>
 </resources>

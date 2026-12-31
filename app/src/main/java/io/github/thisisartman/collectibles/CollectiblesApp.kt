@@ -38,6 +38,8 @@ class CollectiblesApp : Application() {
         autoBackup.catchUpIfOverdue()
         notifier.createChannels()
         geofences.refreshInBackground()
+        // The daily region pack check (#394) runs while "Automatically check for updates" is on
+        io.github.thisisartman.collectibles.data.PackUpdateCheck.schedule(this, io.github.thisisartman.collectibles.data.UpdateCheck.on(this))
         // The new-photo hint waits for the next gallery photo again after each start (M7)
         if (alertSettings.photoHintsOn) io.github.thisisartman.collectibles.photo.NewPhotoWatcher.schedule(this, androidx.work.ExistingWorkPolicy.KEEP)
         CoroutineScope(Dispatchers.IO).launch {

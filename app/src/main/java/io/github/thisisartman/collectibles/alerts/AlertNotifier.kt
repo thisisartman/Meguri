@@ -257,6 +257,31 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         post(UPDATE_ID, n)
     }
 
+    /**
+     * Region pack updates found by the daily check (#394, Updates): "Catalogue updates: Saitama, Tokyo". A tap opens
+     * Settings › Catalogue, where "Update all" is. One at a time: a newer list replaces it.
+     */
+    fun notifyPackUpdates(regions: List<io.github.thisisartman.collectibles.data.PackUpdateCheck.Region>) {
+        if (!canPost(NotifyCategory.UPDATES) || regions.isEmpty()) return
+        val ja = context.resources.configuration.locales[0]?.language == "ja"
+        val names = io.github.thisisartman.collectibles.data.PackUpdateCheck.names(regions, ja, context.getString(R.string.nudge_names_sep))
+        val open = PendingIntent.getActivity(
+            context, PACKS_ID, MainActivity.catalogueIntent(context), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val title = context.getString(R.string.packs_notify_title, names)
+        val text = context.getString(R.string.packs_notify_text)
+        val n = NotificationCompat.Builder(context, CH_UPDATES)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(title).bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        post(PACKS_ID, n)
+    }
+
     /** "浦佐 → 新潟 until 23:59" when a route is planned for today. */
     fun tripRouteTitle(from: String, to: String, untilText: String): String = context.getString(R.string.trip_route_until, from, to, untilText)
 
@@ -334,6 +359,8 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         /** The photo suggestion after a collect (#228), and its two buttons' codes; below every item's id (16 and up). */
         const val NUDGE_ID = 4
         const val UPDATE_ID = 8
+        /** Region pack updates from the daily check (#394); below every item's id. */
+        const val PACKS_ID = 10
         /** "Get off at …" on a planned route (ergonomics review, finding 3); below every item's id. */
         const val GET_OFF_ID = 12
         /** A suggestion not acted on goes by itself after an hour: you have left the place by then. */

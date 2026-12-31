@@ -19,6 +19,8 @@ sealed interface AppRequest {
     data class PlacePhoto(val findId: String) : AppRequest
     /** The update notification: More with the update note; [start] also starts the download, as its Update button does. */
     data class Update(val start: Boolean) : AppRequest
+    /** The region pack update notification (#394): Settings › Catalogue, where "Update all" is. */
+    data object Catalogue : AppRequest
 
     companion object {
         /**
@@ -73,6 +75,7 @@ sealed interface AppRequest {
                 MainActivity.UPDATE_SHOW -> return Update(start = false)
                 MainActivity.UPDATE_START -> return Update(start = true)
             }
+            if (intent.getBooleanExtra(MainActivity.EXTRA_CATALOGUE, false)) return Catalogue
             ShortcutTarget.from(intent.getStringExtra(MainActivity.EXTRA_SHORTCUT))?.let { return Shortcut(it) }
             return null
         }
