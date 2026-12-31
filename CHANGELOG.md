@@ -4,6 +4,18 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### New
+- When the weekly backup fails, or can no longer reach its folder or file, a notification says so in the Weekly backup row's own words. It comes once until a backup works again, and a backup that works takes it away
+- After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
+- Both are on the Backups channel, follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap
+
+### Improved
+- A tap on a backup, restore, Add from a backup or photo file notification opens Data & Backup instead of Nearby
+- The update notification no longer says "Tap to update.": its "Update" button says it
+- The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings now name Add from a backup, the weekly backup's failure and the reminder
+- The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
+- 「%1$sで降車」 is now 「%1$sで降りる」 in the get-off alert, as on the Trip page
+
 ## [0.8.4] - 2026-12-27
 
 ### New

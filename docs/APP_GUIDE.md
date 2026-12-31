@@ -1721,13 +1721,19 @@ Channels (`alerts/AlertNotifier.kt:30-56`; names as in Settings › Notification
 
 | Channel name | Description | Importance |
 |---|---|---|
-| "Alerts" | "When you are close to something you still need" | High |
+| "Alerts" | "When you are near something you still need" (0.8.5: "close" before, unlike Settings) | High |
 | "Suggestions" | "Photo suggestions after you collect or near something to get" | Default, no badge |
 | "Updates" | "A new version of Meguri" | Low |
 | "Travelling Alerts" | "Shown while Travelling Alerts are on" | Low, no badge |
-| "Backups" | "Shown while a backup, restore or photo file takes a while" | Low, no badge |
+| "Backups" | "Backups, restores, Add from a backup and photo files, a failed weekly backup, and a reminder to back up" (0.8.5, #363) | Low, no badge |
 
-**Update notification** (0.8.1; `notifyUpdate`, `alerts/AlertNotifier.kt:212-227`). When the daily check finds a newer release (section 2.21.11), it is told about once: "Meguri %1$s is available", "Tap to update.", with "Update". Tapping the notification opens Meguri on Settings, where the update note sits, in place of the release page in the browser; "Update" opens Meguri the same way and starts the download (`ui/App.kt:285-293`). A skipped version is not told about.
+**Update notification** (0.8.1; `notifyUpdate`, `alerts/AlertNotifier.kt:212-227`). When the daily check finds a newer release (section 2.21.11), it is told about once: "Meguri %1$s is available", with "Update" (0.8.5, #363: the line "Tap to update." went, as the button says it). Tapping the notification opens Meguri on Settings, where the update note sits, in place of the release page in the browser; "Update" opens Meguri the same way and starts the download (`ui/App.kt:285-293`). A skipped version is not told about.
+
+**Backup notices** (0.8.5, #363; rules in `alerts/BackupNotices.kt`, times kept by `data/BackupReminder.kt`). Both go on the Backups channel, so they are quiet (low importance), follow the "Backups" switch in Settings › Notifications and the phone's notification permission, and open Settings at Data & Backup on a tap (`MainActivity.pageIntent`, `AppRequest.OpenPage`).
+- Weekly backup failed: after a run that lost its folder or file at once, or after the last of three tries that failed. Title "Weekly backup", text the Weekly backup row's own state line ("The last weekly backup failed. Choose where to save it again.", or the server's "Last weekly backup failed: wrong user name or password." and the others). Once per failing spell: a backup that works clears it and takes the notification away. A backup kept because the new one had far fewer finds is not a failure and posts nothing.
+- Reminder: checked once a day by a background job, the weekly backup on or not. After `BackupNotices.REMIND_AFTER_DAYS` (14, an assumed value) days without a successful backup (the weekly backup, or "Back up now" in Data & Backup), counted from the first check on the phone when there has never been one: "No backup for %1$d days" (「%1$d日間バックアップしていません」), or "No backup yet" (「まだバックアップしていません」), then "Back up now, or turn on Weekly backup." (「今すぐバックアップするか、毎週のバックアップをオンにしてください。」); with the weekly backup on but failing, its state line instead. At most once every 14 days; never while the weekly backup is on and working; not before anything is collected.
+
+Grouping (which notifications stack together) is not built: the owner is deciding after an explainer (#363).
 
 Each notification is in section 5.2. Nothing is posted while notifications are off for the app (`alerts/AlertNotifier.kt:46-47`).
 
@@ -1864,9 +1870,12 @@ Not confirmed from code: map pins have no screen-reader access of their own; the
 | Alert | "Alerts" | The item's name | "%1$s, %2$s away" (category, distance) or "%1$s, you are here"; expanded, also the place and hours | "Collect" (logs a find, opens the item page), "Dismiss" | Opens the item page |
 | Photo suggestion | "Suggestions" | "Photo near %1$s" | "%1$s, %2$s from where it was taken" | "Attach", "Pick another" ("From your photos" with the photo, section 2.8) | |
 | Travelling Alerts (ongoing) | "Travelling Alerts" (silent) | "Travelling Alerts on until %1$s", or "%1$s → %2$s until %3$s" with a route | "Looking for collectibles nearby", or lines "Get off next: %1$s, %2$s" (a station) or "Next stop: %1$s, %2$s" (a road stop on a drive, 0.8.3), then "Nearest: %1$s, %2$s", with "%1$s, quiet until %2$s" in quiet hours | "Stop" | Opens the app |
-| Get off or stop (0.8.3 wording) | "Alerts" | "Get off at %1$s" (a station) or "Stop at %1$s" (a road stop) | "%1$s to go" | none | Opens the station's page, or the app for a road stop |
+| Get off or stop (0.8.3 wording) | "Alerts" | "Get off at %1$s" (a station; 「%1$sで降りる」 since 0.8.5, 「%1$sで降車」 before) or "Stop at %1$s" (a road stop) | "%1$s to go" | none | Opens the station's page, or the app for a road stop |
 | Ask to collect (0.8.4) | "Alerts" | "You are at %1$s" | "Available to collect: %1$s" ("Ekitag", "Stamp" or "Ekitag & Stamp") | "Collect" (opens the station's page), "Dismiss" | Opens the station's page |
-| Update | "Updates" | "Meguri %1$s is available" | "Tap to update." | "Update" (starts the download) | Opens Settings at the update note |
+| Update | "Updates" | "Meguri %1$s is available" | none (0.8.5) | "Update" (starts the download) | Opens Settings at the update note |
+| Backup, restore, Add from a backup, photo file (while it runs past 3 s, then its result) | "Backups" | "Back up now", "Restore from a backup", "Add from a backup" or "Add photos from a file"; at the end "Backup finished" and the others | progress, then the counts | none | Opens Data & Backup (0.8.5; Nearby before) |
+| Weekly backup failed (0.8.5) | "Backups" | "Weekly backup" | the Weekly backup row's state line | none | Opens Data & Backup |
+| Backup reminder (0.8.5) | "Backups" | "No backup for %1$d days" or "No backup yet" | "Back up now, or turn on Weekly backup." | none | Opens Data & Backup |
 | Collected (old alerts only) | "Alerts" (silent, 30 s) | "Collected %1$s" | none | "Undo" | none |
 
 Sources: `alerts/AlertNotifier.kt:71-171`, `alerts/TripModeService.kt:102-137`. Opening the app for an item clears that item's alert (`ui/App.kt:180-192`).
