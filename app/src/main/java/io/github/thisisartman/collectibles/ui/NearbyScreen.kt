@@ -1219,6 +1219,8 @@ fun NearbyScreen(
                                 // A collectible tile or search result opens that collectible's own page; a Places tile the place's
                                 ItemPageScreen(
                                     vm, shown.first, itemPage = shown.second != null, openArg = null, onBack = { leavePlace() }, inSheet = true,
+                                    // A pin card over the map closes before the tab goes back to Info (WideLayout.backStep)
+                                    backToInfo = picked == null,
                                     onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
                                 )
                             }
