@@ -9,7 +9,7 @@
     <string name="notify_suggestions">Suggestions</string>
     <string name="notify_suggestions_sub">Photo suggestions after you collect</string>
     <string name="notify_backups">Backups</string>
-    <string name="notify_backups_sub">Progress and results of backups and restores</string>
+    <string name="notify_backups_sub">Backups, restores, Add from a backup, and reminders</string>
     <string name="notify_updates">Updates</string>
     <string name="notify_updates_sub">A new version, when Check for updates is on</string>
     <string name="notify_off_in_phone">Notifications are off for Meguri in your phone\'s settings.</string>
@@ -26,5 +26,10 @@
     <string name="nudge_take">Take photo</string>
     <string name="nudge_not_now">Not now</string>
     <string name="update_notify_title">Meguri %1$s is available</string>
-    <string name="update_notify_text">Tap to update.</string>
+    <string name="backup_remind_never">No backup yet</string>
+    <plurals name="backup_remind_days">
+        <item quantity="one">No backup for %1$d day</item>
+        <item quantity="other">No backup for %1$d days</item>
+    </plurals>
+    <string name="backup_remind_text">Back up now, or turn on Weekly backup.</string>
 </resources>

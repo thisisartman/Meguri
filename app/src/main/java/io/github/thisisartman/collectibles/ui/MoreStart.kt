@@ -18,6 +18,9 @@ object MoreStart {
     /** The same name as Settings' own Catalogue page. */
     const val CATALOGUE = "catalogue"
 
+    /** The same name as Settings' own Data & backup page: a backup notice opens it (#363). */
+    const val DATA = "data"
+
     /** The same name as Settings' own Changelog page. */
     const val CHANGELOG = "changelog"
 }

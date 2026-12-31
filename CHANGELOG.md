@@ -18,6 +18,10 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Every photo shows its label on a strip at its foot. Tap the strip to change it: pick one of the labels for that kind of place (Station stamp, Ekitag, Station photo and Sign at a station; Card, Back, Manhole cover and Location for a card), one you typed before, or type a new one. A photo opens full screen with a tap
 - Bulk add: + › Add › "Bulk add" ticks what you already have from the whole catalogue, a group per page, with a search for stations, cards and places. "Collected: Today" sets one day for the whole batch (no future days), and "Add N" adds them, with Undo. The welcome screen's "Add manually" opens it too
 - My Book: two squares under the totals. My Map shows your finds on a small map and opens the full map; Timeline shows the latest day, its count and a few of its finds, and opens the Timeline
+- When the weekly backup fails, or can no longer reach its folder or file, a notification says so in the Weekly backup row's own words. It comes once until a backup works again, and a backup that works takes it away
+- After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
+- Both are on the Backups channel, follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap
+- Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
@@ -30,6 +34,11 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Catalogue: while card pictures aren't on the phone, a banner at the top offers to download them, asking first with how many and about how big. It was on the Rapid check page
 - My Book: Rapid check is gone (Bulk add replaces it), and the Timeline row is now the Timeline square
 - App guide updated for Bulk add, My Map and the Timeline square
+- A tap on a backup, restore, Add from a backup or photo file notification opens Data & Backup instead of Nearby
+- The update notification no longer says "Tap to update.": its "Update" button says it
+- The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings say the same short line, naming Add from a backup and reminders
+- The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
+- In Japanese the get-off alert says 「浦佐で降りる」, as the Trip page does, instead of 「浦佐で降車」
 
 ### Fixed
 - "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call

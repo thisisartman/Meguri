@@ -126,7 +126,7 @@
     <string name="more_auto_sub_off">オフ</string>
     <string name="more_auto_sub_on">オン。最初のバックアップを準備中です。</string>
     <string name="more_auto_sub_last">オン。前回のバックアップ：%1$s</string>
-    <string name="more_auto_sub_failed">前回の毎週のバックアップに失敗しました。タップして保存先を選び直してください。</string>
+    <string name="more_auto_sub_failed">前回の毎週のバックアップに失敗しました。保存先を選び直してください。</string>
     <string name="more_auto_now">毎週のバックアップを今すぐ実行</string>
     <string name="more_import">カタログを読み込む（CSV）</string>
     <string name="more_import_done">カタログを読み込みました：新規%1$d件、更新%2$d件、路線%3$d本</string>
@@ -172,6 +172,9 @@
     <string name="alert_text_here">%1$s・ここです</string>
     <string name="alert_done">集める</string>
     <string name="alert_dismiss">閉じる</string>
+    <plurals name="nearby_stack">
+        <item quantity="other">近くに%dか所</item>
+    </plurals>
     <!-- Two minutes at a station (board 11) -->
     <string name="dwell_title">%1$sにいます</string>
     <string name="dwell_text">集められるもの：%1$s</string>
