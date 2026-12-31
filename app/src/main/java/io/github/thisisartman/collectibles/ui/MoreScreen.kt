@@ -1017,15 +1017,17 @@ fun MoreScreen(
                 MoreRow(
                     stringResource(R.string.cat_yours),
                     (listOf(R.string.group_stamps, R.string.group_cards, R.string.group_digital).map { stringResource(it) } + customNames).joinToString(", "),
+                    opens = true,
                 ) { section = S_COLLECTIONS }
                 val photoSummary by vm.photos.collectAsState()
                 LaunchedEffect(Unit) { vm.watchPhotos(context) }
                 MoreRow(
                     stringResource(R.string.photos_kept),
                     photoSummary?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.photos_kept_sub, it.kept, it.kept, android.text.format.Formatter.formatShortFileSize(context, it.bytes)) },
+                    opens = true,
                 ) { section = S_PHOTOS }
                 // Regions, offline maps, card pictures and place lists are data too (owner, 2026-12-06)
-                MoreRow(stringResource(R.string.settings_catalogue), stringResource(R.string.settings_sub_catalogue), divider = false) { section = S_CATALOGUE }
+                MoreRow(stringResource(R.string.settings_catalogue), stringResource(R.string.settings_sub_catalogue), divider = false, opens = true) { section = S_CATALOGUE }
                 // Owner, 2026-11-09: weekly backup as a row with its own switch; its details one tap in
                 SectionTitle(stringResource(R.string.backup_section))
                 // Its own choice each time, not the weekly backup's "Include photos" (finding 31)
@@ -1124,15 +1126,17 @@ fun MoreScreen(
                 // Feedback by mail to the owner, with screenshots (2026-11-15)
                 MoreRow(stringResource(R.string.feedback_title), stringResource(R.string.feedback_row_sub)) { feedback = true }
                 // A dialog on a phone; on a tablet a page, beside the list when held sideways (#300)
-                MoreRow(stringResource(R.string.help_whats_new), BuildConfig.VERSION_NAME) {
+                // "Changes in 0.8.5", not the build's name with its flavour (review H1, #324)
+                MoreRow(stringResource(R.string.help_whats_new), stringResource(R.string.help_whats_new_sub, releaseName(BuildConfig.VERSION_NAME))) {
                     if (wide == null) whatsNew = true else section = S_WHATS_NEW
                 }
-                MoreRow(changelogTitle(), if (isJapanese()) "すべてのバージョンと変更点" else "Every version and what changed") { section = S_CHANGELOG }
+                // In strings, so translation passes see it (review H5)
+                MoreRow(changelogTitle(), stringResource(R.string.help_changelog_sub), opens = true) { section = S_CHANGELOG }
                 // A CSV to make your own place list from (#326)
                 MoreRow(stringResource(R.string.help_list_template), stringResource(R.string.help_list_template_sub)) { saveTemplate.launch(LIST_TEMPLATE_FILE) }
                 // The bottom bar's shortcuts (#223) and the icon's (#205), on a page of their own (#300: the row
                 // couldn't be tapped)
-                MoreRow(stringResource(R.string.help_shortcuts), stringResource(R.string.help_shortcuts_sub)) { section = S_SHORTCUTS }
+                MoreRow(stringResource(R.string.help_shortcuts), stringResource(R.string.help_shortcuts_sub), opens = true) { section = S_SHORTCUTS }
                 // The first-run tour once more (#236), from Nearby
                 MoreRow(stringResource(R.string.tour_again), stringResource(R.string.tour_again_sub, TourFlow.steps.size)) { Tour.start(); onBack() }
                 // Every first-time tip once more (#224)
@@ -1142,22 +1146,23 @@ fun MoreScreen(
                 }
                 // Check for updates (#131), in Help and About alike (owner, 2026-12-05: B, in the list)
                 UpdateRows(snackbar) { section = S_INSTALL_HELP }
-                MoreRow(stringResource(R.string.more_logs), stringResource(R.string.help_logs_sub), onClick = onLogs)
-                MoreRow(stringResource(R.string.more_about), stringResource(R.string.help_about_sub)) { section = S_ABOUT }
+                MoreRow(stringResource(R.string.more_logs), stringResource(R.string.help_logs_sub), opens = true, onClick = onLogs)
+                MoreRow(stringResource(R.string.more_about), stringResource(R.string.help_about_sub), opens = true) { section = S_ABOUT }
             }
             S_ABOUT -> {
                 // Laid out like Fossify, Breezy Weather and Organic Maps (owner, 2026-11-09)
                 AboutHeader()
                 SectionTitle(stringResource(R.string.about_credits))
-                MoreRow(stringResource(R.string.about_sources), SOURCES.joinToString(", ") { it.name }) { section = S_SOURCES }
-                MoreRow(stringResource(R.string.about_art), ART.joinToString(", ") { it.name }) { section = S_ART }
-                MoreRow(stringResource(R.string.about_inspired), INSPIRATION.joinToString(", ") { it.name }) { section = S_INSPIRED }
+                // What the page covers, not every source over three lines (review Ab1, #324)
+                MoreRow(stringResource(R.string.about_sources), stringResource(R.string.about_sources_sub), opens = true) { section = S_SOURCES }
+                MoreRow(stringResource(R.string.about_art), ART.joinToString(", ") { it.name }, opens = true) { section = S_ART }
+                MoreRow(stringResource(R.string.about_inspired), INSPIRATION.joinToString(", ") { it.name }, opens = true) { section = S_INSPIRED }
                 // The same update rows as in Help (owner, 2026-12-05), as Mihon, Kotatsu and Seal keep them in About
                 SectionTitle(stringResource(R.string.update_check))
                 UpdateRows(snackbar) { section = S_INSTALL_HELP }
                 SectionTitle(stringResource(R.string.about_legal))
-                MoreRow(stringResource(R.string.about_licences), stringResource(R.string.about_licences_sub, LIBRARIES.size)) { section = S_LICENCES }
-                MoreRow(stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_sub)) { section = S_PRIVACY }
+                MoreRow(stringResource(R.string.about_licences), stringResource(R.string.about_licences_sub, LIBRARIES.size), opens = true) { section = S_LICENCES }
+                MoreRow(stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_sub), opens = true) { section = S_PRIVACY }
                 SectionTitle(stringResource(R.string.about_developer))
                 // Developer mode (owner, 2026-11-09): the release writes the detailed log only with this on.
                 // The dev build always does, so there it shows on and cannot be changed.
@@ -1494,14 +1499,22 @@ private fun InfoRow(title: String, sub: String?) {
 }
 
 @Composable
-private fun MoreRow(title: String, sub: String?, enabled: Boolean = true, divider: Boolean = true, onClick: () -> Unit) {
-    Column(
+private fun MoreRow(title: String, sub: String?, enabled: Boolean = true, divider: Boolean = true, opens: Boolean = false, onClick: () -> Unit) {
+    // A row that opens a page ends in a chevron, as Settings' own rows do (review D4, #324); actions have none
+    Row(
         Modifier.fillMaxWidth().tapShape(enabled = enabled, onClick = onClick)
             .then(if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA))
             .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (opens) androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
     if (divider) RowDivider()
 }
@@ -1599,7 +1612,7 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
     }
     RowDivider()
     UpdateNote(onHelp = onHelp)
-    MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), onClick = onHelp)
+    MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), opens = true, onClick = onHelp)
     sheet?.let { r -> UpdateSheet(r, onDismiss = { sheet = null }) }
 }
 

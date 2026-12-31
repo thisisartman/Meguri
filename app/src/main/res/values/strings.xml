@@ -213,7 +213,7 @@
     <string name="welcome_other_ways">Moving from another phone? Settings › Data &amp; Backup › Restore backup. Anything not in a catalogue can still be logged with +.</string>
 
     <!-- Colour setting (#57, Legion) -->
-    <string name="look_device_colours_sub">Use your wallpaper\'s colours instead of Meguri\'s own. The colours for each category stay the same.</string>
+    <string name="look_device_colours_sub">Colours from your wallpaper; each category keeps its own</string>
 
     <!-- Several photos per find (#54, Legion) -->
     <string name="photo_kind_stamp">Stamp</string>
@@ -627,7 +627,9 @@
     <string name="look_colours_wallpaper">Wallpaper</string>
     <string name="look_language_old">On this Android version the language is set in your phone\'s settings. Tapping opens them.</string>
     <string name="help_whats_new">What\'s new</string>
-    <string name="help_logs_sub">What the app recorded, to send when something goes wrong</string>
+    <string name="help_whats_new_sub">Changes in %1$s</string>
+    <string name="help_changelog_sub">Every version and what changed</string>
+    <string name="help_logs_sub">For bug reports</string>
     <string name="help_about_sub">Version, licences and credits</string>
     <string name="alerts_when">Alert type</string>
     <string name="alerts_mode_off">Off</string>
@@ -702,7 +704,8 @@
     <string name="about_version_copied">Version copied</string>
     <string name="about_credits">Credits</string>
     <string name="about_sources">Map and data sources</string>
-    <string name="about_sources_intro">Where the map, places and catalogue come from. Tap a name to open its site, or the licence beside it.</string>
+    <string name="about_sources_sub">Map, cards, stations, dams</string>
+    <string name="about_sources_intro">Where the map, places and catalogue come from.</string>
     <string name="about_art">Fonts &amp; Icons</string>
     <string name="about_inspired">Inspired by</string>
     <string name="about_inspired_intro">Apps whose ideas Meguri follows. No code is taken from them.</string>
@@ -710,7 +713,7 @@
     <string name="credit_cashew">Changelog style</string>
     <string name="credit_kashcal">Changelog: the full list of each release, as Added, Changed and Fixed</string>
     <string name="about_licences">Third-party licences</string>
-    <string name="about_licences_sub">%1$d libraries Meguri is built with</string>
+    <string name="about_licences_sub">%1$d libraries</string>
     <string name="about_licences_intro">Tap a name to open the project, or its licence.</string>
     <string name="about_legal">Legal</string>
     <string name="about_privacy">Privacy</string>
@@ -767,7 +770,7 @@
     <string name="photo_remove_title">Remove this photo?</string>
     <string name="photo_missing">Not found</string>
     <!-- Region packs (0.5) -->
-    <string name="regions_intro">On this phone: %1$s.</string>
+    <string name="regions_intro">On this phone: %1$s</string>
     <string name="regions_offline">Can\'t reach the download server. Check your connection and open this page again.</string>
     <string name="regions_update_all">Update all (%1$s)</string>
     <string name="regions_mobile_data">uses mobile data</string>
@@ -799,6 +802,7 @@
     <string name="feedback_send">Send by email</string>
     <string name="feedback_no_mail_app">No mail app could open this. Install or set up a mail app and try again.</string>
     <string name="regions_builtin">Its cards and stamps come with the app. Downloading keeps your finds and adds updates and the map.</string>
+    <string name="regions_builtin_no_map">Its cards and stamps come with the app. Downloading keeps your finds and adds updates.</string>
     <string name="map_credits_title">Map Data</string>
     <string name="item_picture_open">Open cover photo</string>
     <plurals name="no_stamp_count"><item quantity="one">%d has no stamp</item><item quantity="other">%d have no stamp</item></plurals>
@@ -833,8 +837,8 @@
     <string name="place_add_photo">Add photo</string>
     <string name="ring_a11y">%1$d of %2$d collected</string>
     <string name="look_nearby">Nearby</string>
-    <string name="look_switch_names">Show names on the switch</string>
-    <string name="look_switch_names_sub">Places and Collectibles with how many, in place of two icons</string>
+    <string name="look_switch_names">Label view buttons</string>
+    <string name="look_switch_names_sub">Places and Collectibles, with counts</string>
     <string name="settings_list_sep">", "</string>
     <string name="look_hand">Interface alignment</string>
     <string name="look_hand_left">Left</string>
@@ -848,7 +852,7 @@
     <!-- Settings rows: what is inside each section, like Android's own Settings (owner, 2026-12-01) -->
     <string name="settings_sub_look">Theme, colours, Nearby, language</string>
     <string name="settings_sub_look_wide">Theme, colours, Nearby, alignment, language</string>
-    <string name="settings_sub_alerts">Alert type, distance, update frequency, categories, bedtime mode</string>
+    <string name="settings_sub_alerts">Type, distance, frequency, bedtime</string>
     <string name="settings_sub_notify">Alerts, suggestions, backups, updates</string>
     <string name="settings_sub_data">Your Categories, Your Photos, Catalogue, backup, restore</string>
     <string name="settings_sub_catalogue">Regions, offline maps, card pictures, your lists</string>
