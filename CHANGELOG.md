@@ -26,6 +26,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Catalogue: a region with an update shows its version and the new one, such as "2.1 → 2.2", once the region downloads carry versions; until then it says "Update available" as before. Major means new kinds of place, minor new places, patch fixes (#394)
 - Ekitag at Higashi-Hanno, Hanno and Kawagoe in Saitama, so they can be collected
 - Ekitag at every Saitama, Tokyo and Gunma station that jeki's announcements name and Meguri has: 218 stations in Saitama, 335 in Tokyo and 8 in Gunma, from JR East, Tokyo Metro, Seibu, Tobu, Keio, Odakyu, Tokyu, Keisei, the Chichibu Railway, the New Shuttle, the Saitama Railway, the Rinkai Line, the Yurikamome and the Tokyo and Tama monorails. Where two operators each have a tag at a station, such as Ikebukuro with four, each is an Ekitag of its own. Niigata gains 24 Echigo Tokimeki and Hokuetsu Express tags
+- Dev app only (not in the release): About › Developer has "Send test notification", one row per notification Meguri shows, each posted on demand with places from the catalogue, and "Clear Meguri notifications"
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet

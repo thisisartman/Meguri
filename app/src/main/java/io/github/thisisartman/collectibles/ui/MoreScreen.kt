@@ -1188,6 +1188,8 @@ fun MoreScreen(
                     androidx.compose.material3.Switch(checked = dev, onCheckedChange = null, enabled = !BuildConfig.DEBUG)
                 }
                 RowDivider()
+                // Each notification on demand, for screenshots (owner, 2027-01-01): the dev app only
+                if (DevNotificationTests.shown) DevNotificationRows { t, sub, on, tap -> MoreRow(t, sub, enabled = on, onClick = tap) }
             }
             S_SOURCES -> CreditList(stringResource(R.string.about_sources_intro), SOURCES)
             S_ART -> CreditList(null, ART)
