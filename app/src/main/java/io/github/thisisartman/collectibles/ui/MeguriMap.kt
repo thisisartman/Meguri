@@ -53,7 +53,8 @@ data class MapPin(
 
 /**
  * The map (#47). The offline Niigata pack inside the trip area (#9, [OfflineMap]), online OpenFreeMap tiles elsewhere.
- * Pins: filled in the type's colour when collected, hollow when still to get. [onPinTap] gets the item id.
+ * Pins are rounded tiles ([MapMarkers], look C): filled in the kind's colour when collected, a dashed edge when still
+ * to get. [onPinTap] gets the item id.
  */
 @Composable
 fun MeguriMap(
@@ -128,11 +129,21 @@ fun MeguriMap(
         MapStyleRules.offline(OfflineMap.available(context), at, online) { lat, lng -> OfflineMap.covers(context, lat, lng) }
     }
     val types = LocalTypeColors.current
-    val hollow = androidx.compose.material3.MaterialTheme.colorScheme.surface.toArgb()
     val routeColor = androidx.compose.material3.MaterialTheme.colorScheme.primary.toArgb()
-    val groupText = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary.toArgb()
-    val groupEdge = androidx.compose.material3.MaterialTheme.colorScheme.surface.toArgb()
+    // Look C, "Tile" (owner, 2026-12-31): a not-collected tile and a group's pill in the card colour (#221F2B dark,
+    // white light), a group's count and edge in the gold accent (#E0B252 dark, #8A5A00 light), and a softer shadow
+    // on the light map
+    val tileFill = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer.toArgb()
+    val shade = if (dark) 0x73000000 else 0x40000000
+    val gold = routeColor
     val customTypes = LocalCustomTypes.current
+    // Each kind's slot for a group's kind colours ([MapTileLook.SLOTS]), and each slot's colour
+    val customSlots = remember(customTypes) { MapTileLook.customSlots(customTypes.keys, ItemType.entries.size) }
+    val slotColours = remember(customTypes, customSlots, types) {
+        ItemType.entries.associate { it.ordinal to types.of(it).toArgb() } +
+            customSlots.mapNotNull { (id, slot) -> customTypes[id]?.let { slot to it.color.toInt() } }
+    }
+    val groupLook by rememberUpdatedState(GroupLook(slotColours, tileFill, gold, shade))
     val markerPx = with(androidx.compose.ui.platform.LocalDensity.current) { (if (inCard) 26.dp else 40.dp).roundToPx() }
     // Marker bitmaps by look, kept while this map is shown; the ones added to the current style are tracked apart
     val markerCache = remember { HashMap<String, android.graphics.Bitmap>() }
@@ -173,6 +184,18 @@ fun MeguriMap(
         MapLibre.getInstance(context)
         val options = org.maplibre.android.maps.MapLibreMapOptions.createFromAttributes(context).foregroundLoadColor(loadColor).textureMode(inCard)
         MapView(context, options).apply { setBackgroundColor(loadColor); onCreate(Bundle()) }
+    }
+    // A group's pill is drawn when the map first asks for it: one image per set of kinds actually shown
+    DisposableEffect(mapView) {
+        val missing = MapView.OnStyleImageMissingListener { id ->
+            val gl = groupLook
+            val kinds = MapTileLook.groupColours(id) { gl.slots[it] } ?: return@OnStyleImageMissingListener
+            // The style the map has now, which may be newer than the one this page last saw
+            val s = map?.style ?: return@OnStyleImageMissingListener
+            runCatching { s.addImage(id, MapMarkers.drawGroup(context, markerPx, kinds, gl.fill, gl.gold, gl.shade)) }
+        }
+        mapView.addOnStyleImageMissingListener(missing)
+        onDispose { mapView.removeOnStyleImageMissingListener(missing) }
     }
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, e ->
@@ -268,32 +291,38 @@ fun MeguriMap(
                     ),
                 )
                 // Pins as pictures (owner, 2026-11-09, option A, after Immich's map): items close together on screen
-                // merge into a gold circle with how many; each single item is its own picture marker
-                s.addSource(
-                    GeoJsonSource(
-                        SRC,
-                        org.maplibre.android.style.sources.GeoJsonOptions()
-                            // Groups stop after 15 (owner, 2026-12-31: a group "3" by Kawagoe station stayed one
-                            // circle at close zoom; at 16 a group still covered about 40 m)
-                            .withCluster(true).withClusterRadius(if (inCard) 28 else 44).withClusterMaxZoom(MapGroups.CLUSTER_MAX_ZOOM),
-                    ),
-                )
+                // merge into a group with how many; each single item is its own marker. Each group also adds up
+                // its items per kind slot, so its pill can show which kinds it holds (look C, owner 2026-12-31)
+                val options = org.maplibre.android.style.sources.GeoJsonOptions()
+                    // Groups stop after 15 (owner, 2026-12-31: a group "3" by Kawagoe station stayed one
+                    // circle at close zoom; at 16 a group still covered about 40 m)
+                    .withCluster(true).withClusterRadius(if (inCard) 28 else 44).withClusterMaxZoom(MapGroups.CLUSTER_MAX_ZOOM)
+                for (i in 0 until MapTileLook.SLOTS) {
+                    options.withClusterProperty(
+                        "$SLOT_SUM$i", Expression.literal("+"),
+                        Expression.switchCase(Expression.eq(Expression.get(SLOT), Expression.literal(i)), Expression.literal(1), Expression.literal(0)),
+                    )
+                }
+                s.addSource(GeoJsonSource(SRC, options))
+                // A group: a pill in the card colour with a gold edge and up to three kind colours (drawn when the map
+                // asks for it, above), and its count in gold over the top half. The pill is 56 x 44 dp; a tap
+                // anywhere in the 56 dp square around the finger still finds it
                 s.addLayer(
-                    CircleLayer(LAYER_GROUP, SRC).withProperties(
-                        // A little larger: taps on a zoomed-out map kept landing beside the groups (owner's run, 2026-11-10)
-                        PropertyFactory.circleRadius(Expression.literal(if (inCard) 14f else 22f)),
-                        PropertyFactory.circleColor(Expression.color(routeColor)),
-                        PropertyFactory.circleStrokeWidth(Expression.literal(2f)),
-                        PropertyFactory.circleStrokeColor(Expression.color(groupEdge)),
-                    ).withFilter(Expression.has("point_count")),
-                )
-                s.addLayer(
-                    org.maplibre.android.style.layers.SymbolLayer(LAYER_GROUP_COUNT, SRC).withProperties(
+                    org.maplibre.android.style.layers.SymbolLayer(LAYER_GROUP, SRC).withProperties(
+                        PropertyFactory.iconImage(
+                            Expression.concat(
+                                Expression.literal(MapTileLook.GROUP_IMAGE),
+                                *Array(MapTileLook.SLOTS) { i -> Expression.toString(Expression.min(Expression.get("$SLOT_SUM$i"), Expression.literal(1))) },
+                            ),
+                        ),
+                        PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true),
                         PropertyFactory.textField(Expression.toString(Expression.get("point_count_abbreviated"))),
                         // The offline pack carries its own font names; the online styles use OpenFreeMap's
                         PropertyFactory.textFont(arrayOf(if (offlineStyle != null) "NotoSans-Medium" else "Noto Sans Bold")),
-                        PropertyFactory.textSize(if (inCard) 11f else 13f),
-                        PropertyFactory.textColor(Expression.color(groupText)),
+                        PropertyFactory.textSize(if (inCard) 11f else 16f),
+                        PropertyFactory.textColor(Expression.color(gold)),
+                        // Over the pill's top half, clear of the kind colours below
+                        PropertyFactory.textOffset(arrayOf(0f, -0.38f)),
                         PropertyFactory.textAllowOverlap(true), PropertyFactory.textIgnorePlacement(true),
                     ).withFilter(Expression.has("point_count")),
                 )
@@ -368,7 +397,7 @@ fun MeguriMap(
         map?.uiSettings?.apply { isScrollGesturesEnabled = interactive; isZoomGesturesEnabled = interactive }
     }
     val cardsHave by io.github.thisisartman.collectibles.photo.CardPictures.have.collectAsState()
-    val looks = remember(pins, customTypes, cardsHave, types, markerPx) {
+    val looks = remember(pins, customTypes, cardsHave, types, markerPx, tileFill, shade) {
         pins.map { p ->
             val custom = p.customTypeId?.let { customTypes[it] }
             p to MapMarkers.Look(
@@ -380,7 +409,7 @@ fun MeguriMap(
                     else -> typeIcon(p.type)
                 },
                 ring = if (p.type == ItemType.CUSTOM && custom != null) custom.color.toInt() else types.of(p.type).toArgb(),
-                collected = p.collected, sizePx = markerPx,
+                collected = p.collected, sizePx = markerPx, tile = tileFill, shade = shade,
             )
         }
     }
@@ -410,6 +439,9 @@ fun MeguriMap(
                 val at = placed[p.id] ?: MapGroups.Placed(p.lat, p.lng, 0f, 0f)
                 Feature.fromGeometry(Point.fromLngLat(at.lng, at.lat)).apply {
                     addStringProperty("id", p.id)
+                    // The kind's slot, which a group adds up to show its kind colours
+                    val custom = p.customTypeId?.takeIf { p.type == ItemType.CUSTOM }?.let { customSlots[it] }
+                    addNumberProperty(SLOT, custom ?: p.type.ordinal)
                     // The picture once it is drawn; until then the category icon
                     addStringProperty("img", if (look.key in added) look.key else look.plain.key)
                     addStringProperty("icon", look.plain.key)
@@ -741,7 +773,9 @@ private const val SRC = "items"
 private const val PICTURE_ZOOM = 14f
 private const val LAYER = "items-pins"
 private const val LAYER_GROUP = "items-groups"
-private const val LAYER_GROUP_COUNT = "items-group-count"
+/** Each item's kind slot, and each group's sum per slot ([MapTileLook.SLOTS]). */
+private const val SLOT = "slot"
+private const val SLOT_SUM = "k"
 /** A group opened by a tap: its items, never grouped (owner, 2026-12-31). */
 private const val SRC_OPEN = "items-open"
 private const val LAYER_OPEN = "items-open-pins"
@@ -820,6 +854,21 @@ private fun flatten(s: Style, land: Int, water: Int, roads: Pair<Int, Int>?, rai
                 l.setProperties(PropertyFactory.visibility(org.maplibre.android.style.layers.Property.NONE))
         }
     }
+    tunnelCopies.forEach { (above, layer) -> runCatching { s.addLayerAbove(layer, above) } }
+}
+
+/** A railway line: thin, in [colour], solid or (in a tunnel) dashed. */
+private fun railLine(l: org.maplibre.android.style.layers.LineLayer, colour: Int, dashed: Boolean) {
+    l.setProperties(
+        PropertyFactory.lineColor(colour),
+        PropertyFactory.lineOpacity(1f),
+        PropertyFactory.lineWidth(
+            Expression.interpolate(Expression.exponential(1.4f), Expression.zoom(),
+                Expression.stop(8, 0.5f), Expression.stop(14, 1.2f), Expression.stop(18, 2.2f)),
+        ),
+        // A dash with no gap is a solid line: the style's own dashes have to be replaced, not removed
+        PropertyFactory.lineDasharray(if (dashed) arrayOf(2f, 3f) else arrayOf(1f, 0f)),
+    )
 }
 
 /** The map's credits (#152): OpenStreetMap's data and the tiles, one tap away on every full map, at 48 dp. */
@@ -875,22 +924,10 @@ private class MapListeners {
         groupIdle?.let(m::removeOnCameraIdleListener)
         move = null; idle = null; click = null; groupIdle = null
     }
-    tunnelCopies.forEach { (above, layer) -> runCatching { s.addLayerAbove(layer, above) } }
 }
 
-/** A railway line: thin, in [colour], solid or (in a tunnel) dashed. */
-private fun railLine(l: org.maplibre.android.style.layers.LineLayer, colour: Int, dashed: Boolean) {
-    l.setProperties(
-        PropertyFactory.lineColor(colour),
-        PropertyFactory.lineOpacity(1f),
-        PropertyFactory.lineWidth(
-            Expression.interpolate(Expression.exponential(1.4f), Expression.zoom(),
-                Expression.stop(8, 0.5f), Expression.stop(14, 1.2f), Expression.stop(18, 2.2f)),
-        ),
-        // A dash with no gap is a solid line: the style's own dashes have to be replaced, not removed
-        PropertyFactory.lineDasharray(if (dashed) arrayOf(2f, 3f) else arrayOf(1f, 0f)),
-    )
-}
+/** What a group's pill is drawn with: each kind slot's colour, the card colour, the gold edge and the shadow. */
+private data class GroupLook(val slots: Map<Int, Int>, val fill: Int, val gold: Int, val shade: Int)
 
 /** A group opened by a tap: its items' ids, and the zoom it was opened at. */
 private data class OpenGroup(val ids: Set<String>, val zoom: Double)
