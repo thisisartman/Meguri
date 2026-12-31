@@ -8,7 +8,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Ekitag at Higashi-Hanno, Hanno and Kawagoe in Saitama, so they can be collected
 
 ### Fixed
-- Every station stamp and Ekitag names its city, town or Tokyo ward: 1,071 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
+- Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 
 ## [0.8.4] - 2026-12-27
 
