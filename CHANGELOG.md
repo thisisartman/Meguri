@@ -56,6 +56,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
 
 ### Fixed
+- A double tap on Done, or a second Back while a page was closing, could close the screen under it too and leave an empty page that Back could not leave. Back from Add photos, a place page or New item now closes only that screen, and never the last one.
 - "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call
 - Back during the tour closed the page under it, or left Meguri, while the tour kept going. Back now goes one step back in the tour, and on the first step ends it, as "Skip tour" does
 - Back while a tile's Collect fan is open closes the fan first, without collecting
