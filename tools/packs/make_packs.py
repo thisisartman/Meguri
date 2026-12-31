@@ -4,6 +4,7 @@ Region packs (0.5): the catalogue cut into one file per prefecture and type, plu
 an index.json the app reads to know what it can download.
 
     python3 tools/packs/make_packs.py <catalogue.csv> <prefectures.json> <out dir> [--map JP-15=map-niigata.pmtiles ...]
+        [--previous <last release's index.json>]
 
 Catalogue packs are gzip CSV with the catalogue's own header, so the app imports them the same way as a catalogue
 file. Packs carry no sources (owner, 2026-12-03): `source_url` is emptied and the credit and status sentences come out
@@ -11,6 +12,8 @@ of `notes` (the credits are given once, in the data repository's licence file an
 Every row gets `availability`: `confirmed` where an official list says the thing is handed out there, else
 `unconfirmed`; a value already in the catalogue is kept. A station on two lines keeps both rows in its prefecture's pack. Map packs are PMTiles cut along a widened
 prefecture outline (tools/packs/README.md). Re-running with the same input gives the same files and checksums.
+With --previous, each prefecture gets a version (MAJOR.MINOR.PATCH) by comparing with the last release's index
+(region_versions.py, #394).
 """
 import csv
 import gzip
@@ -22,6 +25,9 @@ import re
 import shutil
 import sys
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from region_versions import region_versions  # noqa: E402
 
 # The kinds that come first (owner, 2026-11-11); the rest are optional downloads
 TYPES = {
@@ -71,11 +77,16 @@ def main(argv):
         return 2
     catalogue, prefs_path, out = argv[1], argv[2], argv[3]
     maps = {}
+    previous = None
     rest = argv[4:]
     while rest:
         if rest[0] == "--map" and len(rest) > 1:
             code, path = rest[1].split("=", 1)
             maps[code] = path
+            rest = rest[2:]
+        elif rest[0] == "--previous" and len(rest) > 1:
+            with open(rest[1], encoding="utf-8") as f:
+                previous = json.load(f)
             rest = rest[2:]
         else:
             print("unknown argument:", rest[0])
@@ -148,12 +159,17 @@ def main(argv):
         })
 
     index = {"format": 1, "version": version, "packs": packs}
+    # A version per prefecture (#394); apps before 0.8.5 don't read it
+    if previous is not None:
+        index["regions"] = region_versions(packs, previous)
     with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
     total = sum(x["bytes"] for x in packs)
     print(f"{len(packs)} packs, {total / 1048576:.1f} MB, index.json written to {out}")
     for x in packs:
         print(f"  {x['id']:18} {x['bytes'] / 1024:9.1f} KB  {x.get('items', '')}")
+    for code, v in index.get("regions", {}).items():
+        print(f"  {code} version {(previous.get('regions') or {}).get(code, '-')} -> {v}")
     return 0
 
 
