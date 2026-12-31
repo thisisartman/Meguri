@@ -712,8 +712,8 @@ fun NearbyScreen(
             val folded = NearbyPrefs.folded(ctx)
             // A section opened with its more tile stays open while Nearby is up
             var openSections by rememberSaveable { mutableStateOf(listOf<String>()) }
-            val searchStations = remember(shown) { shown.filter { it.item.type == ItemType.EKI_STAMP }.map { stationKey(it) }.toSet() }
-            val searchTiles = remember(shown, searchStations) { shown.filter { it.item.type != ItemType.EKITAG || stationKey(it) !in searchStations } }
+            val searchTags = remember(shown, rows) { val m = ekitagByStamp(rows); shown.mapNotNull { m[it.item.id]?.item?.id }.toSet() }
+            val searchTiles = remember(shown, searchTags) { shown.filter { it.item.id !in searchTags } }
             // While searching, the tabs give way to the number found, on the row with sort and ? (above).
             // Stamps and Cards are tabs with centred titles over pages you can swipe between (#225); they slide in
             // and out with Collectibles, and the sheet's height eases with them
@@ -777,7 +777,7 @@ fun NearbyScreen(
             val budgetPx = with(density) { (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.5f).roundToPx() }
             // A station's stamp and its Ekitag are one tile (owner, 2026-11-09); an Ekitag shows on its own
             // only when its station isn't in the list (the Ekitag filter, or no stamp for it)
-            val ekitags = remember(rows) { ekitagByStation(rows) }
+            val ekitags = remember(rows) { ekitagByStamp(rows) }
             // A quick Collect from a held tile (#227): the usual find and "Collected · Undo"
             val quickCollect = rememberQuickCollect(vm)
             val firstRow = Modifier.onSizeChanged { rowPx = it.height + with(density) { 4.dp.roundToPx() } }
@@ -796,8 +796,8 @@ fun NearbyScreen(
                             if (byName) l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
                             else l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { sortDist(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
                         }
-                        val stationIds = remember(list) { list.filter { it.item.type == ItemType.EKI_STAMP }.map { stationKey(it) }.toSet() }
-                        val tiles = remember(list, stationIds) { list.filter { it.item.type != ItemType.EKITAG || stationKey(it) !in stationIds } }
+                        val pairedTags = remember(list, ekitags) { list.mapNotNull { ekitags[it.item.id]?.item?.id }.toSet() }
+                        val tiles = remember(list, pairedTags) { list.filter { it.item.id !in pairedTags } }
                         if (tiles.isEmpty() && loadedRows != null) EmptyNote()
                         // A new search starts at the top, as on Places (trial 0.8.2, S23: "Urawa" opened part-way down,
                         // Urawa Station out of sight, when the list had been scrolled before)
@@ -809,7 +809,7 @@ fun NearbyScreen(
                                         r, tile, r.item.tileLabel(ja),
                                         if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
                                         onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
-                                        ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
+                                        ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[r.item.id] else null,
                                         onCollect = quickCollect,
                                     )
                                 }
@@ -861,7 +861,7 @@ fun NearbyScreen(
                                     tick(); Places.FindFocus.ask(r.item.id, anchorToo = true)
                                     if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id)
                                 },
-                                ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
+                                ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[r.item.id] else null,
                                 onCollect = quickCollect,
                             )
                         }
@@ -1508,9 +1508,24 @@ fun SummaryCard(s: CollectionSummary, title: String, next: Ranked? = null, onCli
 /** Where a station item stands; a station's stamp and its Ekitag share it. */
 internal fun stationKey(r: ItemRow): String? = r.item.lat?.let { la -> r.item.lng?.let { lo -> "%.4f,%.4f".format(java.util.Locale.US, la, lo) } }
 
-/** Each station's Ekitag, by the station's spot. */
-internal fun ekitagByStation(rows: List<ItemRow>): Map<String?, ItemRow> =
-    rows.filter { it.item.type == ItemType.EKITAG && stationKey(it) != null }.associateBy { stationKey(it) }
+/**
+ * Each station stamp's Ekitag, by the stamp's id: at a station of several companies, each company's stamp with its own
+ * company's tag ([io.github.thisisartman.collectibles.data.KindRoute.tagOf]); a tag that is no stamp's shows on its own.
+ */
+internal fun ekitagByStamp(rows: List<ItemRow>): Map<String, ItemRow> {
+    val out = HashMap<String, ItemRow>()
+    rows.filter { (it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG) && stationKey(it) != null }
+        .groupBy { stationKey(it) }.values.forEach { here ->
+            val stamps = here.filter { it.item.type == ItemType.EKI_STAMP }
+            val tags = here.filter { it.item.type == ItemType.EKITAG }
+            if (stamps.isEmpty() || tags.isEmpty()) return@forEach
+            for (s in stamps) {
+                val tag = io.github.thisisartman.collectibles.data.KindRoute.tagOf(s.item, stamps.map { it.item }, tags.map { it.item }) ?: continue
+                tags.firstOrNull { it.item.id == tag.id }?.let { out[s.item.id] = it }
+            }
+        }
+    return out
+}
 
 /**
  * The station page an item belongs on: a station stamp with its Ekitag, or an Ekitag with its station stamp, by the
@@ -1519,10 +1534,12 @@ internal fun ekitagByStation(rows: List<ItemRow>): Map<String?, ItemRow> =
  */
 internal fun stationPair(rows: List<ItemRow>, id: String): Pair<ItemRow, ItemRow?>? {
     val r = rows.firstOrNull { it.item.id == id } ?: return null
-    val key = stationKey(r) ?: return null
+    if (stationKey(r) == null) return null
     return when (r.item.type) {
-        ItemType.EKI_STAMP -> r to ekitagByStation(rows)[key]
-        ItemType.EKITAG -> rows.firstOrNull { it.item.type == ItemType.EKI_STAMP && stationKey(it) == key }?.let { it to r }
+        ItemType.EKI_STAMP -> r to ekitagByStamp(rows)[r.item.id]
+        // Its own company's stamp at a station of several (KindRoute.tagOf); a tag that is no stamp's keeps its own page
+        ItemType.EKITAG -> ekitagByStamp(rows).entries.firstOrNull { it.value.item.id == r.item.id }?.key
+            ?.let { id -> rows.firstOrNull { it.item.id == id } }?.let { it to r }
         else -> null
     }
 }

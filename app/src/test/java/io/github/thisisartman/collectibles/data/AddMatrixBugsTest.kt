@@ -95,4 +95,28 @@ class AddMatrixBugsTest {
     @Test fun `a cover photo that is a whole card is the card`() {
         assertEquals(PhotoKind.STAMP, PhotoSort.decide(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, PhotoSort.Facts(card = CardTrim.Result.OK)).kind)
     }
+
+    // ---- Each company's Ekitag at a station with several ----
+
+    private fun station(id: String, type: ItemType, key: String, line: String? = null, parent: String? = null) = Item(
+        id = id, type = type, catalogKey = key, nameJa = "十日町駅", lat = 37.134697, lng = 138.755940,
+        origin = Origin.CSV_IMPORT, createdAt = 0, updatedAt = 0, lineName = line, parentItemId = parent,
+    )
+
+    private val stampJr = station("s-jr", ItemType.EKI_STAMP, "EKI_STAMP:十日町駅")
+    private val stampHk = station("s-hk", ItemType.EKI_STAMP, "EKI_STAMP:十日町駅:HOKUETSU", parent = "s-jr")
+    private val itemTagJr = station("t-jr", ItemType.EKITAG, "EKITAG:十日町駅", "飯山線")
+    private val itemTagHk = station("t-hk", ItemType.EKITAG, "EKITAG:十日町駅:HOKUETSU", "ほくほく線", parent = "t-jr")
+
+    @Test fun `each company's stamp has its own company's Ekitag`() {
+        val stamps = listOf(stampJr, stampHk)
+        val tags = listOf(itemTagHk, itemTagJr)
+        assertEquals("t-jr", KindRoute.tagOf(stampJr, stamps, tags)?.id)
+        assertEquals("t-hk", KindRoute.tagOf(stampHk, stamps, tags)?.id)
+        // One tag and two stamps: only its own company's stamp shows it
+        assertEquals("t-hk", KindRoute.tagOf(stampHk, stamps, listOf(itemTagHk))?.id)
+        assertNull(KindRoute.tagOf(stampJr, stamps, listOf(itemTagHk)))
+        // One of each, as before
+        assertEquals("t-jr", KindRoute.tagOf(stampJr, listOf(stampJr), listOf(itemTagJr))?.id)
+    }
 }
