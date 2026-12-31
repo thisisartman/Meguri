@@ -731,6 +731,8 @@ fun MoreScreen(
     var section by rememberSaveable { mutableStateOf<String?>(MoreStart.take()) }
     // The tour's backup step opens Data & backup (#236)
     LaunchedEffect(Tour.section) { Tour.section?.let { section = it; Tour.section = null } }
+    // The region pack update notification opens Catalogue also when Settings is already open (#394)
+    LaunchedEffect(MoreStart.now) { MoreStart.now?.let { section = it; MoreStart.now = null; MoreStart.take() } }
     // Tablets (#151): sideways the list and a page show side by side (Appearance until you pick another), the page's
     // section highlighted in the list; upright the list or a page, in a sheet as tall as its content
     val wide = rememberWideLayout()

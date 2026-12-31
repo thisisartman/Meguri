@@ -21,6 +21,8 @@ sealed interface AppRequest {
     data class Update(val start: Boolean) : AppRequest
     /** A backup, restore or backup reminder notification (#363): a Settings page, Data & backup. */
     data class OpenPage(val page: String) : AppRequest
+    /** The region pack update notification (#394): Settings › Catalogue, where "Update all" is. */
+    data object Catalogue : AppRequest
 
     companion object {
         /**
@@ -80,6 +82,7 @@ sealed interface AppRequest {
                 MainActivity.UPDATE_START -> return Update(start = true)
             }
             openPage(intent.getStringExtra(MainActivity.EXTRA_OPEN_PAGE))?.let { return it }
+            if (intent.getBooleanExtra(MainActivity.EXTRA_CATALOGUE, false)) return Catalogue
             ShortcutTarget.from(intent.getStringExtra(MainActivity.EXTRA_SHORTCUT))?.let { return Shortcut(it) }
             return null
         }
