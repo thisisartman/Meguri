@@ -233,13 +233,16 @@ fun NewItemScreen(
                 Text(stringResource(R.string.addp_or_type), style = MaterialTheme.typography.titleSmall)
             }
             OutlinedTextField(
-                value = name, onValueChange = { name = it.take(80) }, singleLine = true,
+                value = name, onValueChange = { name = it.take(NAME_MAX) }, singleLine = true,
                 label = { Text(stringResource(R.string.add_name)) }, modifier = Modifier.fillMaxWidth(),
+                // How much of the limit is used, once near it (Poco, 2027-01-01: typing stopped at 80 without a word)
+                supportingText = if (name.length >= NAME_MAX - 20) ({ Text("${name.length} / $NAME_MAX") }) else null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             )
             OutlinedTextField(
-                value = otherName, onValueChange = { otherName = it.take(80) }, singleLine = true,
+                value = otherName, onValueChange = { otherName = it.take(NAME_MAX) }, singleLine = true,
                 label = { Text(stringResource(R.string.add_other_name)) }, modifier = Modifier.fillMaxWidth(),
+                supportingText = if (otherName.length >= NAME_MAX - 20) ({ Text("${otherName.length} / $NAME_MAX") }) else null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             )
 
@@ -427,3 +430,6 @@ internal fun sameNameItem(items: List<Item>, type: ItemType, customId: String?, 
             listOfNotNull(i.nameJa, i.nameRomaji).any { n -> want.any { it.equals(n.trim(), ignoreCase = true) } }
     }
 }
+
+/** The longest name a new collectible takes, in either language. */
+private const val NAME_MAX = 80

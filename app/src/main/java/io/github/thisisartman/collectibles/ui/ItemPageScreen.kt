@@ -299,8 +299,9 @@ fun ItemPageScreen(
         confirmButton = {
             TextButton(onClick = {
                 confirmRemove = false
-                // Your own thing removed: its page closes
-                vm.removeItem(main.item.id, alsoItem = own) { if (own) onBack() }
+                // The page closes once removed, back to where it was opened (Poco, 2027-01-01: it stayed open showing
+                // the removed thing as collected)
+                vm.removeItem(main.item.id, alsoItem = own) { onBack() }
             }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.cancel)) } },
