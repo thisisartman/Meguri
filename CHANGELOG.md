@@ -20,6 +20,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - A manhole cover photo in which part of a card's frame shows stays a cover photo. Before, it went in the card's square and collected the card; only a photo with the whole card in it does that now
 - At a station with a stamp and an Ekitag for each company, such as Tokamachi, each company's stamp shows its own company's Ekitag on the station page and on Nearby, and the other tag is no longer hidden
 - A screenshot shared to a station's stamp, or chosen on New collectible for a new station stamp, goes on the station's Ekitag (a new Ekitag of your own there when it has none), as from the stamp's own tile. Other shared photos stay on the stamp
+- Notebook: the same stamp picture saved twice is added once
+- The card's own photo chosen on a card's page after you photographed its cover on the same visit joins that "Manhole cover photographed" find and collects the card, as in Add photos; before, it made a second find a few minutes later
 - Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 
 ### Known limits
