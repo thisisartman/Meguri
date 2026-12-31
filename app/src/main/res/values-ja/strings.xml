@@ -879,6 +879,11 @@
     <string name="addp_from_photo">写真の撮影日。</string>
     <string name="addp_by_you">あなたが設定。</string>
     <string name="addp_no_date">タグに日付がありません。</string>
+    <string name="addp_looks_ekitag">エキタグの画面のようです</string>
+    <string name="addp_looks_stamp">スタンプのようです</string>
+    <string name="addp_looks_card">カードのようです</string>
+    <string name="addp_looks_cover">マンホールのふたのようです</string>
+    <string name="addp_looks_switch">切り替える</string>
     <string name="addp_skip">スキップ</string>
     <string name="addp_done">完了</string>
     <string name="addp_custom_sub">あなたのものとして残ります。今後の更新で追加されたら、リストに移ります。</string>
