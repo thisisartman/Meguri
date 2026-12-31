@@ -149,6 +149,10 @@ fun MeguriMap(
     val waterColor = if (dark) androidx.compose.ui.graphics.lerp(land, ink, 0.22f).toArgb() else 0xFFD7DADD.toInt()
     // On the lighter dark-mode land the style's grey roads would vanish, so they are lifted above it
     val roads = if (dark) androidx.compose.ui.graphics.lerp(land, ink, 0.18f).toArgb() to androidx.compose.ui.graphics.lerp(land, ink, 0.32f).toArgb() else null
+    // Railways as a thin muted grey a step from the land, in both themes, and a fainter dashed line in tunnels (look C,
+    // owner 2026-12-31: the style's heavy black dashed line read as the loudest thing on the map)
+    val railColor = androidx.compose.ui.graphics.lerp(land, ink, 0.30f).toArgb()
+    val tunnelColor = androidx.compose.ui.graphics.lerp(land, ink, 0.22f).toArgb()
     val tapPin by rememberUpdatedState(onPinTap)
     val tapMap by rememberUpdatedState(onMapTap)
     val interactiveNow by rememberUpdatedState(interactive)
@@ -224,7 +228,7 @@ fun MeguriMap(
                     Expression.coalesce(Expression.get("name:ja"), Expression.get("name:nonlatin"), Expression.get("name"))
                 else
                     Expression.coalesce(Expression.get("name:en"), Expression.get("name:latin"), Expression.get("name"))
-                flatten(s, landColor, waterColor, roads)
+                flatten(s, landColor, waterColor, roads, railColor, tunnelColor)
                 s.layers.filterIsInstance<org.maplibre.android.style.layers.SymbolLayer>().forEach { layer ->
                     val tf = layer.textField.expression?.toString() ?: layer.textField.value?.toString() ?: return@forEach
                     if ("name" in tf && "ref" !in tf) layer.setProperties(PropertyFactory.textField(oneName))
@@ -768,13 +772,35 @@ private val JAPAN: LatLngBounds = LatLngBounds.Builder().include(LatLng(30.0, 12
  * One flat look for every map source (OpenFreeMap online, Protomaps offline): hill shading, land cover textures,
  * parks, woods and buildings off; land and water in two flat colours. Roads and labels stay as the style draws them.
  */
-private fun flatten(s: Style, land: Int, water: Int, roads: Pair<Int, Int>? = null) {
-    // roads = (minor, major) colours; casings, tunnels and rail keep the style's own darker colours as outlines
+private fun flatten(s: Style, land: Int, water: Int, roads: Pair<Int, Int>?, rail: Int, tunnel: Int) {
+    // roads = (minor, major) colours; casings and road tunnels keep the style's own darker colours as outlines
     val major = Regex("highway|motorway|major|trunk|primary|link")
     val hide = Regex("hillshade|landcover|landuse|park|wood|forest|grass|scrub|wetland|sand|glacier|ice|building|aeroway|pitch|cemetery|military|zoo|hospital|school|beach|farmland|orchard|vineyard")
+    // Railway layers: "railway", "roads_rail", "tunnel_railway" and the like, not "trail"
+    val railway = Regex("(^|[_\\-])rail")
+    val tunnelCopies = ArrayList<Pair<String, org.maplibre.android.style.layers.LineLayer>>()
     s.layers.forEach { l ->
         val id = l.id.lowercase()
         when {
+            // Railways (look C, owner 2026-12-31): a thin solid grey line, dashed only in tunnels. The style's own
+            // dashed overlays and cross-hatching go; a layer that mixes tunnels in (the offline pack's one rail
+            // layer) keeps the open-air track and gets a dashed copy for its tunnels
+            l is org.maplibre.android.style.layers.LineLayer && railway.containsMatchIn(id) -> when {
+                "dash" in id || "hatch" in id -> l.setProperties(PropertyFactory.visibility(org.maplibre.android.style.layers.Property.NONE))
+                "tunnel" in id -> railLine(l, tunnel, dashed = true)
+                else -> {
+                    val inTunnel = Expression.any(Expression.has("is_tunnel"), Expression.eq(Expression.get("brunnel"), Expression.literal("tunnel")))
+                    val old = l.filter
+                    tunnelCopies += l.id to org.maplibre.android.style.layers.LineLayer(l.id + "-tunnel", l.sourceId).apply {
+                        sourceLayer = l.sourceLayer
+                        setFilter(if (old != null) Expression.all(old, inTunnel) else inTunnel)
+                        minZoom = l.minZoom; maxZoom = l.maxZoom
+                        railLine(this, tunnel, dashed = true)
+                    }
+                    l.setFilter(if (old != null) Expression.all(old, Expression.not(inTunnel)) else Expression.not(inTunnel))
+                    railLine(l, rail, dashed = false)
+                }
+            }
             // Shaded relief: a hillshade layer (Protomaps) or a raster image (OpenFreeMap's natural_earth)
             l is org.maplibre.android.style.layers.HillshadeLayer || l is org.maplibre.android.style.layers.RasterLayer ->
                 l.setProperties(PropertyFactory.visibility(org.maplibre.android.style.layers.Property.NONE))
@@ -849,6 +875,21 @@ private class MapListeners {
         groupIdle?.let(m::removeOnCameraIdleListener)
         move = null; idle = null; click = null; groupIdle = null
     }
+    tunnelCopies.forEach { (above, layer) -> runCatching { s.addLayerAbove(layer, above) } }
+}
+
+/** A railway line: thin, in [colour], solid or (in a tunnel) dashed. */
+private fun railLine(l: org.maplibre.android.style.layers.LineLayer, colour: Int, dashed: Boolean) {
+    l.setProperties(
+        PropertyFactory.lineColor(colour),
+        PropertyFactory.lineOpacity(1f),
+        PropertyFactory.lineWidth(
+            Expression.interpolate(Expression.exponential(1.4f), Expression.zoom(),
+                Expression.stop(8, 0.5f), Expression.stop(14, 1.2f), Expression.stop(18, 2.2f)),
+        ),
+        // A dash with no gap is a solid line: the style's own dashes have to be replaced, not removed
+        PropertyFactory.lineDasharray(if (dashed) arrayOf(2f, 3f) else arrayOf(1f, 0f)),
+    )
 }
 
 /** A group opened by a tap: its items' ids, and the zoom it was opened at. */
