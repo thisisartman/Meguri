@@ -160,6 +160,8 @@ fun MeguriMap(
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
+    // A group opened by a tap, its items shown around it (owner, 2026-12-31); closed by a tap on the map or by zooming out
+    var opened by remember { mutableStateOf<OpenGroup?>(null) }
     // Until the style has drawn, the map shows this colour: the page's own background, not MapLibre's light grey,
     // which flashed in dark mode when coming back to Nearby (screen recording on the Poco, 2026-11-07)
     val loadColor = landColor
@@ -199,6 +201,9 @@ fun MeguriMap(
             mapView.isFocusableInTouchMode = false
             listeners.removeFrom(m)
             listeners.move = MapLibreMap.OnCameraMoveListener { emitAnchor(m) }.also(m::addOnCameraMoveListener)
+            listeners.groupIdle = MapLibreMap.OnCameraIdleListener {
+                opened?.let { o -> if (!MapGroups.keepOpen(o.zoom, m.cameraPosition.zoom)) opened = null }
+            }.also(m::addOnCameraIdleListener)
             memoryKey?.let { key ->
                 CameraMemory.saved[key]?.let { m.cameraPosition = it }
                 listeners.idle = MapLibreMap.OnCameraIdleListener { CameraMemory.saved[key] = m.cameraPosition }.also(m::addOnCameraIdleListener)
@@ -226,20 +231,13 @@ fun MeguriMap(
                     // Road numbers: OpenStreetMap writes "8;17" where two routes share a road; show the first (#150)
                     else if ("ref" in tf && "name" !in tf) runCatching { layer.setProperties(PropertyFactory.textField(FIRST_REF)) }
                 }
-                // Under the pins, larger and soft, so a pin where you stand stays visible
+                // Your position's soft halo, under the pins, so it never covers a pin. The dot itself is added last,
+                // above every pin and group (below)
                 s.addSource(GeoJsonSource(SRC_HERE))
                 s.addLayer(
                     CircleLayer(LAYER_HERE_HALO, SRC_HERE).withProperties(
                         PropertyFactory.circleRadius(Expression.literal(16f)),
                         PropertyFactory.circleColor(Expression.color(0x332A6BE0)),
-                    ),
-                )
-                s.addLayer(
-                    CircleLayer(LAYER_HERE, SRC_HERE).withProperties(
-                        PropertyFactory.circleRadius(Expression.literal(6f)),
-                        PropertyFactory.circleColor(Expression.color(0xFF2A6BE0.toInt())),
-                        PropertyFactory.circleStrokeWidth(Expression.literal(2f)),
-                        PropertyFactory.circleStrokeColor(Expression.color(AColor.WHITE)),
                     ),
                 )
                 // Chosen prefectures, shaded under everything else
@@ -269,7 +267,9 @@ fun MeguriMap(
                     GeoJsonSource(
                         SRC,
                         org.maplibre.android.style.sources.GeoJsonOptions()
-                            .withCluster(true).withClusterRadius(if (inCard) 28 else 44).withClusterMaxZoom(16),
+                            // Groups stop after 15 (owner, 2026-12-31: a group "3" by Kawagoe station stayed one
+                            // circle at close zoom; at 16 a group still covered about 40 m)
+                            .withCluster(true).withClusterRadius(if (inCard) 28 else 44).withClusterMaxZoom(MapGroups.CLUSTER_MAX_ZOOM),
                     ),
                 )
                 s.addLayer(
@@ -291,17 +291,20 @@ fun MeguriMap(
                         PropertyFactory.textAllowOverlap(true), PropertyFactory.textIgnorePlacement(true),
                     ).withFilter(Expression.has("point_count")),
                 )
+                s.addLayer(pinLayer(LAYER, SRC).withFilter(Expression.not(Expression.has("point_count"))))
+                // A group opened by a tap (owner, 2026-12-31): its items, never grouped, around where it was
+                s.addSource(GeoJsonSource(SRC_OPEN))
+                s.addLayer(pinLayer(LAYER_OPEN, SRC_OPEN))
+                // Your position's dot, added last so it draws above every pin and group (owner, 2026-12-31, reversing
+                // the earlier choice to keep it under the pins: the dot was lost under gold groups). Only this
+                // callback adds layers, so nothing added later lands above it
                 s.addLayer(
-                    org.maplibre.android.style.layers.SymbolLayer(LAYER, SRC).withProperties(
-                        // Zoomed out, the category icon; from street level (14), the picture (owner, 2026-11-10: card
-                        // photos are unreadable zoomed out, and pictures swapping in late made group taps look janky)
-                        PropertyFactory.iconImage(
-                            Expression.step(Expression.zoom(), Expression.get("icon"), Expression.stop(PICTURE_ZOOM, Expression.get("img"))),
-                        ),
-                        PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true),
-                        PropertyFactory.iconOffset(Expression.get("off")),
-                        PropertyFactory.symbolSortKey(Expression.get("rank")),
-                    ).withFilter(Expression.not(Expression.has("point_count"))),
+                    CircleLayer(LAYER_HERE, SRC_HERE).withProperties(
+                        PropertyFactory.circleRadius(Expression.literal(6f)),
+                        PropertyFactory.circleColor(Expression.color(0xFF2A6BE0.toInt())),
+                        PropertyFactory.circleStrokeWidth(Expression.literal(2f)),
+                        PropertyFactory.circleStrokeColor(Expression.color(AColor.WHITE)),
+                    ),
                 )
                 style = s
             }
@@ -312,7 +315,7 @@ fun MeguriMap(
                 val p = m.projection.toScreenLocation(point)
                 val box = android.graphics.RectF(p.x - slop, p.y - slop, p.x + slop, p.y + slop)
                 val dpx = context.resources.displayMetrics.density
-                val hit = m.queryRenderedFeatures(box, LAYER, LAYER_GROUP).minByOrNull { f ->
+                val hit = m.queryRenderedFeatures(box, LAYER, LAYER_OPEN, LAYER_GROUP).minByOrNull { f ->
                     val g = f.geometry() as? Point ?: return@minByOrNull Float.MAX_VALUE
                     val s = m.projection.toScreenLocation(LatLng(g.latitude(), g.longitude()))
                     // Where the marker is drawn: items sharing a spot are pushed apart by "off" (dp)
@@ -323,13 +326,20 @@ fun MeguriMap(
                 }
                 val g = hit?.geometry() as? Point
                 when {
-                    hit == null -> tapMap()
+                    hit == null -> { opened = null; tapMap() }
                     hit.hasProperty("point_count") && g != null -> {
-                        val zoom = runCatching { m.style?.getSourceAs<GeoJsonSource>(SRC)?.getClusterExpansionZoom(hit) }.getOrNull()
-                            ?: (m.cameraPosition.zoom + 2).toInt()
-                        // An even glide in, a little slower, so the group opening reads as one movement
-                        if (interactiveNow) m.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(g.latitude(), g.longitude()), zoom.toDouble()), 650)
-                        else tapMap()
+                        if (!interactiveNow) { tapMap(); return@OnMapClickListener true }
+                        val source = runCatching { m.style?.getSourceAs<GeoJsonSource>(SRC) }.getOrNull()
+                        val expansion = runCatching { source?.getClusterExpansionZoom(hit) }.getOrNull()
+                        val leaves = runCatching { source?.getClusterLeaves(hit, 500, 0)?.features() }.getOrNull().orEmpty()
+                            .mapNotNull { f -> (f.geometry() as? Point)?.let { p -> f.getStringProperty("id")?.let { MapGroups.Pt(it, p.latitude(), p.longitude()) } } }
+                        val zoomNow = m.cameraPosition.zoom
+                        when (val tap = if (leaves.isEmpty()) MapGroups.Tap.Zoom(expansion ?: (zoomNow + 2).toInt()) else MapGroups.tapAction(leaves, zoomNow, expansion)) {
+                            // Items that no zoom would split (all at one spot) open where they are (owner, 2026-12-31)
+                            MapGroups.Tap.Open -> opened = OpenGroup(leaves.map { it.id }.toSet(), zoomNow)
+                            // An even glide in, a little slower, so the group opening reads as one movement
+                            is MapGroups.Tap.Zoom -> m.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(g.latitude(), g.longitude()), tap.zoom.toDouble()), 650)
+                        }
                     }
                     else -> tapPin(hit.getStringProperty("id"))
                 }
@@ -372,32 +382,30 @@ fun MeguriMap(
     }
     fun publishMarkers(s: Style) {
         val added = addedTo[s] ?: return
-        // Items on the same spot never separate by zooming (Urasa's stamp hid under its Ekitag on the Poco):
-        // once their group opens they sit side by side around the spot
-        val spread = HashMap<String, Pair<Float, Float>>()
-        looks.groupBy { (p, _) -> "%.5f,%.5f".format(java.util.Locale.US, p.lat, p.lng) }.values.filter { it.size > 1 }.forEach { same ->
-            val step = markerPx / context.resources.displayMetrics.density * 0.6f
-            same.forEachIndexed { i, (p, _) ->
-                val a = 2 * Math.PI * i / same.size - Math.PI
-                spread[p.id] = (step * kotlin.math.cos(a)).toFloat() to (step * kotlin.math.sin(a)).toFloat()
-            }
-        }
-        s.publish(SRC,
-            FeatureCollection.fromFeatures(
-                looks.map { (p, l) ->
-                    Feature.fromGeometry(Point.fromLngLat(p.lng, p.lat)).apply {
-                        addStringProperty("id", p.id)
-                        // The picture once it is drawn; until then the category icon
-                        addStringProperty("img", if (l.key in added) l.key else l.plain.key)
-                        addStringProperty("icon", l.plain.key)
-                        // Pictures and collected items draw above the rest
-                        addNumberProperty("rank", (if (l.picture != null || l.cardCode != null) 2 else 0) + (if (l.collected) 1 else 0))
-                        val (dx, dy) = spread[p.id] ?: (0f to 0f)
-                        addProperty("off", com.google.gson.JsonArray().apply { add(dx); add(dy) })
-                    }
-                },
-            ),
+        // Items on one spot never separate by zooming (Urasa's stamp hid under its Ekitag on the Poco), nor do items a
+        // few metres apart look apart (Kawagoe station, owner 2026-12-31): once their group opens they sit side by side
+        // around the spot. A group opened by a tap sits around its own middle, outside the grouped source
+        val step = markerPx / context.resources.displayMetrics.density * 0.6f
+        val open = opened?.ids.orEmpty()
+        val (shut, shown) = looks.partition { (p, _) -> p.id !in open }
+        fun pts(l: List<Pair<MapPin, MapMarkers.Look>>) = l.map { (p, _) -> MapGroups.Pt(p.id, p.lat, p.lng) }
+        val placed = MapGroups.spread(pts(shut), step) + MapGroups.around(pts(shown), step)
+        fun features(l: List<Pair<MapPin, MapMarkers.Look>>) = FeatureCollection.fromFeatures(
+            l.map { (p, look) ->
+                val at = placed[p.id] ?: MapGroups.Placed(p.lat, p.lng, 0f, 0f)
+                Feature.fromGeometry(Point.fromLngLat(at.lng, at.lat)).apply {
+                    addStringProperty("id", p.id)
+                    // The picture once it is drawn; until then the category icon
+                    addStringProperty("img", if (look.key in added) look.key else look.plain.key)
+                    addStringProperty("icon", look.plain.key)
+                    // Pictures and collected items draw above the rest
+                    addNumberProperty("rank", (if (look.picture != null || look.cardCode != null) 2 else 0) + (if (look.collected) 1 else 0))
+                    addProperty("off", com.google.gson.JsonArray().apply { add(at.dx); add(at.dy) })
+                }
+            },
         )
+        s.publish(SRC, features(shut))
+        s.publish(SRC_OPEN, features(shown))
     }
     // Pictures: drawn off the main thread, then each marker switches from its icon to its picture
     LaunchedEffect(style, looks) {
@@ -407,6 +415,11 @@ fun MeguriMap(
         ensureMarkers(s, looks.map { it.second })
         if (style !== s) return@LaunchedEffect
         publishMarkers(s)
+    }
+    // A group opened or closed: its items move between the grouped source and the open one
+    LaunchedEffect(style, opened) {
+        val s = style ?: return@LaunchedEffect
+        if (style === s && addedTo[s] != null) publishMarkers(s)
     }
     // Pins and position follow the data; the camera is placed once, around you and the nearest pins.
     // A remembered camera counts as placed (it was placed on an earlier visit)
@@ -714,6 +727,9 @@ private const val PICTURE_ZOOM = 14f
 private const val LAYER = "items-pins"
 private const val LAYER_GROUP = "items-groups"
 private const val LAYER_GROUP_COUNT = "items-group-count"
+/** A group opened by a tap: its items, never grouped (owner, 2026-12-31). */
+private const val SRC_OPEN = "items-open"
+private const val LAYER_OPEN = "items-open-pins"
 private const val SRC_HERE = "here"
 private const val SRC_ROUTE = "route"
 private const val LAYER_ROUTE = "route-line"
@@ -815,11 +831,28 @@ private class MapListeners {
     var move: MapLibreMap.OnCameraMoveListener? = null
     var idle: MapLibreMap.OnCameraIdleListener? = null
     var click: MapLibreMap.OnMapClickListener? = null
+    var groupIdle: MapLibreMap.OnCameraIdleListener? = null
     fun removeFrom(m: MapLibreMap) {
         move?.let(m::removeOnCameraMoveListener); idle?.let(m::removeOnCameraIdleListener); click?.let(m::removeOnMapClickListener)
-        move = null; idle = null; click = null
+        groupIdle?.let(m::removeOnCameraIdleListener)
+        move = null; idle = null; click = null; groupIdle = null
     }
 }
+
+/** A group opened by a tap: its items' ids, and the zoom it was opened at. */
+private data class OpenGroup(val ids: Set<String>, val zoom: Double)
+
+/** Pins as pictures, the same for grouped items and for a group opened by a tap. */
+private fun pinLayer(id: String, source: String) = org.maplibre.android.style.layers.SymbolLayer(id, source).withProperties(
+    // Zoomed out, the category icon; from street level (14), the picture (owner, 2026-11-10: card
+    // photos are unreadable zoomed out, and pictures swapping in late made group taps look janky)
+    PropertyFactory.iconImage(
+        Expression.step(Expression.zoom(), Expression.get("icon"), Expression.stop(PICTURE_ZOOM, Expression.get("img"))),
+    ),
+    PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true),
+    PropertyFactory.iconOffset(Expression.get("off")),
+    PropertyFactory.symbolSortKey(Expression.get("rank")),
+)
 
 /**
  * Puts [features] into this style's GeoJSON source [id], or does nothing when the style was replaced or is still
