@@ -4,6 +4,13 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+### Changed
+- Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected
+- Map: a group is a dark pill with its count in gold and dots in the colours of up to three kinds it holds, so you can see what is in it before you tap
+- Map: the blue dot showing where you are is larger, with a white edge and a soft shadow, and its halo is wider
+- Map: things on one spot spread wider, so each sits at least 48 dp from its neighbour and is easier to tap
+- Map: railway lines are a thin grey line, dashed only in tunnels, in place of the heavy black dashed line
+
 ### Fixed
 - Map: the blue dot showing where you are is drawn above every pin and gold group, so it is never hidden. Its soft halo stays under the pins
 - Map: things a few metres apart, such as Kawagoe Station's stamp and the manhole card at its tourist office, sit side by side around their spot, and groups open into single pins from one zoom level earlier. At close zoom, tapping a group whose things all share one spot shows them around it, without zooming; a tap on the map or zooming out puts them back in their group
