@@ -134,6 +134,8 @@ class DataJobs @Inject constructor(
 
     private fun base() = NotificationCompat.Builder(context, AlertNotifier.CH_DATA)
         .setSmallIcon(R.drawable.ic_notification)
+        // A group of one, so Android does not bundle it with the alerts (owner, 2027-01-01)
+        .setGroup(io.github.thisisartman.collectibles.alerts.NearbyStack.groupOf(io.github.thisisartman.collectibles.alerts.NearbyStack.Kind.JOB, NOTIFICATION_ID))
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setContentIntent(
             PendingIntent.getActivity(

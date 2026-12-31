@@ -23,6 +23,20 @@ class NearbyStackTest {
         }
     }
 
+    @Test fun `every alert that stays on its own is in a group of its own, never ungrouped`() {
+        // Poco, 2027-01-01: Android bundled the ungrouped Get off and two-minute alerts into one card
+        assertEquals(NearbyStack.GROUP, NearbyStack.groupOf(Kind.NEAR, 16))
+        assertEquals(NearbyStack.GROUP, NearbyStack.groupOf(Kind.LOGGED, 24))
+        val alone = listOf(Kind.GET_OFF to AlertNotifier.GET_OFF_ID, Kind.DWELL to 32, Kind.DWELL to 40, Kind.TRIP to AlertNotifier.TRIP_ID,
+            Kind.JOB to 7217, Kind.PHOTO to 48, Kind.NUDGE to AlertNotifier.NUDGE_ID, Kind.UPDATE to AlertNotifier.UPDATE_ID,
+            Kind.BACKUP to AlertNotifier.BACKUP_FAILED_ID, Kind.BACKUP to AlertNotifier.BACKUP_REMIND_ID)
+        val groups = alone.map { (k, id) -> NearbyStack.groupOf(k, id) }
+        assertEquals(groups.size, groups.toSet().size)
+        assertTrue(groups.none { it == NearbyStack.GROUP })
+        // They are never counted in the Nearby stack
+        assertEquals(setOf(16), NearbyStack.stacked(mapOf(16 to NearbyStack.GROUP, 12 to groups.first(), 32 to groups[1])))
+    }
+
     @Test fun `the summary has an id of its own, clear of every other notification`() {
         val taken = setOf(AlertNotifier.TRIP_ID, AlertNotifier.NUDGE_ID, AlertNotifier.UPDATE_ID, AlertNotifier.GET_OFF_ID,
             AlertNotifier.BACKUP_FAILED_ID, AlertNotifier.BACKUP_REMIND_ID, 7217)
