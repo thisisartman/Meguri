@@ -142,4 +142,14 @@ class AddFixesTest {
         assertEquals(1, r.kindsKept)
         assertTrue(r.skipped.single(), r.skipped.single().contains("EKI_STAMP:まつだい駅"))
     }
+
+    @Test fun `a find added by Add photos and then removed is known as gone`() = runBlocking {
+        // Poco retest of 0.8.5: removed from its page, the find was still listed after Add on Back
+        val id = fx["yuzawa"]
+        val find = w.repo.addOldPhotoFind(id, w.photo(Look.STAMP_ON_PAPER, taken), taken, PhotoKind.STAMP, tag = "AddPhotos", timed = true)!!
+        assertEquals(id, w.dao.find(find)!!.itemId)
+        assertTrue(w.repo.goneFinds(listOf(find)).isEmpty())
+        w.repo.removeItem(id, alsoItem = false)
+        assertEquals(setOf(find), w.repo.goneFinds(listOf(find)))
+    }
 }

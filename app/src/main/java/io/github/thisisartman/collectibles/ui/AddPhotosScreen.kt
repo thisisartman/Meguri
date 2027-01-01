@@ -313,6 +313,8 @@ private fun AddedList(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit
     val ja = isJapanese()
     val rowsNow by vm.rows.collectAsStateWithLifecycle()
     val byId = remember(rowsNow) { rowsNow.associateBy { it.item.id } }
+    // A find removed from its page after Add leaves the list (Poco retest of 0.8.5: Back still listed it)
+    androidx.compose.runtime.LaunchedEffect(rowsNow) { vm.dropGoneAdded() }
     BackHandler(onBack = onClose)
     val added = st.added.orEmpty()
     val fresh = added.filter { it.row.outcome == AddPhotos.Outcome.NEW }

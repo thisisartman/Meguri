@@ -1182,7 +1182,13 @@ object AddPhotos {
     fun addCount(rows: List<Row>): Int = rows.filter(::adds).sumOf { it.photos }
 
     /** A row after Add: the item its photos went to (a custom spot's new id too), to open its page. */
-    data class Added(val row: Row, val itemId: String)
+    data class Added(
+        val row: Row, val itemId: String,
+        /** The finds its photos landed on: a row whose finds are all gone leaves the list ([AddPhotosState.withoutGone]). */
+        val finds: Set<String> = emptySet(),
+        /** The photos Add put in for it. */
+        val photos: Int = 0,
+    )
 
     /** How a card's dates read: one day, the same day for all, two days, or how many. */
     sealed interface Dates {

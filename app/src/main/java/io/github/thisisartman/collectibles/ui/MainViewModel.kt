@@ -969,16 +969,32 @@ class MainViewModel @Inject constructor(
             // Each on the thing its kind is ([CollectionRepository.routedItem]): an Ekitag picked for a station's stamp on
             // the station's Ekitag (owner, 2026-12-31), and the row opens that thing
             var opens: String? = null
+            val finds = LinkedHashSet<String>()
+            var rowPhotos = 0
             for (s in row.group.shots) {
                 val target = repo.routedItem(itemId, s.kind)
                 if (opens == null) opens = target
                 // A Type picked by hand is kept as picked (owner, 2027-01-01)
-                if (repo.addOldPhoto(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s), asked = s.kindChosen)) photos++
+                repo.addOldPhotoFind(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s), asked = s.kindChosen)
+                    ?.let { finds += it; rowPhotos++ }
             }
-            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId)
+            photos += rowPhotos
+            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId, finds, rowPhotos)
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = _addPhotos.value?.addedAs(added, photos)
+    }
+
+    /**
+     * The list after Add without the rows whose finds are gone (Poco retest of 0.8.5: a find removed from its page was
+     * still listed on Back), checked each time the collection changes while the list shows.
+     */
+    fun dropGoneAdded() {
+        val finds = _addPhotos.value?.added?.flatMap { it.finds }?.takeIf { it.isNotEmpty() } ?: return
+        viewModelScope.launch {
+            val gone = repo.goneFinds(finds)
+            if (gone.isNotEmpty()) _addPhotos.value = _addPhotos.value?.withoutGone(gone)
+        }
     }
 
     /** Adds each group's photos to the item chosen for it. Returns photos copied and items they went to. */

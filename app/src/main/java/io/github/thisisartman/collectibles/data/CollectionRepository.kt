@@ -716,7 +716,14 @@ class CollectionRepository @Inject constructor(
         name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
         /** [kind] was picked by hand in Add photos: kept as picked (owner, 2027-01-01). */
         asked: Boolean = false,
-    ): Boolean {
+    ): Boolean = addOldPhotoFind(itemId, picture, acquiredAt, kind, name, size, tag, cutStamps, timed, asked) != null
+
+    /** [addOldPhoto], giving the find the photo landed on; null when nothing was added. */
+    suspend fun addOldPhotoFind(
+        itemId: String, picture: android.net.Uri, acquiredAt: Long?, kind: String,
+        name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
+        asked: Boolean = false,
+    ): String? {
         // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
         @Suppress("NAME_SHADOWING") val itemId = routedItem(itemId, kind)
         val item = dao.item(itemId)
@@ -726,14 +733,17 @@ class CollectionRepository @Inject constructor(
         val copied = copyPicked(context, item, "item $itemId", picture, kind, name, size, cutStamps, asked = asked)
         // Named as the review names it: a card's Card photo is a card, not a stamp (round 7 on the phone)
         val word = AddPhotos.count(kind, item?.type).name.lowercase().replace('_', ' ')
-        if (copied == null) { log.w(tag, "Old $word photo for item $itemId could not be copied: nothing added"); return false }
-        db.withTransaction {
-            val findId = findOf(itemId, acquiredAt, timed, kind)
-            recordPicked(findId, copied, keepCover = true)
+        if (copied == null) { log.w(tag, "Old $word photo for item $itemId could not be copied: nothing added"); return null }
+        val findId = db.withTransaction {
+            findOf(itemId, acquiredAt, timed, kind).also { recordPicked(it, copied, keepCover = true) }
         }
         log.i(tag, "Old $word photo for item $itemId (photo copied: true)")
-        return true
+        return findId
     }
+
+    /** Of [findIds], those no longer in Meguri (removed, or their item deleted). */
+    suspend fun goneFinds(findIds: Collection<String>): Set<String> =
+        findIds.filterTo(HashSet()) { dao.find(it) == null }
 
     private val looks by lazy { io.github.thisisartman.collectibles.photo.PictureLooks(context) }
 
