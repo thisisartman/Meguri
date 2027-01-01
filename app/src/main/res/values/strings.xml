@@ -950,6 +950,10 @@
     <string name="addp_line_unclear">Hard to read</string>
     <string name="addp_line_unknown">Not sure what it is</string>
     <string name="addp_line_not_in_catalogue">Not in the catalogue yet</string>
+    <!-- A manhole card's number read off a photo, of a prefecture not on the phone; %1$s is the prefecture -->
+    <string name="addp_line_card_of">A %1$s card</string>
+    <string name="addp_line_card_not_in_meguri">A %1$s card. %1$s isn\'t in Meguri yet</string>
+    <string name="addp_line_card_not_in_catalogue">No card with this number in your regions</string>
     <string name="addp_line_which_company">Which railway\'s Ekitag?</string>
     <string name="addp_line_no_ekitag">No Ekitag here in the catalogue yet</string>
     <string name="addp_cand_name_company">Name matches, %1$s</string>

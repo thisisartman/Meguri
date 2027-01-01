@@ -828,8 +828,8 @@ class MainViewModel @Inject constructor(
                     ?: io.github.thisisartman.collectibles.data.SharedPhoto(uri.toString())
                 val r = reads.getOrNull(i)
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
-                    stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
-                    .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
+                    stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null || r?.card == true)
+                    .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true, card = r?.card == true) }
             }.let { ps ->
                 val inMeguri = already.await()
                 // An Ekitag screen found by its look only counts on an item of the station it names (owner, 2026-12-31)
@@ -864,6 +864,22 @@ class MainViewModel @Inject constructor(
                 val index = packs.cachedIndex()
                 val installed = packs.installed.value
                 val local = items.mapNotNull { it.prefecture }.toSet()
+                // A card's code read (Poco check of 0.8.5): its region's download when Meguri has one and it isn't on the
+                // phone or is out of date; "isn't in Meguri yet" only when the server's list is known and lacks it
+                shots = shots.map { s ->
+                    val read = s.cardRead ?: return@map s
+                    // A town alone read off a card ("岡山市"): its prefecture by the town's name, when only one has it
+                    val pref = s.region ?: towns.filter { it.first == read }.map { it.second }.distinct().singleOrNull() ?: return@map s
+                    val p = if (s.region == null) s.copy(region = pref) else s
+                    val ofPref = index?.of(pref).orEmpty()
+                    when {
+                        index != null && ofPref.isEmpty() -> if (pref in local) p.copy(region = null) else p.copy(regionPublished = false)
+                        index == null -> if (pref in local) p.copy(region = null) else p
+                        CatalogueRegions.baseState(ofPref, installed, pref in local) in setOf(RegionState.NOT_DOWNLOADED, RegionState.UPDATE_AVAILABLE, RegionState.PARTIAL) ->
+                            p.copy(regionPublished = true)
+                        else -> p.copy(region = null)
+                    }
+                }
                 regionUpdate = shots.mapNotNull { it.region }.distinct().associateWith { pref ->
                     index != null && CatalogueRegions.baseState(index.of(pref), installed, pref in local) == RegionState.UPDATE_AVAILABLE
                 }
