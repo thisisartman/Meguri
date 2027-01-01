@@ -60,7 +60,6 @@ class CardPhotosLocalTest {
         for (f in dir!!.listFiles()!!.filter { it.extension.lowercase() in setOf("jpg", "jpeg", "png") }.sortedBy { it.name }) {
             val img = ImageIO.read(f) ?: continue
             val n = Regex("_(\\d\\d)_").find(f.name)?.groupValues?.get(1) ?: f.nameWithoutExtension
-            val text = texts?.let { File(it, "$n.txt") }?.takeIf { it.isFile }?.readText().orEmpty()
             // The picture as PhotoText.read looks at it
             val trim = small(img, 320, halving = true)
             val (corners, why) = CardTrim.find(argb(trim), trim.width, trim.height)
@@ -68,26 +67,39 @@ class CardPhotosLocalTest {
             val cov = small(img, 240, halving = false)
             val grey = argb(cov).map { c -> ((c shr 16 and 255) * 299 + (c shr 8 and 255) * 587 + (c and 255) * 114) / 1000 }.toIntArray()
             val circle = CoverCrop.detect(grey, cov.width, cov.height) != null
-            // As PhotoText.read decides: a cover only with no card frame of any colour, no card cut, and no card printed
-            val cover = PhotoSuggest.isCover(circle && why == CardTrim.Result.NO_FRAME, cut, text)
-            val card = PhotoSuggest.isCard(cut, text)
-            // The review, with the app's catalogue
-            val suggestion = PhotoSuggest.suggest(text, false, known)
-            val p = AddPhotos.withLook(
-                AddPhotos.build(SharedPhoto(f.name), text, false, suggestion, known, cover = cover, card = card),
-                cover, if (cut) "preview" else null, card = card,
-            )
-            val best = p.cands.firstOrNull()
-            val title = when {
-                p.chosen != null -> "picked " + (p.chosen!!.nameRomaji ?: p.chosen!!.nameJa)
-                best?.inList == true -> "Is it " + (best.nameRomaji ?: best.nameJa) + "? (" + p.cands.size + " offered)"
-                else -> p.read ?: p.stampRead ?: "No name read"
-            }
             // The corners found, as shares of the picture, to draw on it by eye
             val at = corners?.mapIndexed { i, v -> "%.3f".format(v / (if (i % 2 == 0) trim.width else trim.height)) }?.joinToString(",") ?: "-"
-            lines += "$n\tlooks=${p.looks ?: "-"}\tkind=${p.kind}\tcut=$cut frame=$why circle=$circle\t$title\tline=${AddPhotos.needsLine(p)}\tcorners=$at"
+            // The text read (NN.txt), and any other reading to try with the same picture (NNb.txt to NNe.txt)
+            for (v in listOf("", "b", "c", "d", "e")) {
+                val file = texts?.let { File(it, "$n$v.txt") }?.takeIf { it.isFile }
+                if (file == null && v.isNotEmpty()) continue
+                lines += line("$n$v", file?.readText().orEmpty(), cut, why, circle, at, known, f.name)
+            }
         }
         out.parentFile?.mkdirs()
         out.writeText(lines.joinToString("\n") + "\n")
+    }
+
+    /** One photo's line: what the review makes of [text] with the picture as found. */
+    private fun line(
+        n: String, text: String, cut: Boolean, why: CardTrim.Result, circle: Boolean, at: String, known: List<PhotoSuggest.Known>, name: String,
+    ): String {
+        // As PhotoText.read decides: a cover only with no card frame of any colour, no card cut, and no card printed
+        val cover = PhotoSuggest.isCover(circle && why == CardTrim.Result.NO_FRAME, cut, text)
+        val card = PhotoSuggest.isCard(cut, text)
+        // The review, with the app's catalogue
+        val suggestion = PhotoSuggest.suggest(text, false, known)
+        val p = AddPhotos.withLook(
+            AddPhotos.build(SharedPhoto(name), text, false, suggestion, known, cover = cover, card = card),
+            cover, if (cut) "preview" else null, card = card,
+        )
+        val best = p.cands.firstOrNull()
+        val title = when {
+            p.chosen != null -> "picked " + (p.chosen!!.nameRomaji ?: p.chosen!!.nameJa)
+            best?.inList == true -> "Is it " + (best.nameRomaji ?: best.nameJa) + "? (" + p.cands.size + " offered)"
+            else -> p.read ?: p.stampRead ?: "No name read"
+        }
+        val offered = p.cands.mapNotNull { it.itemId }.joinToString(",")
+        return "$n\tlooks=${p.looks ?: "-"}\tkind=${p.kind}\tcut=$cut frame=$why circle=$circle\t$title\tline=${AddPhotos.needsLine(p)}\tcorners=$at\toffered=$offered"
     }
 }
