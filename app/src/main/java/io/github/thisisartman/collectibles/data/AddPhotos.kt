@@ -92,6 +92,13 @@ object AddPhotos {
         val looks: String? = null,
         /** The person picked the Type in the photo's sheet: it is kept as picked, never sorted by the picture ([looksOther]). */
         val kindChosen: Boolean = false,
+        /**
+         * What was read off a manhole card that no card on the phone has ([Problem.NOT_ON_PHONE]): its whole code, or with
+         * none read the town printed on it (its prefecture in [region]).
+         */
+        val cardRead: String? = null,
+        /** Whether Meguri has a download for [region]: null when not known (no word from the server yet). */
+        val regionPublished: Boolean? = null,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         /** Whether the photo shows as Already added and is left out of Add. */
@@ -214,10 +221,16 @@ object AddPhotos {
         stamp: Boolean = false,
         /** It looks like a manhole cover ([PhotoSuggest.Read.cover]). */
         cover: Boolean = false,
-        /** A card was found and cut in it ([PhotoSuggest.Read.preview]). */
+        /** A card was found and cut in it ([PhotoSuggest.Read.preview]), or its text is a card's ([PhotoSuggest.Read.card]). */
         card: Boolean = false,
     ): P {
         if (EkitagScreen.isScreen(text)) return screen(photo, text, known)
+        // A card by what it prints, whatever its frame colour, is never a cover (Poco check of 0.8.5: red and yellow
+        // cards were filed as covers); a cover prints none of it, so a cover photo still never collects the card
+        val card = !screenshot && PhotoSuggest.isCard(card, text)
+        val cover = cover && !card
+        // A card is only ever a card: never the station or stamp of a name printed on it (長岡市 is no Nagaoka Station)
+        val suggestion = if (card && suggestion?.rule != PhotoSuggest.Rule.CARD) null else suggestion
         val suggested =(suggestion?.target as? PhotoSuggest.Target.Existing)?.id
         val firstMatch = known.firstOrNull { it.id == suggested }
         // The matched item's name printed on the photo: an exact match, and the name to show as read. Otherwise the
@@ -315,10 +328,28 @@ object AddPhotos {
         val bare = if (stamp && stampLike && !roadside && match == null && cands.isEmpty()) ReadName.stationOnStamp(text, known) else emptyList()
         bare.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         val fromStamp = cands.size > before
+        // A whole code of a card the phone doesn't have: said as read, with the prefecture its digits name, to download
+        // when Meguri has it (Poco check of 0.8.5: 22-205-A001 said No name read)
+        val have = if (card) known.mapNotNullTo(HashSet()) { it.code } else emptySet()
+        val codeRead = if (card && match == null && cands.isEmpty()) CardCode.findAll(text).firstOrNull { it !in have } else null
+        // A card with part of its code read and several cards fitting it (and its town): each offered, the person picks
+        // (Poco check of 0.8.5); one that fits alone was taken by the suggester
+        val byParts = if (card && codeRead == null && match == null && cands.isEmpty()) PhotoSuggest.cardsByParts(text, known) else emptyList()
+        byParts.take(4).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CODE) }
         // A cover with its city printed on it: that city's manhole cards, offered after any find it was taken beside in
-        // time ([placeByPosition])
-        val city = if (cover && !screenshot && match == null && cands.isEmpty()) ReadName.cityOnCover(text, known) else null
+        // time ([placeByPosition]); a card with its town printed and no part of its code read the same
+        val city = if ((cover || card) && codeRead == null && !screenshot && match == null && cands.isEmpty()) ReadName.cityOnCover(text, known) else null
         city?.second?.take(3)?.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CITY) }
+        // No code read, and a prefecture printed on the card that no card on the phone is in (福井県 敦賀市): the town
+        // as read, and whose card it is
+        val printed = if (card && codeRead == null && match == null && cands.isEmpty()) CardCode.placeOnCard(text)
+            ?.takeIf { (pref, _) -> known.none { it.type == ItemType.MANHOLE_CARD && it.prefecture == pref } } else null
+        // A town alone, its prefecture not read ("岡山市"): shown as read, its prefecture looked up by the town's name
+        // where the phone knows it ([MainViewModel])
+        val townOnly = if (card && codeRead == null && printed == null && match == null && cands.isEmpty() && CardCode.placeOnCard(text) == null)
+            CardCode.townOnCard(text) else null
+        val cardRead = codeRead ?: printed?.let { (pref, town) -> town ?: pref } ?: townOnly
+        val cardRegion = codeRead?.let(CardCode::prefectureOf) ?: printed?.first
         // The name read is shown only when it led somewhere; otherwise "No name read" (round 7: 適の駅 was shown). A name
         // found inside the text is shown as printed, so the header and the reason agree (round 10)
         val found = match ?: (whole + bare).firstOrNull()?.let { k -> known.firstOrNull { it.id == k.id } }
@@ -331,6 +362,7 @@ object AddPhotos {
                 if (station && folded.replace("\n", "").contains(part + "駅")) part + "駅" else part
             }
             city != null -> city.first
+            cardRead != null -> cardRead
             else -> null
         }
         // Never the same thing twice (round 7: Tokamachi Station's two operators' stamps both offered, alike)
@@ -338,7 +370,11 @@ object AddPhotos {
         // but one company's Ekitag and another's of the same name are two things
         val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}:${c.part.takeIf { companies }}" } ?: "own:${c.nameJa}" }
         cands.clear(); cands += unique
-        val problemNow = if ((fromStamp || city != null) && cands.isNotEmpty()) Problem.UNSURE else problem
+        val problemNow = when {
+            (fromStamp || city != null || byParts.isNotEmpty()) && cands.isNotEmpty() -> Problem.UNSURE
+            cardRead != null -> Problem.NOT_ON_PHONE
+            else -> problem
+        }
         val tag = if (screenshot) tagDate(text) else null
         // A screenshot with no time of its own (no EXIF, no date taken, no time in its name): the clock at the top of its
         // screen on the tag's day (Poco check of addphotos4: the 09:44 Tokamachi screenshot was logged at 12:00)
@@ -358,7 +394,8 @@ object AddPhotos {
         // on the phone)
         val kind = if (!screenshot && suggested0 == PhotoKind.OTHER && (roadside || fromStamp)) PhotoKind.STAMP else suggested0
         return P(photo.uri, shot, screenshot, read, tag, cands, pick, kind, date, problemNow,
-            placeKind = if (read != null) "STATION" else null, stampRead = stampRead, text = text)
+            placeKind = if (read != null) "STATION" else null, stampRead = stampRead, text = text,
+            region = cardRegion, cardRead = cardRead)
     }
 
     /**
@@ -454,25 +491,30 @@ object AddPhotos {
      * from the start, so picking a card for it keeps it the card's cover ([kindFor]) instead of making it the card; a
      * card found in it shows cut and upright ([preview]); a stamp found on paper by its shape ([stamp]) starts on Stamp.
      */
-    fun withLook(p: P, cover: Boolean, preview: String?, stamp: Boolean = false): P = p.copy(
-        kind = when {
-            p.screenshot || p.kind != PhotoKind.OTHER -> p.kind
-            cover -> PhotoKind.MANHOLE
-            // A card found and cut in it starts on Card (round 7 on the phone: card photos opened with no Type)
-            preview != null -> PhotoBundle.CARD
-            // A round or oval stamp on paper (round 9 on the phone: three stamp photos started on Other)
-            stamp -> PhotoKind.STAMP
-            else -> p.kind
-        },
-        preview = preview ?: p.preview,
-        looks = when {
-            p.screenshot -> PhotoKind.EKITAG
-            cover -> PhotoKind.MANHOLE
-            preview != null -> PhotoBundle.CARD
-            stamp -> PhotoKind.STAMP
-            else -> null
-        },
-    )
+    fun withLook(p: P, cover: Boolean, preview: String?, stamp: Boolean = false, card: Boolean = false): P {
+        // A card by its cut or by what it prints ([PhotoSuggest.isCard]) is never a cover (Poco check of 0.8.5)
+        val isCard = !p.screenshot && PhotoSuggest.isCard(card || preview != null, p.text)
+        val isCover = cover && !isCard
+        return p.copy(
+            kind = when {
+                p.screenshot || p.kind != PhotoKind.OTHER -> p.kind
+                isCover -> PhotoKind.MANHOLE
+                // A card found in it starts on Card (round 7 on the phone: card photos opened with no Type)
+                isCard -> PhotoBundle.CARD
+                // A round or oval stamp on paper (round 9 on the phone: three stamp photos started on Other)
+                stamp -> PhotoKind.STAMP
+                else -> p.kind
+            },
+            preview = preview ?: p.preview,
+            looks = when {
+                p.screenshot -> PhotoKind.EKITAG
+                isCover -> PhotoKind.MANHOLE
+                isCard -> PhotoBundle.CARD
+                stamp -> PhotoKind.STAMP
+                else -> null
+            },
+        )
+    }
 
     /**
      * The photo's type once an item of [type] is picked for it (owner, 2026-12-22: a stamp photo put on Michi-no-Eki
@@ -837,7 +879,19 @@ object AddPhotos {
         data object Already : Line
         /** "Manhole cover photographed, 22 Dec 2026": covers of a card not collected, which stays to get ([CoverFind]). */
         data class CoverOnly(val day: Long?) : Line
+        /** "A Shizuoka card": a card read ([P.cardRead]) of a [prefecture] not on the phone, its download offered. */
+        data class CardOfRegion(val prefecture: String) : Line
+        /** "A Shizuoka card. Shizuoka isn't in Meguri yet": a card code read of a [prefecture] Meguri has no download for. */
+        data class CardNotInMeguri(val prefecture: String) : Line
+        /** "No card with this number on your phone": a card code read that no card has, its region on the phone. */
+        data object CardNotInCatalogue : Line
     }
+
+    /**
+     * Whether a row that needs you offers its region's download ([P.region]): a name or card code read in a region not
+     * on the phone or out of date, unless Meguri has no download for it ([P.regionPublished] false).
+     */
+    fun offersRegion(p: P): Boolean = p.problem == Problem.NOT_ON_PHONE && p.region != null && p.regionPublished != false
 
     /** A row of the review: its photos, what happens to them, its line, and the picture that stays when there is one. */
     data class Row(val group: Group, val outcome: Outcome, val line: Line, val cover: String? = null) {
@@ -936,6 +990,10 @@ object AddPhotos {
         return when {
             p.problem == Problem.WHICH_COMPANY -> Line.WhichCompany
             p.problem == Problem.NO_EKITAG -> Line.NoEkitag
+            // A card's code read that no card on the phone has: whose card it is (Poco check of 0.8.5)
+            p.problem == Problem.NOT_ON_PHONE && p.cardRead != null -> p.region?.let { r ->
+                if (p.regionPublished == false) Line.CardNotInMeguri(r) else Line.CardOfRegion(r)
+            } ?: if (CardCode.findAll(p.cardRead).isNotEmpty()) Line.CardNotInCatalogue else Line.Unknown
             // An Ekitag screen's station that no region of the catalogue has ([P.region] none)
             p.problem == Problem.NOT_ON_PHONE && p.region == null && EkitagScreen.isScreen(p.text) -> Line.NotInCatalogue
             n?.minutes != null && best?.itemId != null && n.otherId == best.itemId -> Line.SameVisit(best)
