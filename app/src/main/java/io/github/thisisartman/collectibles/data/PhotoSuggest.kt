@@ -59,7 +59,11 @@ object PhotoSuggest {
 
     /** One photo as read: its text, and whether it is a screenshot. */
     /** [cover]: it looks like a manhole cover; [preview]: a picture of the card in it, cut and upright (round 6 on the phone). */
-    data class Read(val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null, val stamp: Boolean = false)
+    data class Read(
+        val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null, val stamp: Boolean = false,
+        /** A manhole card, by its cut or what it prints ([isCard]), whatever its frame colour (Poco check of 0.8.5). */
+        val card: Boolean = false,
+    )
 
     /**
      * Whether the text is the Ekitag app's own screen ("スタンプ獲得" over the station's name): an Ekitag screenshot even
@@ -140,9 +144,40 @@ object PhotoSuggest {
         // with many photos and no one checking each, that gave the wrong card (the owner's photos, 2026-11-28)
         val hit = codes.firstNotNullOfOrNull { cards[it] }
             ?: codes.firstNotNullOfOrNull { c -> CardCode.lookalikes(c, cards.keys).singleOrNull()?.let { cards[it] } }
+            // Part of the code with the town printed on the card, when only one card fits (Poco check of 0.8.5)
+            ?: (if (codes.isEmpty()) cardsByParts(text, known).singleOrNull() else null)
             ?: return null
         return Suggestion(Rule.CARD, ItemType.MANHOLE_CARD, Target.Existing(hit.id), PhotoBundle.CARD, CoverCoords.parse(text))
     }
+
+    /**
+     * The cards on the phone that part of a code read fits ([CardCode.parts]: 202-A001, 33-?00-A001), narrowed by the
+     * town printed on the card (新潟県 長岡市) and its prefecture (Poco check of 0.8.5: 15-202-A001 read as 202-A001 found
+     * nothing). A card part alone, with no town, prefecture or town's digits read, is too little: none.
+     */
+    fun cardsByParts(text: String, known: List<Known>): List<Known> {
+        val parts = CardCode.parts(text)
+        if (parts.isEmpty()) return emptyList()
+        var fit = known.filter { k -> k.type == ItemType.MANHOLE_CARD && k.code != null && parts.any { CardCode.fits(k.code, it) } }
+        if (fit.isEmpty()) return emptyList()
+        val digits = parts.any { p -> listOfNotNull(p.prefecture, p.town).any { d -> d.any { it.isDigit() } } }
+        val flat = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), "")
+        val prefs = Prefectures.JIS.withIndex().filter { (_, n) -> n in flat }.map { "%02d".format(it.index + 1) }.toSet()
+        val town = ReadName.cityOnCover(text, fit)
+        if (!digits && town == null && prefs.isEmpty()) return emptyList()
+        if (town != null) fit = town.second
+        if (prefs.isNotEmpty()) fit.filter { it.code!!.take(2) in prefs }.takeIf { it.isNotEmpty() }?.let { fit = it }
+        return fit
+    }
+
+    /** Whether a photo shows a manhole card: one was cut from it, or its text is a card's ([CardCode.looksLikeCard]). */
+    fun isCard(cut: Boolean, text: String): Boolean = cut || CardCode.looksLikeCard(text)
+
+    /**
+     * Whether a photo shows a manhole cover: a round cover found in it, and no card, by its frame or what it prints
+     * (Poco check of 0.8.5: red and yellow cards, their round cover picture found first, were filed as covers).
+     */
+    fun isCover(circle: Boolean, cut: Boolean, text: String): Boolean = circle && !isCard(cut, text)
 
     private class Cand(val k: Known, val core: String, val note: String?)
 

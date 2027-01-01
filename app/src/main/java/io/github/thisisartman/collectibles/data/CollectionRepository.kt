@@ -531,7 +531,7 @@ class CollectionRepository @Inject constructor(
             uris.forEachIndexed { i, uri ->
                 val read = reader.read(context, uri, deep = true, named = { AddPhotos.namesKnown(it, known) })
                 // The Ekitag app's own screen is a screenshot whatever its file is called (owner, 2026-12-22)
-                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text), read.cover, read.preview, read.stamp)
+                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text), read.cover, read.preview, read.stamp, read.card)
                 onRead(i + 1)
             }
         }
