@@ -94,6 +94,26 @@ object CardCode {
     /** [text] with its degree, minute and second marks of any kind written °, ' and ", before NFKC splits some apart. */
     private fun evenMarks(text: String): String =
         SECOND_MARKS.replace(MINUTE_MARKS.replace(DEGREE_MARKS.replace(text, "\u00B0"), "'"), "\"")
+    // A blurred card's position with its minutes mark lost as well, or every mark (Poco recheck of 0.8.5: a blurry card
+    // read as 135°1234.5"E was still filed as a cover): degrees in Japan (longitude 122 to 154, latitude 20 to 46), any
+    // mark or none for the degree, then minutes and seconds up to 59, a tenth, and the seconds mark if read
+    private const val MARK = "(?:[°'\"*^~.,:;O·•]\\s*)?"
+    private const val MIN_SEC = "[0-5][0-9]\\s*'?\\s*[0-5][0-9](?:[.,]?[0-9])?"
+    private const val LON = "(?<![0-9°.,-])(?:12[2-9]|1[34][0-9]|15[0-4])\\s*$MARK$MIN_SEC"
+    private const val LAT = "(?<![0-9°.,-])(?:2[0-9]|3[0-9]|4[0-6])\\s*$MARK$MIN_SEC"
+    // With its E or N after it, one half is enough: a cover's numbers never end so
+    private val LON_E = Regex("$LON\\s*(?:\"|'')?\\s*E(?![A-Z])")
+    private val LAT_N = Regex("$LAT\\s*(?:\"|'')?\\s*N(?![A-Z])")
+    // With neither read, both halves in the one photo
+    private val LON_BARE = Regex("$LON(?![0-9])")
+    private val LAT_BARE = Regex("$LAT(?![0-9])")
+
+    /** Whether [marks] holds a card's position read without some or all of its marks: a half with its E or N, or both. */
+    private fun positionWithoutMarks(marks: String): Boolean {
+        if (LON_E.containsMatchIn(marks) || LAT_N.containsMatchIn(marks)) return true
+        val lon = LON_BARE.findAll(marks).map { it.range }.toList()
+        return lon.isNotEmpty() && LAT_BARE.findAll(marks).any { lat -> lon.none { it.first <= lat.range.last && lat.range.first <= it.last } }
+    }
     // The town and card part of a code, 202-A001, when the prefecture's digits were not read
     private val PART = Regex("(?<![0-9])[0-9]{3}\\s*-\\s*[A-Z][0-9]{3}(?![0-9])")
 
@@ -109,7 +129,7 @@ object CardCode {
         if ("マンホールカード" in n.replace(Regex("[\\s\\u3000]+"), "")) return true
         val t = DASHES.replace(n, "-").uppercase()
         val marks = Normalizer.normalize(evenMarks(text), Normalizer.Form.NFKC).uppercase()
-        return findAll(text).isNotEmpty() || POSITION.containsMatchIn(marks) || PART.containsMatchIn(t)
+        return findAll(text).isNotEmpty() || POSITION.containsMatchIn(marks) || positionWithoutMarks(marks) || PART.containsMatchIn(t)
     }
 
     // A town as a card prints it under its prefecture: 敦賀市, 千代田区, 湯沢町
