@@ -316,6 +316,8 @@ private fun AddedList(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit
     val ja = isJapanese()
     val rowsNow by vm.rows.collectAsStateWithLifecycle()
     val byId = remember(rowsNow) { rowsNow.associateBy { it.item.id } }
+    // A find removed from its page after Add leaves the list (Poco retest of 0.8.5: Back still listed it)
+    androidx.compose.runtime.LaunchedEffect(rowsNow) { vm.dropGoneAdded() }
     BackHandler(onBack = onClose)
     val added = st.added.orEmpty()
     val fresh = added.filter { it.row.outcome == AddPhotos.Outcome.NEW }
@@ -727,9 +729,14 @@ private fun OnePhotoSheet(
                     Thumb(p, 112)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
-                            color = if ((p.read ?: p.stampRead) == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                        // What was read, as the row says it; No name found only with nothing picked (Poco retest of 0.8.5:
+                        // No name found beside Card number matches)
+                        val readHere = AddPhotos.sheetRead(answered)
+                        if (readHere != null || AddPhotos.saysNoNameFound(answered)) {
+                            Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(readHere ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
+                                color = if (readHere == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                        }
                         // The same day the row shows: the tag's date, else the photo's own (trial 0.8.2)
                         Text(p.date?.let { addpDay(it, ja) } ?: stringResource(R.string.addp_date_none), style = MaterialTheme.typography.titleMedium,
                             color = if (p.date == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)

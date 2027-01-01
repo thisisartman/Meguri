@@ -62,4 +62,28 @@ class AddPhotosFlowTest {
         val loaded = review.copy(before = review.before + ("kurosu" to AddPhotos.Before(ItemType.ROADSIDE_STATION, null)))
         assertTrue(loaded.missing.isEmpty())
     }
+
+    // Poco retest of 0.8.5: a find removed from its page after Add, Back showed its row still in the list
+    @Test fun `a row whose finds were removed leaves the list after Add`() {
+        val rows = review.rows(now = 2_000L).filter { it.outcome != AddPhotos.Outcome.NEEDS_YOU }
+        val added = listOf(
+            AddPhotos.Added(rows[0], rows[0].itemId!!, finds = setOf("f1"), photos = 1),
+            AddPhotos.Added(rows[1], rows[1].itemId!!, finds = setOf("f2", "f3"), photos = 2),
+        )
+        val list = review.addedAs(added, 3).opening(index = 2, offset = 40)
+        // Nothing removed: the same list
+        assertEquals(list, list.withoutGone(emptySet()))
+        // The first row's only find removed: its row goes, and its photo from the count
+        val after = list.withoutGone(setOf("f1"))
+        assertEquals(listOf(rows[1].itemId), after.added!!.map { it.itemId })
+        assertEquals(2, after.photosAdded)
+        assertEquals(AddPhotosState.Phase.RESULT, after.phase)
+        // One of two finds removed: the row stays, it still has photos in Meguri
+        assertEquals(list.added, list.withoutGone(setOf("f2")).added)
+        // All gone: an empty list, still the list after Add
+        val none = list.withoutGone(setOf("f1", "f2", "f3"))
+        assertTrue(none.added!!.isEmpty())
+        assertEquals(0, none.photosAdded)
+        assertEquals(AddPhotosState.Phase.RESULT, none.phase)
+    }
 }

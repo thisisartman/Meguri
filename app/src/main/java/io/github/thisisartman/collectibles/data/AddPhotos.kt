@@ -355,7 +355,10 @@ object AddPhotos {
         val found = match ?: (whole + bare).firstOrNull()?.let { k -> known.firstOrNull { it.id == k.id } }
         val stampRead = when {
             screenshot -> null
-            match != null && suggestion?.rule == PhotoSuggest.Rule.CARD -> CardCode.findAll(text).firstOrNull()
+            // A card by its code, or by part of it with its town: what was read of them, as its row goes by (Poco retest
+            // of 0.8.5: a card picked by part of its code said No name found)
+            match != null && suggestion?.rule == PhotoSuggest.Rule.CARD -> CardCode.readOnCard(text)
+            byParts.isNotEmpty() -> CardCode.readOnCard(text)
             // A station's name with the 駅 printed after it, as read ("十日町駅")
             found != null -> ReadName.part(text, found.nameJa)?.let { part ->
                 val station = found.type == ItemType.EKI_STAMP || found.type == ItemType.EKITAG
@@ -1142,6 +1145,18 @@ object AddPhotos {
      */
     fun saysNoName(p: P): Boolean = p.read == null && p.stampRead == null
 
+    /**
+     * What the photo's sheet shows under Read from the photo: the name or code read, as its row says it; null when
+     * nothing was read.
+     */
+    fun sheetRead(p: P): String? = p.read ?: p.stampRead
+
+    /**
+     * Whether the sheet says No name found: only when nothing was read and nothing is picked (Poco retest of 0.8.5: No
+     * name found beside Card number matches).
+     */
+    fun saysNoNameFound(p: P): Boolean = sheetRead(p) == null && p.chosen == null
+
     /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */
     fun canSayYes(p: P): Boolean = p.section == Section.CHECK && p.cands.firstOrNull()?.inList == true &&
         // One company's Ekitag of several is never taken in passing: the sheet shows them all
@@ -1169,7 +1184,13 @@ object AddPhotos {
     fun addCount(rows: List<Row>): Int = rows.filter(::adds).sumOf { it.photos }
 
     /** A row after Add: the item its photos went to (a custom spot's new id too), to open its page. */
-    data class Added(val row: Row, val itemId: String)
+    data class Added(
+        val row: Row, val itemId: String,
+        /** The finds its photos landed on: a row whose finds are all gone leaves the list ([AddPhotosState.withoutGone]). */
+        val finds: Set<String> = emptySet(),
+        /** The photos Add put in for it. */
+        val photos: Int = 0,
+    )
 
     /** How a card's dates read: one day, the same day for all, two days, or how many. */
     sealed interface Dates {
