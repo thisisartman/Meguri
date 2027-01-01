@@ -881,9 +881,9 @@ object AddPhotos {
         data object Already : Line
         /** "Manhole cover photographed, 22 Dec 2026": covers of a card not collected, which stays to get ([CoverFind]). */
         data class CoverOnly(val day: Long?) : Line
-        /** "A Shizuoka card": a card read ([P.cardRead]) of a [prefecture] not on the phone, its download offered. */
+        /** "Shizuoka card": a card read ([P.cardRead]) of a [prefecture] not on the phone, its download offered. */
         data class CardOfRegion(val prefecture: String) : Line
-        /** "A Shizuoka card. Shizuoka isn't in Meguri yet": a card code read of a [prefecture] Meguri has no download for. */
+        /** "Shizuoka card. Shizuoka isn't in Meguri yet": a card code read of a [prefecture] Meguri has no download for. */
         data class CardNotInMeguri(val prefecture: String) : Line
         /** "No card with this number on your phone": a card code read that no card has, its region on the phone. */
         data object CardNotInCatalogue : Line
@@ -891,9 +891,11 @@ object AddPhotos {
 
     /**
      * Whether a row that needs you offers its region's download ([P.region]): a name or card code read in a region not
-     * on the phone or out of date, unless Meguri has no download for it ([P.regionPublished] false).
+     * on the phone or out of date. For a card only when Meguri is known to have a download for it ([P.regionPublished]):
+     * the region its code names may not exist yet.
      */
-    fun offersRegion(p: P): Boolean = p.problem == Problem.NOT_ON_PHONE && p.region != null && p.regionPublished != false
+    fun offersRegion(p: P): Boolean = p.problem == Problem.NOT_ON_PHONE && p.region != null &&
+        (if (p.cardRead != null) p.regionPublished == true else p.regionPublished != false)
 
     /** A row of the review: its photos, what happens to them, its line, and the picture that stays when there is one. */
     data class Row(val group: Group, val outcome: Outcome, val line: Line, val cover: String? = null) {

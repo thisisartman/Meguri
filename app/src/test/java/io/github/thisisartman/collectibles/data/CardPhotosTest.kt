@@ -29,9 +29,9 @@ class CardPhotosTest {
     // ---- 1. A card by what it prints, whatever its frame ----
 
     @Test fun theCoversPositionSaysCard() {
-        assertTrue(CardCode.looksLikeCard("静岡県\n熱海市\n35°05'54.8\"N\n139°03'57.0\"E"))
-        assertTrue(CardCode.looksLikeCard("133°46'01.9\"E"))
-        assertTrue(CardCode.looksLikeCard("34°39′41.9″N"))
+        assertTrue(CardCode.looksLikeCard("静岡県\n熱海市\n35°01'12.3\"N\n139°02'34.5\"E"))
+        assertTrue(CardCode.looksLikeCard("133°10'20.3\"E"))
+        assertTrue(CardCode.looksLikeCard("34°11′22.3″N"))
     }
 
     @Test fun aCodeOrPartOfOneSaysCard() {
@@ -48,8 +48,8 @@ class CardPhotosTest {
     }
 
     @Test fun aRoundPictureWithACardsPositionIsACardNotACover() {
-        assertFalse(PhotoSuggest.isCover(circle = true, cut = false, text = "広島県\n福山市\n34°29'21.4\"N"))
-        assertTrue(PhotoSuggest.isCard(cut = false, text = "広島県\n福山市\n34°29'21.4\"N"))
+        assertFalse(PhotoSuggest.isCover(circle = true, cut = false, text = "広島県\n福山市\n34°12'34.5\"N"))
+        assertTrue(PhotoSuggest.isCard(cut = false, text = "広島県\n福山市\n34°12'34.5\"N"))
     }
 
     @Test fun aCoverOnThePavementStaysACover() {
@@ -60,7 +60,7 @@ class CardPhotosTest {
     }
 
     @Test fun aCardPhotoTakenForACoverStartsOnCard() {
-        val p = build("新潟県\n長岡市\n37°26'50.1\"N\n138°51'04.0\"E", cover = true)
+        val p = build("新潟県\n長岡市\n37°12'34.5\"N\n138°23'45.6\"E", cover = true)
         assertEquals(PhotoBundle.CARD, p.kind)
         assertEquals(PhotoBundle.CARD, p.looks)
     }
@@ -91,7 +91,7 @@ class CardPhotosTest {
     // ---- 3. Part of a code with the town printed ----
 
     @Test fun partOfACodeWithTheTownPicksTheCard() {
-        val p = build("新潟県\n長岡市\n202-A001\n37°26'50.1\"N")
+        val p = build("新潟県\n長岡市\n202-A001\n37°12'34.5\"N")
         assertEquals("nagaoka-A001", p.chosen?.itemId)
         assertEquals(PhotoBundle.CARD, p.looks)
     }
@@ -109,7 +109,7 @@ class CardPhotosTest {
 
     // The town's cards when the letter part was not read: offered, the person picks
     @Test fun theTownAloneOnACardOffersItsCards() {
-        val p = build("新潟県\n長岡市\n37°26'50.1\"N\n138°51'04.0\"E")
+        val p = build("新潟県\n長岡市\n37°12'34.5\"N\n138°23'45.6\"E")
         assertNull(p.pick)
         assertEquals(AddPhotos.Problem.UNSURE, p.problem)
         assertTrue(p.cands.isNotEmpty())
@@ -165,12 +165,14 @@ class CardPhotosTest {
     @Test fun unknownWhetherPublishedSaysOnlyWhoseCardItIs() {
         val p = build("静岡県\n熱海市\n22-205-A001")
         assertEquals(AddPhotos.Line.CardOfRegion("静岡県"), AddPhotos.needsLine(p))
+        // and offers no download it can't be sure of
+        assertFalse(AddPhotos.offersRegion(p))
     }
 
     // No code read, its prefecture and town printed (Poco check of 0.8.5: 福井県 敦賀市 read, No name read)
     @Test fun aCardWithNoCodeReadOfARegionNotOnThePhoneSaysItsTown() {
-        assertEquals("福井県" to "敦賀市", CardCode.placeOnCard("35°39'38.8\"N\n136°04'22.4\"E\n福井県\n敦賀市"))
-        val p = build("福井県\n敦賀市\n35°39'33.9\"N").copy(regionPublished = false)
+        assertEquals("福井県" to "敦賀市", CardCode.placeOnCard("35°11'22.3\"N\n136°22'33.4\"E\n福井県\n敦賀市"))
+        val p = build("福井県\n敦賀市\n35°11'22.3\"N").copy(regionPublished = false)
         assertEquals("敦賀市", p.stampRead)
         assertEquals("福井県", p.region)
         assertEquals(AddPhotos.Line.CardNotInMeguri("福井県"), AddPhotos.needsLine(p))
@@ -178,7 +180,7 @@ class CardPhotosTest {
 
     // Only its town read, no prefecture: the town as read; its prefecture is looked up by name on the phone
     @Test fun aCardWithOnlyItsTownReadSaysTheTown() {
-        val p = build("で\n持\n岡山市\nおかやま\n34°39'41.9\"N")
+        val p = build("岡山市\n34°12'34.5\"N\n133°23'45.6\"E")
         assertEquals("岡山市", p.stampRead)
         assertEquals(AddPhotos.Problem.NOT_ON_PHONE, p.problem)
         assertFalse(AddPhotos.saysNoName(p))
