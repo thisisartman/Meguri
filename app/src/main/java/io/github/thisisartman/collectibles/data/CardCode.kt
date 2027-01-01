@@ -84,7 +84,16 @@ object CardCode {
     fun prefectureOf(code: String): String? = code.take(2).toIntOrNull()?.let { Prefectures.JIS.getOrNull(it - 1) }
 
     // The cover's position as every card prints it, 35°05'54.8"N or 139°03'57.0"E (minutes and seconds marks of any kind)
-    private val POSITION = Regex("(?<![0-9])[0-9]{2,3}\\s*[°O]\\s*[0-9]{1,2}\\s*['′’`]\\s*[0-9]{1,2}(?:[.,][0-9])?\\s*(?:[\"″”]|''|′′)?\\s*[NE]")
+    // A blurred card's marks come back as other signs (Poco retest of 0.8.5: a blurry card with its position printed was
+    // filed as a cover): a ring or small circle for the degree, any tick or quote for the minutes and seconds, O for 0
+    private val POSITION = Regex("(?<![0-9])[0-9]{2,3}\\s*[°O]\\s*[0-9O]{1,2}\\s*'\\s*[0-9O]{1,2}(?:[.,][0-9O])?\\s*(?:\"|'')?\\s*[NE]")
+    private val DEGREE_MARKS = Regex("[\\u00B0\\u00BA\\u02DA\\u309C\\uFF9F]")
+    private val MINUTE_MARKS = Regex("[\\u0060\\u00B4\\u02BB\\u02BC\\u2018\\u2019\\u201B\\u2032]")
+    private val SECOND_MARKS = Regex("[\\u201C\\u201D\\u201F\\u2033\\u3003]")
+
+    /** [text] with its degree, minute and second marks of any kind written °, ' and ", before NFKC splits some apart. */
+    private fun evenMarks(text: String): String =
+        SECOND_MARKS.replace(MINUTE_MARKS.replace(DEGREE_MARKS.replace(text, "\u00B0"), "'"), "\"")
     // The town and card part of a code, 202-A001, when the prefecture's digits were not read
     private val PART = Regex("(?<![0-9])[0-9]{3}\\s*-\\s*[A-Z][0-9]{3}(?![0-9])")
 
@@ -99,7 +108,8 @@ object CardCode {
         // ー in マンホールカード is one of the dashes a code is read with: looked for before the dashes are evened out
         if ("マンホールカード" in n.replace(Regex("[\\s\\u3000]+"), "")) return true
         val t = DASHES.replace(n, "-").uppercase()
-        return findAll(text).isNotEmpty() || POSITION.containsMatchIn(t) || PART.containsMatchIn(t)
+        val marks = Normalizer.normalize(evenMarks(text), Normalizer.Form.NFKC).uppercase()
+        return findAll(text).isNotEmpty() || POSITION.containsMatchIn(marks) || PART.containsMatchIn(t)
     }
 
     // A town as a card prints it under its prefecture: 敦賀市, 千代田区, 湯沢町
@@ -138,7 +148,20 @@ object CardCode {
         }.distinct().toList()
     }
 
-    /** Whether a whole [code] fits [part]: the same card part, and the same town and prefecture digits where read. */
+    /**
+     * What was read of a card's code and town, as the review shows it (Poco retest of 0.8.5: a card picked by part of
+     * its code said No name found): a whole code alone; else the town printed and the most of a code read ("長岡市
+     * 202-A001", "15-?02-B001"); null when neither was read.
+     */
+    fun readOnCard(text: String): String? {
+        findAll(text).firstOrNull()?.let { return it }
+        val part = parts(text).maxByOrNull { listOfNotNull(it.prefecture, it.town).size }
+            ?.let { listOfNotNull(it.prefecture, it.town, it.card).joinToString("-") }
+        val town = placeOnCard(text)?.second ?: townOnCard(text)
+        return listOfNotNull(town, part).joinToString(" ").ifEmpty { null }
+    }
+
+    /** Whether a whole [code] fits [part]:the same card part, and the same town and prefecture digits where read. */
     fun fits(code: String, part: Part): Boolean {
         if (code.length != 11 || code.substring(7) != part.card) return false
         fun same(read: String?, at: String) = read == null || (read.length == at.length && read.indices.all { read[it] == '?' || read[it] == at[it] })

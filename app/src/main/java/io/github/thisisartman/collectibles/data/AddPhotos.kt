@@ -355,7 +355,10 @@ object AddPhotos {
         val found = match ?: (whole + bare).firstOrNull()?.let { k -> known.firstOrNull { it.id == k.id } }
         val stampRead = when {
             screenshot -> null
-            match != null && suggestion?.rule == PhotoSuggest.Rule.CARD -> CardCode.findAll(text).firstOrNull()
+            // A card by its code, or by part of it with its town: what was read of them, as its row goes by (Poco retest
+            // of 0.8.5: a card picked by part of its code said No name found)
+            match != null && suggestion?.rule == PhotoSuggest.Rule.CARD -> CardCode.readOnCard(text)
+            byParts.isNotEmpty() -> CardCode.readOnCard(text)
             // A station's name with the 駅 printed after it, as read ("十日町駅")
             found != null -> ReadName.part(text, found.nameJa)?.let { part ->
                 val station = found.type == ItemType.EKI_STAMP || found.type == ItemType.EKITAG
@@ -1139,6 +1142,18 @@ object AddPhotos {
      * addphotos4: the C001 cover's row said it while its sheet said Read 十日町).
      */
     fun saysNoName(p: P): Boolean = p.read == null && p.stampRead == null
+
+    /**
+     * What the photo's sheet shows under Read from the photo: the name or code read, as its row says it; null when
+     * nothing was read.
+     */
+    fun sheetRead(p: P): String? = p.read ?: p.stampRead
+
+    /**
+     * Whether the sheet says No name found: only when nothing was read and nothing is picked (Poco retest of 0.8.5: No
+     * name found beside Card number matches).
+     */
+    fun saysNoNameFound(p: P): Boolean = sheetRead(p) == null && p.chosen == null
 
     /** Whether a row that needs you can be answered with Yes in place: its best guess is something on the phone. */
     fun canSayYes(p: P): Boolean = p.section == Section.CHECK && p.cands.firstOrNull()?.inList == true &&
