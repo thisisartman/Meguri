@@ -51,16 +51,10 @@ object WhatsNew {
                 "Map: tiles like My Book, and the blue dot always on top" to "地図：コレクションと同じタイル。現在地の青い点はいつもいちばん上に",
                 "Stations: lines in their official colours, and Ekitags across Saitama, Tokyo and Gunma" to "駅：路線名を公式の色で表示。埼玉・東京・群馬の駅にエキタグ",
                 "Notifications: a failed backup, 14 days with no backup, and region updates" to "通知：バックアップの失敗、14日間バックアップがないとき、地域の更新",
-                // Pending PRs: delete a line on release day if its branch has not merged.
-                // pending: experimental/feature/custom_spots
                 "Custom spots: any photo with no match can be one, and Meguri asks before merging it" to "カスタムスポット：見つからない写真もカスタムスポットに。まとめる前に確認します",
-                // pending: experimental/feature/station_lines_fold
                 "Station page: many lines fold behind \"+N more\"" to "駅のページ：路線が多いときは「ほかN路線」にまとめます",
-                // pending: experimental/feature/line_availability
                 "Station page: each line shows its stamp or Ekitag; the rest go to Hidden lines" to "駅のページ：路線ごとにスタンプとエキタグを表示。どちらもない路線は「非表示の路線」へ",
-                // pending: experimental/feature/stamps_with_ekitag
                 "My Book: Ekitag is in Stamps, and the Digital group is gone" to "コレクション：エキタグは「スタンプ」の中に。「デジタル」はなくなりました",
-                // pending: experimental/feature/background_downloads
                 "Background downloads: Download, then Install, from the notification, or Install automatically" to "バックグラウンドでダウンロード：通知から「ダウンロード」、次に「インストール」。「自動でインストール」も",
             ),
         ),
