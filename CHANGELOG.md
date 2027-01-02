@@ -9,8 +9,65 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Install automatically: the last switch under Check for updates. With it on, an update installs as soon as it is downloaded and checked, with no Install tap, on Android 12 and up, whichever app first installed Meguri; Android asks once to allow Meguri to install apps, and Android 10 and 11 always ask to confirm. Afterwards "Meguri updated to 0.8.6" says so. The first time a download finishes, Meguri asks once: "Not now" or "Install automatically"
 - Downloads on mobile data: tapping Download for an update or a region on mobile data asks first, with the size: "Download" or "Wait for Wi-Fi", which starts it by itself on Wi-Fi. The region rows say "Waiting for Wi-Fi"
 - A download that fails says so with "Retry", in the notification and on the update page, and on the region's row. Cancel and Retry continue an update download from where it stopped
+- Two new categories: Place cards, for mountain, ropeway and similar cards such as the Hakkaisan Ropeway's, and Ferry stamps. Add them by hand from Add; they are in My Book under Cards and Stamps
+- Every card, built-in or one of your own in Cards, has a "Back" photo square after the card's own, for the back of the card
+- Edit Details: "Where in the building", one or two short lines on where the stamp or card is inside the place
+- A thing's hours show the week, Monday to Sunday, under "Open now": closed days faint and struck through, today in bold
+- One page for every place and collectible. At the top, the picture beside a box of key facts (a wide picture goes across the top instead): the name, the day collected, the lines or the card's series, the city and prefecture, a goshuin's price, and icons for the kind of place and each kind to collect there, with how many are collected and still to collect. Under it the tabs Info, the place's collectibles ("Stamps and Ekitags" on a station) and Photos; every page opens on Info. A bar stays at the bottom: Call, Report and Collect before collecting; Share, Add photo and Report after
+- A stamp, an Ekitag or a card opened by itself, from a list, a search, a pin, the Timeline, an alert or Add photos, opens its own page with Info and Photos. Back returns to where you were
+- "Show on the map" in a page's top bar opens the map with that pin picked
+- Info on a page: a station's lines as labels in their colours, each opening its line page; "Open" with the week and a Call button with the number; "Way there" (on a card "Hand-out place") with when you last confirmed it, the address opening Google Maps, and Directions; "Ask at" with where in the building (or "(to add)") and one Japanese sentence to show the staff, with Copy and Show full screen
+- A goshuin's Info shows its listed price, or "Unknown" with "Add price"; Edit Details has "Listed price" for a goshuin
+- The collectibles tab of every place is one grid of squares, with the kinds there as filters above it and how many of each are collected and still to collect. Tap a kind to see only those; the cross shows all again
+- Every photo shows its label on a strip at its foot. Tap the strip to change it: pick one of the labels for that kind of place (Station stamp, Ekitag, Station photo and Sign at a station; Card, Back, Manhole cover and Location for a card), one you typed before, or type a new one. A photo opens full screen with a tap
+- Bulk add: + › Add › "Bulk add" ticks what you already have from the whole catalogue, a group per page, with a search for stations, cards and places. "Collected: Today" sets one day for the whole batch (no future days), and "Add N" adds them, with Undo. The welcome screen's "Add manually" opens it too
+- My Book: two squares under the totals. My Map shows your finds on a small map and opens the full map; Timeline shows the latest day, its count and a few of its finds, and opens the Timeline
+- When the weekly backup fails, or can no longer reach its folder or file, a notification titled "Weekly backup" says so in one sentence: "Failed: choose a new folder.", or the server's own line. It comes once until a backup works again, and a backup that works takes it away
+- After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
+- Both follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap. The reminder is quiet, on the Backups channel; the failure sounds once, on its own channel "Failed backups"
+- Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
 - Region updates found by themselves: once a day, while "Automatically check for updates" is on, Meguri checks the region downloads and, when a region on your phone has a newer one, a notification names it ("Catalogue updates: Saitama, Tokyo"). Tap it for Settings › Catalogue and "Update all". It asks only the site the region downloads come from, never with the switch off, and tells about each update once (#394)
 - Catalogue: a region with an update shows its version and the new one, such as "2.1 → 2.2", once the region downloads carry versions; until then it says "Update available" as before. Major means new kinds of place, minor new places, patch fixes (#394)
+
+### Improved
+- Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
+- A station's photos and a collectible's second photos are on the Photos tab, not under the squares
+- Report availability, Suggest a correction and Add something here open a short form in Meguri instead of a GitHub page: pick what is wrong (for availability also when: now, until a day, or from one day to another), add a note if you like, and your mail app opens with the report ready to send. A station tile's "Tell the catalogue" opens the same form. Nothing is sent until you press Send in your mail app, and no GitHub account is needed. The email's subject starts with [Meguri feedback], as Send feedback's does
+- Line labels in the catalogue that comes with the app now have their official colours: 99 of its 107 lines, among them the Yamanote Line, the Tokyo Metro and Toei lines, the Tokyu, Keio and Odakyu lines, and the Niigata JR lines such as the Joetsu Line in sky blue and the Echigo Line in green. The colours come from OpenStreetMap, and from Japanese Wikipedia where OpenStreetMap has none or more than one. A line with no stated colour, or where the sources disagree, stays grey: the Hokuhoku Line, the Hokuriku Shinkansen, the Oito Line, the Keisei Oshiage Line, the Tobu Nikko Line, the Chichibu Main Line and the two cable cars. Phones that use region packs get the colours when the packs are next updated
+- Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
+- Add page: "From your photos" and "Bulk add" sit side by side at the top, the same size
+- My Map: the full map of your finds is called My Map (was "Where you collected")
+- Catalogue: while card pictures aren't on the phone, a banner at the top offers to download them, asking first with how many and about how big. It was on the Rapid check page
+- My Book: Rapid check is gone (Bulk add replaces it), and the Timeline row is now the Timeline square
+- App guide updated for Bulk add, My Map and the Timeline square
+- A tap on a backup, restore, Add from a backup or photo file notification opens Data & Backup instead of Nearby
+- The update notification no longer says "Tap to update.": its "Update" button says it
+- The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings say the same short line, naming Add from a backup and reminders
+- The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
+- In Japanese the get-off alert says 「浦佐駅で降りる」, as the Trip page does, instead of 「浦佐駅で降車」
+- Regions: a region with no offline map, such as Gunma, no longer promises "the map" in its note (#324)
+- Help & About: What's new says "Changes in 0.8.5" instead of the build's name; Logs reads "For bug reports" and Show tips again "Each tip once more" (#324)
+- About: Map and data sources reads "Map, cards, stations, dams" instead of every source over three lines; Third-party licences reads "9 libraries" (#324)
+- Map and data sources and the other credit lists: each source's linked name opens its site, without its address printed again under it, and the page's line no longer explains how to tap (#324)
+- Data & Backup, Help & About and About: a row that opens a page ends in a chevron, as Settings' rows do (#324)
+- Settings: Alerts' line fits on one line, "Type, distance, frequency, bedtime" (#324)
+- Appearance: "Label view buttons" (was "Show names on the switch", which read like the toggle beside it), and the Wallpaper colours line is one short line (#324)
+- Trip: Trip report's icon is a bar chart in the style of Clear and Share, not a filled square (#324)
+- Backups and custom categories count "collectibles", not "items" (#324)
+- Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
+
+### Fixed
+- "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call
+- Remove on a collectible's or a place's page closes the page, back to where it was opened. Before, the page stayed open showing the removed thing as collected
+- Back on a place or collectible page never closes Meguri: a page with nothing under it, such as a new collectible's page, goes to Nearby
+- New collectible: the name fields show how many of their 80 letters are used once you are close to the limit; before, typing just stopped
+- Back during the tour closed the page under it, or left Meguri, while the tour kept going. Back now goes one step back in the tour, and on the first step ends it, as "Skip tour" does
+- Back while a tile's Collect fan is open closes the fan first, without collecting
+- Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
+- A report's email subject names a station once: "浦佐駅", not "浦佐駅 浦佐駅" when its place has the same name; the town stands in when known
+- Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
+- Turning the weekly backup off takes its failure notification away
+- The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
 
 ## [0.8.4] - 2026-12-27
 

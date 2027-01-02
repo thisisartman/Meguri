@@ -30,12 +30,14 @@ class BookShelvesTest {
 
     @Test fun eachGroupCountsWhatIsInItAndHowManyCategories() {
         val stamps = shelves[0]
-        // Station stamps, Museum stamps, Goshuin, Roadside stations and Ferry stamps
-        assertEquals(5, stamps.categories)
+        // Station stamps, Museum stamps, Goshuin, Roadside stations, the built-in Ferry stamps (item pages, 2026-12-21)
+        // and the Ferry stamps category of your own
+        assertEquals(6, stamps.categories)
         assertEquals(9, stamps.collected)
         // Goshuin and your own have no fixed list, so they add to what you have but not to the total
         assertEquals(375, stamps.total)
-        assertEquals(10, shelves[1].collected); assertEquals(268, shelves[1].total); assertEquals(3, shelves[1].categories)
+        // Manhole cards, dam cards, the built-in place cards and your own ropeway cards
+        assertEquals(10, shelves[1].collected); assertEquals(268, shelves[1].total); assertEquals(4, shelves[1].categories)
         assertEquals(0, shelves[2].collected); assertEquals(20, shelves[2].total); assertEquals(1, shelves[2].categories)
         // Your own: Spots and omamori, a count with no total
         assertEquals(6, shelves[3].collected); assertNull(shelves[3].total); assertEquals(2, shelves[3].categories)
@@ -43,7 +45,8 @@ class BookShelvesTest {
 
     @Test fun categoriesWithNothingInThemAreListedToo() {
         val stamps = shelves[0].rows
-        assertEquals(listOf("EKI_STAMP", "GOSHUIN", "ROADSIDE_STATION", "MUSEUM_STAMP", "custom:ferry"), stamps.map { it.key })
+        assertEquals(listOf("EKI_STAMP", "GOSHUIN", "ROADSIDE_STATION", "MUSEUM_STAMP", "FERRY_STAMP", "custom:ferry"), stamps.map { it.key })
+        assertEquals(listOf("MANHOLE_CARD", "DAM_CARD", "PLACE_CARD", "custom:ropeway"), shelves[1].rows.map { it.key })
         val museum = stamps.first { it.key == "MUSEUM_STAMP" }
         assertEquals(0, museum.collected); assertNull(museum.total)
         assertEquals(BookShelves.Count.NONE, BookShelves.count(museum.collected, museum.total))

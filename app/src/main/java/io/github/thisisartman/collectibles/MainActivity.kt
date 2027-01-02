@@ -91,6 +91,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
         fun startTripIntent(context: Context) = launchIntent(context).putExtra(EXTRA_START_TRIP, true)
+        /** A Settings page by its name ([io.github.thisisartman.collectibles.ui.MoreStart]): Data & backup for the backup notices (#363). */
+        fun pageIntent(context: Context, page: String) = launchIntent(context).putExtra(EXTRA_OPEN_PAGE, page)
+        const val EXTRA_OPEN_PAGE = "open_page"
         /** The update notification (owner, 2026-12-04: stay in the app): More with the update note; [start] also downloads it. */
         fun updateIntent(context: Context, start: Boolean) = launchIntent(context).putExtra(EXTRA_UPDATE, if (start) UPDATE_START else UPDATE_SHOW)
         /** The region pack update notification (#394): Settings › Catalogue. */

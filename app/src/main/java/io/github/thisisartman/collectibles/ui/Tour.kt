@@ -125,6 +125,9 @@ object TourFlow {
     /** Back from the first step stays on it. */
     fun back(index: Int): Int = (index - 1).coerceAtLeast(0)
 
+    /** System Back (#288): the tour's own Back, and from the first step it ends the tour (-1), as Skip tour does. */
+    fun onBack(index: Int): Int = if (index <= 0) -1 else index - 1
+
     /** Offered once, after the setup, and only while it has never been taken or skipped. */
     fun shouldOffer(done: Boolean, offered: Boolean): Boolean = !done && !offered
 }
@@ -244,6 +247,12 @@ fun TourOverlay(onScreen: (TourScreen) -> Unit) {
     // The hold step's tile, while its preview fan is open
     var demoRing by remember { mutableStateOf<Rect?>(null) }
     LaunchedEffect(Tour.index) { onScreen(step.screen) }
+    // System Back steps back through the tour, and from the first step ends it (#288). Over the page's own Back, which
+    // otherwise popped the page under the tour, or left Meguri on a Nearby step, while the tour kept running
+    OverlayBackHandler(enabled = true) {
+        Tour.log("system Back at ${Tour.index}")
+        if (TourFlow.onBack(Tour.index) < 0) { Tour.skip(c); onScreen(TourScreen.NEARBY) } else Tour.back()
+    }
     var ready by remember(Tour.index) { mutableStateOf(false) }
     LaunchedEffect(Tour.index) {
         kotlinx.coroutines.withTimeoutOrNull(2500) {

@@ -172,6 +172,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                 }
             }
         }
+        // Card pictures missing: offered here, at the top (0.8.5, owner 2026-12-30)
+        val allCodes = remember(cardCodes) { cardCodes.values.flatten().toSet() }
+        CardPicturesOffer(allCodes, vm)
         if (idx != null) {
             val getAll = CatalogueRegions.downloadAll(idx, installed, local.keys, metered).filter { it.prefecture !in queued }
             val updateAll = CatalogueRegions.updateAll(idx, installed, local.keys).filter { it.prefecture !in queued }
@@ -322,7 +325,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                                 catUpdates.isNotEmpty() -> stringResource(R.string.catalogue_state_update) + ", " + size(catUpdates.sumOf { it.bytes })
                                 else -> stringResource(R.string.regions_on_phone_plain) + ", " + size(catalogue.filter { it.id in installed }.sumOf { it.bytes })
                             },
-                            note = if (!haveCatalogue && pref in local) stringResource(R.string.regions_builtin) else null,
+                            note = builtInNote(haveCatalogue, pref in local, hasMap = map != null)?.let { stringResource(it) },
                         ) {
                             when {
                                 !haveCatalogue -> Button(
@@ -511,6 +514,16 @@ private fun stateText(state: RegionState, packs: List<Pack>, installed: Map<Stri
     RegionState.DOWNLOADING -> stringResource(R.string.catalogue_state_downloading, ((fraction ?: 0f) * 100).toInt())
     RegionState.WAITING_WIFI -> stringResource(R.string.dl_waiting_wifi)
     RegionState.FAILED -> stringResource(R.string.catalogue_state_failed)
+}
+
+/**
+ * The note on a region whose cards and stamps come with the app, until its catalogue is downloaded. It mentions the
+ * map only when the region has one to download (review Rg1, #324: Gunma promised a map it had none of).
+ */
+internal fun builtInNote(haveCatalogue: Boolean, builtIn: Boolean, hasMap: Boolean): Int? = when {
+    haveCatalogue || !builtIn -> null
+    hasMap -> R.string.regions_builtin
+    else -> R.string.regions_builtin_no_map
 }
 
 /**

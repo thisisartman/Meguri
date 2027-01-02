@@ -20,7 +20,7 @@ object StampRoute {
     }
 
     /** The things a stamp is collected as: a station stamp, a museum stamp or a roadside station's stamp. */
-    val STAMP_TYPES = setOf(ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION)
+    val STAMP_TYPES = setOf(ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP)
 
     /** The types that collect a photo of [kind], or null for a kind that isn't a stamp or a goshuin. */
     fun collectors(kind: String): Set<ItemType>? = when (kind.trim().lowercase()) {

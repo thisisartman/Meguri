@@ -15,4 +15,15 @@
     <string name="check_cards_download">%1$d枚をダウンロード</string>
     <string name="station_title">駅</string>
     <string name="privacy_regions">地域ダウンロード（「地域」を開いたときやダウンロードしたとき）：地域の一覧と選んだファイル</string>
+    <!-- まとめて追加とマイブックの2つの枠（0.8.5） -->
+    <string name="bulk_title">まとめて追加</string>
+    <string name="bulk_card_text">Meguriのリストからまとめて追加</string>
+    <string name="bulk_choose">リストから選ぶ</string>
+    <string name="bulk_hint">集めたものにチェック。スワイプで次のグループへ。</string>
+    <string name="bulk_collected">取得日: %1$s</string>
+    <string name="bulk_today">今日</string>
+    <string name="bulk_add_none">追加</string>
+    <plurals name="bulk_add"><item quantity="other">%d件を追加</item></plurals>
+    <plurals name="bulk_added"><item quantity="other">%d件を追加しました</item></plurals>
+    <string name="book_no_finds">まだ取得していません</string>
 </resources>
