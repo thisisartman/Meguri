@@ -39,6 +39,16 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings say the same short line, naming Add from a backup and reminders
 - The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
 - In Japanese the get-off alert says 「浦佐駅で降りる」, as the Trip page does, instead of 「浦佐駅で降車」
+- Regions: a region with no offline map, such as Gunma, no longer promises "the map" in its note (#324)
+- Help & About: What's new says "Changes in 0.8.5" instead of the build's name; Logs reads "For bug reports" and Show tips again "Each tip once more" (#324)
+- About: Map and data sources reads "Map, cards, stations, dams" instead of every source over three lines; Third-party licences reads "9 libraries" (#324)
+- Map and data sources and the other credit lists: each source's linked name opens its site, without its address printed again under it, and the page's line no longer explains how to tap (#324)
+- Data & Backup, Help & About and About: a row that opens a page ends in a chevron, as Settings' rows do (#324)
+- Settings: Alerts' line fits on one line, "Type, distance, frequency, bedtime" (#324)
+- Appearance: "Label view buttons" (was "Show names on the switch", which read like the toggle beside it), and the Wallpaper colours line is one short line (#324)
+- Trip: Trip report's icon is a bar chart in the style of Clear and Share, not a filled square (#324)
+- Backups and custom categories count "collectibles", not "items" (#324)
+- Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
 
 ### Fixed
 - "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call

@@ -16,6 +16,6 @@
     <string name="tip_backup">「今すぐバックアップ」でコピーを保存します。毎週のバックアップは自動で行います。</string>
     <string name="tip_pane">ヒント</string>
     <string name="tips_again">ヒントをもう一度表示</string>
-    <string name="tips_again_sub">次にページを開いたときに、もう一度表示します。</string>
+    <string name="tips_again_sub">ヒントをもう一度</string>
     <string name="tips_again_done">ヒントをもう一度表示します。</string>
 </resources>
