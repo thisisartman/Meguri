@@ -129,9 +129,7 @@ class DownloadsWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 .conflate()
                 .collect { busy ->
                     val line = busy?.line
-                    val name = line?.region?.let { pref ->
-                        if (ja) pref else regions.index.value?.packs?.firstOrNull { it.prefecture == pref }?.prefectureEn?.ifBlank { null } ?: pref
-                    }
+                    val name = line?.region?.let { RegionPacks.regionName(it, ja, regions.index.value) }
                     notifier.showPacks(line, name)
                     delay(500)
                 }

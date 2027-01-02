@@ -53,7 +53,7 @@ object PackUpdateCheck {
     fun regionsWithUpdates(index: PackIndex, installed: Map<String, String>): List<Region> =
         index.packs.filter { p -> installed[p.id]?.let { it != p.sha256 } == true }
             .distinctBy { it.code }
-            .map { Region(it.code, it.prefecture, it.prefectureEn.ifBlank { it.prefecture }) }
+            .map { Region(it.code, it.prefecture, RegionPacks.regionName(it.prefecture, false, index)) }
 
     /** Which pack list was told about: its date and a hash of every pack's checksum, so two lists of one day differ. */
     fun key(index: PackIndex): String {

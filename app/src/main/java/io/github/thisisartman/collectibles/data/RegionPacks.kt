@@ -161,12 +161,11 @@ class RegionPacks @Inject constructor(
 
     /** Takes a prefecture off this phone: its map, and the items in its packs that you have not touched. */
     suspend fun remove(prefecture: String, index: PackIndex): Int = withContext(Dispatchers.IO) {
-        var removed = 0
-        for (p in index.of(prefecture).filter { it.id in installed.value }) {
-            if (p.isMap) SafeFiles.child(dir, p.file)?.delete()
-            else if (p.type != null) removed += catalogue.removeUntouched(prefecture, p.type)
-            prefs.edit().remove(p.id).apply()
-        }
+        val packs = index.of(prefecture).filter { it.id in installed.value }
+        packs.filter { it.isMap }.forEach { SafeFiles.child(dir, it.file)?.delete() }
+        // Every type in one transaction, so the lists on screen never read the region half gone (Poco, 2027-01-02)
+        val removed = catalogue.removeUntouched(prefecture, packs.filter { !it.isMap }.mapNotNull { it.type }.distinct())
+        packs.forEach { prefs.edit().remove(it.id).apply() }
         _installed.value = readInstalled()
         io.github.thisisartman.collectibles.ui.OfflineMap.changed()
         CatalogueChanges.changed()
@@ -258,6 +257,17 @@ class RegionPacks @Inject constructor(
     }
 
     companion object {
+        /**
+         * A region's name as the Regions page shows it ("Kyoto"), for notifications too: the pack list's own English
+         * name spells Kyōto and Ōsaka with macrons (Poco, 2027-01-02), so it is used only for a prefecture the app has
+         * no name for.
+         */
+        fun regionName(prefecture: String, ja: Boolean, index: PackIndex?): String {
+            val shown = io.github.thisisartman.collectibles.ui.prefectureName(prefecture, ja)
+            if (ja || shown != prefecture) return shown
+            return index?.packs?.firstOrNull { it.prefecture == prefecture }?.prefectureEn?.ifBlank { null } ?: prefecture
+        }
+
         /** Prefectures the old built-in map covered: Saitama, Tokyo, Niigata. */
         val LEGACY_MAP_CODES = listOf("JP-11", "JP-13", "JP-15")
 

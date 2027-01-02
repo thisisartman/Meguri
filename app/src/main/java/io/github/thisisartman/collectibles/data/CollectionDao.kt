@@ -39,6 +39,9 @@ private const val ITEM_ROW = """
 @Dao
 interface CollectionDao {
     // Items
+    // In a transaction (Poco, 2027-01-02): every item is more than one 2 MB cursor window, and outside one a write that
+    // commits between two windows left the cursor short of rows ("Couldn't read row 730" on removing a region)
+    @Transaction
     @Query("$ITEM_ROW ORDER BY i.type, i.prefecture, i.code, i.name_ja")
     fun observeItemRows(): Flow<List<ItemRow>>
 
@@ -51,7 +54,8 @@ interface CollectionDao {
     @Query("SELECT * FROM item WHERE id = :id")
     suspend fun item(id: String): Item?
 
-    /** Alert candidates: a place, not an Ekitag, and no find yet. */
+    /** Alert candidates: a place, not an Ekitag, and no find yet. In a transaction: they can span cursor windows. */
+    @Transaction
     @Query(
         """
         SELECT * FROM item i
@@ -258,7 +262,8 @@ interface CollectionDao {
     )
     fun observeStations(lineId: String): Flow<List<StationRow>>
 
-    // Export
+    // Export. In a transaction, as observeItemRows: every item spans cursor windows
+    @Transaction
     @Query("SELECT * FROM item ORDER BY type, code, name_ja")
     suspend fun allItems(): List<Item>
 

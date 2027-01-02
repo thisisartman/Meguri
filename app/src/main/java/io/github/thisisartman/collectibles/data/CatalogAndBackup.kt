@@ -182,9 +182,19 @@ class CatalogAndBackup @Inject constructor(
     val usesPacks: Boolean get() = bundledPrefs.getBoolean(KEY_USES_PACKS, false)
 
     /** For removing a prefecture's pack: its untouched items of [type], then lines left empty. */
-    suspend fun removeUntouched(prefecture: String, type: ItemType): Int = lock.withLock {
+    suspend fun removeUntouched(prefecture: String, type: ItemType): Int = removeUntouched(prefecture, listOf(type))
+
+    /**
+     * The same for all of a region's [types] in one transaction (Poco, 2027-01-02): a transaction per type let the
+     * lists on screen read the region half gone, and read again between each type.
+     */
+    suspend fun removeUntouched(prefecture: String, types: Collection<ItemType>): Int = lock.withLock {
+        if (types.isEmpty()) return@withLock 0
         // Stale display pictures from before 0.7 kept items from going with their region (#168)
-        db.withTransaction { dao.clearMissingCovers(); dao.deleteUntouched(prefecture, type.name).also { dao.deleteEmptyLines() } }
+        db.withTransaction {
+            dao.clearMissingCovers()
+            types.sumOf { dao.deleteUntouched(prefecture, it.name) }.also { dao.deleteEmptyLines() }
+        }
     }
 
     /** How many items [removeUntouched] would take from [prefecture] for these [types]. */
