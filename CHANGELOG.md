@@ -5,7 +5,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ## [Unreleased]
 
 ### New
-- When the weekly backup fails, or can no longer reach its folder or file, a notification says so in one sentence: "Weekly backup failed: choose a new folder.", or the server's own line. It comes once until a backup works again, and a backup that works takes it away
+- When the weekly backup fails, or can no longer reach its folder or file, a notification titled "Weekly backup" says so in one sentence: "Failed: choose a new folder.", or the server's own line. It comes once until a backup works again, and a backup that works takes it away
 - After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
 - Both follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap. The reminder is quiet, on the Backups channel; the failure sounds once, on its own channel "Failed backups"
 - Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own

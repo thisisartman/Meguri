@@ -52,8 +52,9 @@ object BackupNotices {
     const val FAILED_IMPORTANCE = NotificationManagerCompat.IMPORTANCE_DEFAULT
 
     /**
-     * The failure notice's line, one sentence, as a collapsed card shows one line: a folder that failed says "Weekly
-     * backup failed: choose a new folder."; the rest say what the Weekly backup row says.
+     * The failure notice's line, one sentence, as a collapsed card shows one line: a folder that failed says "Failed:
+     * choose a new folder." under the title "Weekly backup" (about 36 characters fit on the Poco, 17 in Japanese); the
+     * rest say what the Weekly backup row says.
      */
     fun noticeText(problem: String?, where: AutoBackup.Where?): Int {
         val row = problemText(problem)

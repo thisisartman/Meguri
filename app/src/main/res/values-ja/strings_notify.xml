@@ -28,7 +28,7 @@
     <string name="update_notify_title">Meguri %1$sを利用できます</string>
     <string name="channel_backup_failed">バックアップの失敗</string>
     <string name="channel_backup_failed_sub">毎週のバックアップに失敗したとき</string>
-    <string name="backup_failed_notice">毎週のバックアップに失敗：保存先のフォルダを選び直してください。</string>
+    <string name="backup_failed_notice">失敗：保存先を選び直してください。</string>
     <string name="backup_remind_never">まだバックアップしていません</string>
     <plurals name="backup_remind_days">
         <item quantity="other">%1$d日間バックアップしていません</item>

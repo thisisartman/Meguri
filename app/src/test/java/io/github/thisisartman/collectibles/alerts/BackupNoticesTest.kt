@@ -113,9 +113,13 @@ class BackupNoticesTest {
         Regex("""<string name="$name">(.*?)</string>""").find(File(path).readText())?.groupValues?.get(1)
 
     @Test fun `the failure notice is one sentence in English and Japanese`() {
-        assertEquals("Weekly backup failed: choose a new folder.", string("src/main/res/values/strings_notify.xml", "backup_failed_notice"))
+        // The title already says "Weekly backup"; the line fits a collapsed card (Poco, 2027-01-02: the longer one was cut)
+        val en = string("src/main/res/values/strings_notify.xml", "backup_failed_notice")!!
+        assertEquals("Failed: choose a new folder.", en)
+        assertTrue(en.length <= 36)
         val ja = string("src/main/res/values-ja/strings_notify.xml", "backup_failed_notice")!!
+        assertEquals("失敗：保存先を選び直してください。", ja)
+        assertTrue(ja.length <= 17)
         assertEquals(1, ja.count { it == '。' })
-        assertTrue(ja.endsWith("。"))
     }
 }
