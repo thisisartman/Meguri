@@ -287,7 +287,7 @@ object WideRoutes {
     const val LINE = "line/{id}"
     const val MAP = "map/{section}?category={category}"
     const val CATEGORY = "category/{key}"
-    /** A group of categories on My book (Stamps, Cards, Digital, Your own; 2026-12-22). */
+    /** A group of categories on My book (Stamps, Cards, Your own; 2026-12-22). */
     const val SHELF = "shelf/{key}"
     const val GROUP = "group/{category}/{group}"
     const val SHARE = "share"

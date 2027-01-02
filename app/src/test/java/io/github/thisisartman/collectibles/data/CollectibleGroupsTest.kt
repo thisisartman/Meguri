@@ -15,7 +15,8 @@ class CollectibleGroupsTest {
         val stamps = listOf(ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.GOSHUIN, ItemType.ROADSIDE_STATION)
         stamps.forEach { assertEquals(it.name, CollectibleGroup.STAMPS, CollectibleGroups.of(it)) }
         listOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD).forEach { assertEquals(CollectibleGroup.CARDS, CollectibleGroups.of(it)) }
-        assertEquals(CollectibleGroup.DIGITAL, CollectibleGroups.of(ItemType.EKITAG))
+        // Ekitag is a digital stamp (owner, 2027-01-02): it sits in Stamps
+        assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.of(ItemType.EKITAG))
         // Places hold collectibles; a category of your own carries its own group
         assertNull(CollectibleGroups.of(ItemType.PLACE))
         assertNull(CollectibleGroups.of(ItemType.CUSTOM))
@@ -29,9 +30,35 @@ class CollectibleGroupsTest {
         // Made before groups existed: the icon decides, as the card/stamp split already did
         assertEquals(CollectibleGroup.CARDS, CollectibleGroups.of(cat("a", "manhole")))
         assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.of(cat("b", "goshuin")))
-        assertEquals(CollectibleGroup.DIGITAL, CollectibleGroups.of(cat("c", "ekitag")))
+        assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.of(cat("c", "ekitag")))
         assertEquals(CollectibleGroup.OWN, CollectibleGroups.of(cat("d", "collect")))
-        assertEquals(listOf(CollectibleGroup.STAMPS, CollectibleGroup.CARDS, CollectibleGroup.DIGITAL, CollectibleGroup.OWN), CollectibleGroup.ORDER)
+        assertEquals(listOf(CollectibleGroup.STAMPS, CollectibleGroup.CARDS, CollectibleGroup.OWN), CollectibleGroup.ORDER)
+    }
+
+    // Owner, 2027-01-02: Digital folds into Stamps. A category of your own saved in Digital keeps "digital" in the
+    // database and in backups; read back, it sits in Stamps, never in Your own
+    @Test fun aCategorySavedInDigitalNowSitsInStamps() {
+        assertEquals(CollectibleGroup.STAMPS, CollectibleGroup.ofKey("digital"))
+        assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.of(cat("tags", "collect", group = "digital")))
+        assertEquals(CollectibleGroup.STAMPS, CollectibleGroups.ofItem(ItemType.CUSTOM, cat("tags", "collect", group = "digital")))
+        // The stored value is left as it was
+        assertEquals("digital", cat("tags", "collect", group = "digital").groupKey)
+    }
+
+    @Test fun whatIsCollectedOnThePhone() {
+        assertTrue(CollectibleGroups.onPhone(ItemType.EKITAG, null))
+        listOf(ItemType.EKI_STAMP, ItemType.GOSHUIN, ItemType.MANHOLE_CARD, ItemType.PLACE, ItemType.CUSTOM).forEach {
+            assertTrue(it.name, !CollectibleGroups.onPhone(it, null))
+        }
+        // Your own: one saved in Digital, one from before groups with the Ekitag icon, one in Stamps with the Ekitag icon
+        assertTrue(CollectibleGroups.onPhone(cat("a", "collect", group = "digital")))
+        assertTrue(CollectibleGroups.onPhone(cat("b", "ekitag")))
+        assertTrue(CollectibleGroups.onPhone(cat("c", "ekitag", group = "stamps")))
+        assertTrue(CollectibleGroups.onPhone(ItemType.CUSTOM, cat("a", "collect", group = "digital")))
+        // Paper ones are not
+        assertTrue(!CollectibleGroups.onPhone(cat("d", "stamp", group = "stamps")))
+        assertTrue(!CollectibleGroups.onPhone(cat("e", "ekitag", group = "cards")))
+        assertTrue(!CollectibleGroups.onPhone(cat("f", "collect")))
     }
 
     @Test fun subCategoriesHangUnderABuiltInTypeOrYourOwnCategory() {

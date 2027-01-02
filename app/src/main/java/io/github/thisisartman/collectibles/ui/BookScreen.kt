@@ -193,7 +193,7 @@ private fun BookHome(
             }
             // B1 (owner, 2026-11-08): one tile per kind; each kind's collections and finds are a tap away
             item(key = "kinds") {
-                // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards, Digital and Your own, one tile
+                // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards and Your own, one tile
                 // each, opening the group's own page; Spots are the first row of Your own
                 val shelves = rememberShelves(vm)
                 if (rows.isNotEmpty()) {

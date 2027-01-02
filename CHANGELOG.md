@@ -58,6 +58,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Backups and custom categories count "collectibles", not "items" (#324)
 - Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
 - Add photos: any photo with no match in your regions can be added as a custom spot, camera photos too; before, only screenshots could. The custom spot sheet has Card among its Types, and what the place is starts from the Type, such as Shrine or temple for a goshuin
+- My Book: Ekitag is in Stamps, as the digital stamp it is; the Digital group is gone. Ekitag keeps its own row and count ("38 of 259") with a small phone mark, in My Book and in Settings › Your Categories, and Stamps' count includes it. A category of your own made in Digital moves to Stamps with everything in it
 
 ### Fixed
 - Add photos: a name typed in a photo's "Search your regions" with no result is offered as a custom spot, "No match for “Takedera”" with "Add as a custom spot", of the Type picked in the sheet. Done with such a name adds it the same way; before, Done did nothing with it
