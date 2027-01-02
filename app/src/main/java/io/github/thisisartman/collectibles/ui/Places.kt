@@ -126,14 +126,24 @@ object Places {
     fun stationThings(things: List<ItemRow>): List<ItemRow> {
         val stamps = things.filter { it.item.type == ItemType.EKI_STAMP }
         val tags = things.filter { it.item.type == ItemType.EKITAG }
-        val kept = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
+        // A company's name as the line (JR東日本 in Region Pack v2.4) is no line ([EkitagScreen.ownLine])
+        fun lined(t: ItemRow) = io.github.thisisartman.collectibles.data.EkitagScreen.ownLine(t.item.lineName) != null
+        val kept = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || lined(it) }
         // The first tag without a line (JR East's) keeps its square beside the lined ones, unless one you have or added
         // already stands for it (phone check 2027-01-02: JR East's was hidden beside another railway's at Ueno and Omiya)
-        val lineless = tags.firstOrNull { it.item.lineName == null }?.takeIf { kept.none { k -> k.item.lineName == null } }
+        val lineless = tags.firstOrNull { !lined(it) }?.takeIf { kept.none { k -> !lined(k) } }
         val keptTags = tags.filter { it in kept || it === lineless }
         val rest = things.filter { it.item.type != ItemType.EKI_STAMP && it.item.type != ItemType.EKITAG }
         return stamps + keptTags + rest
     }
+
+    /**
+     * Whether a station's Ekitag [t] asks "Which line?" (on its page and as a mark on its square): collected, with no line
+     * of its own ([EkitagScreen.ownLine]), at a station with lines ([hereLines]). Pure, for tests.
+     */
+    fun asksLine(t: ItemRow, hereLines: List<io.github.thisisartman.collectibles.data.Line>): Boolean =
+        t.item.type == ItemType.EKITAG && t.collected && hereLines.isNotEmpty() &&
+            io.github.thisisartman.collectibles.data.EkitagScreen.ownLine(t.item.lineName) == null
 
     fun focusOnOpen(p: Place, openArg: String?, anchorToo: Boolean = false): String? {
         val id = openArg ?: return null
