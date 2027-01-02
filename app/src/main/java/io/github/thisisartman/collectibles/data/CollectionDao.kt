@@ -303,6 +303,28 @@ interface CollectionDao {
     @Query("DELETE FROM item")
     suspend fun deleteAllItems()
 
+    // Line marks (schema v12, 0.8.5): your stamp and Ekitag per station and line
+    @Query("SELECT * FROM line_mark")
+    fun observeLineMarks(): Flow<List<LineMark>>
+
+    @Query("SELECT * FROM line_mark ORDER BY station_key, line_id")
+    suspend fun allLineMarks(): List<LineMark>
+
+    @Query("SELECT * FROM line_mark WHERE station_key = :stationKey AND line_id = :lineId")
+    suspend fun lineMark(stationKey: String, lineId: String): LineMark?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLineMark(mark: LineMark)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertLineMarks(rows: List<LineMark>)
+
+    @Query("DELETE FROM line_mark WHERE station_key = :stationKey AND line_id = :lineId")
+    suspend fun deleteLineMark(stationKey: String, lineId: String)
+
+    @Query("DELETE FROM line_mark")
+    suspend fun deleteAllLineMarks()
+
     // Card details (schema v12, item pages)
     @Query("SELECT * FROM item_detail WHERE item_id = :itemId ORDER BY source, side, seq")
     fun details(itemId: String): Flow<List<ItemDetail>>

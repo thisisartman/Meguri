@@ -40,6 +40,16 @@ class CollectionRepository @Inject constructor(
     fun lines(): Flow<List<Line>> = dao.observeLines()
     fun line(id: String): Flow<Line?> = dao.observeLine(id)
     fun lineStations(): Flow<List<LineStation>> = dao.observeLineStations()
+
+    /** Your stamp and Ekitag marks per station and line (0.8.5). */
+    fun lineMarks(): Flow<List<LineMark>> = dao.observeLineMarks()
+
+    /** Sets what is at a line at a station; null for either follows the catalogue, and both null drops the mark. */
+    suspend fun setLineMark(stationKey: String, lineId: String, stamp: Boolean?, ekitag: Boolean?) {
+        val m = LineAvailability.marked(dao.lineMark(stationKey, lineId), stationKey, lineId, stamp, ekitag, System.currentTimeMillis())
+        if (m == null) dao.deleteLineMark(stationKey, lineId) else dao.upsertLineMark(m)
+        log.i("Log", "Line mark $lineId at $stationKey: stamp $stamp, Ekitag $ekitag")
+    }
     fun stations(lineId: String): Flow<List<StationRow>> = dao.observeStations(lineId)
 
     /**

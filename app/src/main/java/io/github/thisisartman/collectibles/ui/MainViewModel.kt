@@ -178,6 +178,12 @@ class MainViewModel @Inject constructor(
     val rows: StateFlow<List<ItemRow>> = rowsOrNull.map { it.orEmpty() }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val lines: StateFlow<List<Line>> = repo.lines().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val lineStations: StateFlow<List<LineStation>> = repo.lineStations().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    // Your stamp and Ekitag marks per station and line (0.8.5)
+    val lineMarks: StateFlow<List<io.github.thisisartman.collectibles.data.LineMark>> =
+        repo.lineMarks().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    fun setLineMark(stationKey: String, lineId: String, stamp: Boolean?, ekitag: Boolean?) {
+        viewModelScope.launch { repo.setLineMark(stationKey, lineId, stamp, ekitag) }
+    }
 
     private val _here = MutableStateFlow(Here(null, false))
     val here: StateFlow<Here> = _here.asStateFlow()
