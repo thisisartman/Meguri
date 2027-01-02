@@ -4,6 +4,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ## [Unreleased]
 
+## [0.8.5] - 2027-01-02
+
 ## [0.8.4] - 2026-12-27
 
 ### New
