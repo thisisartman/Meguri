@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.PhoneIphone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -78,7 +79,6 @@ fun rememberShelves(vm: MainViewModel): List<BookShelves.Shelf> {
 fun groupIcon(g: CollectibleGroup): Int = when (g) {
     CollectibleGroup.STAMPS -> R.drawable.ic_type_stamp
     CollectibleGroup.CARDS -> R.drawable.ic_type_card
-    CollectibleGroup.DIGITAL -> R.drawable.ic_type_ekitag
     CollectibleGroup.OWN -> R.drawable.ic_collect
 }
 
@@ -156,7 +156,7 @@ fun ShelfScreen(
     open: (BookPage) -> Unit = { nav.openBookPage(it) },
 ) {
     val group = BookShelves.groupOf(key)
-    val shelf = rememberShelves(vm).firstOrNull { it.key == key }
+    val shelf = rememberShelves(vm).firstOrNull { it.group == group }
     val customTypes = LocalCustomTypes.current
     val more: MoreViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -197,7 +197,11 @@ fun ShelfScreen(
                     RingIcon(r.collected, r.total, color, painterResource(icon), 48.dp)
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        // Ekitag and your own collected on the phone carry a small phone mark (owner, 2027-01-02)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            if (CollectibleGroups.onPhone(r.type, custom)) OnPhoneMark(Modifier.padding(start = 6.dp))
+                        }
                         Text(shelfCount(r.collected, r.total), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -223,6 +227,13 @@ fun ShelfScreen(
         }
     }
 }
+
+/** The small phone mark beside a category collected on the phone (Ekitag), read out as "Collected on your phone". */
+@Composable
+fun OnPhoneMark(modifier: Modifier = Modifier) = Icon(
+    Icons.Outlined.PhoneIphone, contentDescription = stringResource(R.string.cat_on_phone),
+    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.size(18.dp),
+)
 
 /** A category's icon inside its progress ring: an arc in its colour over a faint track, filled when open-ended. */
 @Composable

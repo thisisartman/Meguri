@@ -31,14 +31,16 @@ class AskAtTest {
     }
 
     @Test fun anEkitagAndASpotGetNone() {
-        assertNull(staffLine(ItemType.EKITAG, CollectibleGroup.DIGITAL))
+        // In Stamps since 2027-01-02, but collected on the phone: nothing to ask
+        assertNull(staffLine(ItemType.EKITAG, CollectibleGroup.STAMPS))
         assertNull(staffLine(ItemType.PLACE, null))
     }
 
     @Test fun yourOwnCategoriesFollowTheirGroup() {
         assertEquals(R.string.staff_stamp_meaning, staffLine(ItemType.CUSTOM, CollectibleGroup.STAMPS)!!.meaning)
         assertEquals(R.string.staff_counter_meaning, staffLine(ItemType.CUSTOM, CollectibleGroup.CARDS)!!.meaning)
-        assertNull(staffLine(ItemType.CUSTOM, CollectibleGroup.DIGITAL))
+        // One of your own collected on the phone (saved in Digital, or with the Ekitag icon) has none, in Stamps too
+        assertNull(staffLine(ItemType.CUSTOM, CollectibleGroup.STAMPS, onPhone = true))
         assertNull(staffLine(ItemType.CUSTOM, CollectibleGroup.OWN))
     }
 
@@ -50,7 +52,7 @@ class AskAtTest {
     }
 
     @Test fun anEkitagHasNoAskAtBlock() {
-        assertEquals(false, hasAskAt(row("t", ItemType.EKITAG).item, CollectibleGroup.DIGITAL))
+        assertEquals(false, hasAskAt(row("t", ItemType.EKITAG).item, CollectibleGroup.STAMPS))
         assertEquals(true, hasAskAt(row("s", ItemType.EKI_STAMP).item, CollectibleGroup.STAMPS))
     }
 }

@@ -56,6 +56,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Trip: Trip report's icon is a bar chart in the style of Clear and Share, not a filled square (#324)
 - Backups and custom categories count "collectibles", not "items" (#324)
 - Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
+- My Book: Ekitag is in Stamps, as the digital stamp it is; the Digital group is gone. Ekitag keeps its own row and count ("38 of 259") with a small phone mark, in My Book and in Settings › Your Categories, and Stamps' count includes it. A category of your own made in Digital moves to Stamps with everything in it
 
 ### Fixed
 - "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call
