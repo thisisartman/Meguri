@@ -607,7 +607,7 @@ private fun CollectedRow(date: Long?, ja: Boolean, onOpen: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit) {
+internal fun DateDialog(date: Long?, onClose: () -> Unit, allowFuture: Boolean = false, title: String? = null, onPick: (Long) -> Unit) {
     // The picker works in UTC days; a day picked is kept at noon here, as a find with a day and no time
     val utc = date?.let {
         val c = java.util.Calendar.getInstance().apply { timeInMillis = it }
@@ -617,9 +617,9 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
     }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = utc ?: System.currentTimeMillis(),
-        // No days after today
+        // No days after today for a find; a report's "until" may be any day (allowFuture)
         selectableDates = object : androidx.compose.material3.SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
+            override fun isSelectableDate(utcTimeMillis: Long) = allowFuture || Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
         },
     )
     DatePickerDialog(
@@ -636,7 +636,7 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(android.R.string.cancel)) } },
-    ) { DatePicker(state, title = { Text(stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
+    ) { DatePicker(state, title = { Text(title ?: stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
 }
 
 /**
