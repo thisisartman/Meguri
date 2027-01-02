@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Custom spots on a phone with data (owner, 2027-01-02): a custom spot made as 0.8.4 made it, then a region download
- * that brings the place. Merge and Not the same through the app's real repository on a fresh database.
+ * that brings the place. Merge and Skip through the app's real repository on a fresh database.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
@@ -71,7 +71,7 @@ class CustomSpotMergeTest {
         assertTrue(w.repo.customMatches().isEmpty())
     }
 
-    @Test fun `Not the same keeps both and is not asked again`() = runBlocking {
+    @Test fun `Skip keeps both and is not asked again, and the page menu still offers the merge`() = runBlocking {
         val (spot, find) = oldSpot("はんのう")
         w.catalogue.importCatalogText(header + "\n" + saitama)
         val station = hanno()
@@ -84,6 +84,12 @@ class CustomSpotMergeTest {
         // An update of the region later still does not ask about the same pair
         w.catalogue.importCatalogText(header + "\n" + saitama)
         assertTrue(w.repo.customMatches().isEmpty())
+        // The spot's page menu still offers Merge with the same place, and Merge from there works
+        val later = w.repo.customMergeFor(spot)
+        assertEquals(m, later?.match)
+        w.repo.answerCustomMatch(later!!.match, merge = true)
+        assertNull(w.dao.item(spot))
+        assertEquals(station, w.dao.find(find)!!.itemId)
     }
 
     @Test fun `a custom spot nothing matches stays as it was after an update`() = runBlocking {

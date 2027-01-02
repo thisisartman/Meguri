@@ -5,11 +5,11 @@ import java.text.Normalizer
 /**
  * Custom spots (owner, 2027-01-02): a Spot of your own made in Add photos (type PLACE, yours) whose place a region
  * download or update later brings. Meguri never moves it by itself: a place of the same Type whose name is like the
- * spot's, near it where both are placed, is offered for merging (Merge or Not the same). Pure, so it can be tested;
- * the repository applies the plan and remembers Not the same ([DECLINED], the pair's [Match.key]).
+ * spot's, near it where both are placed, is offered for merging (Merge or Skip). Pure, so it can be tested;
+ * the repository applies the plan and remembers Skip ([DECLINED], the pair's [Match.key]).
  */
 object CustomSpots {
-    /** In the photo passes' preferences: the pairs answered Not the same. */
+    /** In the photo passes' preferences: the pairs answered Skip. */
     const val DECLINED = "custom_merge_declined"
 
     /** Within this of each other, two placed names one letter apart are the same place; farther, never the same. */
@@ -36,8 +36,13 @@ object CustomSpots {
     fun nameKey(name: String): String {
         val n = Normalizer.normalize(name, Normalizer.Form.NFKC).trim()
         val romaji = kanaToRomaji(n)
-        return MapsLink.stationKey(romaji).replace(Regex("([aeiou])\\1+"), "$1")
+        return MapsLink.stationKey(romaji).replace(DOUBLE_VOWEL, "$1")
     }
+
+    // Made once: a Regex made per call froze Trip's station picker for minutes (MapsLink, round 6 on the phone)
+    private val DOUBLE_VOWEL = Regex("([aeiou])\\1+")
+
+    private fun keys(ja: String, en: String?): Set<String> = listOfNotNull(ja, en).map(::nameKey).filter { it.length >= 2 }.toSet()
 
     /**
      * Whether a custom spot's name ([aJa], [aEn]) is like a catalogue item's ([bJa], [bEn]): the same [nameKey], or,
@@ -45,9 +50,11 @@ object CustomSpots {
      * farther apart, never.
      */
     fun alike(aJa: String, aEn: String?, bJa: String, bEn: String?, metres: Double?): Boolean {
+        return alikeKeys(keys(aJa, aEn), keys(bJa, bEn), metres)
+    }
+
+    private fun alikeKeys(a: Set<String>, b: Set<String>, metres: Double?): Boolean {
         if (metres != null && metres > NEAR_M) return false
-        val a = listOfNotNull(aJa, aEn).map(::nameKey).filter { it.length >= 2 }.toSet()
-        val b = listOfNotNull(bJa, bEn).map(::nameKey).filter { it.length >= 2 }.toSet()
         if (a.any { it in b }) return true
         if (metres == null) return false
         return a.any { x -> b.any { y -> minOf(x.length, y.length) >= 5 && oneApart(x, y) } }
@@ -105,25 +112,32 @@ object CustomSpots {
      * The merges to offer, one per custom spot: the catalogue item of a Type its photos fit, with a name like its
      * name, near it where both are placed. Where the spot's photos were taken counts before the spot's own position
      * (looked up by its name, it can be a town of that name elsewhere). Of several, the nearest, then a station's first
-     * stamp (not one of its other operators'). [declined]: the pairs answered Not the same.
+     * stamp (not one of its other operators'). [declined]: the pairs answered Skip.
      */
-    fun matches(d: StationRepair.Data, declined: Set<String> = emptySet()): List<Match> {
+    fun matches(d: StationRepair.Data, declined: Set<String> = emptySet(), only: String? = null): List<Match> {
         val hasFinds = d.finds.map { it.itemId }.toSet()
+        val spots = d.items.filter { isSpot(it, hasFinds) && (only == null || it.id == only) }
+        if (spots.isEmpty()) return emptyList()
+        // Each catalogue name's key once (thousands of items with three regions on the phone)
         val catalogue = d.items.filter { it.origin != Origin.USER && it.type != ItemType.PLACE && it.type != ItemType.CUSTOM }
+            .map { it to keys(it.nameJa, it.nameRomaji) }
         if (catalogue.isEmpty()) return emptyList()
         val findsOf = d.finds.groupBy { it.itemId }
         val photosOf = d.photos.groupBy { it.acquisitionId }
-        return d.items.filter { isSpot(it, hasFinds) }.mapNotNull { s ->
+        return spots.mapNotNull { s ->
             val finds = findsOf[s.id].orEmpty()
             val photos = finds.flatMap { photosOf[it.id].orEmpty() }.filter { !it.missing }
             val roles = photos.map { it.role }.toSet()
             val at = photos.firstOrNull { it.exifLat != null && it.exifLng != null }?.let { it.exifLat!! to it.exifLng!! }
                 ?: finds.firstOrNull { it.lat != null && it.lng != null }?.let { it.lat!! to it.lng!! }
                 ?: if (s.lat != null && s.lng != null) s.lat to s.lng else null
+            val mine = keys(s.nameJa, s.nameRomaji)
+            if (mine.isEmpty()) return@mapNotNull null
             catalogue.asSequence()
-                .filter { c -> fits(c.type, roles, s.placeKind) && Match(s.id, c.id).key !in declined }
-                .map { c -> c to metres(at, c) }
-                .filter { (c, m) -> alike(s.nameJa, s.nameRomaji, c.nameJa, c.nameRomaji, m) }
+                .filter { (c, _) -> fits(c.type, roles, s.placeKind) && Match(s.id, c.id).key !in declined }
+                .map { (c, k) -> Triple(c, k, metres(at, c)) }
+                .filter { (_, k, m) -> alikeKeys(mine, k, m) }
+                .map { (c, _, m) -> c to m }
                 .sortedWith(compareBy({ it.second ?: Double.MAX_VALUE }, { it.first.parentItemId != null }, { it.first.createdAt }, { it.first.id }))
                 .firstOrNull()?.let { Match(s.id, it.first.id) }
         }
@@ -132,9 +146,9 @@ object CustomSpots {
     /** A merge to offer with both items, for the screens that ask: the custom spot and the catalogue's item. */
     data class Offer(val match: Match, val spot: Item, val target: Item)
 
-    fun offers(d: StationRepair.Data, declined: Set<String> = emptySet()): List<Offer> {
+    fun offers(d: StationRepair.Data, declined: Set<String> = emptySet(), only: String? = null): List<Offer> {
         val byId = d.items.associateBy { it.id }
-        return matches(d, declined).mapNotNull { m -> byId[m.spotId]?.let { s -> byId[m.catalogItemId]?.let { c -> Offer(m, s, c) } } }
+        return matches(d, declined, only).mapNotNull { m -> byId[m.spotId]?.let { s -> byId[m.catalogItemId]?.let { c -> Offer(m, s, c) } } }
     }
 
     private fun metres(at: Pair<Double, Double>?, c: Item): Double? {

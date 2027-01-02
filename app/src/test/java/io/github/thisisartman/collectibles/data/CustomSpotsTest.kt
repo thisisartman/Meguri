@@ -101,7 +101,7 @@ class CustomSpotsTest {
         assertEquals(listOf(CustomSpots.Match("s", "t")), CustomSpots.matches(hannoData(role = PhotoKind.EKITAG)))
     }
 
-    @Test fun `Not the same is remembered`() {
+    @Test fun `Skip is remembered`() {
         assertTrue(CustomSpots.matches(hannoData(), declined = setOf(CustomSpots.Match("s", "c").key)).isEmpty())
     }
 
