@@ -249,8 +249,11 @@ class DownloadNotifier(context: Context) {
         /** Below every item's id (16 and up), clear of [AlertNotifier]'s 1 to 14. */
         const val UPDATE_PROGRESS_ID = 9
         const val PACKS_PROGRESS_ID = 11
-        /** A failed update download, with Retry (round 2): apart from the job's own id, which goes when the job ends. */
-        const val UPDATE_FAILED_ID = 13
+        /**
+         * A failed update download, with Retry (round 2): apart from the job's own id, which goes when the job ends.
+         * 3 is free below every item's id (1 trip, 4 nudge, 8 to 15 taken).
+         */
+        const val UPDATE_FAILED_ID = 3
         private const val CODE_UPDATED = 207
         private const val CODE_DOWNLOAD_METERED = 208
         private const val CODE_WAIT_WIFI = 209

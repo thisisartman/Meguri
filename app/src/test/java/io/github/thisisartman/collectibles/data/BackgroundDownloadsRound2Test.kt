@@ -33,6 +33,20 @@ class BackgroundDownloadsRound2Test {
         assertNull(BackgroundDownloads.restoreFailed("v0.8.6", "SOMETHING_ELSE", "v0.8.6"))
     }
 
+    @Test fun theFailureNotificationHasAnIdOfItsOwn() {
+        // Sharing an id would replace another notification (the backup failure took 13 on testing)
+        val ids = listOf(
+            io.github.thisisartman.collectibles.alerts.AlertNotifier.TRIP_ID, io.github.thisisartman.collectibles.alerts.AlertNotifier.NUDGE_ID,
+            io.github.thisisartman.collectibles.alerts.AlertNotifier.UPDATE_ID, io.github.thisisartman.collectibles.alerts.AlertNotifier.PACKS_ID,
+            io.github.thisisartman.collectibles.alerts.AlertNotifier.GET_OFF_ID, io.github.thisisartman.collectibles.alerts.AlertNotifier.BACKUP_FAILED_ID,
+            io.github.thisisartman.collectibles.alerts.AlertNotifier.BACKUP_REMIND_ID, io.github.thisisartman.collectibles.alerts.NearbyStack.SUMMARY_ID,
+            io.github.thisisartman.collectibles.alerts.DownloadNotifier.UPDATE_PROGRESS_ID, io.github.thisisartman.collectibles.alerts.DownloadNotifier.PACKS_PROGRESS_ID,
+            io.github.thisisartman.collectibles.alerts.DownloadNotifier.UPDATE_FAILED_ID,
+        )
+        assertEquals(ids.size, ids.toSet().size)
+        assertTrue(ids.all { it < 16 })
+    }
+
     // ---------------------------------------------------------------- 2. Updated, after an automatic install
     @Test fun updatedIsToldWhenTheAutomaticInstallIsTheVersionNowInstalled() {
         assertTrue(BackgroundDownloads.announceUpdated("v0.8.6", "0.8.6"))
