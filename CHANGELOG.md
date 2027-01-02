@@ -22,6 +22,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
 - Both follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap. The reminder is quiet, on the Backups channel; the failure sounds once, on its own channel "Failed backups"
 - Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
+- Region updates found by themselves: once a day, while "Automatically check for updates" is on, Meguri checks the region downloads and, when a region on your phone has a newer one, a notification names it ("Catalogue updates: Saitama, Tokyo"). Tap it for Settings › Catalogue and "Update all". It asks only the site the region downloads come from, never with the switch off, and tells about each update once (#394)
+- Catalogue: a region with an update shows its version and the new one, such as "2.1 → 2.2", once the region downloads carry versions; until then it says "Update available" as before. Major means new kinds of place, minor new places, patch fixes (#394)
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet

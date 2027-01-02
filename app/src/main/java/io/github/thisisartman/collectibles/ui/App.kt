@@ -317,6 +317,13 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                 if (r.page == io.github.thisisartman.collectibles.alerts.NearbyStack.PAGE) nav.popBackStack(NEARBY, inclusive = false)
                 else { Tour.section = r.page; nav.navigate(MORE) { popUpTo(NEARBY); launchSingleTop = true } }
             }
+            // The region pack update notification (#394): Settings › Catalogue, where "Update all" is
+            AppRequest.Catalogue -> {
+                androidx.core.app.NotificationManagerCompat.from(context).cancel(io.github.thisisartman.collectibles.alerts.AlertNotifier.PACKS_ID)
+                showLog = false
+                MoreStart.catalogueNow()
+                nav.openMore()
+            }
             // App shortcuts (#205): each page sits straight on Nearby, so Back goes to Nearby
             is AppRequest.Shortcut -> when (r.target) {
                 ShortcutTarget.ADD -> { nav.popBackStack(NEARBY, inclusive = false); showLog = true }
