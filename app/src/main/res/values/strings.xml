@@ -720,7 +720,7 @@
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_sub">Your finds stay on this phone</string>
     <string name="about_developer">Developer</string>
-    <string name="credit_osm">Map data, station positions and places</string>
+    <string name="credit_osm">Map data, station positions, line colours and places</string>
     <string name="credit_openfreemap">Map tiles when online</string>
     <string name="credit_protomaps">Offline map pack</string>
     <string name="credit_nominatim">Finding a place when you add a collectible</string>
@@ -728,6 +728,7 @@
     <string name="credit_mlit_dams">Dam card list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">Roadside station list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_wikidata">Positions of some dams, and the list of cities, towns and villages for place search</string>
+    <string name="credit_wikipedia">Colours of railway lines missing from OpenStreetMap</string>
     <string name="credit_gsi">Shrine and temple map symbols. 出典：国土地理院</string>
     <string name="credit_noto">Map labels</string>
     <string name="credit_mplus">Names on Ekitag pictures</string>
