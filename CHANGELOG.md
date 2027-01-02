@@ -18,6 +18,10 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Every photo shows its label on a strip at its foot. Tap the strip to change it: pick one of the labels for that kind of place (Station stamp, Ekitag, Station photo and Sign at a station; Card, Back, Manhole cover and Location for a card), one you typed before, or type a new one. A photo opens full screen with a tap
 - Bulk add: + › Add › "Bulk add" ticks what you already have from the whole catalogue, a group per page, with a search for stations, cards and places. "Collected: Today" sets one day for the whole batch (no future days), and "Add N" adds them, with Undo. The welcome screen's "Add manually" opens it too
 - My Book: two squares under the totals. My Map shows your finds on a small map and opens the full map; Timeline shows the latest day, its count and a few of its finds, and opens the Timeline
+- When the weekly backup fails, or can no longer reach its folder or file, a notification titled "Weekly backup" says so in one sentence: "Failed: choose a new folder.", or the server's own line. It comes once until a backup works again, and a backup that works takes it away
+- After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
+- Both follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap. The reminder is quiet, on the Backups channel; the failure sounds once, on its own channel "Failed backups"
+- Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
@@ -30,6 +34,11 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Catalogue: while card pictures aren't on the phone, a banner at the top offers to download them, asking first with how many and about how big. It was on the Rapid check page
 - My Book: Rapid check is gone (Bulk add replaces it), and the Timeline row is now the Timeline square
 - App guide updated for Bulk add, My Map and the Timeline square
+- A tap on a backup, restore, Add from a backup or photo file notification opens Data & Backup instead of Nearby
+- The update notification no longer says "Tap to update.": its "Update" button says it
+- The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings say the same short line, naming Add from a backup and reminders
+- The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
+- In Japanese the get-off alert says 「浦佐駅で降りる」, as the Trip page does, instead of 「浦佐駅で降車」
 
 ### Fixed
 - "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call
@@ -40,6 +49,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Back while a tile's Collect fan is open closes the fan first, without collecting
 - Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
 - A report's email subject names a station once: "浦佐駅", not "浦佐駅 浦佐駅" when its place has the same name; the town stands in when known
+- Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
+- Turning the weekly backup off takes its failure notification away
+- The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
 
 ## [0.8.4] - 2026-12-27
 

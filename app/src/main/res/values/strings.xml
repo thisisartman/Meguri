@@ -127,7 +127,7 @@
     <string name="more_auto_sub_off">Off</string>
     <string name="more_auto_sub_on">On. The first backup is on its way.</string>
     <string name="more_auto_sub_last">On. Last backup %1$s.</string>
-    <string name="more_auto_sub_failed">The last weekly backup failed. Tap to choose where again.</string>
+    <string name="more_auto_sub_failed">The last weekly backup failed. Choose where to save it again.</string>
     <string name="more_auto_now">Run the weekly backup now</string>
     <string name="more_import">Load catalogue (CSV)</string>
     <string name="more_import_done">Catalogue loaded: %1$d new, %2$d updated, %3$d railway lines</string>
@@ -166,13 +166,18 @@
     <string name="setup_sub">Set battery use for Meguri to Unrestricted, so the phone does not stop alerts.</string>
     <string name="setup_sub_samsung">Set battery use for Meguri to Unrestricted and keep it out of Sleeping apps, so the phone does not stop alerts.</string>
     <string name="notif_off">Notifications are off for Meguri. Alerts need them: tap to turn them on.</string>
-    <string name="alerts_channel_sub">When you are close to something you still need</string>
+    <string name="alerts_channel_sub">When you are near something you still need</string>
     <string name="trip_channel">Travelling Alerts</string>
     <string name="trip_channel_sub">Shown while Travelling Alerts are on</string>
     <string name="alert_text">%1$s, %2$s away</string>
     <string name="alert_text_here">%1$s, you are here</string>
     <string name="alert_done">Collect</string>
     <string name="alert_dismiss">Dismiss</string>
+    <!-- The summary over stacked Nearby alerts (#363, option B) -->
+    <plurals name="nearby_stack">
+        <item quantity="one">%d place nearby</item>
+        <item quantity="other">%d places nearby</item>
+    </plurals>
     <!-- Two minutes at a station (board 11) -->
     <string name="dwell_title">You are at %1$s</string>
     <string name="dwell_text">Available to collect: %1$s</string>

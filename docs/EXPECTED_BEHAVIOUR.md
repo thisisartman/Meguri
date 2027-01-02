@@ -1004,6 +1004,7 @@ The open section is saveable, so it survives rotation.
 - **"Alerts" / "Suggestions" / "Backups" / "Updates"** switches (all on by default)
   - Does: each allows or blocks that kind of notification (`:821-836`).
   - Also: turning "Suggestions" on asks for gallery access and starts the new-photo watcher. Turning it off stops the watcher (`:803-808`).
+  - "Backups" also covers the weekly backup's failure notice and the reminder after 14 days without a backup (0.8.5, #363; `alerts/BackupNotices.kt`, `data/BackupReminder.kt`). A tap on any Backups notification opens Data & Backup. Nearby alerts stack under one summary, "3 places nearby", from the second alert; its tap opens Nearby. Get off, the two-minute station alert, Travelling Alerts and job notifications stay on their own (owner, 2026-12-31, option B, #363; `alerts/NearbyStack.kt`).
 
 ### Alerts (`ui/AlertsSection.kt`)
 Reacts to: returning to the page re-checks permissions and refreshes geofences (`:125-130`). The page redraws when alert settings change (`:120`).
@@ -1062,7 +1063,7 @@ Hidden while Alert type is Off (`:239`):
 Weekly backup page:
 - **Switch** (`:938-940`).
 - **"Where?"**: "Folder", "One file" or "Server" (`BackupPlaces.kt:38-59`). Each schedules the weekly job and runs one backup straight away (`AutoBackup.kt:92-127`).
-- **"Where"** row: changes the destination (`:955-957`).
+- **"Backup location"** row ("Folder not found" when the chosen folder is gone): changes the destination (`:955-957`).
 - **"Include photos"** (`:959-961`).
 - **"Keep"**: "Last 2" / "Last 4" / "Last 8". Hidden for One file (`:966-970`).
 - **"Run the weekly backup now"**: queues a backup and shows "Backing up…" (`:973-977`).
@@ -1190,5 +1191,5 @@ Still open:
 12. **Trip's back stack.** Trip from My book's ⋮ stacks on My book; Trip from the + card stacks on Nearby (`MenuButton.kt:43` vs `App.kt:508`). Which should Back return to?
 13. **Trip's "Stop trip" state.** The Trip page can still show "Stop trip" after the notification's Stop or the end of the day (`TripScreen.kt:118-120`). Should it re-read the state on resume?
 14. **Timeline vs Trip report.** A Timeline day made only of Bulk add or "Already went" finds opens Trip report on a different day (`TripReportScreen.kt:124`, `Timeline.kt:109`). Intended?
-15. **Backup texts.** The weekly-backup failure text says "Tap to choose where again", but the tap opens the Weekly backup page. The "Backups" notification switch promises results, but the weekly backup never posts one (`MoreScreen.kt:919`, `AutoBackup.kt:429-440`). Which should change: the words or the behaviour?
+15. ~~**Backup texts.**~~ Answered (owner, 2026-12-31; #363): both. The behaviour: the weekly backup now posts a notice when it fails or loses its folder (once per failing spell), and a reminder comes after 14 days without a backup; both on Backups, opening Data & Backup. The words: the failure line is now "The last weekly backup failed. Choose where to save it again." (no "Tap"), so it fits the notice and the row; the row's tap still opens the Weekly backup page, where Where is.
 

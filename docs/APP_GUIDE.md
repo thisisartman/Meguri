@@ -695,9 +695,9 @@ An answered row leaves the list; with nothing left the page says "All sorted." a
 **Back.** Goes to Nearby.
 
 **On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
-**On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
 - Landscape: My book (top row, totals, My Map and Timeline, "Your Categories") on the left, and a page on the right, side by side. At first the right side shows the Stamps group's page; tap another group's tile, or the Timeline square, to show it there instead. The tile or square shown is highlighted. That first page has its name at the top and no "Back" arrow.
 - Portrait: My book in the sheet, only as tall as it needs. Tap a tile or the Timeline square: it opens in the same sheet, with a "Back" (icon) arrow and its name at the top.
+- Everything opened from there stays in the sheet (#301): a group's page (section 2.12.1), its categories (section 2.13), a category's collection pages (section 2.14), line stamp books (section 2.15), and an item opened from a category, a collection page, a stamp book or the Timeline (its own page, section 2.10). Each has a "Back" arrow. The Trip report from a Timeline day, and "My Map" from its square or a category's map, still open as full pages.
 - Back: one level at a time (item, then collection page, then category, then group). In portrait the last step goes back to My book, then to Nearby. In landscape it stops at the page beside My book; Back from there goes to Nearby.
 - The open pages are kept when you turn the tablet; if none was chosen, portrait shows My book and landscape the Stamps group. A category of your own removed while open falls back the same way.
 
@@ -1071,7 +1071,7 @@ Updated for the three places a weekly backup can go (#268; `ui/MoreScreen.kt:640
   - "One file", "Google Drive and other cloud apps. Replaced each week.": Android's save dialog, with the name `meguri-backup.zip` (dev: `meguri-dev-backup.zip`), where Drive or another cloud app can be picked.
   - "Server", "Nextcloud or any WebDAV": the Server page (below).
 - When on:
-  - "Where", with the kind and its name, for example "Folder, Backups", "One file, meguri-backup.zip" or "Server, cloud.example.com" ("?" when unknown). Tap: "Where?" again, to pick another.
+  - "Backup location" (「バックアップの保存先」), with the kind and its name, for example "Folder, Backups", "One file, meguri-backup.zip" or "Server, cloud.example.com". A folder that can no longer be found (deleted, or its access gone) shows "Folder not found" (「フォルダが見つかりません」), and none chosen "No folder chosen" (「フォルダ未選択」); a file or server name that cannot be read shows "?" (`ui/BackupPlaces.kt`, `BackupLocation`). Tap: "Where?" again, to pick another.
   - "Include photos" switch, "Bigger files, and the photos come back on a new phone". On to start with.
   - For a folder or a server, "Keep": "Last 2", "Last 4", "Last 8" ("Last 4" to start with). "Older backups are removed, unless the newest has fewer finds than the one before." For one file, instead: "One copy, replaced each week."
   - "Run the weekly backup now", with the state line. Tap: starts a backup in the background, and the snackbar "Backing up…".
@@ -1671,13 +1671,20 @@ Channels (`alerts/AlertNotifier.kt:30-56`; names as in Settings › Notification
 
 | Channel name | Description | Importance |
 |---|---|---|
-| "Alerts" | "When you are close to something you still need" | High |
+| "Alerts" | "When you are near something you still need" (0.8.5: "close" before, unlike Settings) | High |
 | "Suggestions" | "Photo suggestions after you collect or near something to get" | Default, no badge |
 | "Updates" | "A new version of Meguri" | Low |
 | "Travelling Alerts" | "Shown while Travelling Alerts are on" | Low, no badge |
-| "Backups" | "Shown while a backup, restore or photo file takes a while" | Low, no badge |
+| "Backups" | "Backups, restores, Add from a backup, and reminders" (0.8.5, #363; the same line as the "Backups" switch in Settings) | Low, no badge |
+| "Failed backups" (0.8.5) | "When the weekly backup fails" (「バックアップの失敗」, 「毎週のバックアップに失敗したとき」) | Default: it sounds once |
 
-**Update notification** (0.8.1; `notifyUpdate`, `alerts/AlertNotifier.kt:212-227`). When the daily check finds a newer release (section 2.21.11), it is told about once: "Meguri %1$s is available", "Tap to update.", with "Update". Tapping the notification opens Meguri on Settings, where the update note sits, in place of the release page in the browser; "Update" opens Meguri the same way and starts the download (`ui/App.kt:285-293`). A skipped version is not told about.
+**Update notification** (0.8.1; `notifyUpdate`, `alerts/AlertNotifier.kt:212-227`). When the daily check finds a newer release (section 2.21.11), it is told about once: "Meguri %1$s is available", with "Update" (0.8.5, #363: the line "Tap to update." went, as the button says it). Tapping the notification opens Meguri on Settings, where the update note sits, in place of the release page in the browser; "Update" opens Meguri the same way and starts the download (`ui/App.kt:285-293`). A skipped version is not told about.
+
+**Backup notices** (0.8.5, #363; rules in `alerts/BackupNotices.kt`, times kept by `data/BackupReminder.kt`). The reminder goes on the Backups channel, so it is quiet (low importance); the failure notice has its own channel, "Failed backups" (default importance), so it sounds once (Poco check, 2027-01-02). Both follow the "Backups" switch in Settings › Notifications and the phone's notification permission, and open Settings at Data & Backup on a tap (`MainActivity.pageIntent`, `AppRequest.OpenPage`).
+- Weekly backup failed: after a run that lost its folder or file at once, or after the last of three tries that failed. Title "Weekly backup", text one sentence: for a folder, "Failed: choose a new folder." (「失敗：保存先を選び直してください。」), short enough for one line on a collapsed card; otherwise the Weekly backup row's own state line (the server's "Last weekly backup failed: wrong user name or password." and the others) (`BackupNotices.noticeText`). Once per failing spell: a backup that works clears it and takes the notification away, and so does turning the weekly backup off. A backup kept because the new one had far fewer finds is not a failure and posts nothing.
+- Reminder: checked once a day by a background job, the weekly backup on or not. After `BackupNotices.REMIND_AFTER_DAYS` (14, an assumed value) days without a successful backup (the weekly backup, or "Back up now" in Data & Backup), counted from the first check on the phone when there has never been one: "No backup for %1$d days" (「%1$d日間バックアップしていません」), or "No backup yet" (「まだバックアップしていません」), then "Back up now, or turn on Weekly backup." (「今すぐバックアップするか、毎週のバックアップをオンにしてください。」); with the weekly backup on but failing, its state line instead. At most once every 14 days; never while the weekly backup is on and working; not before anything is collected.
+
+**Stacked Nearby alerts** (0.8.5, #363, option B, owner 2026-12-31; `alerts/NearbyStack.kt`). Nearby alerts, and the "Collected" notification that takes an alert's place, stack under one summary on the Alerts channel: "%d places nearby" ("1 place nearby"; 「近くに%dか所」). One alert shows alone; the summary comes with the second. It stays while one alert is left, as a summary going takes its alerts with it, and goes with the last. The summary is silent, so each new alert sounds once, and a tap on it opens Nearby (`MainActivity.pageIntent`, `AppRequest.OpenPage`). Its count follows alerts posted, dismissed, collected, opened or swiped away. "Get off at …", "You are at …" after two minutes at a station (it takes the station's alert out of the stack), Travelling Alerts, photo suggestions, updates and the Backups notifications stay on their own.
 
 Each notification is in section 5.2. Nothing is posted while notifications are off for the app (`alerts/AlertNotifier.kt:46-47`).
 
@@ -1814,10 +1821,14 @@ Not confirmed from code: map pins have no screen-reader access of their own; the
 | Alert | "Alerts" | The item's name | "%1$s, %2$s away" (category, distance) or "%1$s, you are here"; expanded, also the place and hours | "Collect" (logs a find, opens the item page), "Dismiss" | Opens the item page |
 | Photo suggestion | "Suggestions" | "Photo near %1$s" | "%1$s, %2$s from where it was taken" | "Attach", "Pick another" ("From your photos" with the photo, section 2.8) | |
 | Travelling Alerts (ongoing) | "Travelling Alerts" (silent) | "Travelling Alerts on until %1$s", or "%1$s → %2$s until %3$s" with a route | "Looking for collectibles nearby", or lines "Get off next: %1$s, %2$s" (a station) or "Next stop: %1$s, %2$s" (a road stop on a drive, 0.8.3), then "Nearest: %1$s, %2$s", with "%1$s, quiet until %2$s" in quiet hours | "Stop" | Opens the app |
-| Get off or stop (0.8.3 wording) | "Alerts" | "Get off at %1$s" (a station) or "Stop at %1$s" (a road stop) | "%1$s to go" | none | Opens the station's page, or the app for a road stop |
+| Get off or stop (0.8.3 wording) | "Alerts" | "Get off at %1$s" (a station; 「%1$sで降りる」 since 0.8.5, 「%1$sで降車」 before) or "Stop at %1$s" (a road stop) | "%1$s to go" | none | Opens the station's page, or the app for a road stop |
 | Ask to collect (0.8.4) | "Alerts" | "You are at %1$s" | "Available to collect: %1$s" ("Ekitag", "Stamp" or "Ekitag & Stamp") | "Collect" (opens the station's page), "Dismiss" | Opens the station's page |
-| Update | "Updates" | "Meguri %1$s is available" | "Tap to update." | "Update" (starts the download) | Opens Settings at the update note |
+| Update | "Updates" | "Meguri %1$s is available" | none (0.8.5) | "Update" (starts the download) | Opens Settings at the update note |
+| Backup, restore, Add from a backup, photo file (while it runs past 3 s, then its result) | "Backups" | "Back up now", "Restore from a backup", "Add from a backup" or "Add photos from a file"; at the end "Backup finished" and the others | progress, then the counts | none | Opens Data & Backup (0.8.5; Nearby before) |
+| Weekly backup failed (0.8.5) | "Failed backups" (sounds once) | "Weekly backup" | "Failed: choose a new folder.", or the server's state line | none | Opens Data & Backup |
+| Backup reminder (0.8.5) | "Backups" | "No backup for %1$d days" or "No backup yet" | "Back up now, or turn on Weekly backup." | none | Opens Data & Backup |
 | Collected (old alerts only) | "Alerts" (silent, 30 s) | "Collected %1$s" | none | "Undo" | none |
+| Nearby alerts summary (0.8.5, #363) | "Alerts" (silent) | "%d places nearby" / 「近くに%dか所」, over two or more stacked alerts | none | none | Opens Nearby |
 
 Sources: `alerts/AlertNotifier.kt:71-171`, `alerts/TripModeService.kt:102-137`. Opening the app for an item clears that item's alert (`ui/App.kt:180-192`).
 
