@@ -16,11 +16,12 @@ class BookGroupsTest {
             k(ItemType.PLACE, 3), k(ItemType.CUSTOM, 1, "ropeway"), k(ItemType.CUSTOM, 6, "omamori"),
         )
         val groups = BookKinds.byGroup(kinds) { id -> if (id == "ropeway") CollectibleGroup.CARDS else CollectibleGroup.OWN }
-        assertEquals(listOf(CollectibleGroup.STAMPS, CollectibleGroup.CARDS, CollectibleGroup.DIGITAL, CollectibleGroup.OWN, null), groups.map { it.group })
+        assertEquals(listOf(CollectibleGroup.STAMPS, CollectibleGroup.CARDS, CollectibleGroup.OWN, null), groups.map { it.group })
         // Order inside a group is My book's order, your own after the built-in ones
-        assertEquals(listOf("EKI_STAMP", "GOSHUIN"), groups[0].kinds.map { it.key })
+        // Ekitag is in Stamps, after station stamps (owner, 2027-01-02)
+        assertEquals(listOf("EKI_STAMP", "EKITAG", "GOSHUIN"), groups[0].kinds.map { it.key })
         assertEquals(listOf("MANHOLE_CARD", "custom:ropeway"), groups[1].kinds.map { it.key })
-        assertEquals(listOf(41, 13, 22, 6, 3), groups.map { it.collected })
+        assertEquals(listOf(63, 13, 6, 3), groups.map { it.collected })
     }
 
     @Test fun emptyGroupsAreLeftOut() {
