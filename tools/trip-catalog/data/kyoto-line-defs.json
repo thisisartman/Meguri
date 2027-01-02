@@ -1,6 +1,8 @@
 {
  "about": "Input of build_kyoto_lines.py: every railway line with a station in Kyoto. Keys as in tokyo-line-defs.json. The published Kyoto pack (2026-12) had only the stations with a listed paper stamp on its JR lines and the Keihan Main Line; those lines are numbered as published (the builder stops if a published station's number would change) and get their other stations. Lines running on into another prefecture are numbered over their whole length; rows_from/rows_to keep rows to Kyoto's stations.",
- "romaji": {},
+ "romaji": {
+  "出町柳駅（叡電）": "Demachiyanagi Station (Eizan)"
+ },
  "osm_names": {},
  "extra_nodes": [],
  "lines": [
@@ -206,7 +208,10 @@
    "line_name_romaji": "Eizan Electric Railway Eizan Main Line",
    "op": "叡山電鉄",
    "wiki": "叡山電鉄叡山本線",
-   "table": "駅一覧"
+   "table": "駅一覧",
+   "separate": {
+    "出町柳駅": "出町柳駅（叡電）"
+   }
   },
   {
    "line_id": "EIZAN_KURAMA",

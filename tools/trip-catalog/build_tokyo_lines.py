@@ -211,6 +211,12 @@ def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_
             near = [(metres(float(i["lat"]), float(i["lng"]), node["lat"], node["lon"]), i)
                     for i in items.get(norm(name), []) if i["lat"]]
             near = [x for x in near if x[0] <= MERGE_M]
+            # 'separate': {name: own name}: another operator's station of that name that must not join the item there
+            # (Eizan's 出町柳 is not the published 出町柳駅（京阪）: joined, the app would make Eizan the main operator
+            # and move the Keihan finds to it)
+            own = d.get("separate", {}).get(name)
+            if own:
+                near, name = [], own
             if near:
                 dist, item = min(near, key=lambda x: x[0])
                 if dist > 250:

@@ -2308,15 +2308,14 @@
    },
    "stations": [
     {
-     "key": "EKI_STAMP:出町柳駅（京阪）",
-     "name_ja": "出町柳駅（京阪）",
-     "name_romaji": "Demachiyanagi Station (Keihan)",
-     "lat": "35.030272",
-     "lng": "135.772679",
+     "key": "EKI_STAMP:出町柳駅（叡電）",
+     "name_ja": "出町柳駅（叡電）",
+     "name_romaji": "Demachiyanagi Station (Eizan)",
+     "lat": "35.030496",
+     "lng": "135.773235",
      "prefecture": "京都府",
-     "municipality": "京都市",
-     "seq": 1,
-     "existing": true
+     "municipality": "",
+     "seq": 1
     },
     {
      "key": "EKI_STAMP:元田中駅",

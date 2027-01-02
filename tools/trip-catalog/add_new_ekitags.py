@@ -4,8 +4,8 @@
 
 Sources: jeki's news releases (https://www.jeki.co.jp/info/) and the Ekitag site's debut leaflets
 (https://www.ekitag.jp/, news list of 2026-11-24), cached with their text. Only releases whose station list is in the
-text are used. Rows take the Gunma rows' form: copied from the station row, no line, one row per operator's tag (a
-station with two operators' tags has two rows of one item). Rerunnable.
+text are used. Rows take the Gunma rows' form: copied from the station row, one row per operator's tag, a private
+railway's with its line (so a station with two operators' tags gets two items in the app). Rerunnable.
 
 Not added: the debut leaflets of Izuhakone Railway (2023-09), Oigawa Railway (2023-08), Enshu Railway (2023-09),
 Ibara Railway (2024-01), Gakunan Railway (2024-07) and JR Central's Minobu (2024-04) and Gotemba (2024-09) lines show
@@ -18,15 +18,18 @@ from pathlib import Path
 WHERE = "Where the tag is and when it can be read: the 'i' mark in the Ekitag app."
 FUKUI = "jeki release 2024-09-17"
 IZUKYU_ALL = "Izukyu, all 15 stations; Ekitag news 2024-03-27"
-NEW = {  # prefecture: [(station, line_id of the station row or "", first day, operator and source)]
-    "福井県": [(s, l, "2024-10-01", f"Fukui Railway; {FUKUI}") for s, l in [
-        ("たけふ新駅", ""), ("北府駅", ""), ("西山公園駅", ""), ("神明駅", ""), ("足羽山公園口駅", ""),
-        ("福井城址大名町駅", "")]]
+# prefecture: [(station, the operator's line at the station or "" for JR East, first day, operator and source)]. A
+# private railway's tag carries its line, as the Gunma rows, so the app gives it the operator's own item (福井駅 has
+# Echizen Railway's and Hapi-Line's tags, 伊東駅 JR East's and Izukyu's).
+NEW = {
+    "福井県": [(s, "FUKUTETSU", "2024-10-01", f"Fukui Railway; {FUKUI}") for s in (
+        "たけふ新駅", "北府駅", "西山公園駅", "神明駅", "足羽山公園口駅", "福井城址大名町駅")]
         + [("田原町駅", "FUKUTETSU", "2024-10-18", f"Fukui Railway; {FUKUI}")]
         + [(s, l, "2024-10-01", f"Echizen Railway; {FUKUI}") for s, l in [
-            ("福井駅", "ECHIZEN_KATSUYAMA"), ("永平寺口駅", ""), ("勝山駅", ""), ("あわら湯のまち駅", ""), ("三国駅", "")]]
-        + [(s, l, "2024-10-01", f"Hapi-Line Fukui; {FUKUI}") for s, l in [
-            ("芦原温泉駅", ""), ("福井駅", "HAPILINE"), ("鯖江駅", ""), ("武生駅", ""), ("敦賀駅", "HAPILINE")]],
+            ("福井駅", "ECHIZEN_KATSUYAMA"), ("永平寺口駅", "ECHIZEN_KATSUYAMA"), ("勝山駅", "ECHIZEN_KATSUYAMA"),
+            ("あわら湯のまち駅", "ECHIZEN_MIKUNI"), ("三国駅", "ECHIZEN_MIKUNI")]]
+        + [(s, "HAPILINE", "2024-10-01", f"Hapi-Line Fukui; {FUKUI}") for s in (
+            "芦原温泉駅", "福井駅", "鯖江駅", "武生駅", "敦賀駅")],
     "静岡県": [(s, "", "2023-12-01", "JR East Ito Line; jeki release 2023-11-27") for s in ("熱海駅", "伊東駅")]
         + [(s, "IZUKYU", "2023-12-01", "Izukyu; jeki release 2023-11-27") for s in (
             "伊豆高原駅", "伊豆熱川駅", "伊豆稲取駅", "河津駅", "伊豆急下田駅")]
@@ -84,6 +87,9 @@ def main(path):
             row = {c: "" for c in cols}
             for c in ("name_romaji", "prefecture", "municipality", "lat", "lng"):
                 row[c] = st[c]
+            if line:
+                for c in ("line_id", "line_name_ja", "line_name_romaji", "line_colour"):
+                    row[c] = st[c]
             row["name_ja"] = tag
             if st["name_ja"] != name:
                 row["name_romaji"] = st["name_romaji"].removesuffix(" Stop") + " Station"
