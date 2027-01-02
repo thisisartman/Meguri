@@ -51,6 +51,7 @@ private val RETYPE = listOf(
     io.github.thisisartman.collectibles.data.ItemType.GOSHUIN, io.github.thisisartman.collectibles.data.ItemType.MUSEUM_STAMP,
     io.github.thisisartman.collectibles.data.ItemType.MANHOLE_CARD, io.github.thisisartman.collectibles.data.ItemType.DAM_CARD,
     io.github.thisisartman.collectibles.data.ItemType.ROADSIDE_STATION,
+    io.github.thisisartman.collectibles.data.ItemType.PLACE_CARD, io.github.thisisartman.collectibles.data.ItemType.FERRY_STAMP,
 )
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -67,6 +68,8 @@ fun ItemEditSheet(item: Item, vm: MainViewModel, onDismiss: () -> Unit, suggest:
     var address by rememberSaveable { mutableStateOf(item.address.orEmpty()) }
     var hours by rememberSaveable { mutableStateOf(item.hoursText.orEmpty()) }
     var notes by rememberSaveable { mutableStateOf(item.notes.orEmpty()) }
+    // Where in the building the stamp or card is (item pages, schema v12): one or two short lines
+    var spot by rememberSaveable { mutableStateOf(item.buildingSpot.orEmpty()) }
     var lat by rememberSaveable { mutableStateOf(item.lat) }
     var lng by rememberSaveable { mutableStateOf(item.lng) }
     // A card's cover (#203): typed or pasted as on the card, or where you stand at the cover; blank clears it
@@ -119,7 +122,7 @@ fun ItemEditSheet(item: Item, vm: MainViewModel, onDismiss: () -> Unit, suggest:
 
     // Typed work is not dropped without asking (ergonomics review, finding 5): a swipe, a tap outside or Back asks first
     val changed = nameJa != jaShown || nameEn != item.nameRomaji.orEmpty() || place != item.placeName.orEmpty() ||
-        address != item.address.orEmpty() || hours != item.hoursText.orEmpty() || notes != item.notes.orEmpty() ||
+        address != item.address.orEmpty() || hours != item.hoursText.orEmpty() || notes != item.notes.orEmpty() || spot != item.buildingSpot.orEmpty() ||
         lat != item.lat || lng != item.lng || cover != coverStart || type != item.type || (isSpot && spotKind != spotKindStart)
     var askDiscard by remember { mutableStateOf(false) }
     val sheetState = rememberGuardedSheetState(changed = { changed }, onAsk = { askDiscard = true })
@@ -155,6 +158,12 @@ fun ItemEditSheet(item: Item, vm: MainViewModel, onDismiss: () -> Unit, suggest:
             Field(stringResource(R.string.edit_name_en), nameEn) { nameEn = it }
             Field(stringResource(placeLabel(type)), place) { place = it }
             Field(stringResource(R.string.edit_address), address) { address = it }
+            // Not for a Spot: a place holds collectibles, each with its own spot inside
+            if (!isSpot) OutlinedTextField(
+                spot, { spot = it.take(SPOT_MAX) }, Modifier.fillMaxWidth().padding(vertical = 4.dp), maxLines = 2,
+                label = { Text(stringResource(R.string.edit_building_spot)) },
+                supportingText = { Text(stringResource(R.string.edit_building_spot_hint)) },
+            )
             Field(stringResource(R.string.edit_hours), hours, single = false) { hours = it }
             Field(stringResource(R.string.edit_notes), notes, single = false) { notes = it }
 
@@ -265,6 +274,7 @@ fun ItemEditSheet(item: Item, vm: MainViewModel, onDismiss: () -> Unit, suggest:
                             item.copy(
                                 type = type, nameJa = nameJa.trim().ifEmpty { nameEn.trim() }, nameRomaji = opt(nameEn), placeName = opt(place), address = opt(address),
                                 hoursText = opt(hours), notes = opt(notes), lat = lat, lng = lng,
+                                buildingSpot = if (isSpot) item.buildingSpot else opt(spot.replace(Regex("\\n{2,}"), "\n")),
                                 coverLat = if (cardType) coverAt?.lat else item.coverLat, coverLng = if (cardType) coverAt?.lng else item.coverLng,
                                 placeKind = if (isSpot) spotKind else null,
                             ),
@@ -277,6 +287,9 @@ fun ItemEditSheet(item: Item, vm: MainViewModel, onDismiss: () -> Unit, suggest:
         }
     }
 }
+
+/** "Where in the building" is one or two short lines. */
+private const val SPOT_MAX = 80
 
 @Composable
 private fun Field(label: String, value: String, single: Boolean = true, onChange: (String) -> Unit) {

@@ -22,10 +22,20 @@ class EditedFieldsTest {
         assertEquals("2F", saved.notes)
     }
 
+    // Item pages: "Where in the building" is edited on this page; the pack's status and text and the listed price are not
+    @Test fun whereInTheBuildingIsWrittenAndTheRestKept() {
+        val now = opened.copy(handoutStatus = "ended", officialText = "配布終了", priceYen = 500)
+        val saved = EditedFields.onto(now, opened.copy(buildingSpot = "受付カウンター"))
+        assertEquals("受付カウンター", saved.buildingSpot)
+        assertEquals("ended", saved.handoutStatus)
+        assertEquals("配布終了", saved.officialText)
+        assertEquals(500, saved.priceYen)
+    }
+
     @Test fun everyFieldThePageEditsIsWritten() {
         val edited = opened.copy(
             type = ItemType.PLACE, nameJa = "佐渡", nameRomaji = "Sado", placeName = "Port", address = "Sado-shi",
-            hoursText = "9-17", notes = "n", lat = 38.0, lng = 138.4, coverLat = 38.1, coverLng = 138.5,
+            hoursText = "9-17", notes = "n", lat = 38.0, lng = 138.4, coverLat = 38.1, coverLng = 138.5, buildingSpot = "2F",
         )
         assertEquals(edited.copy(updatedAt = opened.updatedAt), EditedFields.onto(opened, edited))
     }

@@ -53,8 +53,8 @@ import io.github.thisisartman.collectibles.data.ItemType
 /** Which items a map shows: everything, or one Nearby section. */
 enum class MapSection(val types: Set<ItemType>) {
     ALL(ItemType.entries.toSet()),
-    STAMPS(setOf(ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION)),
-    CARDS(setOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD)),
+    STAMPS(setOf(ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP)),
+    CARDS(setOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD)),
     // Your own kinds that are neither a card nor a stamp; the tab, "Other", shows only when you have any
     MINE(setOf(ItemType.CUSTOM)),
     // Everything you have collected, from the profile page (#72)

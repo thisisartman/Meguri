@@ -45,7 +45,8 @@ internal object RestoreGuard {
     fun changed(before: AllRows, now: AllRows): Boolean =
         before.items.toSet() != now.items.toSet() || before.finds.toSet() != now.finds.toSet() ||
             before.photos.map { it.id }.toSet() != now.photos.map { it.id }.toSet() ||
-            before.collectionTypes.toSet() != now.collectionTypes.toSet()
+            before.collectionTypes.toSet() != now.collectionTypes.toSet() ||
+            before.details.toSet() != now.details.toSet()
 }
 
 /** A checked backup, ready to restore. [dir] holds its extracted database until [BackupRestore.discard]. */
@@ -79,6 +80,8 @@ class AllRows(
     val lineStations: List<LineStation>,
     // Schema v2: your own collections; empty from a v1 backup
     val collectionTypes: List<CollectionType> = emptyList(),
+    // Schema v12 (item pages): card details; empty from an older backup
+    val details: List<ItemDetail> = emptyList(),
 )
 
 /**
@@ -239,7 +242,7 @@ class BackupRestore @Inject constructor(
             .build()
         try {
             val d = source.dao()
-            val rows = AllRows(d.allItems(), d.allFinds(), d.allPhotos(), d.allLines(), d.allLineStations(), d.allCollectionTypes())
+            val rows = AllRows(d.allItems(), d.allFinds(), d.allPhotos(), d.allLines(), d.allLineStations(), d.allCollectionTypes(), d.allDetails())
             if (rows.items.size != info.items || rows.finds.size != info.finds || rows.photos.size != info.photos) {
                 throw BackupError.Damaged("row counts changed while reading")
             }
@@ -265,6 +268,7 @@ class BackupRestore @Inject constructor(
             dao.deleteAllFinds()
             dao.deleteAllLineStations()
             dao.deleteAllLines()
+            dao.deleteAllDetails()
             dao.deleteAllItems()
             dao.deleteAllCollectionTypes()
             dao.insertCollectionTypes(rows.collectionTypes)
@@ -273,6 +277,7 @@ class BackupRestore @Inject constructor(
             dao.insertLineStations(rows.lineStations)
             dao.insertFinds(rows.finds)
             dao.insertPhotos(rows.photos)
+            dao.insertDetails(rows.details)
             check(dao.itemCount() == rows.items.size && dao.findTotal() == rows.finds.size && dao.photoTotal() == rows.photos.size) {
                 "Row counts differ after copying"
             }
@@ -281,7 +286,7 @@ class BackupRestore @Inject constructor(
     }
 
     private suspend fun phoneRows() =
-        AllRows(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes())
+        AllRows(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails())
 
     /**
      * Add from a backup (#209): reads a checked backup and works out what it adds and where it differs from this phone.
@@ -348,6 +353,7 @@ class BackupRestore @Inject constructor(
             dao.insertFinds(ops.newFinds)
             check(dao.updateFinds(ops.findUpdates) == ops.findUpdates.size) { "A find to fill in is gone" }
             dao.insertPhotos(ops.newPhotos)
+            dao.insertDetails(ops.newDetails)
             check(
                 dao.itemCount() == items + ops.newItems.size && dao.findTotal() == finds + ops.newFinds.size - ops.removedFinds.size &&
                     dao.photoTotal() == photos + ops.newPhotos.size - ops.removedPhotos,

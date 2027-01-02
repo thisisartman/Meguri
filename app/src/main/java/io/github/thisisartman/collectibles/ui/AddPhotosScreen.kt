@@ -439,6 +439,7 @@ private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = 
     ItemType.ROADSIDE_STATION -> R.drawable.ic_type_roadside
     ItemType.MUSEUM_STAMP -> R.drawable.ic_type_museum
     ItemType.DAM_CARD -> R.drawable.ic_type_dam
+    ItemType.FERRY_STAMP -> R.drawable.ic_type_ferry
     ItemType.GOSHUIN -> goshuinIcon(item?.nameJa.orEmpty())
     ItemType.PLACE -> spotIcon(item?.spotKind())
     null -> placeKind?.let { k -> runCatching { PlaceKind.valueOf(k) }.getOrNull() }?.let { spotIcon(it) }
@@ -449,7 +450,7 @@ private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = 
 private fun thingIcon(type: ItemType?, kind: String): Int? = when (kind) {
     PhotoKind.STAMP -> when (type) {
         ItemType.MANHOLE_CARD -> R.drawable.ic_type_manhole
-        ItemType.DAM_CARD -> R.drawable.ic_type_card
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> R.drawable.ic_type_card
         ItemType.GOSHUIN -> R.drawable.ic_type_goshuin
         else -> R.drawable.ic_type_stamp
     }

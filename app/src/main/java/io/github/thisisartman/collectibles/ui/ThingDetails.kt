@@ -197,10 +197,10 @@ internal fun Facts(item: Item, modifier: Modifier = Modifier, collected: Boolean
 
 /** The name of the place an item is handed out at, the same on its page and in Edit (#144). */
 fun placeLabel(type: ItemType): Int = when (type) {
-    ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> R.string.item_handed_out_at
+    ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> R.string.item_handed_out_at
     ItemType.GOSHUIN -> R.string.item_office
     ItemType.EKI_STAMP, ItemType.EKITAG -> R.string.item_station
-    ItemType.CUSTOM, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE -> R.string.item_place
+    ItemType.CUSTOM, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE, ItemType.FERRY_STAMP -> R.string.item_place
 }
 
 @Composable
@@ -358,7 +358,7 @@ internal fun CollectionRow(
 
 /** "No stamp here" for stamps, "None here" for the rest. */
 fun noneHereLabel(type: ItemType): Int =
-    if (type == ItemType.EKI_STAMP || type == ItemType.MUSEUM_STAMP) R.string.none_here_stamp else R.string.none_here
+    if (type == ItemType.EKI_STAMP || type == ItemType.MUSEUM_STAMP || type == ItemType.FERRY_STAMP) R.string.none_here_stamp else R.string.none_here
 
 @Composable
 internal fun NoneHereRow(item: Item, marked: Boolean, onSet: (Boolean) -> Unit) {

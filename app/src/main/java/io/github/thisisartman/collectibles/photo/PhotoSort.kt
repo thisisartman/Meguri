@@ -53,7 +53,7 @@ object PhotoSort {
     fun sure(crop: Crop, cut: Boolean, cardCode: String?, itemCode: String?): Boolean =
         cut && (crop != Crop.CARD || (cardCode != null && (itemCode == null || cardCode == itemCode)))
 
-    fun isCardType(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD
+    fun isCardType(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD || type == ItemType.PLACE_CARD
 
     fun isStationType(type: ItemType?) = type == ItemType.EKI_STAMP || type == ItemType.EKITAG
 

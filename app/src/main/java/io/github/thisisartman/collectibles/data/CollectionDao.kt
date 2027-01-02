@@ -292,6 +292,29 @@ interface CollectionDao {
     @Query("DELETE FROM item")
     suspend fun deleteAllItems()
 
+    // Card details (schema v12, item pages)
+    @Query("SELECT * FROM item_detail WHERE item_id = :itemId ORDER BY source, side, seq")
+    fun details(itemId: String): Flow<List<ItemDetail>>
+
+    @Query("SELECT * FROM item_detail ORDER BY item_id, source, side, seq")
+    suspend fun allDetails(): List<ItemDetail>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertDetails(rows: List<ItemDetail>)
+
+    @Query("DELETE FROM item_detail WHERE item_id = :itemId AND source = :source")
+    suspend fun deleteDetails(itemId: String, source: String)
+
+    @Query("DELETE FROM item_detail")
+    suspend fun deleteAllDetails()
+
+    /** A card read again replaces that card's earlier rows from the same source; the other source's rows stay. */
+    @Transaction
+    suspend fun replaceDetails(itemId: String, source: String, rows: List<ItemDetail>) {
+        deleteDetails(itemId, source)
+        insertDetails(rows)
+    }
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertItems(items: List<Item>)
 

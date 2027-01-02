@@ -9,8 +9,11 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 
 /** The four built-in kinds, and CUSTOM for an item in one of your own collections (its `customTypeId`, schema v2). */
-/** Kinds of collectible. Stored by name, so new kinds go at the end with no migration (dam cards, museum stamps: #55). */
-enum class ItemType { MANHOLE_CARD, GOSHUIN, EKI_STAMP, EKITAG, CUSTOM, DAM_CARD, MUSEUM_STAMP, ROADSIDE_STATION, PLACE }
+/**
+ * Kinds of collectible. Stored by name, so new kinds go at the end with no migration (dam cards, museum stamps: #55;
+ * place cards (mountain, ropeway and similar cards, with a front and a back) and ferry stamps: item pages, 2026-12-21).
+ */
+enum class ItemType { MANHOLE_CARD, GOSHUIN, EKI_STAMP, EKITAG, CUSTOM, DAM_CARD, MUSEUM_STAMP, ROADSIDE_STATION, PLACE, PLACE_CARD, FERRY_STAMP }
 
 /**
  * One of your own collections (#64, schema v2): a name, a colour and an icon, and whether its collections record
@@ -46,6 +49,10 @@ object PhotoKind {
     const val GOSHUIN = "goshuin"
     const val PROOF = "proof"
     const val OTHER = "other"
+    /** A card's back (item pages, owner 2026-12-21: every card, built-in or your own, can hold its back). */
+    const val BACK = "back"
+    /** A station's sign: a label only (item pages, Photos tab), never an empty square of its own. */
+    const val SIGN = "sign"
 }
 
 /**
@@ -56,7 +63,9 @@ object PhotoKind {
 object AutoCover {
     fun makesCover(type: ItemType, role: String): Boolean = when (type) {
         ItemType.MANHOLE_CARD -> role == PhotoKind.STAMP || role == PhotoKind.PROOF
-        ItemType.DAM_CARD -> role == PhotoKind.STAMP
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> role == PhotoKind.STAMP
+        // Museum stamps take none (they fall to else); a ferry stamp shows its stamp (item pages, 2026-12-21)
+        ItemType.FERRY_STAMP -> role == PhotoKind.STAMP
         ItemType.EKI_STAMP, ItemType.EKITAG -> role == PhotoKind.EKITAG
         ItemType.GOSHUIN -> role == PhotoKind.STAMP
         else -> false
@@ -132,7 +141,49 @@ data class Item(
     // line a tag or stamp belongs to, as text, since private lines are not in the station data
     @ColumnInfo(name = "sub_type_id") val subTypeId: String? = null,
     @ColumnInfo(name = "line_name") val lineName: String? = null,
+    // Schema v12 (item pages, 2026-12-21): where in the building the stamp or card is ("改札横"), yours or a pack's; a
+    // hand-out status from the pack ("suspended" or "ended") and the day it took effect (ISO date); the hand-out text
+    // exactly as published; and the listed price in yen (owner, 2026-12-30: one price field, the listed price)
+    @ColumnInfo(name = "building_spot") val buildingSpot: String? = null,
+    @ColumnInfo(name = "handout_status") val handoutStatus: String? = null,
+    @ColumnInfo(name = "handout_since") val handoutSince: String? = null,
+    @ColumnInfo(name = "official_text") val officialText: String? = null,
+    @ColumnInfo(name = "price_yen") val priceYen: Int? = null,
 )
+
+/**
+ * One detail of a card, from the catalogue or read off your card (schema v12, item pages): a fixed label key for
+ * manhole and dam cards ("lot", "river"), or the label as printed on any other card's back. Exactly one of
+ * [labelKey] and [rawLabel] is set. [sure] says whether a card read matched cleanly (owner, 2026-12-30: a sure read
+ * that differs from the catalogue shows both, an unsure one shows the catalogue only); null for catalogue rows.
+ * Goes with its item (CASCADE): a detail means nothing without its card.
+ */
+@Entity(
+    tableName = "item_detail",
+    foreignKeys = [
+        ForeignKey(entity = Item::class, parentColumns = ["id"], childColumns = ["item_id"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("item_id")],
+)
+data class ItemDetail(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "item_id") val itemId: String,
+    @ColumnInfo(name = "label_key") val labelKey: String? = null,
+    @ColumnInfo(name = "raw_label") val rawLabel: String? = null,
+    val value: String,
+    /** [SOURCE_CATALOGUE] or [SOURCE_CARD]. */
+    val source: String,
+    /** "front" or "back"; null when it doesn't matter. */
+    val side: String? = null,
+    val seq: Int = 0,
+    @ColumnInfo(name = "read_at") val readAt: Long? = null,
+    val sure: Boolean? = null,
+) {
+    companion object {
+        const val SOURCE_CATALOGUE = "catalogue"
+        const val SOURCE_CARD = "card"
+    }
+}
 
 /**
  * One find. Every find has a date (#194, owner 2026-11-26: "it's an app, not a journal"): `acquiredAt` and
@@ -195,6 +246,9 @@ data class Photo(
     // Schema v9 (2026-12-02): the last saved edit ([io.github.thisisartman.collectibles.photo.EditMemory]), so the edit
     // screen opens where it was left; null for a photo never edited since
     @ColumnInfo(name = "last_edit") val lastEdit: String? = null,
+    // Schema v12 (item pages, Photos tab): a label you typed ("Platform sign"); null shows the role's own name. The
+    // role stays as it was, so a Cover keeps marking the cover seen whatever it is called
+    val label: String? = null,
 )
 
 /** A railway line, for the eki-stamp book. */
@@ -204,6 +258,9 @@ data class Line(
     @ColumnInfo(name = "name_ja") val nameJa: String,
     @ColumnInfo(name = "name_romaji") val nameRomaji: String? = null,
     val operator: String? = null,
+    // Schema v12: the line's colour as ARGB, from OpenStreetMap through the packs (owner, 2026-12-30); null draws the
+    // neutral colour
+    val colour: Long? = null,
 )
 
 /** A station's place on a line; a station on two lines has two rows. */

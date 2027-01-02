@@ -447,6 +447,7 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                         s.main.item.type, sectionPhotos[i], actionsFor(s), coverId = s.main.item.coverPhotoId, shownUri = s.main.photoUri,
                         // A station without an Ekitag here has no Ekitag screenshot square (#153)
                         hasEkitag = s.main.item.type != ItemType.EKI_STAMP || s.ekitag != null,
+                        group = groupOf(s.main.item),
                     )
                 }
             }
@@ -959,6 +960,7 @@ private fun ThingSheet(
                 ItemPhotos(
                     item.type, photos, actions, coverId = item.coverPhotoId, shownUri = t.photoUri,
                     hasEkitag = item.type != ItemType.EKI_STAMP, hasStamp = item.type != ItemType.EKITAG, edge = 0.dp,
+                    group = groupOf(item),
                 )
             }
         }

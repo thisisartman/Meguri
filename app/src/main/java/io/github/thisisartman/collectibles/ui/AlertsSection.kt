@@ -315,6 +315,7 @@ fun AlertsSection(onCategories: () -> Unit, vm: AlertsViewModel = hiltViewModel(
 val ALERT_TYPES = listOf(
     ItemType.EKI_STAMP to R.string.type_eki_plural, ItemType.EKITAG to R.string.type_ekitag_plural, ItemType.MANHOLE_CARD to R.string.type_manhole_plural, ItemType.GOSHUIN to R.string.type_goshuin,
     ItemType.DAM_CARD to R.string.type_dam_plural, ItemType.MUSEUM_STAMP to R.string.type_museum_plural, ItemType.ROADSIDE_STATION to R.string.type_roadside_plural,
+    // Place cards and ferry stamps (item pages, 2026-12-21) are not offered yet: nothing in the catalogue has them
 )
 
 /** Inside Alerts > Categories: each one on or off, and "Same" (the main distance) or its own. */

@@ -92,6 +92,8 @@ private fun quickIcon(t: ItemType): Int? = when (t) {
     ItemType.DAM_CARD -> R.drawable.ic_type_dam
     ItemType.MUSEUM_STAMP -> R.drawable.ic_type_museum
     ItemType.ROADSIDE_STATION -> R.drawable.ic_type_roadside
+    ItemType.PLACE_CARD -> R.drawable.ic_type_place_card
+    ItemType.FERRY_STAMP -> R.drawable.ic_type_ferry
     else -> null
 }
 
