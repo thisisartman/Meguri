@@ -231,7 +231,7 @@ fun DevNotificationRows(row: @Composable (title: String, sub: String, enabled: B
         notifier.notifyPackUpdates(DevNotificationTests.PACK_REGIONS)
     }
     test("Weekly backup failed", "Opens Data & backup", NotifyCategory.BACKUPS, true) {
-        notifier.notifyBackupFailed(BackupNotices.problemText(null))
+        notifier.notifyBackupFailed(BackupNotices.noticeText(null, io.github.thisisartman.collectibles.data.AutoBackup.Where.FOLDER))
     }
     test("Backup reminder", "No backup for ${BackupNotices.REMIND_AFTER_DAYS} days", NotifyCategory.BACKUPS, true) {
         notifier.notifyBackupReminder(BackupNotices.REMIND_AFTER_DAYS, null)
