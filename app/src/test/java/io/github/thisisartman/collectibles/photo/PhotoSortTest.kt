@@ -23,9 +23,15 @@ class PhotoSortTest {
         assertEquals(Decision(PhotoKind.STAMP, Crop.CARD), PhotoSort.decide(card, PhotoKind.MANHOLE, wholeCard))
     }
 
+    // Owner, 2026-12-31: a cover photo never collects the card, so part of a frame in a cover photo leaves it the cover
+    @Test fun aCoverPhotoWithPartOfAFrameStaysTheCoverKeptWhole() {
+        assertEquals(Decision(PhotoKind.MANHOLE, Crop.NONE), PhotoSort.decide(card, PhotoKind.MANHOLE, oddCard))
+        assertEquals(Decision(PhotoKind.MANHOLE, Crop.NONE), PhotoSort.decide(card, PhotoKind.MANHOLE, Facts(card = Result.FRAME_CUT_OFF)))
+    }
+
     @Test fun aCardThatCantBeTrimmedIsStillTheCardKeptWhole() {
-        assertEquals(Decision(PhotoKind.STAMP, Crop.NONE), PhotoSort.decide(card, PhotoKind.MANHOLE, oddCard))
-        assertEquals(Decision(PhotoKind.STAMP, Crop.NONE), PhotoSort.decide(card, PhotoKind.MANHOLE, Facts(card = Result.FRAME_CUT_OFF)))
+        assertEquals(Decision(PhotoKind.STAMP, Crop.NONE), PhotoSort.decide(card, PhotoKind.STAMP, oddCard))
+        assertEquals(Decision(PhotoKind.STAMP, Crop.NONE), PhotoSort.decide(card, "card", Facts(card = Result.FRAME_CUT_OFF)))
     }
 
     @Test fun onlyARealCoverPhotoIsCutToACircle() {

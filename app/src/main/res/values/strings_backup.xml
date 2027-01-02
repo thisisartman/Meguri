@@ -2,7 +2,9 @@
 <!-- Backup places (0.6): folder, one file (Google Drive), server (WebDAV) -->
 <resources>
     <string name="where_title">Where?</string>
-    <string name="where_row">Where</string>
+    <string name="where_row">Backup location</string>
+    <string name="where_folder_not_found">Folder not found</string>
+    <string name="where_none">No folder chosen</string>
     <string name="where_folder">Folder</string>
     <string name="where_folder_sub">On this phone</string>
     <string name="where_file">One file</string>

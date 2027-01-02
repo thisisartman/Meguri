@@ -28,7 +28,11 @@ data class Pack(
     val isMap get() = kind == "map"
 }
 
-data class PackIndex(val version: String, val packs: List<Pack>) {
+/**
+ * The pack index. [regions] is each prefecture's version by code ("JP-15" to "2.1.0", #394), from index files that
+ * carry one; empty for older ones.
+ */
+data class PackIndex(val version: String, val packs: List<Pack>, val regions: Map<String, String> = emptyMap()) {
     val prefectures: List<String> get() = packs.map { it.prefecture }.distinct()
     fun of(prefecture: String) = packs.filter { it.prefecture == prefecture }
 }
@@ -62,6 +66,21 @@ class RegionPacks @Inject constructor(
 
     private fun readInstalled(): Map<String, String> = prefs.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
 
+    /** Each prefecture's version on this phone (#394), in its own file: everything in "packs" counts as a pack. */
+    private val versionPrefs get() = context.getSharedPreferences("pack_versions", Context.MODE_PRIVATE)
+    private fun readVersions(): Map<String, String> = versionPrefs.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
+    private val _versions = MutableStateFlow(readVersions())
+    /** Prefecture code to the version of it on this phone, where known (see [knownVersions]). */
+    val versions: StateFlow<Map<String, String>> = _versions.asStateFlow()
+
+    private fun recordVersions(index: PackIndex?) {
+        index ?: return
+        val now = knownVersions(index, installed.value, _versions.value)
+        if (now == _versions.value) return
+        versionPrefs.edit().apply { now.forEach { (k, v) -> putString(k, v) } }.apply()
+        _versions.value = now
+    }
+
     /** The last index read, from this phone (works offline). */
     fun cachedIndex(): PackIndex? = runCatching { parse(File(dir, "index.json").readText()) }.getOrNull()
 
@@ -70,7 +89,10 @@ class RegionPacks @Inject constructor(
         runCatching {
             val text = get(BuildConfig.PACKS_URL + "index.json").use { it.readBytes() }.toString(Charsets.UTF_8)
             val index = parse(text)
+            // The versions on the phone are read from the index they match, before a newer one replaces it (#394)
+            recordVersions(cachedIndex())
             File(dir, "index.json").writeText(text)
+            recordVersions(index)
             index
         }.onFailure { log.w("Packs", "Could not read the pack index: $it") }.getOrNull()
     }
@@ -122,12 +144,15 @@ class RegionPacks @Inject constructor(
                 runCatching { tmp?.delete() }
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 if (e is Stopped) log.i("Packs", "Stopped during ${p.id}") else log.e("Packs", "Installing ${p.id} failed", e)
+                recordVersions(cachedIndex())
                 return@withContext Result.failure(e)
             }
             done += p.bytes
             installedNow++
             log.i("Packs", "Installed ${p.id} (${p.bytes} bytes)")
         }
+        // A region now up to date takes the index's version (#394)
+        recordVersions(cachedIndex())
         // A phone on packs no longer takes the catalogue that came inside the app
         catalogue.usePacks()
         dropLegacyMap()
@@ -257,6 +282,21 @@ class RegionPacks @Inject constructor(
         fun installedStamp(context: Context): Long =
             context.getSharedPreferences("packs", Context.MODE_PRIVATE).all.entries.fold(17L) { h, (k, v) -> h * 31 + (k + v).hashCode() }
 
+        /**
+         * The version of each prefecture on this phone (#394), updated from [index]: a prefecture takes the index's
+         * version when every pack of it on the phone is the index's file. One with an update waiting keeps the version
+         * it had, so its row can say "2.1 → 2.2"; one with no record stays without, and its row says "Update available".
+         */
+        fun knownVersions(index: PackIndex, installed: Map<String, String>, stored: Map<String, String>): Map<String, String> {
+            val out = stored.toMutableMap()
+            index.packs.groupBy { it.code }.forEach { (code, packs) ->
+                val version = index.regions[code] ?: return@forEach
+                val here = packs.filter { it.id in installed }
+                if (here.isNotEmpty() && here.all { installed[it.id] == it.sha256 }) out[code] = version
+            }
+            return out
+        }
+
         fun parse(text: String): PackIndex {
             val o = JSONObject(text)
             require(o.getInt("format") == 1) { "unknown pack index format" }
@@ -275,7 +315,11 @@ class RegionPacks @Inject constructor(
                 )
             }
             // Only plain file names (A5): a name with "/" or ".." could reach the app's database
-            return PackIndex(o.getString("version"), packs.filter { SafeFiles.plainName(it.file) })
+            // A version per prefecture (#394); one that doesn't read as MAJOR.MINOR.PATCH is left out
+            val regions = o.optJSONObject("regions")?.let { r ->
+                r.keys().asSequence().mapNotNull { code -> r.optString(code).takeIf { Versions.parse(it) != null }?.let { code to it } }.toMap()
+            }.orEmpty()
+            return PackIndex(o.getString("version"), packs.filter { SafeFiles.plainName(it.file) }, regions)
         }
     }
 }

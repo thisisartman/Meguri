@@ -9,7 +9,7 @@
     <string name="scan_keep">残す</string>
     <string name="alerts_switch_off">「通知の種類」で近くの通知がオフのため、通知は届きません。</string>
     <string name="alerts_switch_on">オンにする</string>
-    <string name="get_off_title">%1$sで降車</string>
+    <string name="get_off_title">%1$sで降りる</string>
     <string name="get_off_text">あと%1$s</string>
     <string name="trip_cleared">計画を消しました</string>
     <string name="book_no_regions">まだ地域がありません。地域をダウンロードすると、集められるものが表示されます。</string>
