@@ -27,4 +27,39 @@ internal object MapStyleRules {
     } catch (e: Exception) {
         null
     }
+
+    /**
+     * Whether a layer filter is in the old (legacy) filter syntax, by the rule MapLibre itself uses: `in`, `!in`, `!has`
+     * and `none` are legacy; a comparison is legacy when it is `[op, "key", value]` with no array in it; `all` and `any`
+     * are legacy as soon as one part is. A filter mixing the two is read as legacy, and its expression parts then fail
+     * (the offline pack's rail layer has `["==", "kind", "rail"]`).
+     */
+    fun isLegacyFilter(f: com.google.gson.JsonElement?): Boolean {
+        if (f == null || !f.isJsonArray || f.asJsonArray.size() == 0) return false
+        val a = f.asJsonArray
+        val op = a[0].takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString ?: return false
+        return when (op) {
+            "in", "!in", "!has", "none" -> true
+            "==", "!=", ">", ">=", "<", "<=" -> a.size() == 3 && !a[1].isJsonArray && !a[2].isJsonArray
+            "all", "any" -> (1 until a.size()).any { isLegacyFilter(a[it]) }
+            else -> false
+        }
+    }
+
+    /**
+     * A rail layer's filter split in two (look C, owner 2026-12-31): open-air track, then tunnels, each the layer's own
+     * filter [old] and a tunnel test (the offline pack's `is_tunnel`, the online maps' `brunnel`), written in the same
+     * syntax as [old] so MapLibre reads each as one filter. JSON text, for Expression.raw.
+     */
+    fun railFilters(old: com.google.gson.JsonElement?): Pair<String, String> {
+        val base = old?.toString()
+        fun all(vararg parts: String?) = parts.filterNotNull().let { if (it.size == 1) it[0] else it.joinToString(", ", "[\"all\", ", "]") }
+        return if (old == null || isLegacyFilter(old)) {
+            all(base, "[\"!has\", \"is_tunnel\"]", "[\"!=\", \"brunnel\", \"tunnel\"]") to
+                all(base, "[\"any\", [\"has\", \"is_tunnel\"], [\"==\", \"brunnel\", \"tunnel\"]]")
+        } else {
+            val tunnel = "[\"any\", [\"has\", \"is_tunnel\"], [\"==\", [\"get\", \"brunnel\"], \"tunnel\"]]"
+            all(base, "[\"!\", $tunnel]") to all(base, tunnel)
+        }
+    }
 }
