@@ -180,12 +180,19 @@ def main(args):
     args = [a for a in args if a != "--check"]
     if len(args) < 2:
         sys.exit(__doc__)
-    path, snapshots = Path(args[0]), args[1:]
-    with path.open(encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        cols, rows = list(reader.fieldnames), list(reader)
-    if COLUMN not in cols:
-        cols.insert(cols.index("line_seq") + 1, COLUMN)
+    # Catalogues (.csv: the bundled one, and tools/packs/catalogue-regions.csv) and OSM snapshots (.json), in any order;
+    # the record covers the lines of every catalogue given
+    paths = [Path(a) for a in args if a.endswith(".csv")]
+    snapshots = [a for a in args if not a.endswith(".csv")]
+    files = []
+    for path in paths:
+        with path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            cols, rows = list(reader.fieldnames), list(reader)
+        if COLUMN not in cols:
+            cols.insert(cols.index("line_seq") + 1, COLUMN)
+        files.append((path, cols, rows))
+    rows = [r for _, _, part in files for r in part]
     lines, routes = osm_lines(snapshots)
     names = {}
     for r in rows:
@@ -214,10 +221,14 @@ def main(args):
         print("  neutral:", line)
     if check:
         return
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    # The record keeps its order: lines already in it first, new lines after
+    old = list(json.loads(RECORD.read_text(encoding="utf-8"))["lines"]) if RECORD.exists() else []
+    record = {k: record[k] for k in [k for k in old if k in record] + [k for k in record if k not in old]}
+    for path, cols, part in files:
+        with path.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
+            w.writeheader()
+            w.writerows(part)
     RECORD.write_text(json.dumps({
         "about": "Each catalogue line's colour, written by line_colours.py: from the colour tags of OpenStreetMap "
                  "(ODbL) route_master and route relations (source osm), or as line-colour-sources.json gives it from "
@@ -226,7 +237,7 @@ def main(args):
                  "OSM relations are listed with their colour tag; osm_result is what OSM alone gave.",
         "lines": record,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print("wrote", path, "and", RECORD)
+    print("wrote", ", ".join(str(p) for p in paths), "and", RECORD)
 
 
 if __name__ == "__main__":

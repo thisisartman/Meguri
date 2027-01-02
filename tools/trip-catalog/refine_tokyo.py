@@ -22,8 +22,10 @@ def key(r):
     return r["catalog_key"] or f"{r['type']}:{r['name_ja']}"
 
 
-def main(path, data_name="tokyo-new-lines.json"):
-    """data_name: refine_saitama.py passes saitama-new-lines.json."""
+def main(path, data_name="tokyo-new-lines.json", only_pref=None):
+    """data_name: refine_saitama.py passes saitama-new-lines.json. only_pref: add only the stations of these
+    prefectures (refine_ibaraki.py: the regional catalogue takes the Ibaraki stations of a line whose Tokyo and
+    Saitama rows are in the bundled one)."""
     with open(path, encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         cols, rows = reader.fieldnames, list(reader)
@@ -36,7 +38,10 @@ def main(path, data_name="tokyo-new-lines.json"):
         lid = line["line_id"]
         target = rows if lid in had else block
         for s in line["stations"]:
-            mine = [r for r in target if r["line_id"] == lid]
+            if only_pref and s["prefecture"] not in only_pref:
+                continue
+            # The line's stamp rows (another operator's Ekitag row carries the line too, with no line_seq)
+            mine = [r for r in target if r["line_id"] == lid and r["type"] == "EKI_STAMP"]
             if any(key(r) == s["key"] for r in mine):
                 continue
             same = next((r for r in rows + block if r["type"] == "EKI_STAMP" and key(r) == s["key"]), None)

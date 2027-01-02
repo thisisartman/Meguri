@@ -101,8 +101,9 @@ def line_order(d):
     else:
         tables = wiki_tables(d["wiki"])
         names = list(tables[d["table"]])
-        if "then" in d:
-            more = tables[d["then"]]
+        # 'then': one more table, or a list of them (the Isesaki Line runs on over three tables)
+        for then in ([d["then"]] if isinstance(d.get("then"), str) else d.get("then", [])):
+            more = tables[then]
             names += more[1:] if more[0] == names[-1] else more
     names = d.get("prepend", []) + names
     if d.get("rotate"):
@@ -132,20 +133,23 @@ def runs_line(node, op):
 
 
 def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_en="Tokyo",
-         script="build_tokyo_lines.py"):
+         script="build_tokyo_lines.py", snapshots=None, csv_paths=None):
     """pref: the prefecture whose station nodes on no line are listed. build_saitama_lines.py calls this with its
-    own defs and output."""
+    own defs and output. snapshots: {prefecture: OSM station snapshot}, the prefectures that get rows (default Tokyo
+    and Saitama). csv_paths: the catalogues whose stations are items already (default the bundled one); with the
+    regional catalogue (regions.csv) as well, a key published in any prefecture is never made twice."""
     OUT = out_path
+    snapshots = snapshots or SNAPSHOTS
     defs = json.loads((HERE / "data" / defs_name).read_text(encoding="utf-8"))
     if "--fetch" in sys.argv:
         for d in defs["lines"]:
             if "wiki" in d:
                 fetch_wiki(d["wiki"])
     nodes = []
-    for pref, path in SNAPSHOTS.items():
+    for snap_pref, path in snapshots.items():
         for s in json.loads(path.read_text(encoding="utf-8"))["stations"]:
             if s["tags"].get("name"):
-                nodes.append(s | {"pref": pref})
+                nodes.append(s | {"pref": snap_pref})
     # Nodes a prefecture snapshot misses, each with its reason in the defs
     nodes += [n for n in defs.get("extra_nodes", [])]
     by_name = {}
@@ -155,11 +159,16 @@ def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_
     for name, osm in defs.get("osm_names", {}).items():
         if not name.startswith("_"):
             by_name[norm(name)] = [n for o in osm for n in by_name.get(norm(o), [])]
-    with open(CSV_PATH, encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
+    rows = []
+    for path in csv_paths or [CSV_PATH]:
+        with open(path, encoding="utf-8", newline="") as f:
+            rows += list(csv.DictReader(f))
     # Items: every station item already in the catalogue, then those made here; looked up by normalised name
     items = {}
     keys = set()
+    # A station already on a line keeps its line_seq: a new order for that line must give it the same number
+    on_line = {(r["line_id"], r["catalog_key"] or f"EKI_STAMP:{r['name_ja']}"): r["line_seq"]
+               for r in rows if r["type"] == "EKI_STAMP" and r["line_id"]}
     for r in rows:
         if r["type"] == "EKI_STAMP":
             key = r["catalog_key"] or f"EKI_STAMP:{r['name_ja']}"
@@ -168,7 +177,7 @@ def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_
                 items.setdefault(norm(r["name_ja"]), []).append(
                     {"key": key, "name_ja": r["name_ja"], "name_romaji": r["name_romaji"], "lat": r["lat"],
                      "lng": r["lng"], "prefecture": r["prefecture"], "municipality": r["municipality"], "existing": True})
-    used, out, problems, merges = set(), [], [], []
+    used, out, problems, merges, renumbered = set(), [], [], [], []
     for d in defs["lines"]:
         order = line_order(d)
         stations, prev, kept_at, missing = [], None, [], []
@@ -221,6 +230,10 @@ def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_
         for seq, name in missing:
             if kept_at and kept_at[0] < seq < kept_at[-1]:
                 problems.append(f"{d['line_id']} {name} (seq {seq}): no OSM node, between kept stations")
+        for st in stations:
+            was = on_line.get((d["line_id"], st["key"]))
+            if was is not None and int(was) != st["seq"]:
+                renumbered.append(f"{d['line_id']} {st['name_ja']}: line_seq {was} in the catalogue, {st['seq']} here")
         line = {k: d[k] for k in ("line_id", "line_name_ja", "line_name_romaji")}
         line["order_from"] = wiki_rev(d["wiki"]) if "wiki" in d else d.get("why", "")
         line["stations"] = stations
@@ -246,9 +259,12 @@ def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_
     for p in sorted(set(problems)):
         print("CHECK:", p)
     print(f"Different names within 300 m ({len(near)}):", ", ".join(sorted(near)))
+    if renumbered:
+        sys.exit("line_seq of stations already on a line would change, nothing written:\n  " + "\n  ".join(renumbered))
+    snaps = [p.name for p in snapshots.values()]
     OUT.write_text(json.dumps({
         "about": f"Built by {script} from data/{defs_name}, ja.wikipedia (order) and OpenStreetMap "
-                 "(positions, sources/osm-tokyo-stations-2026-12-22.json and osm-saitama-stations-2026-12-22.json); "
+                 f"(positions, sources/{snaps[0]}" + "".join(f" and {s}" for s in snaps[1:]) + "); "
                  "do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue "
                  "or on an earlier line here, and its name, romaji and position are kept.",
         "notes": f"{STAMP_NOTE} {OSM_NOTE}", "source_url": "https://www.openstreetmap.org",

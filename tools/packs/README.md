@@ -22,6 +22,16 @@ python3 tools/packs/make_packs.py <catalogue.csv> app/src/main/assets/map/prefec
 
 Running it twice on the same input gives the same files and checksums, so an update only shows for packs that really changed.
 
+## The regional catalogue (2027-01)
+
+Prefectures the app does not bundle (Ibaraki, Aichi, Kyoto, Osaka and later ones) keep their rows in `catalogue-regions.csv`, not in the app's `trip-niigata.csv`, so adding them changes no app asset or test. It has the bundled header plus `availability`, and was seeded from the published packs' station-stamp and Ekitag rows (`seed_regions.py <release> catalogue-regions.csv JP-08 JP-23 JP-26 JP-27`, which refuses to overwrite). The trip-catalog scripts write to it as to the bundled file. For a build, join the two:
+
+```sh
+python3 tools/packs/join_catalogues.py app/src/main/assets/catalogue/trip-niigata.csv tools/packs/catalogue-regions.csv <joined.csv>
+```
+
+`join_catalogues.py` refuses a prefecture and type found in both files, and a key used in two prefectures, except the two already published (`EKI_STAMP:京橋駅` in Tokyo and Osaka, `EKI_STAMP:新田駅` in Saitama and Kyoto).
+
 ## Region versions (2026-12, #394)
 
 Each prefecture has a version, `MAJOR.MINOR.PATCH`, in `index.json` under `"regions"` (`{"JP-15": "2.1.0", ...}`). The app shows it on the region's Catalogue row when an update is waiting ("2.1 → 2.2"). Give the last release's `index.json` to the build and it works the versions out by comparing each prefecture's packs with that release:
