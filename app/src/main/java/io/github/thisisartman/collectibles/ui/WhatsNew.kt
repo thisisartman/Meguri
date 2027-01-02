@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.thisisartman.collectibles.BuildConfig
 
+/** The release a build belongs to: "0.8.5" for "0.8.5-devrelease" (review H1, #324). */
+internal fun releaseName(versionName: String): String = versionName.substringBefore('-')
+
 /**
  * "What's new" on the first open after an update (#77), in the owner's changelog format (2026-11-07): short sections,
  * one item per line, each starting with the feature's name. Never shown on a fresh install.
@@ -41,24 +44,32 @@ object WhatsNew {
             "New in 0.8.5", "0.8.5の新機能",
             listOf(
                 "Item pages: one page for every place and collectible, with Info, its collectibles and Photos" to "アイテムのページ：場所と集めるものごとに1ページ。「情報」・集めるもの・「写真」のタブ",
+                "Place cards and Ferry stamps, and a Back photo for every card" to "山やロープウェイのカードと、フェリーのスタンプ。カードの裏の写真も",
                 "Report: a short form, and your mail app opens with the report ready to send" to "報告：短いフォームに答えると、メールアプリに送るだけの報告ができます",
                 "Bulk add: tick what you collected from the whole catalogue and add it at once" to "まとめて追加：カタログ全体から集めたものにチェックして、一度に追加",
                 "My Book: My Map and Timeline squares under the totals" to "コレクション：合計の下にマイマップとタイムライン",
                 "Map: tiles like My Book, and the blue dot always on top" to "地図：コレクションと同じタイル。現在地の青い点はいつもいちばん上に",
-                "Line labels in their official colours" to "路線名を公式の色で表示",
-                "Ekitags at every Saitama, Tokyo and Gunma station that has one" to "埼玉・東京・群馬のエキタグのある駅すべてにエキタグ",
-                "Notifications: a failed weekly backup, and 14 days with no backup" to "通知：毎週のバックアップの失敗と、14日間バックアップがないとき",
-                "Region updates: checked once a day, with a notification" to "地域の更新：1日1回確認して通知します",
+                "Stations: lines in their official colours, and Ekitags across Saitama, Tokyo and Gunma" to "駅：路線名を公式の色で表示。埼玉・東京・群馬の駅にエキタグ",
+                "Notifications: a failed backup, 14 days with no backup, and region updates" to "通知：バックアップの失敗、14日間バックアップがないとき、地域の更新",
+                // Pending PRs: delete a line on release day if its branch has not merged.
+                // pending: experimental/feature/custom_spots
+                "Custom spots: any photo with no match can be one, and Meguri asks before merging it" to "カスタムスポット：見つからない写真もカスタムスポットに。まとめる前に確認します",
+                // pending: experimental/feature/station_lines_fold
+                "Station page: many lines fold behind \"+N more\"" to "駅のページ：路線が多いときは「ほかN路線」にまとめます",
+                // pending: experimental/feature/line_availability
+                "Station page: each line shows its stamp or Ekitag; the rest go to Hidden lines" to "駅のページ：路線ごとにスタンプとエキタグを表示。どちらもない路線は「非表示の路線」へ",
+                // pending: experimental/feature/stamps_with_ekitag
+                "My Book: Ekitag is in Stamps, and the Digital group is gone" to "コレクション：エキタグは「スタンプ」の中に。「デジタル」はなくなりました",
+                // pending: experimental/feature/background_downloads
+                "Background downloads: Download, then Install, from the notification, or Install automatically" to "バックグラウンドでダウンロード：通知から「ダウンロード」、次に「インストール」。「自動でインストール」も",
             ),
         ),
         Section(
             "Fixed in 0.8.5", "0.8.5の修正",
             listOf(
-                "Add photos: station stamps and Ekitags are no longer swapped" to "写真の追加：駅スタンプとエキタグが入れ替わらなくなりました",
-                "Add photos: cards with red or yellow frames are read as cards, not covers" to "写真の追加：赤や黄色の枠のカードも、マンホールではなくカードとして読みます",
+                "Add photos: stamps and Ekitags are no longer swapped, and red or yellow framed cards read as cards" to "写真の追加：駅スタンプとエキタグが入れ替わらず、赤や黄色の枠のカードもカードとして読みます",
                 "A manhole cover photo no longer collects its card" to "マンホールの写真だけでは、カードを集めたことになりません",
-                "Back goes one step back, and a page never closes Meguri" to "戻るは1つ前へ。ページからMeguriが閉じることはありません",
-                "Done in Add photos goes back to where you were, never to an empty page" to "写真の追加の「完了」で元の画面に戻ります。空の画面にはなりません",
+                "Back and Done go one step back, never to an empty page or out of Meguri" to "戻るも「完了」も1つ前へ。空の画面にも、Meguriが閉じることもありません",
                 "Open now reads many more opening hours" to "「営業中」がもっと多くの営業時間を読めるようになりました",
             ),
         ),
@@ -231,7 +242,7 @@ object WhatsNew {
      * five: add the new version at the top when [current] changes, drop the oldest.
      */
     val releases: List<Release> = listOf(
-        Release(BuildConfig.VERSION_NAME.substringBefore('-'), current),
+        Release(releaseName(BuildConfig.VERSION_NAME), current),
         Release("0.8.4", v084),
         Release("0.8.3", v083),
         Release("0.8.2", v082),

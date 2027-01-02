@@ -67,8 +67,18 @@ class CollectionRepository @Inject constructor(
      * the phone's position are never used. With no date at all the date stays empty, for "Add date"; such a find is a
      * day without a time (BULK), so the day added later shows as a day.
      */
-    suspend fun logFindFromPhoto(itemId: String, picked: android.net.Uri): String {
+    suspend fun logFindFromPhoto(itemId: String, picked: android.net.Uri, kind: String? = null): String {
         val p = kotlinx.coroutines.withContext(Dispatchers.IO) { SharedPhotoReader.read(context, picked) }
+        // The card's own photo for a card whose cover was photographed on this visit joins that cover find, which it
+        // then collects ([CoverFind.collects]), as Add photos does (adding matrix, 2026-12-31: two finds a minute apart)
+        val type = dao.item(itemId)?.type
+        if (kind != null && type == ItemType.MANHOLE_CARD && CoverFind.collects(type, kind)) {
+            val cover = dao.latestFindId(itemId)?.let { dao.find(it) }?.takeIf { !CoverFind.counts(it) }
+            if (cover != null && FindChoice.joins(cover, dao.photosOfFind(cover.id), p.takenAt, p.takenAt != null, type, kind)) {
+                log.i("Log", "Card photo for item $itemId joins its cover find ${cover.id}")
+                return cover.id
+            }
+        }
         val id = newId()
         dao.insertFind(
             Acquisition(
@@ -301,7 +311,8 @@ class CollectionRepository @Inject constructor(
         val made = mutableListOf<String>()
         db.withTransaction {
             for (id in itemIds) {
-                if (dao.findCount(id) > 0) continue
+                // A card with only its cover photographed is still to get ([CoverFind])
+                if (dao.collectingFindCount(id) > 0) continue
                 val f = newId()
                 dao.insertFind(Acquisition(id = f, itemId = id, acquiredAt = atMs, via = Via.BULK, createdAt = now()))
                 made += f
@@ -375,12 +386,37 @@ class CollectionRepository @Inject constructor(
         review: Boolean = false,
         /** Photos added to something already collected keep the picture it shows ([AutoCover.sets]). */
         keepCover: Boolean = false,
-    ): Boolean =
+    ): Boolean {
+        val item = dao.itemOfFind(findId)
+        val copied = copyPicked(context, item, findId, picked, kind, name, size, cutStamps, original) ?: return false
+        recordPicked(findId, copied, keepCover)
+        if (review) offerReview(copied.id, copied.decision.kind, copied.decision.crop, copied.cut, copied.upright, item?.code)
+        return true
+    }
+
+    /** A picked picture copied into Meguri's own photos ([copyPicked]), not yet on any find ([recordPicked]). */
+    private class Copied(
+        val id: String, val info: PhotoInfo, val kind: String, val kept: String?,
+        val decision: io.github.thisisartman.collectibles.photo.PhotoSort.Decision, val cut: Boolean,
+        val upright: io.github.thisisartman.collectibles.photo.CardUpright,
+    )
+
+    /**
+     * Copies a picked picture into Meguri's own photos, sorted and cut for [item], without touching the database: the
+     * slow part of adding a photo, done before the find it goes on is written ([addOldPhoto], Poco 2027-01-01: Meguri
+     * closed during Add left Yairo Station collected with no photo). Null when it could not be copied. [where] only
+     * names the photo in the log.
+     */
+    private suspend fun copyPicked(
+        context: android.content.Context, item: Item?, where: String, picked: android.net.Uri, kind: String,
+        name: String? = null, size: Long? = null, cutStamps: Boolean = true, original: android.net.Uri? = null,
+        /** [kind] was picked by hand: filed as it, not by what the picture shows ([PhotoSort.decide]). */
+        asked: Boolean = false,
+    ): Copied? =
         kotlinx.coroutines.withContext(Dispatchers.IO) {
             // A file from a photo file (#188) has no picker details: its own name and size are kept, to spot it again
             val info = pickedInfo(picked).let { if (name != null) it.copy(displayName = name, sizeBytes = size ?: it.sizeBytes) else it }
             val id = newId()
-            val item = dao.itemOfFind(findId)
             // An Ekitag screenshot is titled with the station's name on two lines, the app's language first (owner, Telegram 491)
             val title = item?.let { i ->
                 val en = i.nameRomaji?.takeIf { it.isNotBlank() && it != i.nameJa }
@@ -392,28 +428,32 @@ class CollectionRepository @Inject constructor(
             val folder = pickedFolder(picked)
             val upright = io.github.thisisartman.collectibles.photo.CardUpright()
             val sorted = io.github.thisisartman.collectibles.photo.PhotoStore.importSorted(context, picked, id, decide = { bmp ->
-                sort(item?.type, kind, bmp, info.displayName, folder, camera, cutStamps)
+                sort(item?.type, kind, bmp, info.displayName, folder, camera, cutStamps, asked)
             }, ekitagTitle = title, turnCard = upright::turn)
             val uri = sorted?.uri
             if (uri == null) {
                 sorted?.originalUri?.let { io.github.thisisartman.collectibles.photo.PhotoStore.delete(context, it) }
-                log.w("Photo", "Could not copy a gallery photo for find $findId")
-                return@withContext false
+                log.w("Photo", "Could not copy a gallery photo for $where")
+                return@withContext null
             }
             val d = sorted.decision
             if (d.kind != kind) log.i("Photo", "Filed as $kind, sorted to ${d.kind} (${d.crop})") else log.d("Photo", "Kind $kind, cut ${d.crop}")
-            nextKind[findId] = d.kind
             // A scanned card comes in already trimmed: its untrimmed page is the original (#208), in place of any the import kept
             val kept = original?.let { io.github.thisisartman.collectibles.photo.PhotoStore.importOriginal(context, it, id) } ?: sorted.originalUri
             if (original != null) log.d("Photo", "Scan original kept: ${kept != null}")
-            insertPhoto(id, findId, info.copy(uri = uri), kept, keepCover)
-            if (review) offerReview(id, d.kind, d.crop, sorted.originalUri != null || original != null, upright, item?.code)
-            true
+            Copied(id, info.copy(uri = uri), kind, kept, d, sorted.originalUri != null || original != null, upright)
         }
+
+    /** A copied picture ([copyPicked]) put on find [findId], filed as what it was sorted to. */
+    private suspend fun recordPicked(findId: String, c: Copied, keepCover: Boolean) {
+        nextKind[findId] = c.decision.kind
+        insertPhoto(c.id, findId, c.info, c.kept, keepCover)
+    }
 
     /** [PhotoSort.decide] on a picture as read: a card item's photo is looked at for a card, any photo for a screenshot. */
     private fun sort(
         type: ItemType?, kind: String, bmp: android.graphics.Bitmap, name: String?, path: String?, camera: Boolean, cutStamps: Boolean,
+        asked: Boolean = false,
     ): io.github.thisisartman.collectibles.photo.PhotoSort.Decision {
         val sort = io.github.thisisartman.collectibles.photo.PhotoSort
         // The card is looked for once; its corners go with the decision, so the cut doesn't look again (2026-12-18)
@@ -422,7 +462,7 @@ class CollectionRepository @Inject constructor(
         // A stamp item's photo given no kind: a clear stamp on paper makes it the stamp (#221)
         val stamp = cutStamps && !shot && sort.checksStamp(type, kind) &&
             io.github.thisisartman.collectibles.photo.StampCrop.plan(bmp) != null
-        val d = sort.decide(type, kind, io.github.thisisartman.collectibles.photo.PhotoSort.Facts(found?.second, shot, stamp), cutStamps)
+        val d = sort.decide(type, kind, io.github.thisisartman.collectibles.photo.PhotoSort.Facts(found?.second, shot, stamp), cutStamps, asked)
         return if (d.crop == io.github.thisisartman.collectibles.photo.PhotoSort.Crop.CARD) d.copy(cardCorners = found?.first?.toList()) else d
     }
 
@@ -491,7 +531,7 @@ class CollectionRepository @Inject constructor(
             uris.forEachIndexed { i, uri ->
                 val read = reader.read(context, uri, deep = true, named = { AddPhotos.namesKnown(it, known) })
                 // The Ekitag app's own screen is a screenshot whatever its file is called (owner, 2026-12-22)
-                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text), read.cover, read.preview, read.stamp)
+                reads += PhotoSuggest.Read(read.text, (read.width > 0 && isScreenshot(uri, read.width, read.height)) || PhotoSuggest.looksLikeEkitag(read.text), read.cover, read.preview, read.stamp, read.card)
                 onRead(i + 1)
             }
         }
@@ -541,20 +581,47 @@ class CollectionRepository @Inject constructor(
         // done reported, added or already there; all of it off the main thread
         mates: Map<String, List<String>>? = null, onPhoto: () -> Unit = {},
     ): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        // Screenshots shared to a station's stamp with no kind are Ekitags ([PhotoSort]): they go on the station's
+        // Ekitag as an Ekitag photo, the rest on the stamp (kind-swap leftover, 2026-12-31: they went on the stamp)
+        if (kind == PhotoKind.OTHER && dao.item(itemId)?.type == ItemType.EKI_STAMP) {
+            val (shots, rest) = photos.partition { pickedIsScreenshot(android.net.Uri.parse(it.uri)) }
+            if (shots.isNotEmpty()) {
+                val tags = addShared(itemId, shots, centre, PhotoKind.EKITAG, originals, mates, onPhoto)
+                return@withContext tags + if (rest.isEmpty()) 0 else addShared(itemId, rest, centre, kind, originals, mates, onPhoto)
+            }
+        }
+        // Covers shared with no kind to a card not collected: cover photos, read as Add photos reads a cover's look
+        // ([io.github.thisisartman.collectibles.photo.PhotoText]), so they make a cover find and never collect the card
+        // (owner, 2026-12-31: only a card photo collects the card; the adding matrix's share of a cover collected it)
+        if (kind == PhotoKind.OTHER && dao.item(itemId)?.type == ItemType.MANHOLE_CARD && dao.collectingFindCount(itemId) == 0) {
+            val (covers, rest) = photos.partition { looksLikeCover(android.net.Uri.parse(it.uri)) }
+            if (covers.isNotEmpty()) {
+                val n = addShared(itemId, covers, centre, PhotoKind.MANHOLE, originals, mates, onPhoto)
+                return@withContext n + if (rest.isEmpty()) 0 else addShared(itemId, rest, centre, kind, originals, mates, onPhoto)
+            }
+        }
+        // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
+        val picked = itemId
+        @Suppress("NAME_SHADOWING") val itemId = routedItem(picked, kind)
         // The latest find, unless these were taken on another day or are a second stamp or tag (FindChoice); then a
         // find of its own, at the time the newest was taken (#280) and where they were taken
         val at = ShareGrouping.findTime(photos, now())
         val timed = photos.any { it.takenAt != null }
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
-        val type = latest?.let { dao.item(itemId)?.type }
+        val itemType = dao.item(itemId)?.type
+        val type = latest?.let { itemType }
+        // Covers of a card not collected: a cover find, the card still to get (owner, 2026-12-31)
+        val cover = CoverFind.starts(itemType, kind, collected = dao.collectingFindCount(itemId) > 0)
         val joins = latest != null && FindChoice.joins(latest, dao.photosOfFind(latest.id), at.takeIf { timed }, timed, type, kind)
         val findId = if (joins) latest!!.id else newId().also { f ->
             dao.insertFind(
                 Acquisition(
                     id = f, itemId = itemId, acquiredAt = at,
                     lat = centre?.first, lng = centre?.second, via = Via.MANUAL, createdAt = now(),
+                    quantity = if (cover) CoverFind.QUANTITY else 1,
                 ),
             )
+            if (cover) log.i("Share", "Cover find $f for card $itemId: not collected")
         }
         // A picture already at the place, on this thing or another one there, is not added again (#296)
         val here = photosAtPlace(itemId, mates ?: placeMates())
@@ -571,6 +638,55 @@ class CollectionRepository @Inject constructor(
         copied
     }
 
+    /**
+     * Whether a picture picked on an item page is at [itemId]'s place already, on it or another thing there, by the name
+     * and size the gallery gives ([SamePhoto]), as a share checks (adding matrix, 2026-12-31: the same gallery photo
+     * chosen twice on a stamp's page was added twice). Asked before any find is made for it.
+     */
+    suspend fun pickedAlreadyHere(itemId: String, picked: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val info = pickedInfo(picked)
+        SamePhoto.isIn(info.displayName, info.sizeBytes, photosAtPlace(itemId, placeMates()))
+    }
+
+    /**
+     * A gallery photo chosen on New collectible (S24 run, finding 6), on the new thing's find [findId] and sorted like
+     * any other. A screenshot chosen for a new station stamp is an Ekitag ([PhotoSort]): it goes on the station's Ekitag,
+     * or a new one of your own there, as on the stamp's page ([KindRoute]; kind-swap leftover, 2026-12-31: it went on
+     * the stamp). Returns the find it went on.
+     */
+    suspend fun addNewItemPhoto(context: android.content.Context, itemId: String, findId: String, picked: android.net.Uri): String {
+        if (dao.item(itemId)?.type != ItemType.EKI_STAMP || !pickedIsScreenshot(picked)) {
+            attachFromGallery(context, findId, picked, PhotoKind.OTHER)
+            return findId
+        }
+        val tag = routedItem(itemId, PhotoKind.EKITAG)
+        val taken = readShared(picked).takenAt
+        val find = if (dao.latestFindId(tag) != null) findOf(tag, taken, timed = taken != null, kind = PhotoKind.EKITAG) else logFindFromPhoto(tag, picked)
+        log.i("Photo", "A screenshot chosen for new station stamp $itemId goes on Ekitag $tag")
+        attachFromGallery(context, find, picked, PhotoKind.EKITAG)
+        return find
+    }
+
+    /**
+     * Whether a picked picture looks like a manhole cover and shows no card, as Add photos reads it
+     * ([io.github.thisisartman.collectibles.photo.PhotoText]: no card frame at all, and a cover's rim found). Read at
+     * about 1000 px; false when it can't be read.
+     */
+    private suspend fun looksLikeCover(uri: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        runCatching {
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+            var sample = 1
+            while (maxOf(o.outWidth, o.outHeight) / (sample * 2) >= 1000) sample *= 2
+            val bmp = context.contentResolver.openInputStream(uri)?.use {
+                android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+            } ?: return@runCatching false
+            try {
+                !io.github.thisisartman.collectibles.photo.CardTrim.looksLikeCard(bmp) && io.github.thisisartman.collectibles.photo.CoverCrop.find(bmp) != null
+            } finally { bmp.recycle() }
+        }.getOrDefault(false)
+    }
+
     /** Each thing's place mates by id, as Nearby groups them ([io.github.thisisartman.collectibles.ui.Places.mates]). */
     suspend fun placeMates(): Map<String, List<String>> = kotlinx.coroutines.withContext(Dispatchers.Default) {
         io.github.thisisartman.collectibles.ui.Places.mates(dao.observeItemRows().first())
@@ -585,8 +701,11 @@ class CollectionRepository @Inject constructor(
      * at home long after. An item already collected only gains the photo; otherwise it is found on [acquiredAt] when
      * the person gives a day, else today (#194: never "had before Meguri").
      */
-    suspend fun addNotebookStamp(itemId: String, picture: android.net.Uri, acquiredAt: Long?): Boolean =
-        addOldPhoto(itemId, picture, acquiredAt, PhotoKind.STAMP, tag = "Notebook")
+    suspend fun addNotebookStamp(itemId: String, picture: android.net.Uri, acquiredAt: Long?): Boolean {
+        // The same picture saved again is not added twice (adding matrix, 2026-12-31), as on the item page
+        if (pickedAlreadyHere(itemId, picture)) { log.i("Notebook", "Stamp picture for item $itemId is at its place already: not added again"); return false }
+        return addOldPhoto(itemId, picture, acquiredAt, PhotoKind.STAMP, tag = "Notebook")
+    }
 
     /**
      * A photo of something collected earlier: from a notebook page, or from a photo file (#188). An item already
@@ -595,14 +714,36 @@ class CollectionRepository @Inject constructor(
     suspend fun addOldPhoto(
         itemId: String, picture: android.net.Uri, acquiredAt: Long?, kind: String,
         name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
-    ): Boolean {
-        val findId = findOf(itemId, acquiredAt, timed, kind)
-        val ok = attachFromGallery(context, findId, picture, kind, name, size, cutStamps, keepCover = true)
+        /** [kind] was picked by hand in Add photos: kept as picked (owner, 2027-01-01). */
+        asked: Boolean = false,
+    ): Boolean = addOldPhotoFind(itemId, picture, acquiredAt, kind, name, size, tag, cutStamps, timed, asked) != null
+
+    /** [addOldPhoto], giving the find the photo landed on; null when nothing was added. */
+    suspend fun addOldPhotoFind(
+        itemId: String, picture: android.net.Uri, acquiredAt: Long?, kind: String,
+        name: String? = null, size: Long? = null, tag: String = "Import", cutStamps: Boolean = false, timed: Boolean = false,
+        asked: Boolean = false,
+    ): String? {
+        // An Ekitag picked for a station's stamp goes on its Ekitag, a stamp picked for an Ekitag on its stamp ([KindRoute])
+        @Suppress("NAME_SHADOWING") val itemId = routedItem(itemId, kind)
+        val item = dao.item(itemId)
+        // The photo is copied first, and the find and its photo are written together after (Poco, 2027-01-01: Meguri
+        // closed during Add left Yairo Station collected with no photo): closed before, nothing is added; a photo that
+        // can't be copied adds nothing either, so no find is left without the picture it was added for
+        val copied = copyPicked(context, item, "item $itemId", picture, kind, name, size, cutStamps, asked = asked)
         // Named as the review names it: a card's Card photo is a card, not a stamp (round 7 on the phone)
-        val word = AddPhotos.count(kind, dao.item(itemId)?.type).name.lowercase().replace('_', ' ')
-        log.i(tag, "Old $word photo for item $itemId (photo copied: $ok)")
-        return ok
+        val word = AddPhotos.count(kind, item?.type).name.lowercase().replace('_', ' ')
+        if (copied == null) { log.w(tag, "Old $word photo for item $itemId could not be copied: nothing added"); return null }
+        val findId = db.withTransaction {
+            findOf(itemId, acquiredAt, timed, kind).also { recordPicked(it, copied, keepCover = true) }
+        }
+        log.i(tag, "Old $word photo for item $itemId (photo copied: true)")
+        return findId
     }
+
+    /** Of [findIds], those no longer in Meguri (removed, or their item deleted). */
+    suspend fun goneFinds(findIds: Collection<String>): Set<String> =
+        findIds.filterTo(HashSet()) { dao.find(it) == null }
 
     private val looks by lazy { io.github.thisisartman.collectibles.photo.PictureLooks(context) }
 
@@ -618,7 +759,8 @@ class CollectionRepository @Inject constructor(
         val t0 = now()
         val picked = uris.associate { it.toString() to looks.of(it.toString()) }
         val pickedLooks = picked.mapNotNull { (u, l) -> l?.let { u to it } }.toMap()
-        val itemOf = dao.allFinds().associate { it.id to it.itemId }
+        val finds = dao.allFinds()
+        val itemOf = finds.associate { it.id to it.itemId }
         val photos = dao.allPhotos().filter { itemOf[it.acquisitionId] != null }
         if (photos.isEmpty()) return@withContext AddPhotos.InMeguri(looks = pickedLooks)
         val stored0 = photos.map { AddPhotos.Stored(itemOf[it.acquisitionId]!!, it.displayName, it.sizeBytes) }
@@ -632,7 +774,8 @@ class CollectionRepository @Inject constructor(
         if (rest.isNotEmpty()) {
             val addresses = photos.flatMap { AddPhotos.lookAddresses(it) }
             val stored = looks.stored(addresses)
-            val withLooks = AddPhotos.storedLooks(photos, itemOf, stored)
+            // Each with its find's day: an Ekitag screen of another day is another visit (Poco, 2027-01-01)
+            val withLooks = AddPhotos.storedLooks(photos, itemOf, stored, finds.associate { it.id to it.acquiredAt })
             log.d("AddPhotos", "Looks of ${uris.size} picked and ${addresses.size} stored pictures in ${now() - t0} ms; " +
                 "${stored.count { it.value == null }} stored and ${picked.count { it.value == null }} picked could not be read")
             // One line per photo for the next phone check: the nearest stored look, and how many bits apart
@@ -657,7 +800,7 @@ class CollectionRepository @Inject constructor(
     suspend fun addPhotosBefore(itemId: String, cover: String?): AddPhotos.Before? {
         val item = dao.item(itemId) ?: return null
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
-        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover)
+        return AddPhotos.Before(item.type, latest, latest?.let { dao.photosOfFind(it.id) }.orEmpty(), cover, collected = dao.collectingFindCount(itemId) > 0)
     }
 
     /**
@@ -668,13 +811,41 @@ class CollectionRepository @Inject constructor(
      */
     suspend fun findOf(itemId: String, acquiredAt: Long?, timed: Boolean = false, kind: String? = null): String {
         val latest = dao.latestFindId(itemId)?.let { dao.find(it) }
-        val type = if (kind != null && latest != null) dao.item(itemId)?.type else null
+        val itemType = if (kind != null) dao.item(itemId)?.type else null
+        val type = if (latest != null) itemType else null
+        // A cover photo of a card not collected: a cover find, the card still to get (owner, 2026-12-31)
+        val cover = kind != null && CoverFind.starts(itemType, kind, collected = dao.collectingFindCount(itemId) > 0)
         val photos = if (type != null && latest != null) dao.photosOfFind(latest.id) else emptyList()
         if (latest != null && FindChoice.joins(latest, photos, acquiredAt, timed, type, kind ?: PhotoKind.OTHER)) return latest.id
-        val f = FindChoice.newFind(newId(), itemId, acquiredAt, timed, now())
+        val f = if (cover) CoverFind.newFind(newId(), itemId, acquiredAt, timed, now()) else FindChoice.newFind(newId(), itemId, acquiredAt, timed, now())
         dao.insertFind(f)
-        log.i("Log", "Find ${f.id} for item $itemId from an old photo (${if (f.via == Via.BULK) "day only" else "with its time"}${if (latest != null) ", a find of its own" else ""})")
+        log.i("Log", "${if (cover) "Cover find" else "Find"} ${f.id} for item $itemId from an old photo (${if (f.via == Via.BULK) "day only" else "with its time"}${if (latest != null) ", a find of its own" else ""})")
         return f.id
+    }
+
+    /**
+     * The thing a photo of [kind] picked for [itemId] goes on ([KindRoute]): the station's Ekitag for an Ekitag picked
+     * for its stamp, its stamp for a stamp picked for an Ekitag, a new Ekitag of your own at a station with none; else
+     * [itemId] itself.
+     */
+    suspend fun routedItem(itemId: String, kind: String): String {
+        val item = dao.item(itemId) ?: return itemId
+        // Only an Ekitag photo on a stamp or a stamp photo on an Ekitag goes elsewhere: nothing else reads the place
+        val swaps = (item.type == ItemType.EKI_STAMP && kind == PhotoKind.EKITAG) || (item.type == ItemType.EKITAG && kind == PhotoKind.STAMP)
+        if (!swaps) return itemId
+        val mates = placeMates()[itemId].orEmpty().toSet()
+        val here = dao.allItems().filter { it.id in mates }
+        return when (val to = KindRoute.route(item, kind, here)) {
+            is KindRoute.To.Item -> to.id.also { if (it != itemId) log.i("Photo", "A $kind photo picked for $itemId (${item.type}) goes on $it") }
+            is KindRoute.To.NewTag -> addOwnTag(item, null, null, null).also { log.i("Photo", "An Ekitag photo picked for station stamp $itemId goes on a new Ekitag $it") }
+        }
+    }
+
+    /** Whether a picked picture is a phone screenshot ([io.github.thisisartman.collectibles.photo.PhotoSort.isScreenshot]), read from its size. */
+    suspend fun pickedIsScreenshot(picked: android.net.Uri): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { context.contentResolver.openInputStream(picked)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o) } }
+        isScreenshot(picked, o.outWidth.coerceAtLeast(0), o.outHeight.coerceAtLeast(0))
     }
 
     /**
@@ -706,9 +877,19 @@ class CollectionRepository @Inject constructor(
         return n > 0
     }
 
+    fun photoLabels(): Flow<List<PhotoLabelRow>> = dao.observePhotoLabels()
+
+    /** A photo's label (Task 5.7): a default sets the role and clears the label; your own label keeps the role (a Cover stays a Cover). */
+    suspend fun setPhotoLabel(photoId: String, role: String, label: String?) {
+        dao.setPhotoRoleAndLabel(photoId, role, label)
+        log.i("Photo", "Label of $photoId is now $role" + if (label != null) " (own label)" else "")
+        dao.photo(photoId)?.let { autoCover(photoId, it.acquisitionId) }
+    }
+
     suspend fun setPhotoKind(photoId: String, kind: String) {
         dao.setPhotoRole(photoId, kind)
         log.i("Photo", "Kind of $photoId is now $kind")
+        dao.photo(photoId)?.let { collectOnCard(it.acquisitionId, kind) }
         // Marking a photo as the item's main kind can make it the display picture too
         dao.photo(photoId)?.let { autoCover(photoId, it.acquisitionId) }
     }
@@ -1140,7 +1321,17 @@ class CollectionRepository @Inject constructor(
         }
         log.i("Photo", "Attached ${photo.displayName} to find $findId")
         if (role == PhotoKind.PLACE) nudge.placePhotoAdded(findId)
+        collectOnCard(findId, role)
         autoCover(id, findId, keepCover)
+    }
+
+    /** A cover find ([CoverFind]) given the card itself ([role]) becomes a find like any other: the card is collected. */
+    private suspend fun collectOnCard(findId: String, role: String) {
+        val f = dao.find(findId) ?: return
+        if (CoverFind.counts(f)) return
+        if (!CoverFind.collects(dao.itemOfFind(findId)?.type, role)) return
+        dao.setFindQuantity(findId, 1)
+        log.i("Log", "Cover find $findId has the card now: collected")
     }
 
     /**
@@ -1175,6 +1366,7 @@ internal object EditedFields {
         type = edited.type, nameJa = edited.nameJa, nameRomaji = edited.nameRomaji, placeName = edited.placeName,
         address = edited.address, hoursText = edited.hoursText, notes = edited.notes, lat = edited.lat, lng = edited.lng,
         coverLat = edited.coverLat, coverLng = edited.coverLng, placeKind = edited.placeKind,
+        buildingSpot = edited.buildingSpot, priceYen = edited.priceYen,
     )
 }
 

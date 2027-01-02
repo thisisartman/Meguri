@@ -50,6 +50,20 @@ object TimelineDays {
     fun <T> byDay(entries: List<T>, at: (T) -> Long, tz: TimeZone = TimeZone.getDefault()): List<Day<T>> =
         entries.groupBy { TripReport.dayStart(at(it), tz) }.entries.sortedByDescending { it.key }
             .map { (day, list) -> Day(day, list.sortedByDescending(at)) }
+
+    /** My Book's Timeline square: the latest day, its [count], up to [max] of its things (newest first) and how many more. */
+    data class Glance<T>(val start: Long, val count: Int, val shown: List<T>, val more: Int)
+
+    /**
+     * The latest of [days] for the square (0.8.5, owner 2026-12-30), or null with no finds. [count] is the day's one count
+     * ([TripReport.countOn]), as the Timeline's own day header gives it; a thing found twice that day shows once.
+     */
+    fun <T> glance(days: List<Day<T>>, count: (Long) -> Int, max: Int = 3, key: (T) -> Any): Glance<T>? {
+        val day = days.firstOrNull() ?: return null
+        val n = count(day.start)
+        val shown = day.entries.distinctBy(key).take(max)
+        return Glance(day.start, n, shown, (n - shown.size).coerceAtLeast(0))
+    }
 }
 
 /** Where the Timeline's line runs, from the page's start edge, and the room the content leaves for it. */

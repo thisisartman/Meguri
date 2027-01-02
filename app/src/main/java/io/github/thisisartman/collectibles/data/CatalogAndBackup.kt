@@ -19,7 +19,11 @@ import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class ImportResult(val added: Int, val updated: Int, val lines: Int, val skipped: List<String>, val unchanged: Int = 0)
+data class ImportResult(
+    val added: Int, val updated: Int, val lines: Int, val skipped: List<String>, val unchanged: Int = 0,
+    /** Rows left out because they would change the kind of something you have found ([CatalogImportPlan.kindChanges]). */
+    val kindsKept: Int = 0,
+)
 
 /** Whether a catalogue row changes what is stored; a reload of the same file changes nothing. */
 fun catalogRowChanges(existing: Item?, incoming: Item): Boolean =
@@ -162,12 +166,10 @@ class CatalogAndBackup @Inject constructor(
                 split.remove.forEach { (line, item) -> dao.deleteLineStation(line, item) }
                 if (split.add.isNotEmpty()) dao.upsertLineStations(split.add)
             }
-            // Ekitag rows with a line, at stations the phone has
-            val tags = Csv.parseWithHeader(bundledText()).filter { m ->
-                m["type"]?.trim() == ItemType.EKITAG.name && !m["line_id"].isNullOrBlank() &&
-                    dao.itemByCatalogKey("${ItemType.EKI_STAMP}:${m["name_ja"]?.trim()}") != null
-            }
-            val imported = if (tags.isEmpty()) null else importRows(tags)
+            // Ekitags by line at stations the phone has (StationOperators.tagPass)
+            val onPhone = dao.allItems().mapNotNull { it.catalogKey }.toSet()
+            val tags = StationOperators.tagPass(Csv.parseWithHeader(bundledText()), onPhone::contains)
+            val imported = if (tags.keys.isEmpty()) null else importRows(tags.rows, only = tags.keys)
             "${split.items.size} operator stamps, ${split.remove.size} lines moved, ${imported?.added ?: 0} Ekitags by line added"
         }
         prefs.edit().putBoolean(StationRepair.OPERATORS, true).apply()
@@ -229,15 +231,16 @@ class CatalogAndBackup @Inject constructor(
             db.withTransaction {
                 // Categories only: a sub-category (schema v11) never takes a CSV category by its name
                 val types = dao.allCollectionTypes().filter { it.parentType == null }.toMutableList()
-                val typeOf = names.associateWith { name ->
+                // Each new category a millisecond after the one before, so My book lists them in the file's order
+                val typeOf = names.withIndex().associate { (i, name) -> name to (
                     types.firstOrNull { it.name.trim().equals(name, ignoreCase = true) || it.nameJa?.trim()?.equals(name, ignoreCase = true) == true }
                         ?: run {
                             // A colour no category has yet, as a new category on New collectible gets
                             val colours = io.github.thisisartman.collectibles.ui.CUSTOM_COLORS
                             val colour = colours.firstOrNull { c -> types.none { it.color == c } } ?: colours[types.size % colours.size]
-                            CollectionType(id = UUID.randomUUID().toString(), name = name, color = colour, icon = "collect", createdAt = now)
+                            CollectionType(id = UUID.randomUUID().toString(), name = name, color = colour, icon = "collect", createdAt = now + i)
                                 .also { dao.upsertCollectionType(it); types += it }
-                        }
+                        })
                 }
                 val existing = read.rows.map { it.key }.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey!! }
                 PlaceList.merge(read.rows, existing, { typeOf.getValue(it).id }, now) { UUID.randomUUID().toString() }
@@ -287,7 +290,8 @@ class CatalogAndBackup @Inject constructor(
         return lock.withLock { importRows(maps, prune) }
     }
 
-    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null): ImportResult {
+    /** [only]: the items it may write, by key ([StationOperators.tagPass]); null: every row's. */
+    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null, only: Set<String>? = null): ImportResult {
         var added = 0
         var updated = 0
         var unchanged = 0
@@ -296,7 +300,17 @@ class CatalogAndBackup @Inject constructor(
         val now = System.currentTimeMillis()
         val t0 = System.currentTimeMillis()
         val stages = mutableListOf<String>()
-        val parsed = maps.mapIndexedNotNull { i, m -> CatalogRow.from(m).getOrElse { skipped += "row ${i + 2}: ${it.message}"; null } }
+        val read = maps.mapIndexedNotNull { i, m -> CatalogRow.from(m).getOrElse { skipped += "row ${i + 2}: ${it.message}"; null }?.let { i + 2 to it } }
+        // A row never changes the kind of something you have found (CatalogImportPlan.kindChanges): left out and reported
+        val sameKeys = read.map { it.second.catalogKey }.distinct().chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
+        val kinds = read.map { it.second.catalogKey to it.second.type }.toSet()
+        val found = sameKeys.values.filter { e -> kinds.any { (k, t) -> k == e.catalogKey && t != e.type } && dao.findCount(e.id) > 0 }.map { it.id }.toSet()
+        val clash = CatalogImportPlan.kindChanges(read.map { it.second }, sameKeys, found::contains).map { it.index }.toSet()
+        clash.sorted().forEach { i ->
+            val (line, r) = read[i]
+            skipped += "row $line: ${r.catalogKey} has finds as ${sameKeys[r.catalogKey]?.type}; left out, as ${r.type} it would change kind"
+        }
+        val parsed = read.filterIndexed { i, _ -> i !in clash }.map { it.second }
         // A handful of queries for the whole file, not three per row: one row at a time took 36 s for 156 rows on the
         // emulator (2026-11-08), the "opening delay" the owner timed at 8 s on the S23
         stages += "rows ${System.currentTimeMillis() - t0}"
@@ -310,7 +324,7 @@ class CatalogAndBackup @Inject constructor(
             val tLookup = System.currentTimeMillis()
             val existing = keys.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
             stages += "lookup ${System.currentTimeMillis() - tLookup}"
-            val made = CatalogImportPlan.items(parsed, keyed, existing, now) { UUID.randomUUID().toString() }
+            val made = CatalogImportPlan.items(parsed, keyed, existing, now, only) { UUID.randomUUID().toString() }
             val toWrite = mutableListOf<Item>()
             val lines = LinkedHashMap<String, Line>()
             made.values.forEach { item ->
@@ -325,10 +339,15 @@ class CatalogAndBackup @Inject constructor(
                 }
             }
             val plan = StationOperators.linePlan(parsed, keyed) { made[it]?.id }
+            // A line's colour (v12): the pack's when it gives one, else the one already stored
+            val colours = if (parsed.any { it.lineId != null }) dao.allLines().associate { it.id to it.colour } else emptyMap()
             val stations = plan.stations
             parsed.forEach { row ->
                 if (row.lineId != null && row.lineSeq != null) {
-                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId)) }
+                    val line = lines.getOrPut(row.lineId) {
+                        Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId), colours[row.lineId])
+                    }
+                    if (row.lineColour != null && line.colour != row.lineColour) lines[row.lineId] = line.copy(colour = row.lineColour)
                     lineIds += row.lineId
                 }
             }
@@ -365,7 +384,7 @@ class CatalogAndBackup @Inject constructor(
         // The station passes and Unclassified finds follow straight away, not at the next start (round 6 on the phone)
         if (added > 0 || updated > 0 || prune != null) CatalogueChanges.changed()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
-        return ImportResult(added, updated, lineIds.size, skipped, unchanged)
+        return ImportResult(added, updated, lineIds.size, skipped, unchanged, kindsKept = clash.size)
     }
 
     /**
@@ -413,6 +432,8 @@ class CatalogAndBackup @Inject constructor(
                 // Your own categories, which items.csv points at by custom_type_id (#170)
                 text("categories.csv", categoriesCsv(categories))
                 text("lines.csv", linesCsv(lines, ls))
+                // Card details (schema v12), which point at items.csv by item_id
+                text("details.csv", detailsCsv(rows.details))
                 var files = 0
                 if (withPhotos) onPhoto(0, photos.size)
                 if (withPhotos) photos.forEachIndexed { i, p ->
@@ -455,7 +476,7 @@ class CatalogAndBackup @Inject constructor(
         val rows = db.withTransaction {
             dbFile.inputStream().use { input -> target.outputStream().use { input.copyTo(it) } }
             if (wal.exists() && wal.length() > 0L) wal.inputStream().use { input -> targetWal.outputStream().use { input.copyTo(it) } }
-            Snapshot(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes())
+            Snapshot(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails())
         }
         SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE).use { copy ->
             copy.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { c ->
@@ -472,15 +493,18 @@ class CatalogAndBackup @Inject constructor(
         val lines: List<Line>,
         val lineStations: List<LineStation>,
         val categories: List<CollectionType>,
+        val details: List<ItemDetail>,
     )
 
     companion object {
         fun itemsCsv(items: List<Item>) = buildString {
             append(Csv.line("id", "type", "catalog_key", "code", "name_ja", "name_romaji", "series", "release_date", "prefecture", "municipality",
-                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind", "sub_type_id", "line_name"))
+                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind", "sub_type_id", "line_name",
+                "building_spot", "handout_status", "handout_since", "official_text", "price_yen"))
             items.forEach { i ->
                 append(Csv.line(i.id, i.type, i.catalogKey, i.code, i.nameJa, i.nameRomaji, i.series, i.releaseDate, i.prefecture, i.municipality,
-                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind, i.subTypeId, i.lineName))
+                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind, i.subTypeId, i.lineName,
+                    i.buildingSpot, i.handoutStatus, i.handoutSince, i.officialText, i.priceYen))
             }
         }
 
@@ -497,18 +521,25 @@ class CatalogAndBackup @Inject constructor(
 
         /** Each station's place on a line, with the line's name and operator (#209: the operator was left out). */
         fun linesCsv(lines: List<Line>, stations: List<LineStation>) = buildString {
-            append(Csv.line("line_id", "name_ja", "name_romaji", "operator", "station_item_id", "seq"))
+            // The colour (schema v12) as ARGB, as categories.csv writes a category's colour
+            append(Csv.line("line_id", "name_ja", "name_romaji", "operator", "station_item_id", "seq", "colour"))
             val byLine = lines.associateBy { it.id }
-            stations.forEach { s -> append(Csv.line(s.lineId, byLine[s.lineId]?.nameJa, byLine[s.lineId]?.nameRomaji, byLine[s.lineId]?.operator, s.itemId, s.seq)) }
+            stations.forEach { s -> append(Csv.line(s.lineId, byLine[s.lineId]?.nameJa, byLine[s.lineId]?.nameRomaji, byLine[s.lineId]?.operator, s.itemId, s.seq, byLine[s.lineId]?.colour)) }
         }
 
         fun photosCsv(photos: List<Photo>) = buildString {
             append(Csv.line("id", "find_id", "content_uri", "display_name", "relative_path", "size_bytes", "mediastore_id", "taken_at", "missing",
-                "role", "exif_lat", "exif_lng", "created_at", "original_uri", "cleaned"))
+                "role", "exif_lat", "exif_lng", "created_at", "original_uri", "cleaned", "label"))
             photos.forEach { p ->
                 append(Csv.line(p.id, p.acquisitionId, p.contentUri, p.displayName, p.relativePath, p.sizeBytes, p.mediastoreId, p.takenAt, p.missing,
-                    p.role, p.exifLat, p.exifLng, p.createdAt, p.originalUri, p.cleaned))
+                    p.role, p.exifLat, p.exifLng, p.createdAt, p.originalUri, p.cleaned, p.label))
             }
+        }
+
+        /** Card details (schema v12, item pages): one row per detail, from the catalogue or read off a card. */
+        fun detailsCsv(details: List<ItemDetail>) = buildString {
+            append(Csv.line("id", "item_id", "label_key", "raw_label", "value", "source", "side", "seq", "read_at", "sure"))
+            details.forEach { d -> append(Csv.line(d.id, d.itemId, d.labelKey, d.rawLabel, d.value, d.source, d.side, d.seq, d.readAt, d.sure)) }
         }
 
         fun categoriesCsv(categories: List<CollectionType>) = buildString {
