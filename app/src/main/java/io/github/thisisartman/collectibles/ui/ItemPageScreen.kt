@@ -365,7 +365,7 @@ fun ItemPageScreen(
     editTag?.let { tid ->
         val subs by vm.subTypes.collectAsStateWithLifecycle()
         WhichTagSheet(
-            stationName = place.anchor.item.displayName(ja), lines = hereLines.map(::lineLabel), guessed = tagOpen?.item?.lineName ?: lineGuess, reading = lineReading,
+            stationName = place.anchor.item.displayName(ja), lines = hereLines.map(::lineLabel), guessed = io.github.thisisartman.collectibles.data.EkitagScreen.ownLine(tagOpen?.item?.lineName) ?: lineGuess, reading = lineReading,
             designs = io.github.thisisartman.collectibles.data.CollectibleGroups.subsOf(ItemType.EKITAG.name, subs), ja = ja,
             onNewDesign = { name -> vm.addSubType(name, ItemType.EKITAG.name, "ekitag") },
             onSave = { line, sub, note -> confirm(); vm.changeTag(tid, line, sub, note); editTag = null },
@@ -467,7 +467,7 @@ fun ItemPageScreen(
                             lines = (if (one.item.type == ItemType.EKITAG) hereLines.filter { l -> one.item.lineName == l.nameJa || one.item.lineName == l.nameRomaji } else linesById[one.item.id].orEmpty())
                                 .map { LineLabel(it, it.colour) },
                             onOpenLine = onOpenLine,
-                            lineAsk = if (one.item.type == ItemType.EKITAG && one.collected && one.item.lineName == null && hereLines.isNotEmpty())
+                            lineAsk = if (Places.asksLine(one, hereLines))
                                 LineAsk(lineGuess, lineReading, onYes = { l -> confirm(); vm.changeTag(one.item.id, l, one.item.subTypeId, null) }, onChange = { editTag = one.item.id })
                             else null,
                         )
@@ -497,11 +497,11 @@ fun ItemPageScreen(
                                 name = { t -> tileNames.getValue(t.item.id) },
                                 // A stamp says its lines where the station has a stamp for each operator
                                 detail = { t ->
-                                    if (t.item.type == ItemType.EKITAG) tagLine(t.item.lineName)
+                                    if (t.item.type == ItemType.EKITAG) tagLine(io.github.thisisartman.collectibles.data.EkitagScreen.ownLine(t.item.lineName))
                                     else linesById[t.item.id].orEmpty().map(::lineLabel).takeIf { stamps.size > 1 && it.isNotEmpty() }?.joinToString(if (ja) "・" else ", ")
                                 },
                                 photoLabel = { ph -> photoLabels[ph.id] },
-                                needsLine = { t -> askLine && t.collected && t.item.type == ItemType.EKITAG && t.item.lineName == null },
+                                needsLine = { t -> askLine && Places.asksLine(t, hereLines) },
                                 boosted = { t, ph -> io.github.thisisartman.collectibles.photo.BoostMark.on(t.item.type, ph) },
                                 stationPhotoLabel = stationPhotoLabel,
                             ).copy(photos = emptyList())
@@ -906,7 +906,7 @@ private fun OneInfo(
         LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } }, Modifier.padding(top = 8.dp))
         val subs by vm.subTypes.collectAsStateWithLifecycle()
         val design = item.subTypeId?.let { sid -> subs.firstOrNull { it.id == sid } }
-        val lineChip = item.lineName?.takeIf { lines.isEmpty() }
+        val lineChip = io.github.thisisartman.collectibles.data.EkitagScreen.ownLine(item.lineName)?.takeIf { lines.isEmpty() }
         if (lineChip != null || design != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 lineChip?.let { l -> androidx.compose.material3.SuggestionChip(onClick = {}, enabled = false, label = { Text(l) }) }
