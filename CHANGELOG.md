@@ -64,6 +64,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
 - Turning the weekly backup off takes its failure notification away
 - The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
+- Map: the blue dot showing where you are is drawn above every pin and gold group, so it is never hidden. Its soft halo stays under the pins
+- Map: things a few metres apart, such as Kawagoe Station's stamp and the manhole card at its tourist office, sit side by side around their spot, and groups open into single pins from one zoom level earlier. At close zoom, tapping a group whose things all share one spot shows them around it, without zooming; a tap on the map or zooming out puts them back in their group
 
 ## [0.8.4] - 2026-12-27
 
