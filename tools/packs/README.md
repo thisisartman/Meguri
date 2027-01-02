@@ -32,6 +32,15 @@ python3 tools/packs/join_catalogues.py app/src/main/assets/catalogue/trip-niigat
 
 `join_catalogues.py` refuses a prefecture and type found in both files, and a key used in two prefectures, except the two already published (`EKI_STAMP:京橋駅` in Tokyo and Osaka, `EKI_STAMP:新田駅` in Saitama and Kyoto).
 
+Maps of the prefectures new in v2.5 (Fukui JP-18, Shizuoka JP-22, Okayama JP-33, Hiroshima JP-34) were cut from the Protomaps build of 2026-12-30 along `tools/map-pack/regions/<code>-region.geojson`: the union of the prefecture's municipal boundaries (OSM, admin level 7) and the app's ring in `prefectures.json`, each widened 3 km, as the Ibaraki map. Every station row of the prefecture lies inside it.
+
+```sh
+pmtiles extract https://build.protomaps.com/20261230.pmtiles JP-18-map.pmtiles --region=tools/map-pack/regions/JP-18-region.geojson --maxzoom=14
+python3 tools/packs/make_packs.py <joined.csv> app/src/main/assets/map/prefectures.json <out> --map JP-18=JP-18-map.pmtiles
+```
+
+Sizes: Fukui 16 MB, Shizuoka 46 MB, Okayama 35 MB, Hiroshima 38 MB.
+
 ## Region versions (2026-12, #394)
 
 Each prefecture has a version, `MAJOR.MINOR.PATCH`, in `index.json` under `"regions"` (`{"JP-15": "2.1.0", ...}`). The app shows it on the region's Catalogue row when an update is waiting ("2.1 → 2.2"). Give the last release's `index.json` to the build and it works the versions out by comparing each prefecture's packs with that release:

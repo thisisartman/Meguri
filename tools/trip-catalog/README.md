@@ -237,3 +237,23 @@ python tools/trip-catalog/refine_osaka.py tools/packs/catalogue-regions.csv
 - A new station's row is unconfirmed; a station already published as having a stamp keeps its availability on its new lines (27 rows).
 - Colours: from OSM for the Osaka Metro lines, Kita-Osaka Kyuko, Keihan Katano, Hankyu Senri, Takarazuka and Minoo, Nankai Koya, Takashinohama, Tanagawa and Semboku, the Kintetsu lines, the monorail and Nose Electric. `line_colours.py` reads the operators' long names (大阪市高速電気軌道, 近畿日本鉄道, 阪急電鉄, 阪神電気鉄道, 南海電気鉄道, 京阪電気鉄道) and drops Kintetsu's and Hanshin's 普通; this also gives the published Yamatoji, Hanwa and Keihan Main lines a colour (they had none; no colour changed). Neutral: Hankyu Kyoto and Kobe and Nankai Main (several colours in OSM), Keihan Nakanoshima, Hanshin, Nankai Airport, the Hankai trams and Mizuma (no colour or no matching name).
 - Ekitag: the published Osaka tags (Keihan, Hankyu, the monorail, Kintetsu, Kita-Osaka Kyuko, Nose Electric, Hanshin) already cover what the cached releases name; JR West has none.
+
+## Fukui, Shizuoka, Okayama and Hiroshima (2027-01-02)
+Four prefectures with no pack before. Per prefecture, in this order (each build sees the stations the ones before added, so a name used in another prefecture gets its line in the key: 福井駅 (水島本線), 大原駅 (アストラムライン), 原駅 (東海道本線) ...):
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-18 tools/trip-catalog/sources/osm-fukui-stations-2027-01-02.json
+python tools/trip-catalog/build_fukui_lines.py
+python tools/trip-catalog/refine_fukui.py tools/packs/catalogue-regions.csv
+(the same for shizuoka JP-22, okayama JP-33, hiroshima JP-34)
+python tools/trip-catalog/add_new_ekitags.py tools/packs/catalogue-regions.csv
+```
+
+- Each builder reads only its own prefecture's OSM snapshot, so a station of the same name elsewhere (Tokyo's 大門, 京橋) is never taken. Lines that run on (the Tokaido, Sanyo and Hokuriku Shinkansen, JR Central's Tokaido Line from Aichi, the Iida Line, the Sanyo Line from Okayama into Hiroshima, Geibi, Ibara) are numbered over their whole length; `rows_from`/`rows_to` keep each prefecture's rows. The published Shinkansen and Aichi stations keep their numbers.
+- Fukui: 8 lines, 130 stations (Hokuriku Shinkansen, the JR Hokuriku Line's Shin-Hikida and Tsuruga, Hapi-Line Fukui, Obama, Etsumi-Hoku, Echizen Railway's two lines, Fukui Railway). Shizuoka: 14 lines, 216 stations (Tokaido Shinkansen and Main Line, Gotemba, Minobu, Iida, Ito, Izukyu, Izuhakone Sunzu, Gakunan, Shizuoka Railway, Enshu Railway, Tenryu Hamanako, Oigawa Main and Ikawa). Okayama: 16 lines, 162 stations (Sanyo Shinkansen and Line, Ako, Uno, Honshi-Bisan, Tsuyama, Kibi, Hakubi, Kishin, Inbi, Geibi, Ibara, Mizushima, Chizu, Okayama's two tram lines). Hiroshima: 16 lines, 234 stations (Sanyo Shinkansen and Line, Kure, Kabe, Geibi, Fukuen, Kisuki, Ibara, Hiroden's seven lines, Astram). Every row has a city.
+- `build_tokyo_lines.CELL` now reads a station link written with an underscore before the bracket (`[[山王駅_(福井県)|山王駅]]`); only Echizen Railway's two articles and the Tobu Koizumi Line's have one, and the Gunma build is unchanged by it.
+- Defs by hand: Okayama's Higashiyama tram line starts at 岡山駅前 (the stop list starts after it); OSM names some stops by their short name or with figures (`osm_names`: 西大寺町, 宇品2丁目, 紙屋町東/西, 祗園新橋北 ...).
+- Not on a line: JR West's freight terminals, Okayama's 京橋 tram stop and Hiroden's temporary Miyajima race-course stop (no OSM node), the Jukkoku cable car, the preserved Katetsu line at Kirigahara, Hiroden's 的場町 and 段原一丁目 stops (not in the line tables) and Fukui Railway's spur to Fukui Station.
+- Colours from OSM: Obama, Fukui Railway, Tokaido (JR Central), Gotemba, Minobu, Ito, Izukyu, Shizuoka Railway, Ikawa, Ako, Uno, Honshi-Bisan (as the Seto-Ohashi Line), Kibi, Kabe, Geibi. `ALIASES` has the OSM names with the operator's name. Most other JR West lines, the Hiroden lines (OSM colours its route numbers, not its lines) and lines whose OSM colour is a word (Izuhakone, Enshu, Astram, Okayama's trams) stay neutral.
+- Ekitag (`add_new_ekitags.py`, 74 rows): Fukui Railway 7, Echizen Railway 5 and Hapi-Line Fukui 5 (2024-10); JR East's Ito Line 2, Izukyu 15, Tenryu Hamanako 9 and Shizuoka Railway 3; Mizushima Rinkai 5; Astram 22 (2026-11). The debut leaflets of Izuhakone, Oigawa, Enshu, Ibara, Gakunan and JR Central's Minobu and Gotemba lines show their stations only in pictures and are not added. JR West has none. Astram's 大塚駅 and 牛田駅 take （アストラムライン）, as Tokyo has tags of those names.
+- Maps: see `tools/packs/README.md` (the regional catalogue).

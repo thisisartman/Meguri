@@ -1,0 +1,75 @@
+{
+ "about": "Input of build_fukui_lines.py: every railway line with a station in Fukui. Keys as in tokyo-line-defs.json. Fukui had no pack before. Lines running on into another prefecture are numbered over their whole length (the published Shinkansen and JR Central lines keep their numbers); rows_from/rows_to keep rows to Fukui's stations.",
+ "romaji": {},
+ "osm_names": {},
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_HOKURIKU_SHINKANSEN",
+   "line_name_ja": "北陸新幹線",
+   "line_name_romaji": "Hokuriku Shinkansen",
+   "op": "西日本旅客鉄道",
+   "wiki": "北陸新幹線",
+   "table": "開業区間",
+   "rows_from": "芦原温泉駅"
+  },
+  {
+   "line_id": "JR_HOKURIKU",
+   "line_name_ja": "北陸本線",
+   "line_name_romaji": "Hokuriku Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "北陸本線",
+   "table": "駅一覧",
+   "rows_from": "新疋田駅"
+  },
+  {
+   "line_id": "HAPILINE",
+   "line_name_ja": "ハピラインふくい線",
+   "line_name_romaji": "Hapi-Line Fukui Line",
+   "op": "ハピラインふくい",
+   "wiki": "ハピラインふくい線",
+   "table": "駅一覧",
+   "rows_to": "牛ノ谷駅"
+  },
+  {
+   "line_id": "JR_OBAMA",
+   "line_name_ja": "小浜線",
+   "line_name_romaji": "Obama Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "小浜線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_ETSUMIHOKU",
+   "line_name_ja": "越美北線",
+   "line_name_romaji": "Etsumi-Hoku Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "越美北線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "ECHIZEN_KATSUYAMA",
+   "line_name_ja": "勝山永平寺線",
+   "line_name_romaji": "Katsuyama Eiheiji Line",
+   "op": "えちぜん鉄道",
+   "wiki": "えちぜん鉄道勝山永平寺線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "ECHIZEN_MIKUNI",
+   "line_name_ja": "三国芦原線",
+   "line_name_romaji": "Mikuni Awara Line",
+   "op": "えちぜん鉄道",
+   "wiki": "えちぜん鉄道三国芦原線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "FUKUTETSU",
+   "line_name_ja": "福武線",
+   "line_name_romaji": "Fukubu Line",
+   "op": "福井鉄道",
+   "wiki": "福井鉄道福武線",
+   "table": "たけふ新駅 - 田原町駅間"
+  }
+ ]
+}

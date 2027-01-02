@@ -1,0 +1,2522 @@
+{
+ "about": "Built by build_shizuoka_lines.py from data/shizuoka-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-shizuoka-stations-2027-01-02.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "order_from": {
+    "article": "東海道新幹線",
+    "revid": 112038663,
+    "timestamp": "2026-12-05T23:26:58Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:熱海駅",
+     "name_ja": "熱海駅",
+     "name_romaji": "Atami Station",
+     "lat": "35.104090",
+     "lng": "139.077777",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:三島駅",
+     "name_ja": "三島駅",
+     "name_romaji": "Mishima Station",
+     "lat": "35.126297",
+     "lng": "138.911516",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:新富士駅",
+     "name_ja": "新富士駅",
+     "name_romaji": "Shin-Fuji Station",
+     "lat": "35.142132",
+     "lng": "138.663461",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:静岡駅",
+     "name_ja": "静岡駅",
+     "name_romaji": "Shizuoka Station",
+     "lat": "34.971537",
+     "lng": "138.388329",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:掛川駅",
+     "name_ja": "掛川駅",
+     "name_romaji": "Kakegawa Station",
+     "lat": "34.769115",
+     "lng": "138.014939",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:浜松駅",
+     "name_ja": "浜松駅",
+     "name_romaji": "Hamamatsu Station",
+     "lat": "34.704006",
+     "lng": "137.734814",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "JR_TOKAIDO_CENTRAL",
+   "line_name_ja": "東海道本線",
+   "line_name_romaji": "Tokaido Main Line",
+   "order_from": {
+    "article": "東海道線 (静岡地区)",
+    "revid": 112153275,
+    "timestamp": "2026-12-14T21:31:11Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:熱海駅",
+     "name_ja": "熱海駅",
+     "name_romaji": "Atami Station",
+     "lat": "35.104090",
+     "lng": "139.077777",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:函南駅",
+     "name_ja": "函南駅",
+     "name_romaji": "Kannami Station",
+     "lat": "35.108727",
+     "lng": "138.970990",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:三島駅",
+     "name_ja": "三島駅",
+     "name_romaji": "Mishima Station",
+     "lat": "35.126297",
+     "lng": "138.911516",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:沼津駅",
+     "name_ja": "沼津駅",
+     "name_romaji": "Numazu Station",
+     "lat": "35.103127",
+     "lng": "138.859335",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:片浜駅",
+     "name_ja": "片浜駅",
+     "name_romaji": "Katahama Station",
+     "lat": "35.117986",
+     "lng": "138.819459",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:原駅 (東海道本線)",
+     "name_ja": "原駅",
+     "name_romaji": "Hara Station",
+     "lat": "35.124814",
+     "lng": "138.793707",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:東田子の浦駅",
+     "name_ja": "東田子の浦駅",
+     "name_romaji": "Higashi-Tagonoura Station",
+     "lat": "35.136107",
+     "lng": "138.746107",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:吉原駅",
+     "name_ja": "吉原駅",
+     "name_romaji": "Yoshiwara Station",
+     "lat": "35.143905",
+     "lng": "138.702337",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:富士駅",
+     "name_ja": "富士駅",
+     "name_romaji": "Fuji Station",
+     "lat": "35.151495",
+     "lng": "138.650923",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:富士川駅",
+     "name_ja": "富士川駅",
+     "name_romaji": "Fujikawa Station",
+     "lat": "35.141116",
+     "lng": "138.618560",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:新蒲原駅",
+     "name_ja": "新蒲原駅",
+     "name_romaji": "Shin-Kambara Station",
+     "lat": "35.119455",
+     "lng": "138.607788",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:蒲原駅",
+     "name_ja": "蒲原駅",
+     "name_romaji": "Kambara Station",
+     "lat": "35.114085",
+     "lng": "138.583166",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:由比駅",
+     "name_ja": "由比駅",
+     "name_romaji": "Yui Station",
+     "lat": "35.097192",
+     "lng": "138.552950",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:興津駅",
+     "name_ja": "興津駅",
+     "name_romaji": "Okitsu Station",
+     "lat": "35.052559",
+     "lng": "138.521974",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:清水駅 (東海道本線)",
+     "name_ja": "清水駅",
+     "name_romaji": "Shimizu Station",
+     "lat": "35.023334",
+     "lng": "138.489049",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:草薙駅",
+     "name_ja": "草薙駅",
+     "name_romaji": "Kusanagi Station",
+     "lat": "35.001429",
+     "lng": "138.442615",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:東静岡駅",
+     "name_ja": "東静岡駅",
+     "name_romaji": "Higashi-Shizuoka Station",
+     "lat": "34.984232",
+     "lng": "138.413077",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:静岡駅",
+     "name_ja": "静岡駅",
+     "name_romaji": "Shizuoka Station",
+     "lat": "34.971537",
+     "lng": "138.388329",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:安倍川駅",
+     "name_ja": "安倍川駅",
+     "name_romaji": "Abekawa Station",
+     "lat": "34.941226",
+     "lng": "138.364132",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:用宗駅",
+     "name_ja": "用宗駅",
+     "name_romaji": "Mochimune Station",
+     "lat": "34.922202",
+     "lng": "138.359575",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:焼津駅",
+     "name_ja": "焼津駅",
+     "name_romaji": "Yaizu Station",
+     "lat": "34.872318",
+     "lng": "138.318173",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:西焼津駅",
+     "name_ja": "西焼津駅",
+     "name_romaji": "Nishi-Yaizu Station",
+     "lat": "34.859840",
+     "lng": "138.285568",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:藤枝駅",
+     "name_ja": "藤枝駅",
+     "name_romaji": null,
+     "lat": "34.849379",
+     "lng": "138.252316",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:六合駅",
+     "name_ja": "六合駅",
+     "name_romaji": "Rokugo Station",
+     "lat": "34.836613",
+     "lng": "138.204256",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:島田駅",
+     "name_ja": "島田駅",
+     "name_romaji": "Shimada Station",
+     "lat": "34.830129",
+     "lng": "138.174185",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:金谷駅",
+     "name_ja": "金谷駅",
+     "name_romaji": "Kanaya Station",
+     "lat": "34.819654",
+     "lng": "138.126183",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:菊川駅 (東海道本線)",
+     "name_ja": "菊川駅",
+     "name_romaji": "Kikugawa Station",
+     "lat": "34.761648",
+     "lng": "138.085227",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:掛川駅",
+     "name_ja": "掛川駅",
+     "name_romaji": "Kakegawa Station",
+     "lat": "34.769115",
+     "lng": "138.014939",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 28,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:愛野駅",
+     "name_ja": "愛野駅",
+     "name_romaji": "Aino Station",
+     "lat": "34.752347",
+     "lng": "137.961514",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:袋井駅",
+     "name_ja": "袋井駅",
+     "name_romaji": "Fukuroi Station",
+     "lat": "34.741337",
+     "lng": "137.925768",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:御厨駅",
+     "name_ja": "御厨駅",
+     "name_romaji": "Mikuriya Station",
+     "lat": "34.718396",
+     "lng": "137.885208",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:磐田駅",
+     "name_ja": "磐田駅",
+     "name_romaji": "Iwata Station",
+     "lat": "34.710121",
+     "lng": "137.851798",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:豊田町駅",
+     "name_ja": "豊田町駅",
+     "name_romaji": "Toyodacho Station",
+     "lat": "34.712028",
+     "lng": "137.819956",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:天竜川駅",
+     "name_ja": "天竜川駅",
+     "name_romaji": "Tenryugawa Station",
+     "lat": "34.717009",
+     "lng": "137.779284",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:浜松駅",
+     "name_ja": "浜松駅",
+     "name_romaji": "Hamamatsu Station",
+     "lat": "34.704006",
+     "lng": "137.734814",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 35,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高塚駅",
+     "name_ja": "高塚駅",
+     "name_romaji": "Takatsuka Station",
+     "lat": "34.690494",
+     "lng": "137.681004",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 36
+    },
+    {
+     "key": "EKI_STAMP:舞阪駅",
+     "name_ja": "舞阪駅",
+     "name_romaji": "Maisaka Station",
+     "lat": "34.685716",
+     "lng": "137.627139",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 37
+    },
+    {
+     "key": "EKI_STAMP:弁天島駅",
+     "name_ja": "弁天島駅",
+     "name_romaji": "Bentenjima Station",
+     "lat": "34.689862",
+     "lng": "137.603760",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:新居町駅",
+     "name_ja": "新居町駅",
+     "name_romaji": "Araimachi Station",
+     "lat": "34.694407",
+     "lng": "137.569576",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 39
+    },
+    {
+     "key": "EKI_STAMP:鷲津駅",
+     "name_ja": "鷲津駅",
+     "name_romaji": "Washizu Station",
+     "lat": "34.716840",
+     "lng": "137.546026",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 40
+    },
+    {
+     "key": "EKI_STAMP:新所原駅",
+     "name_ja": "新所原駅",
+     "name_romaji": "Shinjohara Station",
+     "lat": "34.723319",
+     "lng": "137.484410",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 41
+    }
+   ]
+  },
+  {
+   "line_id": "JR_GOTEMBA",
+   "line_name_ja": "御殿場線",
+   "line_name_romaji": "Gotemba Line",
+   "order_from": {
+    "article": "御殿場線",
+    "revid": 112108268,
+    "timestamp": "2026-12-11T10:37:20Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:駿河小山駅",
+     "name_ja": "駿河小山駅",
+     "name_romaji": "Suruga-Oyama Station",
+     "lat": "35.358942",
+     "lng": "138.998621",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:足柄駅",
+     "name_ja": "足柄駅",
+     "name_romaji": "Ashigara Station",
+     "lat": "35.333253",
+     "lng": "138.981526",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:御殿場駅",
+     "name_ja": "御殿場駅",
+     "name_romaji": "Gotemba Station",
+     "lat": "35.299966",
+     "lng": "138.934178",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:南御殿場駅",
+     "name_ja": "南御殿場駅",
+     "name_romaji": "Minami-Gotemba Station",
+     "lat": "35.277138",
+     "lng": "138.925529",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:富士岡駅",
+     "name_ja": "富士岡駅",
+     "name_romaji": "Fujioka Station",
+     "lat": "35.255699",
+     "lng": "138.919943",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:岩波駅",
+     "name_ja": "岩波駅",
+     "name_romaji": "Iwanami Station",
+     "lat": "35.215352",
+     "lng": "138.919285",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:裾野駅",
+     "name_ja": "裾野駅",
+     "name_romaji": "Susono Station",
+     "lat": "35.171697",
+     "lng": "138.909455",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:長泉なめり駅",
+     "name_ja": "長泉なめり駅",
+     "name_romaji": "Nagaizumi-Nameri Station",
+     "lat": "35.147500",
+     "lng": "138.899242",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:下土狩駅",
+     "name_ja": "下土狩駅",
+     "name_romaji": "Shimo-Togari Station",
+     "lat": "35.129063",
+     "lng": "138.895158",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:大岡駅",
+     "name_ja": "大岡駅",
+     "name_romaji": "Ooka Station",
+     "lat": "35.115998",
+     "lng": "138.881405",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:沼津駅",
+     "name_ja": "沼津駅",
+     "name_romaji": "Numazu Station",
+     "lat": "35.103127",
+     "lng": "138.859335",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 19,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_MINOBU",
+   "line_name_ja": "身延線",
+   "line_name_romaji": "Minobu Line",
+   "order_from": {
+    "article": "身延線",
+    "revid": 112274056,
+    "timestamp": "2026-12-24T13:21:08Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:富士駅",
+     "name_ja": "富士駅",
+     "name_romaji": "Fuji Station",
+     "lat": "35.151495",
+     "lng": "138.650923",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柚木駅",
+     "name_ja": "柚木駅",
+     "name_romaji": "Yunoki Station",
+     "lat": "35.157506",
+     "lng": "138.639260",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:竪堀駅",
+     "name_ja": "竪堀駅",
+     "name_romaji": "Tatebori Station",
+     "lat": "35.168324",
+     "lng": "138.646003",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:入山瀬駅",
+     "name_ja": "入山瀬駅",
+     "name_romaji": "Iriyamase Station",
+     "lat": "35.188229",
+     "lng": "138.647893",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:富士根駅",
+     "name_ja": "富士根駅",
+     "name_romaji": "Fujine Station",
+     "lat": "35.205509",
+     "lng": "138.635400",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:源道寺駅",
+     "name_ja": "源道寺駅",
+     "name_romaji": "Gendoji Station",
+     "lat": "35.214540",
+     "lng": "138.627053",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:富士宮駅",
+     "name_ja": "富士宮駅",
+     "name_romaji": "Fujinomiya Station",
+     "lat": "35.221320",
+     "lng": "138.614907",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:西富士宮駅",
+     "name_ja": "西富士宮駅",
+     "name_romaji": "Nishi-Fujinomiya Station",
+     "lat": "35.225564",
+     "lng": "138.602664",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:沼久保駅",
+     "name_ja": "沼久保駅",
+     "name_romaji": "Numakubo Station",
+     "lat": "35.199280",
+     "lng": "138.584312",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:芝川駅",
+     "name_ja": "芝川駅",
+     "name_romaji": "Shibakawa Station",
+     "lat": "35.197535",
+     "lng": "138.563761",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:稲子駅",
+     "name_ja": "稲子駅",
+     "name_romaji": "Inako Station",
+     "lat": "35.230653",
+     "lng": "138.536869",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "JR_IIDA",
+   "line_name_ja": "飯田線",
+   "line_name_romaji": "Iida Line",
+   "order_from": {
+    "article": "飯田線",
+    "revid": 111913462,
+    "timestamp": "2026-11-26T14:23:39Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:出馬駅",
+     "name_ja": "出馬駅",
+     "name_romaji": "Izumma Station",
+     "lat": "35.049576",
+     "lng": "137.744707",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:上市場駅",
+     "name_ja": "上市場駅",
+     "name_romaji": "Kamiichiba Station",
+     "lat": "35.050188",
+     "lng": "137.752485",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:浦川駅",
+     "name_ja": "浦川駅",
+     "name_romaji": "Urakawa Station",
+     "lat": "35.056199",
+     "lng": "137.763433",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:早瀬駅",
+     "name_ja": "早瀬駅",
+     "name_romaji": "Hayase Station",
+     "lat": "35.060599",
+     "lng": "137.775163",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:下川合駅",
+     "name_ja": "下川合駅",
+     "name_romaji": "Shimo-Kawai Station",
+     "lat": "35.069229",
+     "lng": "137.786247",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:中部天竜駅",
+     "name_ja": "中部天竜駅",
+     "name_romaji": "Chubutenryu Station",
+     "lat": "35.085089",
+     "lng": "137.802809",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:佐久間駅",
+     "name_ja": "佐久間駅",
+     "name_romaji": "Sakuma Station",
+     "lat": "35.091876",
+     "lng": "137.809876",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:相月駅",
+     "name_ja": "相月駅",
+     "name_romaji": "Aizuki Station",
+     "lat": "35.115053",
+     "lng": "137.854356",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:城西駅",
+     "name_ja": "城西駅",
+     "name_romaji": "Shironishi Station",
+     "lat": "35.131709",
+     "lng": "137.862135",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:向市場駅",
+     "name_ja": "向市場駅",
+     "name_romaji": "Mukaichiba Station",
+     "lat": "35.154026",
+     "lng": "137.869431",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 36
+    },
+    {
+     "key": "EKI_STAMP:水窪駅",
+     "name_ja": "水窪駅",
+     "name_romaji": "Misakubo Station",
+     "lat": "35.163759",
+     "lng": "137.870506",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 37
+    },
+    {
+     "key": "EKI_STAMP:大嵐駅",
+     "name_ja": "大嵐駅",
+     "name_romaji": "Ozore Station",
+     "lat": "35.190840",
+     "lng": "137.818334",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:小和田駅",
+     "name_ja": "小和田駅",
+     "name_romaji": "Kowada Station",
+     "lat": "35.209809",
+     "lng": "137.835671",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 39
+    }
+   ]
+  },
+  {
+   "line_id": "JR_ITO",
+   "line_name_ja": "伊東線",
+   "line_name_romaji": "Ito Line",
+   "order_from": {
+    "article": "伊東線",
+    "revid": 111445409,
+    "timestamp": "2026-10-19T23:22:09Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:熱海駅",
+     "name_ja": "熱海駅",
+     "name_romaji": "Atami Station",
+     "lat": "35.104090",
+     "lng": "139.077777",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:来宮駅",
+     "name_ja": "来宮駅",
+     "name_romaji": "Kinomiya Station",
+     "lat": "35.098821",
+     "lng": "139.065599",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:伊豆多賀駅",
+     "name_ja": "伊豆多賀駅",
+     "name_romaji": "Izutaga Station",
+     "lat": "35.058868",
+     "lng": "139.066904",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:網代駅",
+     "name_ja": "網代駅",
+     "name_romaji": "Ajiro Station",
+     "lat": "35.043715",
+     "lng": "139.081187",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:宇佐美駅",
+     "name_ja": "宇佐美駅",
+     "name_romaji": "Usami Station",
+     "lat": "35.005907",
+     "lng": "139.079747",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:伊東駅",
+     "name_ja": "伊東駅",
+     "name_romaji": "Ito Station",
+     "lat": "34.975582",
+     "lng": "139.092276",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    }
+   ]
+  },
+  {
+   "line_id": "IZUKYU",
+   "line_name_ja": "伊豆急行線",
+   "line_name_romaji": "Izukyu Line",
+   "order_from": {
+    "article": "伊豆急行線",
+    "revid": 112087886,
+    "timestamp": "2026-12-09T15:22:23Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:伊東駅",
+     "name_ja": "伊東駅",
+     "name_romaji": "Ito Station",
+     "lat": "34.975582",
+     "lng": "139.092276",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南伊東駅",
+     "name_ja": "南伊東駅",
+     "name_romaji": "Minamiito Station",
+     "lat": "34.957802",
+     "lng": "139.088008",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:川奈駅",
+     "name_ja": "川奈駅",
+     "name_romaji": "Kawana Station",
+     "lat": "34.950798",
+     "lng": "139.124057",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:富戸駅",
+     "name_ja": "富戸駅",
+     "name_romaji": "Futo Station",
+     "lat": "34.909400",
+     "lng": "139.131082",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:城ヶ崎海岸駅",
+     "name_ja": "城ヶ崎海岸駅",
+     "name_romaji": "Jogasakikaigan Station",
+     "lat": "34.889539",
+     "lng": "139.121480",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:伊豆高原駅",
+     "name_ja": "伊豆高原駅",
+     "name_romaji": "Izu-Kogen Station",
+     "lat": "34.877751",
+     "lng": "139.108267",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:伊豆大川駅",
+     "name_ja": "伊豆大川駅",
+     "name_romaji": "Izu-Okawa Station",
+     "lat": "34.843578",
+     "lng": "139.074073",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:伊豆北川駅",
+     "name_ja": "伊豆北川駅",
+     "name_romaji": "Izu-Hokkawa Station",
+     "lat": "34.827024",
+     "lng": "139.075690",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:伊豆熱川駅",
+     "name_ja": "伊豆熱川駅",
+     "name_romaji": "Izuatagawa Station",
+     "lat": "34.817042",
+     "lng": "139.069301",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:片瀬白田駅",
+     "name_ja": "片瀬白田駅",
+     "name_romaji": "Kataseshirata Station",
+     "lat": "34.802187",
+     "lng": "139.061158",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:伊豆稲取駅",
+     "name_ja": "伊豆稲取駅",
+     "name_romaji": "Izuinatori Station",
+     "lat": "34.774522",
+     "lng": "139.037136",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:今井浜海岸駅",
+     "name_ja": "今井浜海岸駅",
+     "name_romaji": "Imaihamakaigan Station",
+     "lat": "34.753926",
+     "lng": "139.004973",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:河津駅",
+     "name_ja": "河津駅",
+     "name_romaji": "Kawazu Station",
+     "lat": "34.747559",
+     "lng": "138.995974",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:稲梓駅",
+     "name_ja": "稲梓駅",
+     "name_romaji": "Inazusa Station",
+     "lat": "34.721245",
+     "lng": "138.949059",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:蓮台寺駅",
+     "name_ja": "蓮台寺駅",
+     "name_romaji": "Rendaiji Station",
+     "lat": "34.699526",
+     "lng": "138.941282",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:伊豆急下田駅",
+     "name_ja": "伊豆急下田駅",
+     "name_romaji": "Izukyushimoda Station",
+     "lat": "34.679449",
+     "lng": "138.944322",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 16
+    }
+   ]
+  },
+  {
+   "line_id": "IZUHAKONE_SUNZU",
+   "line_name_ja": "駿豆線",
+   "line_name_romaji": "Sunzu Line",
+   "order_from": {
+    "article": "伊豆箱根鉄道駿豆線",
+    "revid": 110893299,
+    "timestamp": "2026-09-04T12:11:51Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:三島駅",
+     "name_ja": "三島駅",
+     "name_romaji": "Mishima Station",
+     "lat": "35.126297",
+     "lng": "138.911516",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三島広小路駅",
+     "name_ja": "三島広小路駅",
+     "name_romaji": "Mishima-Hirokoji Station",
+     "lat": "35.118977",
+     "lng": "138.911434",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:三島田町駅",
+     "name_ja": "三島田町駅",
+     "name_romaji": "Mishima-Tamachi Station",
+     "lat": "35.116448",
+     "lng": "138.917848",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:三島二日町駅",
+     "name_ja": "三島二日町駅",
+     "name_romaji": "Mishima-Futsukamachi Station",
+     "lat": "35.110656",
+     "lng": "138.926501",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:大場駅",
+     "name_ja": "大場駅",
+     "name_romaji": "Daiba Station",
+     "lat": "35.092299",
+     "lng": "138.939304",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:伊豆仁田駅",
+     "name_ja": "伊豆仁田駅",
+     "name_romaji": "Izu-Nitta Station",
+     "lat": "35.079061",
+     "lng": "138.941509",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:原木駅",
+     "name_ja": "原木駅",
+     "name_romaji": "Baraki Station",
+     "lat": "35.065447",
+     "lng": "138.943652",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:韮山駅",
+     "name_ja": "韮山駅",
+     "name_romaji": "Nirayama Station",
+     "lat": "35.053466",
+     "lng": "138.945502",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:伊豆長岡駅",
+     "name_ja": "伊豆長岡駅",
+     "name_romaji": "Izu-Nagaoka Station",
+     "lat": "35.039918",
+     "lng": "138.947549",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:田京駅",
+     "name_ja": "田京駅",
+     "name_romaji": "Takyo Station",
+     "lat": "35.015153",
+     "lng": "138.945949",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:大仁駅",
+     "name_ja": "大仁駅",
+     "name_romaji": "Ohito Station",
+     "lat": "34.994613",
+     "lng": "138.937486",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:牧之郷駅",
+     "name_ja": "牧之郷駅",
+     "name_romaji": "Makinoko Station",
+     "lat": "34.988611",
+     "lng": "138.954487",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:修善寺駅",
+     "name_ja": "修善寺駅",
+     "name_romaji": "Shuzenji Station",
+     "lat": "34.979373",
+     "lng": "138.950950",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    }
+   ]
+  },
+  {
+   "line_id": "GAKUNAN",
+   "line_name_ja": "岳南鉄道線",
+   "line_name_romaji": "Gakunan Railway Line",
+   "order_from": {
+    "article": "岳南電車岳南鉄道線",
+    "revid": 111814271,
+    "timestamp": "2026-11-18T08:55:33Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:吉原駅",
+     "name_ja": "吉原駅",
+     "name_romaji": "Yoshiwara Station",
+     "lat": "35.143905",
+     "lng": "138.702337",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:ジヤトコ前駅",
+     "name_ja": "ジヤトコ前駅",
+     "name_romaji": "Jatco-Mae Station",
+     "lat": "35.157634",
+     "lng": "138.690122",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:吉原本町駅",
+     "name_ja": "吉原本町駅",
+     "name_romaji": "Yoshiwara-Honcho Station",
+     "lat": "35.160825",
+     "lng": "138.689856",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:本吉原駅",
+     "name_ja": "本吉原駅",
+     "name_romaji": "Hon-Yoshiwara Station",
+     "lat": "35.161976",
+     "lng": "138.692647",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:岳南原田駅",
+     "name_ja": "岳南原田駅",
+     "name_romaji": "Gakunan-Harada Station",
+     "lat": "35.165936",
+     "lng": "138.705633",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:比奈駅",
+     "name_ja": "比奈駅",
+     "name_romaji": "Hina Station",
+     "lat": "35.161488",
+     "lng": "138.713555",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:岳南富士岡駅",
+     "name_ja": "岳南富士岡駅",
+     "name_romaji": "Gakunan-Fujioka Station",
+     "lat": "35.160973",
+     "lng": "138.723229",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:須津駅",
+     "name_ja": "須津駅",
+     "name_romaji": "Sudo Station",
+     "lat": "35.160467",
+     "lng": "138.734145",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:神谷駅",
+     "name_ja": "神谷駅",
+     "name_romaji": "Kamiya Station",
+     "lat": "35.161059",
+     "lng": "138.743069",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:岳南江尾駅",
+     "name_ja": "岳南江尾駅",
+     "name_romaji": "Gakunan-Enoo Station",
+     "lat": "35.155412",
+     "lng": "138.751921",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "SHIZUTETSU",
+   "line_name_ja": "静岡清水線",
+   "line_name_romaji": "Shizuoka-Shimizu Line",
+   "order_from": {
+    "article": "静岡鉄道静岡清水線",
+    "revid": 111358147,
+    "timestamp": "2026-10-12T02:46:03Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新静岡駅",
+     "name_ja": "新静岡駅",
+     "name_romaji": "Shin-Shizuoka Station",
+     "lat": "34.975937",
+     "lng": "138.387743",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:日吉町駅",
+     "name_ja": "日吉町駅",
+     "name_romaji": "Hiyoshicho Station",
+     "lat": "34.977108",
+     "lng": "138.391275",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:音羽町駅",
+     "name_ja": "音羽町駅",
+     "name_romaji": "Otowacho Station",
+     "lat": "34.978398",
+     "lng": "138.395966",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:春日町駅",
+     "name_ja": "春日町駅",
+     "name_romaji": "Kasugacho Station",
+     "lat": "34.978475",
+     "lng": "138.400954",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:柚木駅 (静岡清水線)",
+     "name_ja": "柚木駅",
+     "name_romaji": "Yunoki Station",
+     "lat": "34.981940",
+     "lng": "138.406129",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:長沼駅 (静岡清水線)",
+     "name_ja": "長沼駅",
+     "name_romaji": "Naganuma Station",
+     "lat": "34.988935",
+     "lng": "138.412581",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:古庄駅",
+     "name_ja": "古庄駅",
+     "name_romaji": "Furusho Station",
+     "lat": "34.992731",
+     "lng": "138.419311",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:県総合運動場駅",
+     "name_ja": "県総合運動場駅",
+     "name_romaji": "Pref. Sports Park Station",
+     "lat": "34.993445",
+     "lng": "138.430134",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:県立美術館前駅",
+     "name_ja": "県立美術館前駅",
+     "name_romaji": "Pref. Art Museum Station",
+     "lat": "34.997371",
+     "lng": "138.437921",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:草薙駅",
+     "name_ja": "草薙駅",
+     "name_romaji": "Kusanagi Station",
+     "lat": "35.001429",
+     "lng": "138.442615",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:御門台駅",
+     "name_ja": "御門台駅",
+     "name_romaji": "Mikadodai Station",
+     "lat": "35.007781",
+     "lng": "138.452371",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:狐ヶ崎駅",
+     "name_ja": "狐ヶ崎駅",
+     "name_romaji": "Kitsunegasaki Station",
+     "lat": "35.011499",
+     "lng": "138.459466",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:桜橋駅",
+     "name_ja": "桜橋駅",
+     "name_romaji": "Sakurabashi Station",
+     "lat": "35.012982",
+     "lng": "138.477451",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:入江岡駅",
+     "name_ja": "入江岡駅",
+     "name_romaji": "Irieoka Station",
+     "lat": "35.014859",
+     "lng": "138.481085",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:新清水駅",
+     "name_ja": "新清水駅",
+     "name_romaji": "Shin-Shimizu Station",
+     "lat": "35.017090",
+     "lng": "138.487878",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    }
+   ]
+  },
+  {
+   "line_id": "ENTETSU",
+   "line_name_ja": "遠州鉄道線",
+   "line_name_romaji": "Enshu Railway Line",
+   "order_from": {
+    "article": "遠州鉄道鉄道線",
+    "revid": 111841785,
+    "timestamp": "2026-11-20T17:28:32Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新浜松駅",
+     "name_ja": "新浜松駅",
+     "name_romaji": "Shin-Hamamatsu Station",
+     "lat": "34.703629",
+     "lng": "137.732498",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:第一通り駅",
+     "name_ja": "第一通り駅",
+     "name_romaji": "Dai-Ichi-Dori Station",
+     "lat": "34.707244",
+     "lng": "137.732652",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:遠州病院駅",
+     "name_ja": "遠州病院駅",
+     "name_romaji": "Enshubyoin Station",
+     "lat": "34.710478",
+     "lng": "137.733320",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:八幡駅 (遠州鉄道線)",
+     "name_ja": "八幡駅",
+     "name_romaji": "Hachiman Station",
+     "lat": "34.716987",
+     "lng": "137.735943",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:助信駅",
+     "name_ja": "助信駅",
+     "name_romaji": "Sukenobu Station",
+     "lat": "34.724473",
+     "lng": "137.738657",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:曳馬駅",
+     "name_ja": "曳馬駅",
+     "name_romaji": "Hikuma Station",
+     "lat": "34.733124",
+     "lng": "137.741246",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:上島駅",
+     "name_ja": "上島駅",
+     "name_romaji": "Kamijima Station",
+     "lat": "34.741636",
+     "lng": "137.745332",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:自動車学校前駅",
+     "name_ja": "自動車学校前駅",
+     "name_romaji": "Jidosha-Gakko-Mae Station",
+     "lat": "34.747658",
+     "lng": "137.751823",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:さぎの宮駅",
+     "name_ja": "さぎの宮駅",
+     "name_romaji": "Saginomiya Station",
+     "lat": "34.757525",
+     "lng": "137.757489",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:積志駅",
+     "name_ja": "積志駅",
+     "name_romaji": "Sekishi Station",
+     "lat": "34.767905",
+     "lng": "137.763269",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:遠州西ヶ崎駅",
+     "name_ja": "遠州西ヶ崎駅",
+     "name_romaji": "Enshu-Nishigasaki Station",
+     "lat": "34.776757",
+     "lng": "137.773843",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:遠州小松駅",
+     "name_ja": "遠州小松駅",
+     "name_romaji": "Enshu-Komatsu Station",
+     "lat": "34.784211",
+     "lng": "137.777844",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:浜北駅",
+     "name_ja": "浜北駅",
+     "name_romaji": null,
+     "lat": "34.791287",
+     "lng": "137.784267",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:美薗中央公園駅",
+     "name_ja": "美薗中央公園駅",
+     "name_romaji": "Misono-Chuo-Koen Station",
+     "lat": "34.797878",
+     "lng": "137.789530",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:遠州小林駅",
+     "name_ja": "遠州小林駅",
+     "name_romaji": "Enshu-Kobayashi Station",
+     "lat": "34.808232",
+     "lng": "137.795494",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:遠州芝本駅",
+     "name_ja": "遠州芝本駅",
+     "name_romaji": "Enshu-Shibamoto Station",
+     "lat": "34.823355",
+     "lng": "137.798565",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:遠州岩水寺駅",
+     "name_ja": "遠州岩水寺駅",
+     "name_romaji": "Enshu-Gansuiji Station",
+     "lat": "34.834462",
+     "lng": "137.801144",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:西鹿島駅",
+     "name_ja": "西鹿島駅",
+     "name_romaji": "Nishi-Kajima Station",
+     "lat": "34.846656",
+     "lng": "137.807989",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 18
+    }
+   ]
+  },
+  {
+   "line_id": "TENHAMA",
+   "line_name_ja": "天竜浜名湖線",
+   "line_name_romaji": "Tenryu Hamanako Line",
+   "order_from": {
+    "article": "天竜浜名湖鉄道天竜浜名湖線",
+    "revid": 112090634,
+    "timestamp": "2026-12-09T23:15:00Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:掛川駅",
+     "name_ja": "掛川駅",
+     "name_romaji": "Kakegawa Station",
+     "lat": "34.769115",
+     "lng": "138.014939",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:掛川市役所前駅",
+     "name_ja": "掛川市役所前駅",
+     "name_romaji": "Kakegawa-Shiyakusho-Mae Station",
+     "lat": "34.770371",
+     "lng": "137.999944",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:西掛川駅",
+     "name_ja": "西掛川駅",
+     "name_romaji": "Nishi-Kakegawa Station",
+     "lat": "34.771924",
+     "lng": "137.995196",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:桜木駅",
+     "name_ja": "桜木駅",
+     "name_romaji": "Sakuragi Station",
+     "lat": "34.778251",
+     "lng": "137.972891",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:いこいの広場駅",
+     "name_ja": "いこいの広場駅",
+     "name_romaji": "Ikoinohiroba Station",
+     "lat": "34.788114",
+     "lng": "137.963704",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:細谷駅 (天竜浜名湖線)",
+     "name_ja": "細谷駅",
+     "name_romaji": "Hosoya Station",
+     "lat": "34.792756",
+     "lng": "137.961584",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:原谷駅",
+     "name_ja": "原谷駅",
+     "name_romaji": "Haranoya Station",
+     "lat": "34.808427",
+     "lng": "137.954936",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:原田駅",
+     "name_ja": "原田駅",
+     "name_romaji": "Harada Station",
+     "lat": "34.819921",
+     "lng": "137.952960",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:戸綿駅",
+     "name_ja": "戸綿駅",
+     "name_romaji": "Towata Station",
+     "lat": "34.831445",
+     "lng": "137.930808",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:遠州森駅",
+     "name_ja": "遠州森駅",
+     "name_romaji": "Enshu-Mori Station",
+     "lat": "34.830930",
+     "lng": "137.923851",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:森町病院前駅",
+     "name_ja": "森町病院前駅",
+     "name_romaji": "Morimachibyoin-Mae Station",
+     "lat": "34.826348",
+     "lng": "137.917859",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:円田駅",
+     "name_ja": "円田駅",
+     "name_romaji": "Enden Station",
+     "lat": "34.820792",
+     "lng": "137.907472",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:遠江一宮駅",
+     "name_ja": "遠江一宮駅",
+     "name_romaji": "Totomi-Ichinomiya Station",
+     "lat": "34.818091",
+     "lng": "137.889061",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:敷地駅",
+     "name_ja": "敷地駅",
+     "name_romaji": "Shikiji Station",
+     "lat": "34.826223",
+     "lng": "137.864271",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:豊岡駅",
+     "name_ja": "豊岡駅",
+     "name_romaji": "Toyooka Station",
+     "lat": "34.837233",
+     "lng": "137.839725",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:上野部駅",
+     "name_ja": "上野部駅",
+     "name_romaji": "Kaminobe Station",
+     "lat": "34.847447",
+     "lng": "137.829971",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:天竜二俣駅",
+     "name_ja": "天竜二俣駅",
+     "name_romaji": null,
+     "lat": "34.859464",
+     "lng": "137.819825",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:二俣本町駅",
+     "name_ja": "二俣本町駅",
+     "name_romaji": "Futamata-Hommachi Station",
+     "lat": "34.859424",
+     "lng": "137.812770",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:西鹿島駅",
+     "name_ja": "西鹿島駅",
+     "name_romaji": "Nishi-Kajima Station",
+     "lat": "34.846656",
+     "lng": "137.807989",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岩水寺駅",
+     "name_ja": "岩水寺駅",
+     "name_romaji": "Gansuiji Station",
+     "lat": "34.837604",
+     "lng": "137.792223",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:宮口駅",
+     "name_ja": "宮口駅",
+     "name_romaji": "Miyaguchi Station",
+     "lat": "34.830391",
+     "lng": "137.773622",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:フルーツパーク駅",
+     "name_ja": "フルーツパーク駅",
+     "name_romaji": "Fruit Park Station",
+     "lat": "34.834506",
+     "lng": "137.732502",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:都田駅",
+     "name_ja": "都田駅",
+     "name_romaji": "Miyakoda Station",
+     "lat": "34.828349",
+     "lng": "137.718288",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:常葉大学前駅",
+     "name_ja": "常葉大学前駅",
+     "name_romaji": "Tokohadaigakumae Station",
+     "lat": "34.820064",
+     "lng": "137.709375",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:金指駅",
+     "name_ja": "金指駅",
+     "name_romaji": "Kanasashi Station",
+     "lat": "34.816980",
+     "lng": "137.680925",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:岡地駅",
+     "name_ja": "岡地駅",
+     "name_romaji": "Okaji Station",
+     "lat": "34.812436",
+     "lng": "137.665837",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:気賀駅",
+     "name_ja": "気賀駅",
+     "name_romaji": "Kiga Station",
+     "lat": "34.807180",
+     "lng": "137.652000",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:西気賀駅",
+     "name_ja": "西気賀駅",
+     "name_romaji": "Nishi-Kiga Station",
+     "lat": "34.802351",
+     "lng": "137.621549",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:寸座駅",
+     "name_ja": "寸座駅",
+     "name_romaji": "Sunza Station",
+     "lat": "34.790070",
+     "lng": "137.612467",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:浜名湖佐久米駅",
+     "name_ja": "浜名湖佐久米駅",
+     "name_romaji": "Hamanako-Sakume Station",
+     "lat": "34.789129",
+     "lng": "137.599361",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:東都筑駅",
+     "name_ja": "東都筑駅",
+     "name_romaji": "Higashi-Tsuzuki Station",
+     "lat": "34.790365",
+     "lng": "137.586587",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:都筑駅",
+     "name_ja": "都筑駅",
+     "name_romaji": "Tsuzuki Station",
+     "lat": "34.795771",
+     "lng": "137.574504",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:三ヶ日駅",
+     "name_ja": "三ヶ日駅",
+     "name_romaji": "Mikkabi Station",
+     "lat": "34.802616",
+     "lng": "137.551873",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:奥浜名湖駅",
+     "name_ja": "奥浜名湖駅",
+     "name_romaji": "Okuhamanako Station",
+     "lat": "34.795118",
+     "lng": "137.545878",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:尾奈駅",
+     "name_ja": "尾奈駅",
+     "name_romaji": "Ona Station",
+     "lat": "34.783877",
+     "lng": "137.541702",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:知波田駅",
+     "name_ja": "知波田駅",
+     "name_romaji": "Chibata Station",
+     "lat": "34.753547",
+     "lng": "137.511998",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 36
+    },
+    {
+     "key": "EKI_STAMP:大森駅 (天竜浜名湖線)",
+     "name_ja": "大森駅",
+     "name_romaji": "Omori Station",
+     "lat": "34.737943",
+     "lng": "137.509757",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 37
+    },
+    {
+     "key": "EKI_STAMP:アスモ前駅",
+     "name_ja": "アスモ前駅",
+     "name_romaji": "Asumomae Station",
+     "lat": "34.727957",
+     "lng": "137.494307",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:新所原駅",
+     "name_ja": "新所原駅",
+     "name_romaji": "Shinjohara Station",
+     "lat": "34.723319",
+     "lng": "137.484410",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 39,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "OIGAWA_MAIN",
+   "line_name_ja": "大井川本線",
+   "line_name_romaji": "Oigawa Main Line",
+   "order_from": {
+    "article": "大井川鐵道大井川本線",
+    "revid": 111946004,
+    "timestamp": "2026-11-29T00:57:09Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:金谷駅",
+     "name_ja": "金谷駅",
+     "name_romaji": "Kanaya Station",
+     "lat": "34.819654",
+     "lng": "138.126183",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新金谷駅",
+     "name_ja": "新金谷駅",
+     "name_romaji": "Shin-Kanaya Station",
+     "lat": "34.825713",
+     "lng": "138.137766",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:代官町駅",
+     "name_ja": "代官町駅",
+     "name_romaji": "Daikancho Station",
+     "lat": "34.835508",
+     "lng": "138.126051",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:日切駅",
+     "name_ja": "日切駅",
+     "name_romaji": "Higiri Station",
+     "lat": "34.839140",
+     "lng": "138.122380",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:合格駅",
+     "name_ja": "合格駅",
+     "name_romaji": "Goukaku Station",
+     "lat": "34.845029",
+     "lng": "138.120745",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:門出駅",
+     "name_ja": "門出駅",
+     "name_romaji": "Kadode Station",
+     "lat": "34.850150",
+     "lng": "138.119342",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:神尾駅",
+     "name_ja": "神尾駅",
+     "name_romaji": "Kamio Station",
+     "lat": "34.882823",
+     "lng": "138.101647",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:福用駅",
+     "name_ja": "福用駅",
+     "name_romaji": "Fukuyo Station",
+     "lat": "34.901683",
+     "lng": "138.089943",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:大和田駅 (大井川本線)",
+     "name_ja": "大和田駅",
+     "name_romaji": "Owada Station",
+     "lat": "34.920719",
+     "lng": "138.082442",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:家山駅",
+     "name_ja": "家山駅",
+     "name_romaji": "Ieyama Station",
+     "lat": "34.940232",
+     "lng": "138.077772",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:抜里駅",
+     "name_ja": "抜里駅",
+     "name_romaji": "Nukuri Station",
+     "lat": "34.953134",
+     "lng": "138.087769",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:川根温泉笹間渡駅",
+     "name_ja": "川根温泉笹間渡駅",
+     "name_romaji": "Kawaneonsen-Sasamado Station",
+     "lat": "34.962260",
+     "lng": "138.086239",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:地名駅",
+     "name_ja": "地名駅",
+     "name_romaji": "Jina Station",
+     "lat": "34.986120",
+     "lng": "138.087239",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:塩郷駅",
+     "name_ja": "塩郷駅",
+     "name_romaji": "Shiogo Station",
+     "lat": "34.997863",
+     "lng": "138.090429",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:下泉駅",
+     "name_ja": "下泉駅",
+     "name_romaji": "Shimoizumi Station",
+     "lat": "35.021977",
+     "lng": "138.090049",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:田野口駅",
+     "name_ja": "田野口駅",
+     "name_romaji": "Tanokuchi Station",
+     "lat": "35.051423",
+     "lng": "138.095437",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:駿河徳山駅",
+     "name_ja": "駿河徳山駅",
+     "name_romaji": "Suruga-Tokuyama Station",
+     "lat": "35.074368",
+     "lng": "138.110571",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:青部駅",
+     "name_ja": "青部駅",
+     "name_romaji": "Aobe Station",
+     "lat": "35.089592",
+     "lng": "138.115746",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:崎平駅",
+     "name_ja": "崎平駅",
+     "name_romaji": "Sakidaira Station",
+     "lat": "35.091587",
+     "lng": "138.127241",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:千頭駅",
+     "name_ja": "千頭駅",
+     "name_romaji": "Senzu Station",
+     "lat": "35.108124",
+     "lng": "138.137781",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 20
+    }
+   ]
+  },
+  {
+   "line_id": "OIGAWA_IKAWA",
+   "line_name_ja": "井川線",
+   "line_name_romaji": "Ikawa Line",
+   "order_from": {
+    "article": "大井川鐵道井川線",
+    "revid": 110204189,
+    "timestamp": "2026-07-08T10:04:13Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:千頭駅",
+     "name_ja": "千頭駅",
+     "name_romaji": "Senzu Station",
+     "lat": "35.108124",
+     "lng": "138.137781",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:川根両国駅",
+     "name_ja": "川根両国駅",
+     "name_romaji": "Kawane-Ryogoku Station",
+     "lat": "35.117080",
+     "lng": "138.140536",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:沢間駅",
+     "name_ja": "沢間駅",
+     "name_romaji": "Sawama Station",
+     "lat": "35.124491",
+     "lng": "138.133872",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:土本駅",
+     "name_ja": "土本駅",
+     "name_romaji": "Domoto Station",
+     "lat": "35.135965",
+     "lng": "138.139123",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:川根小山駅",
+     "name_ja": "川根小山駅",
+     "name_romaji": "Kawane-Koyama Station",
+     "lat": "35.141516",
+     "lng": "138.141104",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:奥泉駅",
+     "name_ja": "奥泉駅",
+     "name_romaji": "Okuizumi Station",
+     "lat": "35.150730",
+     "lng": "138.148477",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:アプトいちしろ駅",
+     "name_ja": "アプトいちしろ駅",
+     "name_romaji": "Abt Ichishiro Station",
+     "lat": "35.167308",
+     "lng": "138.144814",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:長島ダム駅",
+     "name_ja": "長島ダム駅",
+     "name_romaji": "Nagashima Dam Station",
+     "lat": "35.169195",
+     "lng": "138.156862",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:ひらんだ駅",
+     "name_ja": "ひらんだ駅",
+     "name_romaji": "Hiranda Station",
+     "lat": "35.164940",
+     "lng": "138.168485",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:奥大井湖上駅",
+     "name_ja": "奥大井湖上駅",
+     "name_romaji": "Okuoikojo Station",
+     "lat": "35.168029",
+     "lng": "138.181047",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:接岨峡温泉駅",
+     "name_ja": "接岨峡温泉駅",
+     "name_romaji": "Sessokyo-Onsen Station",
+     "lat": "35.179569",
+     "lng": "138.185160",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:尾盛駅",
+     "name_ja": "尾盛駅",
+     "name_romaji": "Omori Station",
+     "lat": "35.192598",
+     "lng": "138.174238",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:閑蔵駅",
+     "name_ja": "閑蔵駅",
+     "name_romaji": "Kanzo Station",
+     "lat": "35.191682",
+     "lng": "138.194345",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:井川駅",
+     "name_ja": "井川駅",
+     "name_romaji": "Ikawa Station",
+     "lat": "35.212434",
+     "lng": "138.221316",
+     "prefecture": "静岡県",
+     "municipality": "",
+     "seq": 14
+    }
+   ]
+  }
+ ]
+}

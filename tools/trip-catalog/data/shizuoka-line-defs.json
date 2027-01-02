@@ -1,0 +1,136 @@
+{
+ "about": "Input of build_shizuoka_lines.py: every railway line with a station in Shizuoka. Keys as in tokyo-line-defs.json. Shizuoka had no pack before. Lines running on into another prefecture are numbered over their whole length (the published Shinkansen and JR Central lines keep their numbers); rows_from/rows_to keep rows to Shizuoka's stations.",
+ "romaji": {},
+ "osm_names": {},
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道新幹線",
+   "table": "駅一覧",
+   "rows_from": "熱海駅",
+   "rows_to": "浜松駅"
+  },
+  {
+   "line_id": "JR_TOKAIDO_CENTRAL",
+   "line_name_ja": "東海道本線",
+   "line_name_romaji": "Tokaido Main Line",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道線 (静岡地区)",
+   "table": "駅一覧",
+   "from": "熱海駅",
+   "then": [
+    [
+     "東海道線 (名古屋地区)",
+     "駅一覧"
+    ]
+   ],
+   "rows_from": "熱海駅",
+   "rows_to": "新所原駅",
+   "why": "Aichi's line over its whole length; its Aichi stations keep their numbers."
+  },
+  {
+   "line_id": "JR_GOTEMBA",
+   "line_name_ja": "御殿場線",
+   "line_name_romaji": "Gotemba Line",
+   "op": "東海旅客鉄道",
+   "wiki": "御殿場線",
+   "table": "駅一覧",
+   "rows_from": "駿河小山駅"
+  },
+  {
+   "line_id": "JR_MINOBU",
+   "line_name_ja": "身延線",
+   "line_name_romaji": "Minobu Line",
+   "op": "東海旅客鉄道",
+   "wiki": "身延線",
+   "table": "駅一覧",
+   "rows_to": "稲子駅"
+  },
+  {
+   "line_id": "JR_IIDA",
+   "line_name_ja": "飯田線",
+   "line_name_romaji": "Iida Line",
+   "op": "東海旅客鉄道",
+   "wiki": "飯田線",
+   "table": "駅一覧",
+   "rows_from": "出馬駅",
+   "rows_to": "小和田駅"
+  },
+  {
+   "line_id": "JR_ITO",
+   "line_name_ja": "伊東線",
+   "line_name_romaji": "Ito Line",
+   "op": "東日本旅客鉄道",
+   "wiki": "伊東線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "IZUKYU",
+   "line_name_ja": "伊豆急行線",
+   "line_name_romaji": "Izukyu Line",
+   "op": "伊豆急行",
+   "wiki": "伊豆急行線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "IZUHAKONE_SUNZU",
+   "line_name_ja": "駿豆線",
+   "line_name_romaji": "Sunzu Line",
+   "op": "伊豆箱根鉄道",
+   "wiki": "伊豆箱根鉄道駿豆線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "GAKUNAN",
+   "line_name_ja": "岳南鉄道線",
+   "line_name_romaji": "Gakunan Railway Line",
+   "op": "岳南電車",
+   "wiki": "岳南電車岳南線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "SHIZUTETSU",
+   "line_name_ja": "静岡清水線",
+   "line_name_romaji": "Shizuoka-Shimizu Line",
+   "op": "静岡鉄道",
+   "wiki": "静岡鉄道静岡清水線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "ENTETSU",
+   "line_name_ja": "遠州鉄道線",
+   "line_name_romaji": "Enshu Railway Line",
+   "op": "遠州鉄道",
+   "wiki": "遠州鉄道鉄道線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TENHAMA",
+   "line_name_ja": "天竜浜名湖線",
+   "line_name_romaji": "Tenryu Hamanako Line",
+   "op": "天竜浜名湖鉄道",
+   "wiki": "天竜浜名湖鉄道天竜浜名湖線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "OIGAWA_MAIN",
+   "line_name_ja": "大井川本線",
+   "line_name_romaji": "Oigawa Main Line",
+   "op": "大井川鐵道",
+   "wiki": "大井川鐵道大井川本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "OIGAWA_IKAWA",
+   "line_name_ja": "井川線",
+   "line_name_romaji": "Ikawa Line",
+   "op": "大井川鐵道",
+   "wiki": "大井川鐵道井川線",
+   "table": "営業中の区間"
+  }
+ ]
+}

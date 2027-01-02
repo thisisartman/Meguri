@@ -1,0 +1,206 @@
+{
+ "about": "Input of build_hiroshima_lines.py: every railway line with a station in Hiroshima. Keys as in tokyo-line-defs.json. Hiroshima had no pack before. Lines running on into another prefecture are numbered over their whole length (the published Shinkansen and JR Central lines keep their numbers); rows_from/rows_to keep rows to Hiroshima's stations.",
+ "romaji": {},
+ "osm_names": {
+  "_why": "OSM writes the numbers in figures, 祗 for 祇, or the stop's two platforms.",
+  "宇品二丁目停留場": [
+   "宇品2丁目"
+  ],
+  "宇品三丁目停留場": [
+   "宇品3丁目"
+  ],
+  "宇品四丁目停留場": [
+   "宇品4丁目"
+  ],
+  "宇品五丁目停留場": [
+   "宇品5丁目"
+  ],
+  "皆実町二丁目停留場": [
+   "皆実町2丁目"
+  ],
+  "皆実町六丁目停留場": [
+   "皆実町6丁目"
+  ],
+  "横川一丁目停留場": [
+   "横川1丁目"
+  ],
+  "JA広島病院前駅": [
+   "JA 広島病院前"
+  ],
+  "祇園新橋北駅": [
+   "祗園新橋北"
+  ],
+  "下祇園駅": [
+   "下祗園"
+  ],
+  "紙屋町停留場": [
+   "紙屋町東",
+   "紙屋町西"
+  ]
+ },
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_SANYO_SHINKANSEN",
+   "line_name_ja": "山陽新幹線",
+   "line_name_romaji": "Sanyo Shinkansen",
+   "op": "西日本旅客鉄道",
+   "wiki": "山陽新幹線",
+   "table": "駅一覧",
+   "from": "新大阪駅",
+   "rows_from": "福山駅",
+   "rows_to": "広島駅",
+   "why": "Numbered from Shin-Osaka, as the published row."
+  },
+  {
+   "line_id": "JR_SANYO",
+   "line_name_ja": "山陽本線",
+   "line_name_romaji": "Sanyo Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "山陽本線",
+   "table": "上郡駅 - 岡山駅間",
+   "then": [
+    [
+     "山陽本線",
+     "岡山駅 - 福山駅間"
+    ],
+    [
+     "山陽本線",
+     "福山駅 - 糸崎駅・三原駅間"
+    ],
+    [
+     "山陽本線",
+     "糸崎駅 - 広島駅間"
+    ],
+    [
+     "山陽本線",
+     "広島駅 - 岩国駅間"
+    ]
+   ],
+   "rows_from": "東福山駅",
+   "rows_to": "大竹駅",
+   "why": "Numbered from Kamigori, as Okayama's rows."
+  },
+  {
+   "line_id": "JR_KURE",
+   "line_name_ja": "呉線",
+   "line_name_romaji": "Kure Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "呉線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_KABE",
+   "line_name_ja": "可部線",
+   "line_name_romaji": "Kabe Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "可部線",
+   "table": "営業中の区間"
+  },
+  {
+   "line_id": "JR_GEIBI",
+   "line_name_ja": "芸備線",
+   "line_name_romaji": "Geibi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "芸備線",
+   "table": "備中神代駅 - 三次駅間",
+   "then": [
+    [
+     "芸備線",
+     "三次駅 - 広島駅間"
+    ]
+   ],
+   "rows_from": "東城駅"
+  },
+  {
+   "line_id": "JR_FUKUEN",
+   "line_name_ja": "福塩線",
+   "line_name_romaji": "Fukuen Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "福塩線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_KISUKI",
+   "line_name_ja": "木次線",
+   "line_name_romaji": "Kisuki Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "木次線",
+   "table": "駅一覧",
+   "rows_from": "油木駅"
+  },
+  {
+   "line_id": "IBARA",
+   "line_name_ja": "井原線",
+   "line_name_romaji": "Ibara Line",
+   "op": "井原鉄道",
+   "wiki": "井原鉄道井原線",
+   "table": "駅一覧",
+   "rows_from": "御領駅"
+  },
+  {
+   "line_id": "HIRODEN_MAIN",
+   "line_name_ja": "広電本線",
+   "line_name_romaji": "Hiroden Main Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄本線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "HIRODEN_UJINA",
+   "line_name_ja": "宇品線",
+   "line_name_romaji": "Ujina Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄宇品線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "HIRODEN_EBA",
+   "line_name_ja": "江波線",
+   "line_name_romaji": "Eba Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄江波線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "HIRODEN_YOKOGAWA",
+   "line_name_ja": "横川線",
+   "line_name_romaji": "Yokogawa Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄横川線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "HIRODEN_MINAMI",
+   "line_name_ja": "皆実線",
+   "line_name_romaji": "Minami Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄皆実線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "HIRODEN_HAKUSHIMA",
+   "line_name_ja": "白島線",
+   "line_name_romaji": "Hakushima Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄白島線",
+   "table": "停留場一覧"
+  },
+  {
+   "line_id": "HIRODEN_MIYAJIMA",
+   "line_name_ja": "宮島線",
+   "line_name_romaji": "Miyajima Line",
+   "op": "広島電鉄",
+   "wiki": "広島電鉄宮島線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "ASTRAM",
+   "line_name_ja": "アストラムライン",
+   "line_name_romaji": "Astram Line",
+   "op": "広島高速交通",
+   "wiki": "広島高速交通広島新交通1号線",
+   "table": "駅一覧"
+  }
+ ]
+}

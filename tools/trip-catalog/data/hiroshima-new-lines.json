@@ -1,0 +1,2880 @@
+{
+ "about": "Built by build_hiroshima_lines.py from data/hiroshima-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-hiroshima-stations-2027-01-02.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_SANYO_SHINKANSEN",
+   "line_name_ja": "山陽新幹線",
+   "line_name_romaji": "Sanyo Shinkansen",
+   "order_from": {
+    "article": "山陽新幹線",
+    "revid": 112351333,
+    "timestamp": "2026-12-30T20:36:37Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:福山駅",
+     "name_ja": "福山駅",
+     "name_romaji": "Fukuyama Station",
+     "lat": "34.489280",
+     "lng": "133.361890",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:新尾道駅",
+     "name_ja": "新尾道駅",
+     "name_romaji": "Shin-Onomichi Station",
+     "lat": "34.430063",
+     "lng": "133.190328",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:三原駅",
+     "name_ja": "三原駅",
+     "name_romaji": "Mihara Station",
+     "lat": "34.400795",
+     "lng": "133.083283",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:東広島駅",
+     "name_ja": "東広島駅",
+     "name_romaji": "Higashi-Hiroshima Station",
+     "lat": "34.388899",
+     "lng": "132.758879",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:広島駅",
+     "name_ja": "広島駅",
+     "name_romaji": "Hiroshima Station",
+     "lat": "34.397395",
+     "lng": "132.475837",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    }
+   ]
+  },
+  {
+   "line_id": "JR_SANYO",
+   "line_name_ja": "山陽本線",
+   "line_name_romaji": "Sanyo Line",
+   "order_from": {
+    "article": "山陽本線",
+    "revid": 111054473,
+    "timestamp": "2026-09-17T21:43:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:東福山駅",
+     "name_ja": "東福山駅",
+     "name_romaji": "Higashi-Fukuyama Station",
+     "lat": "34.495207",
+     "lng": "133.405364",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:福山駅",
+     "name_ja": "福山駅",
+     "name_romaji": "Fukuyama Station",
+     "lat": "34.489280",
+     "lng": "133.361890",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 26,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:備後赤坂駅",
+     "name_ja": "備後赤坂駅",
+     "name_romaji": "Bingo-Akasaka Station",
+     "lat": "34.472089",
+     "lng": "133.305813",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:松永駅",
+     "name_ja": "松永駅",
+     "name_romaji": "Matsunaga Station",
+     "lat": "34.450804",
+     "lng": "133.258582",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:東尾道駅",
+     "name_ja": "東尾道駅",
+     "name_romaji": "Higashi-Onomichi Station",
+     "lat": "34.435068",
+     "lng": "133.233321",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:尾道駅",
+     "name_ja": "尾道駅",
+     "name_romaji": "Onomichi Station",
+     "lat": "34.404821",
+     "lng": "133.193108",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:糸崎駅",
+     "name_ja": "糸崎駅",
+     "name_romaji": "Itozaki Station",
+     "lat": "34.391920",
+     "lng": "133.104987",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:三原駅",
+     "name_ja": "三原駅",
+     "name_romaji": "Mihara Station",
+     "lat": "34.400795",
+     "lng": "133.083283",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 32,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本郷駅 (山陽本線)",
+     "name_ja": "本郷駅",
+     "name_romaji": "Hongo Station",
+     "lat": "34.409945",
+     "lng": "132.986658",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:河内駅",
+     "name_ja": "河内駅",
+     "name_romaji": "Kochi Station",
+     "lat": "34.469185",
+     "lng": "132.889956",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:入野駅",
+     "name_ja": "入野駅",
+     "name_romaji": "Nyuno Station",
+     "lat": "34.460749",
+     "lng": "132.851688",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:白市駅",
+     "name_ja": "白市駅",
+     "name_romaji": "Shiraichi Station",
+     "lat": "34.443078",
+     "lng": "132.832426",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 36
+    },
+    {
+     "key": "EKI_STAMP:西高屋駅",
+     "name_ja": "西高屋駅",
+     "name_romaji": "Nishitakaya Station",
+     "lat": "34.446293",
+     "lng": "132.788164",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 37
+    },
+    {
+     "key": "EKI_STAMP:西条駅",
+     "name_ja": "西条駅",
+     "name_romaji": "Saijo Station",
+     "lat": "34.431326",
+     "lng": "132.743671",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:寺家駅",
+     "name_ja": "寺家駅",
+     "name_romaji": "Jike Station",
+     "lat": "34.439224",
+     "lng": "132.722777",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 39
+    },
+    {
+     "key": "EKI_STAMP:八本松駅",
+     "name_ja": "八本松駅",
+     "name_romaji": "Hachihommatsu Station",
+     "lat": "34.445757",
+     "lng": "132.688862",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 40
+    },
+    {
+     "key": "EKI_STAMP:瀬野駅",
+     "name_ja": "瀬野駅",
+     "name_romaji": "Seno Station",
+     "lat": "34.421935",
+     "lng": "132.596627",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 41
+    },
+    {
+     "key": "EKI_STAMP:中野東駅",
+     "name_ja": "中野東駅",
+     "name_romaji": "Nakanohigashi Station",
+     "lat": "34.403925",
+     "lng": "132.578931",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 42
+    },
+    {
+     "key": "EKI_STAMP:安芸中野駅",
+     "name_ja": "安芸中野駅",
+     "name_romaji": "Aki-Nakano Station",
+     "lat": "34.390949",
+     "lng": "132.563408",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 43
+    },
+    {
+     "key": "EKI_STAMP:海田市駅",
+     "name_ja": "海田市駅",
+     "name_romaji": "Kaitaichi Station",
+     "lat": "34.371965",
+     "lng": "132.530493",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 44
+    },
+    {
+     "key": "EKI_STAMP:向洋駅",
+     "name_ja": "向洋駅",
+     "name_romaji": "Mukainada Station",
+     "lat": "34.376872",
+     "lng": "132.506242",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 45
+    },
+    {
+     "key": "EKI_STAMP:天神川駅",
+     "name_ja": "天神川駅",
+     "name_romaji": "Tenjingawa Station",
+     "lat": "34.389845",
+     "lng": "132.497680",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 46
+    },
+    {
+     "key": "EKI_STAMP:広島駅",
+     "name_ja": "広島駅",
+     "name_romaji": "Hiroshima Station",
+     "lat": "34.397395",
+     "lng": "132.475837",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 47,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新白島駅",
+     "name_ja": "新白島駅",
+     "name_romaji": "Shin-Hakushima Station",
+     "lat": "34.408407",
+     "lng": "132.461564",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 48
+    },
+    {
+     "key": "EKI_STAMP:横川駅 (山陽本線)",
+     "name_ja": "横川駅",
+     "name_romaji": "Yokogawa Station",
+     "lat": "34.410418",
+     "lng": "132.450821",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 49
+    },
+    {
+     "key": "EKI_STAMP:西広島駅",
+     "name_ja": "西広島駅",
+     "name_romaji": "Nishi-Hiroshima Station",
+     "lat": "34.397997",
+     "lng": "132.427916",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 50
+    },
+    {
+     "key": "EKI_STAMP:新井口駅",
+     "name_ja": "新井口駅",
+     "name_romaji": "Shin-Inokuchi Station",
+     "lat": "34.375208",
+     "lng": "132.391442",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 51
+    },
+    {
+     "key": "EKI_STAMP:五日市駅",
+     "name_ja": "五日市駅",
+     "name_romaji": "Itsukaichi Station",
+     "lat": "34.366764",
+     "lng": "132.368018",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 52
+    },
+    {
+     "key": "EKI_STAMP:廿日市駅",
+     "name_ja": "廿日市駅",
+     "name_romaji": "Hatsukaichi Station",
+     "lat": "34.358027",
+     "lng": "132.335674",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 53
+    },
+    {
+     "key": "EKI_STAMP:宮内串戸駅",
+     "name_ja": "宮内串戸駅",
+     "name_romaji": "Miyauchi-Kushido Station",
+     "lat": "34.348043",
+     "lng": "132.323751",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 54
+    },
+    {
+     "key": "EKI_STAMP:阿品駅",
+     "name_ja": "阿品駅",
+     "name_romaji": "Ajina Station",
+     "lat": "34.323098",
+     "lng": "132.314312",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 55
+    },
+    {
+     "key": "EKI_STAMP:宮島口駅",
+     "name_ja": "宮島口駅",
+     "name_romaji": "Miyajimaguchi Station",
+     "lat": "34.312313",
+     "lng": "132.302938",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 56
+    },
+    {
+     "key": "EKI_STAMP:前空駅",
+     "name_ja": "前空駅",
+     "name_romaji": "Maezora Station",
+     "lat": "34.300997",
+     "lng": "132.289393",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 57
+    },
+    {
+     "key": "EKI_STAMP:大野浦駅",
+     "name_ja": "大野浦駅",
+     "name_romaji": "Onoura Station",
+     "lat": "34.284335",
+     "lng": "132.265672",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 58
+    },
+    {
+     "key": "EKI_STAMP:玖波駅",
+     "name_ja": "玖波駅",
+     "name_romaji": "Kuba Station",
+     "lat": "34.255286",
+     "lng": "132.227978",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 59
+    },
+    {
+     "key": "EKI_STAMP:大竹駅",
+     "name_ja": "大竹駅",
+     "name_romaji": "Otake Station",
+     "lat": "34.217857",
+     "lng": "132.223345",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 60
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KURE",
+   "line_name_ja": "呉線",
+   "line_name_romaji": "Kure Line",
+   "order_from": {
+    "article": "呉線",
+    "revid": 112185639,
+    "timestamp": "2026-12-17T10:21:53Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:三原駅",
+     "name_ja": "三原駅",
+     "name_romaji": "Mihara Station",
+     "lat": "34.400795",
+     "lng": "133.083283",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:須波駅",
+     "name_ja": "須波駅",
+     "name_romaji": "Sunami Station",
+     "lat": "34.370214",
+     "lng": "133.083825",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:安芸幸崎駅",
+     "name_ja": "安芸幸崎駅",
+     "name_romaji": "Akisaizaki Station",
+     "lat": "34.338059",
+     "lng": "133.039950",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:忠海駅",
+     "name_ja": "忠海駅",
+     "name_romaji": "Tadanoumi Station",
+     "lat": "34.336794",
+     "lng": "132.991279",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:安芸長浜駅",
+     "name_ja": "安芸長浜駅",
+     "name_romaji": "Aki-Nagahama Station",
+     "lat": "34.337920",
+     "lng": "132.961957",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:大乗駅",
+     "name_ja": "大乗駅",
+     "name_romaji": "Onori Station",
+     "lat": "34.340727",
+     "lng": "132.945333",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:竹原駅",
+     "name_ja": "竹原駅",
+     "name_romaji": "Takehara Station",
+     "lat": "34.339309",
+     "lng": "132.910001",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:吉名駅",
+     "name_ja": "吉名駅",
+     "name_romaji": "Yoshina Station",
+     "lat": "34.320607",
+     "lng": "132.865786",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:安芸津駅",
+     "name_ja": "安芸津駅",
+     "name_romaji": "Akitsu Station",
+     "lat": "34.318182",
+     "lng": "132.818087",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:風早駅",
+     "name_ja": "風早駅",
+     "name_romaji": "Kazahaya Station",
+     "lat": "34.303068",
+     "lng": "132.795785",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:安浦駅",
+     "name_ja": "安浦駅",
+     "name_romaji": "Yasuura Station",
+     "lat": "34.283908",
+     "lng": "132.744798",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:安登駅",
+     "name_ja": "安登駅",
+     "name_romaji": "Ato Station",
+     "lat": "34.254231",
+     "lng": "132.722625",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:安芸川尻駅",
+     "name_ja": "安芸川尻駅",
+     "name_romaji": "Aki-Kawajiri Station",
+     "lat": "34.232685",
+     "lng": "132.691451",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:仁方駅",
+     "name_ja": "仁方駅",
+     "name_romaji": "Nigata Station",
+     "lat": "34.221704",
+     "lng": "132.655315",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:広駅",
+     "name_ja": "広駅",
+     "name_romaji": "Hiro Station",
+     "lat": "34.228450",
+     "lng": "132.628331",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:新広駅",
+     "name_ja": "新広駅",
+     "name_romaji": "Shin-Hiro Station",
+     "lat": "34.232235",
+     "lng": "132.614095",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:安芸阿賀駅",
+     "name_ja": "安芸阿賀駅",
+     "name_romaji": "Aki-Aga Station",
+     "lat": "34.235670",
+     "lng": "132.600030",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:呉駅",
+     "name_ja": "呉駅",
+     "name_romaji": "Kure Station",
+     "lat": "34.244636",
+     "lng": "132.557472",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:川原石駅",
+     "name_ja": "川原石駅",
+     "name_romaji": "Kawaraishi Station",
+     "lat": "34.248677",
+     "lng": "132.541764",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:吉浦駅",
+     "name_ja": "吉浦駅",
+     "name_romaji": "Yoshiura Station",
+     "lat": "34.257813",
+     "lng": "132.527099",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:かるが浜駅",
+     "name_ja": "かるが浜駅",
+     "name_romaji": "Karugahama Station",
+     "lat": "34.264137",
+     "lng": "132.517140",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:天応駅",
+     "name_ja": "天応駅",
+     "name_romaji": "Tenno Station",
+     "lat": "34.282125",
+     "lng": "132.519497",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:呉ポートピア駅",
+     "name_ja": "呉ポートピア駅",
+     "name_romaji": "Kure-Portopia Station",
+     "lat": "34.291880",
+     "lng": "132.512684",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:小屋浦駅",
+     "name_ja": "小屋浦駅",
+     "name_romaji": "Koyaura Station",
+     "lat": "34.302527",
+     "lng": "132.506211",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:水尻駅",
+     "name_ja": "水尻駅",
+     "name_romaji": "Mizushiri Station",
+     "lat": "34.320276",
+     "lng": "132.499217",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:坂駅",
+     "name_ja": "坂駅",
+     "name_romaji": "Saka Station",
+     "lat": "34.338754",
+     "lng": "132.510767",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:矢野駅",
+     "name_ja": "矢野駅",
+     "name_romaji": "Yano Station",
+     "lat": "34.352111",
+     "lng": "132.531918",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:海田市駅",
+     "name_ja": "海田市駅",
+     "name_romaji": "Kaitaichi Station",
+     "lat": "34.371965",
+     "lng": "132.530493",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 28,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:向洋駅",
+     "name_ja": "向洋駅",
+     "name_romaji": "Mukainada Station",
+     "lat": "34.376872",
+     "lng": "132.506242",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 29,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:天神川駅",
+     "name_ja": "天神川駅",
+     "name_romaji": "Tenjingawa Station",
+     "lat": "34.389845",
+     "lng": "132.497680",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 30,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:広島駅",
+     "name_ja": "広島駅",
+     "name_romaji": "Hiroshima Station",
+     "lat": "34.397395",
+     "lng": "132.475837",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 31,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KABE",
+   "line_name_ja": "可部線",
+   "line_name_romaji": "Kabe Line",
+   "order_from": {
+    "article": "可部線",
+    "revid": 112265265,
+    "timestamp": "2026-12-23T21:08:22Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:広島駅",
+     "name_ja": "広島駅",
+     "name_romaji": "Hiroshima Station",
+     "lat": "34.397395",
+     "lng": "132.475837",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新白島駅",
+     "name_ja": "新白島駅",
+     "name_romaji": "Shin-Hakushima Station",
+     "lat": "34.408407",
+     "lng": "132.461564",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:横川駅 (山陽本線)",
+     "name_ja": "横川駅",
+     "name_romaji": "Yokogawa Station",
+     "lat": "34.410418",
+     "lng": "132.450821",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三滝駅",
+     "name_ja": "三滝駅",
+     "name_romaji": "Mitaki Station",
+     "lat": "34.417226",
+     "lng": "132.447351",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:安芸長束駅",
+     "name_ja": "安芸長束駅",
+     "name_romaji": "Aki-Nagatsuka Station",
+     "lat": "34.428274",
+     "lng": "132.456045",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:下祇園駅",
+     "name_ja": "下祇園駅",
+     "name_romaji": "Shimo-Gion Station",
+     "lat": "34.439535",
+     "lng": "132.462533",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:古市橋駅",
+     "name_ja": "古市橋駅",
+     "name_romaji": "Furuichibashi Station",
+     "lat": "34.450792",
+     "lng": "132.468197",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:大町駅",
+     "name_ja": "大町駅",
+     "name_romaji": "Omachi Station",
+     "lat": "34.461116",
+     "lng": "132.470645",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:緑井駅",
+     "name_ja": "緑井駅",
+     "name_romaji": "Midorii Station",
+     "lat": "34.467598",
+     "lng": "132.475969",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:七軒茶屋駅",
+     "name_ja": "七軒茶屋駅",
+     "name_romaji": "Shichikenjaya Station",
+     "lat": "34.471996",
+     "lng": "132.480559",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:梅林駅",
+     "name_ja": "梅林駅",
+     "name_romaji": "Bairin Station",
+     "lat": "34.480865",
+     "lng": "132.494233",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:上八木駅",
+     "name_ja": "上八木駅",
+     "name_romaji": "Kami-Yagi Station",
+     "lat": "34.489915",
+     "lng": "132.506032",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:中島駅 (可部線)",
+     "name_ja": "中島駅",
+     "name_romaji": "Nakashima Station",
+     "lat": "34.500526",
+     "lng": "132.513031",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:可部駅",
+     "name_ja": "可部駅",
+     "name_romaji": "Kabe Station",
+     "lat": "34.512114",
+     "lng": "132.510746",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:河戸帆待川駅",
+     "name_ja": "河戸帆待川駅",
+     "name_romaji": "Kodo-Homachigawa Station",
+     "lat": "34.516709",
+     "lng": "132.505206",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:あき亀山駅",
+     "name_ja": "あき亀山駅",
+     "name_romaji": "Aki-Kameyama Station",
+     "lat": "34.517193",
+     "lng": "132.496013",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    }
+   ]
+  },
+  {
+   "line_id": "JR_GEIBI",
+   "line_name_ja": "芸備線",
+   "line_name_romaji": "Geibi Line",
+   "order_from": {
+    "article": "芸備線",
+    "revid": 111904652,
+    "timestamp": "2026-11-25T20:26:35Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:東城駅",
+     "name_ja": "東城駅",
+     "name_romaji": "Tojo Station",
+     "lat": "34.901531",
+     "lng": "133.273792",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:備後八幡駅",
+     "name_ja": "備後八幡駅",
+     "name_romaji": "Bingo-Yawata Station",
+     "lat": "34.938137",
+     "lng": "133.231864",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:内名駅",
+     "name_ja": "内名駅",
+     "name_romaji": "Uchina Station",
+     "lat": "34.964984",
+     "lng": "133.231775",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:小奴可駅",
+     "name_ja": "小奴可駅",
+     "name_romaji": "Onuka Station",
+     "lat": "34.994054",
+     "lng": "133.210965",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:道後山駅",
+     "name_ja": "道後山駅",
+     "name_romaji": "Dogoyama Station",
+     "lat": "35.010932",
+     "lng": "133.178242",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:備後落合駅",
+     "name_ja": "備後落合駅",
+     "name_romaji": "Bingo-Ochiai Station",
+     "lat": "35.001138",
+     "lng": "133.148260",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:比婆山駅",
+     "name_ja": "比婆山駅",
+     "name_romaji": "Hibayama Station",
+     "lat": "34.965964",
+     "lng": "133.123205",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:備後西城駅",
+     "name_ja": "備後西城駅",
+     "name_romaji": "Bingo-Saijo Station",
+     "lat": "34.940235",
+     "lng": "133.119639",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:平子駅",
+     "name_ja": "平子駅",
+     "name_romaji": "Hirako Station",
+     "lat": "34.912740",
+     "lng": "133.100032",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:高駅",
+     "name_ja": "高駅",
+     "name_romaji": "Taka Station",
+     "lat": "34.877881",
+     "lng": "133.070619",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:備後庄原駅",
+     "name_ja": "備後庄原駅",
+     "name_romaji": "Bingo-Shobara Station",
+     "lat": "34.862374",
+     "lng": "133.016490",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:備後三日市駅",
+     "name_ja": "備後三日市駅",
+     "name_romaji": "Bingo-Mikkaichi Station",
+     "lat": "34.854792",
+     "lng": "132.998303",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:七塚駅",
+     "name_ja": "七塚駅",
+     "name_romaji": "Nanatsuka Station",
+     "lat": "34.844615",
+     "lng": "132.986059",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:山ノ内駅 (芸備線)",
+     "name_ja": "山ノ内駅",
+     "name_romaji": "Yamanouchi Station",
+     "lat": "34.829583",
+     "lng": "132.957731",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:下和知駅",
+     "name_ja": "下和知駅",
+     "name_romaji": "Shimo-Wachi Station",
+     "lat": "34.798056",
+     "lng": "132.925527",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:塩町駅",
+     "name_ja": "塩町駅",
+     "name_romaji": "Shiomachi Station",
+     "lat": "34.774255",
+     "lng": "132.913354",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:神杉駅",
+     "name_ja": "神杉駅",
+     "name_romaji": "Kamisugi Station",
+     "lat": "34.780785",
+     "lng": "132.902738",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:八次駅",
+     "name_ja": "八次駅",
+     "name_romaji": "Yatsugi Station",
+     "lat": "34.802317",
+     "lng": "132.878888",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:三次駅",
+     "name_ja": "三次駅",
+     "name_romaji": "Miyoshi Station",
+     "lat": "34.802637",
+     "lng": "132.856097",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:西三次駅",
+     "name_ja": "西三次駅",
+     "name_romaji": "Nishi-Miyoshi Station",
+     "lat": "34.798543",
+     "lng": "132.840723",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:志和地駅",
+     "name_ja": "志和地駅",
+     "name_romaji": "Shiwachi Station",
+     "lat": "34.740586",
+     "lng": "132.804093",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:上川立駅",
+     "name_ja": "上川立駅",
+     "name_romaji": "Kamikawatachi Station",
+     "lat": "34.725022",
+     "lng": "132.784726",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:甲立駅",
+     "name_ja": "甲立駅",
+     "name_romaji": "Kotachi Station",
+     "lat": "34.692752",
+     "lng": "132.760184",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:吉田口駅",
+     "name_ja": "吉田口駅",
+     "name_romaji": "Yoshidaguchi Station",
+     "lat": "34.664726",
+     "lng": "132.745897",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:向原駅",
+     "name_ja": "向原駅",
+     "name_romaji": "Mukaihara Station",
+     "lat": "34.615315",
+     "lng": "132.720143",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:井原市駅",
+     "name_ja": "井原市駅",
+     "name_romaji": "Ibaraichi Station",
+     "lat": "34.585303",
+     "lng": "132.675529",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:志和口駅",
+     "name_ja": "志和口駅",
+     "name_romaji": "Shiwaguchi Station",
+     "lat": "34.554466",
+     "lng": "132.658219",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:上三田駅",
+     "name_ja": "上三田駅",
+     "name_romaji": "Kami-Mita Station",
+     "lat": "34.538766",
+     "lng": "132.643491",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:中三田駅",
+     "name_ja": "中三田駅",
+     "name_romaji": "Naka-Mita Station",
+     "lat": "34.513123",
+     "lng": "132.608738",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 36
+    },
+    {
+     "key": "EKI_STAMP:白木山駅",
+     "name_ja": "白木山駅",
+     "name_romaji": "Shirakiyama Station",
+     "lat": "34.500868",
+     "lng": "132.587992",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 37
+    },
+    {
+     "key": "EKI_STAMP:狩留家駅",
+     "name_ja": "狩留家駅",
+     "name_romaji": "Karuga Station",
+     "lat": "34.486597",
+     "lng": "132.579073",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:上深川駅",
+     "name_ja": "上深川駅",
+     "name_romaji": "Kami-Fukawa Station",
+     "lat": "34.475933",
+     "lng": "132.562386",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 39
+    },
+    {
+     "key": "EKI_STAMP:中深川駅",
+     "name_ja": "中深川駅",
+     "name_romaji": "Naka-Fukawa Station",
+     "lat": "34.481030",
+     "lng": "132.534033",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 40
+    },
+    {
+     "key": "EKI_STAMP:下深川駅",
+     "name_ja": "下深川駅",
+     "name_romaji": "Shimo-Fukawa Station",
+     "lat": "34.488741",
+     "lng": "132.524402",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 41
+    },
+    {
+     "key": "EKI_STAMP:玖村駅",
+     "name_ja": "玖村駅",
+     "name_romaji": "Kumura Station",
+     "lat": "34.482300",
+     "lng": "132.508283",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 42
+    },
+    {
+     "key": "EKI_STAMP:安芸矢口駅",
+     "name_ja": "安芸矢口駅",
+     "name_romaji": "Aki-Yaguchi Station",
+     "lat": "34.463149",
+     "lng": "132.494993",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 43
+    },
+    {
+     "key": "EKI_STAMP:戸坂駅",
+     "name_ja": "戸坂駅",
+     "name_romaji": "Hesaka Station",
+     "lat": "34.438167",
+     "lng": "132.491272",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 44
+    },
+    {
+     "key": "EKI_STAMP:矢賀駅",
+     "name_ja": "矢賀駅",
+     "name_romaji": "Yaga Station",
+     "lat": "34.398854",
+     "lng": "132.497389",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 45
+    },
+    {
+     "key": "EKI_STAMP:広島駅",
+     "name_ja": "広島駅",
+     "name_romaji": "Hiroshima Station",
+     "lat": "34.397395",
+     "lng": "132.475837",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 46,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_FUKUEN",
+   "line_name_ja": "福塩線",
+   "line_name_romaji": "Fukuen Line",
+   "order_from": {
+    "article": "福塩線",
+    "revid": 112145439,
+    "timestamp": "2026-12-14T06:01:04Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:福山駅",
+     "name_ja": "福山駅",
+     "name_romaji": "Fukuyama Station",
+     "lat": "34.489280",
+     "lng": "133.361890",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:備後本庄駅",
+     "name_ja": "備後本庄駅",
+     "name_romaji": "Bingo-Honjo Station",
+     "lat": "34.493388",
+     "lng": "133.345194",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:横尾駅",
+     "name_ja": "横尾駅",
+     "name_romaji": "Yokoo Station",
+     "lat": "34.521376",
+     "lng": "133.363330",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:神辺駅",
+     "name_ja": "神辺駅",
+     "name_romaji": "Kannabe Station",
+     "lat": "34.537141",
+     "lng": "133.378713",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:湯田村駅",
+     "name_ja": "湯田村駅",
+     "name_romaji": "Yudamura Station",
+     "lat": "34.551972",
+     "lng": "133.371008",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:道上駅",
+     "name_ja": "道上駅",
+     "name_romaji": "Michinoue Station",
+     "lat": "34.553510",
+     "lng": "133.361384",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:万能倉駅",
+     "name_ja": "万能倉駅",
+     "name_romaji": "Managura Station",
+     "lat": "34.550987",
+     "lng": "133.338130",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:駅家駅",
+     "name_ja": "駅家駅",
+     "name_romaji": "Ekiya Station",
+     "lat": "34.548989",
+     "lng": "133.325922",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:近田駅",
+     "name_ja": "近田駅",
+     "name_romaji": "Chikata Station",
+     "lat": "34.546222",
+     "lng": "133.310581",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:戸手駅",
+     "name_ja": "戸手駅",
+     "name_romaji": "Tode Station",
+     "lat": "34.546754",
+     "lng": "133.299884",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:上戸手駅",
+     "name_ja": "上戸手駅",
+     "name_romaji": "Kami-Tode Station",
+     "lat": "34.551452",
+     "lng": "133.282431",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:新市駅",
+     "name_ja": "新市駅",
+     "name_romaji": "Shin-Ichi Station",
+     "lat": "34.554351",
+     "lng": "133.269453",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:高木駅",
+     "name_ja": "高木駅",
+     "name_romaji": "Takagi Station",
+     "lat": "34.562818",
+     "lng": "133.253604",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:鵜飼駅",
+     "name_ja": "鵜飼駅",
+     "name_romaji": "Ukai Station",
+     "lat": "34.567867",
+     "lng": "133.244586",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:府中駅 (福塩線)",
+     "name_ja": "府中駅",
+     "name_romaji": "Fuchu Station",
+     "lat": "34.571538",
+     "lng": "133.236238",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:下川辺駅",
+     "name_ja": "下川辺駅",
+     "name_romaji": "Shimokawabe Station",
+     "lat": "34.554579",
+     "lng": "133.204981",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:中畑駅",
+     "name_ja": "中畑駅",
+     "name_romaji": "Nakahata Station",
+     "lat": "34.582634",
+     "lng": "133.193249",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:河佐駅",
+     "name_ja": "河佐駅",
+     "name_romaji": "Kawasa Station",
+     "lat": "34.589984",
+     "lng": "133.166295",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:備後三川駅",
+     "name_ja": "備後三川駅",
+     "name_romaji": "Bingo-Mikawa Station",
+     "lat": "34.630592",
+     "lng": "133.110042",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:備後矢野駅",
+     "name_ja": "備後矢野駅",
+     "name_romaji": "Bingo-Yano Station",
+     "lat": "34.664408",
+     "lng": "133.125969",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:上下駅",
+     "name_ja": "上下駅",
+     "name_romaji": "Joge Station",
+     "lat": "34.694848",
+     "lng": "133.117550",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:甲奴駅",
+     "name_ja": "甲奴駅",
+     "name_romaji": "Konu Station",
+     "lat": "34.703741",
+     "lng": "133.081658",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:梶田駅",
+     "name_ja": "梶田駅",
+     "name_romaji": "Kajita Station",
+     "lat": "34.710845",
+     "lng": "133.059205",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:備後安田駅",
+     "name_ja": "備後安田駅",
+     "name_romaji": "Bingo-Yasuda Station",
+     "lat": "34.741033",
+     "lng": "133.033918",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:吉舎駅",
+     "name_ja": "吉舎駅",
+     "name_romaji": "Kisa Station",
+     "lat": "34.727654",
+     "lng": "132.990883",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:三良坂駅",
+     "name_ja": "三良坂駅",
+     "name_romaji": "Mirasaka Station",
+     "lat": "34.766254",
+     "lng": "132.957590",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:塩町駅",
+     "name_ja": "塩町駅",
+     "name_romaji": "Shiomachi Station",
+     "lat": "34.774255",
+     "lng": "132.913354",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 27,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神杉駅",
+     "name_ja": "神杉駅",
+     "name_romaji": "Kamisugi Station",
+     "lat": "34.780785",
+     "lng": "132.902738",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 28,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八次駅",
+     "name_ja": "八次駅",
+     "name_romaji": "Yatsugi Station",
+     "lat": "34.802317",
+     "lng": "132.878888",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 29,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三次駅",
+     "name_ja": "三次駅",
+     "name_romaji": "Miyoshi Station",
+     "lat": "34.802637",
+     "lng": "132.856097",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 30,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KISUKI",
+   "line_name_ja": "木次線",
+   "line_name_romaji": "Kisuki Line",
+   "order_from": {
+    "article": "木次線",
+    "revid": 112149588,
+    "timestamp": "2026-12-14T12:24:28Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:油木駅",
+     "name_ja": "油木駅",
+     "name_romaji": "Yuki Station",
+     "lat": "35.044677",
+     "lng": "133.119286",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:備後落合駅",
+     "name_ja": "備後落合駅",
+     "name_romaji": "Bingo-Ochiai Station",
+     "lat": "35.001138",
+     "lng": "133.148260",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "IBARA",
+   "line_name_ja": "井原線",
+   "line_name_romaji": "Ibara Line",
+   "order_from": {
+    "article": "井原鉄道井原線",
+    "revid": 110498351,
+    "timestamp": "2026-08-02T02:39:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:御領駅",
+     "name_ja": "御領駅",
+     "name_romaji": "Goryo Station",
+     "lat": "34.564793",
+     "lng": "133.402392",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:湯野駅",
+     "name_ja": "湯野駅",
+     "name_romaji": "Yuno Station",
+     "lat": "34.552927",
+     "lng": "133.386965",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:神辺駅",
+     "name_ja": "神辺駅",
+     "name_romaji": "Kannabe Station",
+     "lat": "34.537141",
+     "lng": "133.378713",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_MAIN",
+   "line_name_ja": "広電本線",
+   "line_name_romaji": "Hiroden Main Line",
+   "order_from": {
+    "article": "広島電鉄本線",
+    "revid": 110701122,
+    "timestamp": "2026-08-19T08:30:14Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:広島駅",
+     "name_ja": "広島駅",
+     "name_romaji": "Hiroshima Station",
+     "lat": "34.397395",
+     "lng": "132.475837",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:稲荷町停留場",
+     "name_ja": "稲荷町停留場",
+     "name_romaji": "Inari-Machi Stop",
+     "lat": "34.393155",
+     "lng": "132.472197",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:銀山町停留場",
+     "name_ja": "銀山町停留場",
+     "name_romaji": "Kanayama-Cho Stop",
+     "lat": "34.393204",
+     "lng": "132.466924",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:胡町停留場",
+     "name_ja": "胡町停留場",
+     "name_romaji": "Ebisu-Cho Stop",
+     "lat": "34.393377",
+     "lng": "132.465117",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:八丁堀停留場",
+     "name_ja": "八丁堀停留場",
+     "name_romaji": "Hatchobori Stop",
+     "lat": "34.393659",
+     "lng": "132.463968",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:立町停留場",
+     "name_ja": "立町停留場",
+     "name_romaji": "Tate-Machi Stop",
+     "lat": "34.394298",
+     "lng": "132.461598",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:紙屋町停留場",
+     "name_ja": "紙屋町停留場",
+     "name_romaji": "Kamiya-Cho-Higashi Stop",
+     "lat": "34.395057",
+     "lng": "132.458615",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:原爆ドーム前停留場",
+     "name_ja": "原爆ドーム前停留場",
+     "name_romaji": "Genbaku Dome-Mae Stop",
+     "lat": "34.396099",
+     "lng": "132.454115",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:本川町停留場",
+     "name_ja": "本川町停留場",
+     "name_romaji": "Honkawa-Cho Stop",
+     "lat": "34.396868",
+     "lng": "132.450561",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:十日市町停留場",
+     "name_ja": "十日市町停留場",
+     "name_romaji": "Tokaichi-Machi Stop",
+     "lat": "34.397327",
+     "lng": "132.447646",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:土橋停留場",
+     "name_ja": "土橋停留場",
+     "name_romaji": "Dobashi Stop",
+     "lat": "34.394489",
+     "lng": "132.446355",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:小網町停留場",
+     "name_ja": "小網町停留場",
+     "name_romaji": "Koami-Cho Stop",
+     "lat": "34.394470",
+     "lng": "132.444321",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:天満町停留場",
+     "name_ja": "天満町停留場",
+     "name_romaji": "Temma-Cho Stop",
+     "lat": "34.395099",
+     "lng": "132.440867",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:観音町停留場",
+     "name_ja": "観音町停留場",
+     "name_romaji": "Kan-On-Machi Stop",
+     "lat": "34.395517",
+     "lng": "132.438537",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:西観音町停留場",
+     "name_ja": "西観音町停留場",
+     "name_romaji": "Nishi-Kan-On-Machi Stop",
+     "lat": "34.394039",
+     "lng": "132.436680",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:福島町停留場",
+     "name_ja": "福島町停留場",
+     "name_romaji": "Fukushima-Cho Stop",
+     "lat": "34.394880",
+     "lng": "132.434076",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:広電西広島（己斐）駅",
+     "name_ja": "広電西広島（己斐）駅",
+     "name_romaji": "Hiroden Nishi-Hiroshima Station",
+     "lat": "34.396752",
+     "lng": "132.427812",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_UJINA",
+   "line_name_ja": "宇品線",
+   "line_name_romaji": "Ujina Line",
+   "order_from": {
+    "article": "広島電鉄宇品線",
+    "revid": 110701130,
+    "timestamp": "2026-08-19T08:30:48Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:紙屋町停留場",
+     "name_ja": "紙屋町停留場",
+     "name_romaji": "Kamiya-Cho-Higashi Stop",
+     "lat": "34.395057",
+     "lng": "132.458615",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本通停留場",
+     "name_ja": "本通停留場",
+     "name_romaji": "Hondori (Peace Memorial Park) Stop",
+     "lat": "34.393841",
+     "lng": "132.457160",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:袋町停留場",
+     "name_ja": "袋町停留場",
+     "name_romaji": "Fukuro-Machi Stop",
+     "lat": "34.391549",
+     "lng": "132.456386",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:中電前停留場",
+     "name_ja": "中電前停留場",
+     "name_romaji": "Chuden-Mae Stop",
+     "lat": "34.388620",
+     "lng": "132.455362",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:市役所前停留場 (宇品線)",
+     "name_ja": "市役所前停留場",
+     "name_romaji": "Shiyakusho-Mae Stop",
+     "lat": "34.386369",
+     "lng": "132.454578",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:鷹野橋停留場",
+     "name_ja": "鷹野橋停留場",
+     "name_romaji": "Takano-Bashi Stop",
+     "lat": "34.383118",
+     "lng": "132.454266",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:日赤病院前停留場",
+     "name_ja": "日赤病院前停留場",
+     "name_romaji": "Nisseki-Byoin-Mae Stop",
+     "lat": "34.380951",
+     "lng": "132.455802",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:広電本社前停留場",
+     "name_ja": "広電本社前停留場",
+     "name_romaji": "Hiroden-Honsha-Mae Stop",
+     "lat": "34.377448",
+     "lng": "132.458109",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:御幸橋停留場",
+     "name_ja": "御幸橋停留場",
+     "name_romaji": "Miyuki-Bashi Stop",
+     "lat": "34.375841",
+     "lng": "132.459268",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:皆実町六丁目停留場",
+     "name_ja": "皆実町六丁目停留場",
+     "name_romaji": "Minami-Machi 6-Chome Stop",
+     "lat": "34.374170",
+     "lng": "132.464006",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:広大附属学校前停留場",
+     "name_ja": "広大附属学校前停留場",
+     "name_romaji": "Hirodaifuzokugakkou-Mae Stop",
+     "lat": "34.371834",
+     "lng": "132.464553",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:県病院前停留場",
+     "name_ja": "県病院前停留場",
+     "name_romaji": "Kenbyoin-Mae Stop",
+     "lat": "34.369540",
+     "lng": "132.464798",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:宇品二丁目停留場",
+     "name_ja": "宇品二丁目停留場",
+     "name_romaji": "Ujina 2-Chome Stop",
+     "lat": "34.366379",
+     "lng": "132.464555",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:宇品三丁目停留場",
+     "name_ja": "宇品三丁目停留場",
+     "name_romaji": "Ujina 3-Chome Stop",
+     "lat": "34.364314",
+     "lng": "132.464367",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:宇品四丁目停留場",
+     "name_ja": "宇品四丁目停留場",
+     "name_romaji": "Ujina 4-Chome Stop",
+     "lat": "34.360824",
+     "lng": "132.464058",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:宇品五丁目停留場",
+     "name_ja": "宇品五丁目停留場",
+     "name_romaji": "Ujina 5-Chome Stop",
+     "lat": "34.358299",
+     "lng": "132.463832",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:海岸通停留場",
+     "name_ja": "海岸通停留場",
+     "name_romaji": "Kaigan-Dori Stop",
+     "lat": "34.355244",
+     "lng": "132.463021",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:元宇品口停留場",
+     "name_ja": "元宇品口停留場",
+     "name_romaji": "Motoujina-Guchi Stop",
+     "lat": "34.353924",
+     "lng": "132.460362",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:広島港（宇品）停留場",
+     "name_ja": "広島港（宇品）停留場",
+     "name_romaji": "Hiroshima Port Stop",
+     "lat": "34.352818",
+     "lng": "132.455167",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 19
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_EBA",
+   "line_name_ja": "江波線",
+   "line_name_romaji": "Eba Line",
+   "order_from": {
+    "article": "広島電鉄江波線",
+    "revid": 112121731,
+    "timestamp": "2026-12-12T09:40:29Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:土橋停留場",
+     "name_ja": "土橋停留場",
+     "name_romaji": "Dobashi Stop",
+     "lat": "34.394489",
+     "lng": "132.446355",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:舟入町停留場",
+     "name_ja": "舟入町停留場",
+     "name_romaji": "Funairi-Machi Stop",
+     "lat": "34.389380",
+     "lng": "132.445009",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:舟入本町停留場",
+     "name_ja": "舟入本町停留場",
+     "name_romaji": "Funairi-Hon-Machi Stop",
+     "lat": "34.385761",
+     "lng": "132.442762",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:舟入幸町停留場",
+     "name_ja": "舟入幸町停留場",
+     "name_romaji": "Funairi-Saiwai-Cho Stop",
+     "lat": "34.383288",
+     "lng": "132.441211",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:舟入川口町停留場",
+     "name_ja": "舟入川口町停留場",
+     "name_romaji": "Funairi-Kawaguchi-Cho Stop",
+     "lat": "34.380475",
+     "lng": "132.439643",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:舟入南停留場",
+     "name_ja": "舟入南停留場",
+     "name_romaji": "Funairi-Minami Stop",
+     "lat": "34.375728",
+     "lng": "132.437484",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:江波停留場",
+     "name_ja": "江波停留場",
+     "name_romaji": "Eba Stop",
+     "lat": "34.372429",
+     "lng": "132.435906",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_YOKOGAWA",
+   "line_name_ja": "横川線",
+   "line_name_romaji": "Yokogawa Line",
+   "order_from": {
+    "article": "広島電鉄横川線",
+    "revid": 111077267,
+    "timestamp": "2026-09-19T23:03:50Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:十日市町停留場",
+     "name_ja": "十日市町停留場",
+     "name_romaji": "Tokaichi-Machi Stop",
+     "lat": "34.397327",
+     "lng": "132.447646",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:寺町停留場",
+     "name_ja": "寺町停留場",
+     "name_romaji": "Tera-Machi Stop",
+     "lat": "34.400775",
+     "lng": "132.448095",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:別院前停留場",
+     "name_ja": "別院前停留場",
+     "name_romaji": "Betsuin-Mae Stop",
+     "lat": "34.404480",
+     "lng": "132.449328",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:横川一丁目停留場",
+     "name_ja": "横川一丁目停留場",
+     "name_romaji": "Yokogawa 1-Chome Stop",
+     "lat": "34.407436",
+     "lng": "132.449984",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:横川駅 (山陽本線)",
+     "name_ja": "横川駅",
+     "name_romaji": "Yokogawa Station",
+     "lat": "34.410418",
+     "lng": "132.450821",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_MINAMI",
+   "line_name_ja": "皆実線",
+   "line_name_romaji": "Minami Line",
+   "order_from": {
+    "article": "広島電鉄皆実線",
+    "revid": 110659772,
+    "timestamp": "2026-08-15T23:18:41Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:稲荷町停留場",
+     "name_ja": "稲荷町停留場",
+     "name_romaji": "Inari-Machi Stop",
+     "lat": "34.393155",
+     "lng": "132.472197",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:松川町停留場",
+     "name_ja": "松川町停留場",
+     "name_romaji": "Matsukawa-Cho Stop",
+     "lat": "34.391108",
+     "lng": "132.471274",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:比治山下停留場",
+     "name_ja": "比治山下停留場",
+     "name_romaji": "Hijiyama-Shita Stop",
+     "lat": "34.386872",
+     "lng": "132.470970",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:比治山橋停留場",
+     "name_ja": "比治山橋停留場",
+     "name_romaji": "Hijiyama-Bashi Stop",
+     "lat": "34.383342",
+     "lng": "132.468705",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:南区役所前停留場",
+     "name_ja": "南区役所前停留場",
+     "name_romaji": "Minami-Kuyakusho-Mae Stop",
+     "lat": "34.381215",
+     "lng": "132.467398",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:皆実町二丁目停留場",
+     "name_ja": "皆実町二丁目停留場",
+     "name_romaji": "Minami-Machi 2-Chome Stop",
+     "lat": "34.377855",
+     "lng": "132.466128",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:皆実町六丁目停留場",
+     "name_ja": "皆実町六丁目停留場",
+     "name_romaji": "Minami-Machi 6-Chome Stop",
+     "lat": "34.374170",
+     "lng": "132.464006",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_HAKUSHIMA",
+   "line_name_ja": "白島線",
+   "line_name_romaji": "Hakushima Line",
+   "order_from": {
+    "article": "広島電鉄白島線",
+    "revid": 112364007,
+    "timestamp": "2026-12-31T19:48:25Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:八丁堀停留場",
+     "name_ja": "八丁堀停留場",
+     "name_romaji": "Hatchobori Stop",
+     "lat": "34.393659",
+     "lng": "132.463968",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:女学院前停留場",
+     "name_ja": "女学院前停留場",
+     "name_romaji": "Jogakuin-Mae Stop",
+     "lat": "34.397558",
+     "lng": "132.464680",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:縮景園前停留場",
+     "name_ja": "縮景園前停留場",
+     "name_romaji": "Shukkeien-Mae Stop",
+     "lat": "34.399657",
+     "lng": "132.465288",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:家庭裁判所前停留場",
+     "name_ja": "家庭裁判所前停留場",
+     "name_romaji": "Katei Saibansho-Mae Stop",
+     "lat": "34.402073",
+     "lng": "132.466006",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:白島停留場",
+     "name_ja": "白島停留場",
+     "name_romaji": "Hakushima Stop",
+     "lat": "34.404213",
+     "lng": "132.465584",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    }
+   ]
+  },
+  {
+   "line_id": "HIRODEN_MIYAJIMA",
+   "line_name_ja": "宮島線",
+   "line_name_romaji": "Miyajima Line",
+   "order_from": {
+    "article": "広島電鉄宮島線",
+    "revid": 112327050,
+    "timestamp": "2026-12-28T21:49:27Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:広電西広島（己斐）駅",
+     "name_ja": "広電西広島（己斐）駅",
+     "name_romaji": "Hiroden Nishi-Hiroshima Station",
+     "lat": "34.396752",
+     "lng": "132.427812",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東高須駅",
+     "name_ja": "東高須駅",
+     "name_romaji": "Higashi-Takasu Station",
+     "lat": "34.391924",
+     "lng": "132.420279",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:高須駅",
+     "name_ja": "高須駅",
+     "name_romaji": "Takasu Station",
+     "lat": "34.389780",
+     "lng": "132.417013",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:古江駅",
+     "name_ja": "古江駅",
+     "name_romaji": "Furue Station",
+     "lat": "34.386219",
+     "lng": "132.411318",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:草津駅",
+     "name_ja": "草津駅",
+     "name_romaji": "Kusatsu Station",
+     "lat": "34.381602",
+     "lng": "132.403984",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:草津南駅",
+     "name_ja": "草津南駅",
+     "name_romaji": "Kusatsu-Minami Station",
+     "lat": "34.378165",
+     "lng": "132.398651",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:商工センター入口駅",
+     "name_ja": "商工センター入口駅",
+     "name_romaji": "Shoko Center-Iriguchi Station",
+     "lat": "34.375608",
+     "lng": "132.392249",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:井口駅",
+     "name_ja": "井口駅",
+     "name_romaji": "Inokuchi Station",
+     "lat": "34.372177",
+     "lng": "132.386560",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:修大協創中高前駅",
+     "name_ja": "修大協創中高前駅",
+     "name_romaji": "Hiroshima Shudo University Hiroshima Kyoso Junior And High School Station",
+     "lat": "34.368188",
+     "lng": "132.374342",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:広電五日市駅",
+     "name_ja": "広電五日市駅",
+     "name_romaji": "Hiroden-Itsukaichi Station",
+     "lat": "34.366435",
+     "lng": "132.367804",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:佐伯区役所前駅",
+     "name_ja": "佐伯区役所前駅",
+     "name_romaji": "Saeki-Kuyakusho-Mae Station",
+     "lat": "34.365454",
+     "lng": "132.361835",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:楽々園駅",
+     "name_ja": "楽々園駅",
+     "name_romaji": "Rakurakuen Station",
+     "lat": "34.364225",
+     "lng": "132.351702",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:山陽女学園前駅",
+     "name_ja": "山陽女学園前駅",
+     "name_romaji": "Sanyo Woman's College Station",
+     "lat": "34.361786",
+     "lng": "132.341183",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:広電廿日市駅",
+     "name_ja": "広電廿日市駅",
+     "name_romaji": "Hiroden-Hatsukaichi Station",
+     "lat": "34.357045",
+     "lng": "132.336719",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:廿日市市役所前（平良）駅",
+     "name_ja": "廿日市市役所前（平良）駅",
+     "name_romaji": null,
+     "lat": "34.352964",
+     "lng": "132.329749",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:宮内駅 (宮島線)",
+     "name_ja": "宮内駅",
+     "name_romaji": "Miyauchi Station",
+     "lat": "34.347344",
+     "lng": "132.325073",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:JA広島病院前駅",
+     "name_ja": "JA広島病院前駅",
+     "name_romaji": "Ja Hiroshimabyoin-Mae Station",
+     "lat": "34.343958",
+     "lng": "132.322489",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:地御前駅",
+     "name_ja": "地御前駅",
+     "name_romaji": "Jigozen Station",
+     "lat": "34.340566",
+     "lng": "132.319921",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:阿品東駅",
+     "name_ja": "阿品東駅",
+     "name_romaji": "Ajina-Higashi Station",
+     "lat": "34.326824",
+     "lng": "132.318580",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:広電阿品駅",
+     "name_ja": "広電阿品駅",
+     "name_romaji": "Hiroden-Ajina Station",
+     "lat": "34.321948",
+     "lng": "132.314814",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:広電宮島口駅",
+     "name_ja": "広電宮島口駅",
+     "name_romaji": "Hiroden-Miyajima-Guchi Station",
+     "lat": "34.311777",
+     "lng": "132.304922",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 22
+    }
+   ]
+  },
+  {
+   "line_id": "ASTRAM",
+   "line_name_ja": "アストラムライン",
+   "line_name_romaji": "Astram Line",
+   "order_from": {
+    "article": "広島高速交通広島新交通1号線",
+    "revid": 111808227,
+    "timestamp": "2026-11-17T20:33:18Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:本通停留場",
+     "name_ja": "本通停留場",
+     "name_romaji": "Hondori (Peace Memorial Park) Stop",
+     "lat": "34.393841",
+     "lng": "132.457160",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:県庁前駅",
+     "name_ja": "県庁前駅",
+     "name_romaji": "Kencho-Mae Station",
+     "lat": "34.396681",
+     "lng": "132.458162",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:城北駅",
+     "name_ja": "城北駅",
+     "name_romaji": "Johoku Station",
+     "lat": "34.405371",
+     "lng": "132.458829",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:新白島駅",
+     "name_ja": "新白島駅",
+     "name_romaji": "Shin-Hakushima Station",
+     "lat": "34.408407",
+     "lng": "132.461564",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:白島駅",
+     "name_ja": "白島駅",
+     "name_romaji": "Hakushima Station",
+     "lat": "34.410922",
+     "lng": "132.462749",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:牛田駅 (アストラムライン)",
+     "name_ja": "牛田駅",
+     "name_romaji": "Ushita Station",
+     "lat": "34.417523",
+     "lng": "132.464787",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:不動院前駅",
+     "name_ja": "不動院前駅",
+     "name_romaji": "Fudoin-Mae Station",
+     "lat": "34.426568",
+     "lng": "132.468911",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:祇園新橋北駅",
+     "name_ja": "祇園新橋北駅",
+     "name_romaji": "Gion-Shinbashi-Kita Station",
+     "lat": "34.435218",
+     "lng": "132.470862",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:西原駅",
+     "name_ja": "西原駅",
+     "name_romaji": "Nishihara Station",
+     "lat": "34.443363",
+     "lng": "132.474822",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:中筋駅",
+     "name_ja": "中筋駅",
+     "name_romaji": "Nakasuji Station",
+     "lat": "34.451686",
+     "lng": "132.476995",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:古市駅 (アストラムライン)",
+     "name_ja": "古市駅",
+     "name_romaji": "Furuichi Station",
+     "lat": "34.457720",
+     "lng": "132.475209",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:大町駅",
+     "name_ja": "大町駅",
+     "name_romaji": "Omachi Station",
+     "lat": "34.461116",
+     "lng": "132.470645",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:毘沙門台駅",
+     "name_ja": "毘沙門台駅",
+     "name_romaji": "Bishamondai Station",
+     "lat": "34.469602",
+     "lng": "132.462687",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:安東駅",
+     "name_ja": "安東駅",
+     "name_romaji": "Yasuhigashi Station",
+     "lat": "34.474994",
+     "lng": "132.453347",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:上安駅",
+     "name_ja": "上安駅",
+     "name_romaji": "Kamiyasu Station",
+     "lat": "34.475735",
+     "lng": "132.444729",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:高取駅",
+     "name_ja": "高取駅",
+     "name_romaji": "Takatori Station",
+     "lat": "34.475162",
+     "lng": "132.438136",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:長楽寺駅",
+     "name_ja": "長楽寺駅",
+     "name_romaji": "Chorakuji Station",
+     "lat": "34.472963",
+     "lng": "132.431010",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:伴駅",
+     "name_ja": "伴駅",
+     "name_romaji": "Tomo Station",
+     "lat": "34.469908",
+     "lng": "132.419104",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:大原駅 (アストラムライン)",
+     "name_ja": "大原駅",
+     "name_romaji": "Obara Station",
+     "lat": "34.463226",
+     "lng": "132.412718",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:伴中央駅",
+     "name_ja": "伴中央駅",
+     "name_romaji": "Tomo-Chuo Station",
+     "lat": "34.455980",
+     "lng": "132.405229",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:大塚駅 (アストラムライン)",
+     "name_ja": "大塚駅",
+     "name_romaji": "Ozuka Station",
+     "lat": "34.441572",
+     "lng": "132.402817",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:広域公園前駅",
+     "name_ja": "広域公園前駅",
+     "name_romaji": "Koiki-Koen-Mae Station",
+     "lat": "34.435402",
+     "lng": "132.400145",
+     "prefecture": "広島県",
+     "municipality": "",
+     "seq": 22
+    }
+   ]
+  }
+ ]
+}

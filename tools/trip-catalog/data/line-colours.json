@@ -1691,6 +1691,9 @@
     "route_master/11680904 JR東海道本線 [#FFA500]",
     "route/11680902 JR東海道本線 [#FFA500]",
     "route/11680903 JR東海道本線 [#FFA500]",
+    "route_master/12014318 JR東海道本線 [#FFA500]",
+    "route/12014184 JR東海道本線 [#FFA500]",
+    "route/12014185 JR東海道本線 [#FFA500]",
     "route_master/12015533 JR東海道本線 [#F47921]",
     "route/12015475 JR東海道本線 [#F47921]",
     "route/12015474 JR東海道本線 [#F47921]",
@@ -2104,12 +2107,14 @@
    "source": "osm",
    "osm": [
     "route_master/19105172 JR小浜線 [#0072ba]",
+    "route/19105169 JR小浜線 (敦賀 => 小浜)",
     "route/1867926 JR小浜線 (敦賀 => 東舞鶴)",
     "route/19105166 JR小浜線 (敦賀 => 西舞鶴)",
     "route/19105168 JR小浜線 (小浜 => 東舞鶴)",
     "route/19105165 JR小浜線 (西舞鶴 => 敦賀)",
     "route/19105171 JR小浜線 (東舞鶴 => 敦賀)",
-    "route/19105170 JR小浜線 (東舞鶴 => 小浜)"
+    "route/19105170 JR小浜線 (東舞鶴 => 小浜)",
+    "route/19105167 JR小浜線 (小浜 => 敦賀)"
    ]
   },
   "JR_KANSAI_KAMO": {
@@ -2722,6 +2727,409 @@
     "route/11981615 能勢電鉄妙見線 [#451c1d]",
     "route/1983242 能勢電鉄妙見線 (track)"
    ]
+  },
+  "JR_HOKURIKU": {
+   "name_ja": "北陸本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route_master/19132425 JR北陸本線",
+    "route/1831234 JR北陸本線 (米原 => 敦賀)",
+    "route/19132424 北陸本線 (敦賀 => 米原)"
+   ]
+  },
+  "HAPILINE": {
+   "name_ja": "ハピラインふくい線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/17351134 ハピラインふくい",
+    "route/17351135 ハピラインふくい",
+    "route/17351136 ハピラインふくい線",
+    "route/17351137 ハピラインふくい線",
+    "route/17351158 ハピラインふくい線 (track)"
+   ]
+  },
+  "JR_ETSUMIHOKU": {
+   "name_ja": "越美北線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1871687 JR越美北線 (track)"
+   ]
+  },
+  "ECHIZEN_KATSUYAMA": {
+   "name_ja": "勝山永平寺線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "ECHIZEN_MIKUNI": {
+   "name_ja": "三国芦原線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "FUKUTETSU": {
+   "name_ja": "福武線",
+   "colour": "#008000",
+   "source": "osm",
+   "osm": [
+    "route_master/10286522 福井鉄道福武線 [#008000]",
+    "route/1895507 福井鉄道福武線 [#008000]",
+    "route/10286530 福井鉄道福武線 (ヒゲ線) [#008000]",
+    "route/10286621 福井鉄道福武線 [#008000]",
+    "route/10286618 福井鉄道福武線 (ヒゲ線) [#008000]"
+   ]
+  },
+  "JR_GOTEMBA": {
+   "name_ja": "御殿場線",
+   "colour": "#447442",
+   "source": "osm",
+   "osm": [
+    "route_master/12032383 御殿場線 [#447442]",
+    "route/12032382 JR御殿場線",
+    "route/12032381 JR御殿場線 [#447442]",
+    "route/1831323 御殿場線 (track) [#447442]"
+   ]
+  },
+  "JR_MINOBU": {
+   "name_ja": "身延線",
+   "colour": "#6F2D98",
+   "source": "osm",
+   "osm": [
+    "route_master/8888170 JR身延線 [#6F2D98]",
+    "route/8888169 JR身延線 (富士 => 甲府) [#6F2D98]",
+    "route/8888168 JR身延線 (甲府 => 富士) [#6F2D98]",
+    "route_master/12018234 JR身延線 [#6F2D98]",
+    "route/12018233 JR身延線 [#6F2D98]",
+    "route/12018232 JR身延線 [#6F2D98]"
+   ]
+  },
+  "JR_ITO": {
+   "name_ja": "伊東線",
+   "colour": "#FFA500",
+   "source": "osm",
+   "osm": [
+    "route_master/12014537 JR伊東線 [#FFA500]",
+    "route/12014423 JR伊東線 [#FFA500]",
+    "route/12014424 JR伊東線 [#FFA500]",
+    "route/1943299 JR伊東線 (track)"
+   ]
+  },
+  "IZUKYU": {
+   "name_ja": "伊豆急行線",
+   "colour": "#00BFFF",
+   "source": "osm",
+   "osm": [
+    "route_master/12036123 伊豆急行線 [#00BFFF]",
+    "route/12024921 伊豆急行線 [#00BFFF]",
+    "route/12036122 伊豆急行線 [#00BFFF]",
+    "route/1943300 伊豆急行 (track)"
+   ]
+  },
+  "IZUHAKONE_SUNZU": {
+   "name_ja": "駿豆線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "GAKUNAN": {
+   "name_ja": "岳南鉄道線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives more than one colour: #FF4500, #FF4F00",
+   "osm": [
+    "route_master/11730919 岳南電車岳南線 [#FF4500]",
+    "route/11730918 岳南電車岳南線 [#FF4500]",
+    "route/11730866 岳南電車岳南線 [#ff4f00]"
+   ]
+  },
+  "SHIZUTETSU": {
+   "name_ja": "静岡清水線",
+   "colour": "#FF5973",
+   "source": "osm",
+   "osm": [
+    "route_master/10272174 静岡鉄道静岡清水線 [#FF5973]",
+    "route/10272164 静岡鉄道静岡清水線 [#FF5973]",
+    "route/10272187 静岡鉄道静岡清水線 [#FF5973]"
+   ]
+  },
+  "ENTETSU": {
+   "name_ja": "遠州鉄道線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "TENHAMA": {
+   "name_ja": "天竜浜名湖線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "OIGAWA_MAIN": {
+   "name_ja": "大井川本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "OIGAWA_IKAWA": {
+   "name_ja": "井川線",
+   "colour": "#FF0000",
+   "source": "osm",
+   "osm": [
+    "route_master/17316916 大井川鐵道井川線: 千頭 => 井川 [#ff0000]",
+    "route/10422274 大井川鐵道井川線: 千頭 => 井川 [#ff0000]",
+    "route/17316914 大井川鐵道井川線: 井川 => 千頭 [#ff0000]"
+   ]
+  },
+  "JR_SANYO": {
+   "name_ja": "山陽本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1841854 山陽本線 (track)",
+    "route/12487148 山陽本線 (R)",
+    "route/12487149 山陽本線 (G)",
+    "route/12487150 山陽本線 (X) (track)",
+    "route/12487152 山陽本線 (W)",
+    "route/12487153 山陽本線 (S)"
+   ]
+  },
+  "JR_AKO": {
+   "name_ja": "赤穂線",
+   "colour": "#E73042",
+   "source": "osm",
+   "osm": [
+    "route_master/11893999 JR赤穂線 [#E73042]",
+    "route/1855476 JR赤穂線 [#E73042]",
+    "route/11893985 JR赤穂線 [#E73042]"
+   ]
+  },
+  "JR_UNO": {
+   "name_ja": "宇野線",
+   "colour": "#93D2DA",
+   "source": "osm",
+   "osm": [
+    "route_master/11894194 JR宇野線 [#93D2DA]",
+    "route/11867324 JR宇野線 [#93D2DA]",
+    "route/1855485 JR宇野線"
+   ]
+  },
+  "JR_HONSHIBISAN": {
+   "name_ja": "本四備讃線",
+   "colour": "#0071BE",
+   "source": "osm",
+   "osm": [
+    "route_master/11890804 JR瀬戸大橋線 [#0071BE]",
+    "route/11867622 JR瀬戸大橋線 [#0071BE]",
+    "route/11890803 JR瀬戸大橋線 [#0071BE]",
+    "route/1855482 瀬戸大橋線 (track)"
+   ]
+  },
+  "JR_TSUYAMA": {
+   "name_ja": "津山線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1855483 JR津山線 (track)"
+   ]
+  },
+  "JR_KIBI": {
+   "name_ja": "吉備線",
+   "colour": "#F3A8BE",
+   "source": "osm",
+   "osm": [
+    "route_master/11894174 JR吉備線 [#F3A8BE]",
+    "route/11867692 JR吉備線 [#F3A8BE]",
+    "route/11894165 JR吉備線 [#F3A8BE]",
+    "route/1855480 JR吉備線 (track)"
+   ]
+  },
+  "JR_HAKUBI": {
+   "name_ja": "伯備線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1839656 JR伯備線 (track)"
+   ]
+  },
+  "JR_KISHIN": {
+   "name_ja": "姫新線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1839669 JR姫新線 (track)"
+   ]
+  },
+  "JR_INBI": {
+   "name_ja": "因美線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1843089 JR因美線 (track)"
+   ]
+  },
+  "JR_GEIBI": {
+   "name_ja": "芸備線",
+   "colour": "#947EB8",
+   "source": "osm",
+   "osm": [
+    "route_master/11810151 JR芸備線 (シティネットワーク) [#947EB8]",
+    "route/1839588 JR芸備線 (シティネットワーク) [#947EB8]",
+    "route/11807135 JR芸備線 (シティネットワーク) [#947EB8]",
+    "route/11680392 JR芸備線 (track)"
+   ]
+  },
+  "IBARA": {
+   "name_ja": "井原線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "MIZUSHIMA": {
+   "name_ja": "水島本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "CHIZUKYU": {
+   "name_ja": "智頭線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "OKADEN_HIGASHIYAMA": {
+   "name_ja": "東山本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: red",
+   "osm": [
+    "route_master/12332845 東山線",
+    "route/12332842 東山線 [red]",
+    "route/12332843 東山線 [red]"
+   ]
+  },
+  "OKADEN_SEIKIBASHI": {
+   "name_ja": "清輝橋線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: green",
+   "osm": [
+    "route_master/12332844 清輝橋線",
+    "route/12332839 清輝橋線 [green]",
+    "route/12332840 清輝橋線 [green]"
+   ]
+  },
+  "JR_KURE": {
+   "name_ja": "呉線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1855481 JR呉線 (track)"
+   ]
+  },
+  "JR_KABE": {
+   "name_ja": "可部線",
+   "colour": "#09C0B0",
+   "source": "osm",
+   "osm": [
+    "route_master/11799163 JR可部線 [#09C0B0]",
+    "route/1855479 JR可部線 [#09C0B0]",
+    "route/11799124 JR可部線 [#09C0B0]"
+   ]
+  },
+  "JR_FUKUEN": {
+   "name_ja": "福塩線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/9303077 JR福塩線 (track)"
+   ]
+  },
+  "JR_KISUKI": {
+   "name_ja": "木次線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1839646 JR木次線 (track)"
+   ]
+  },
+  "HIRODEN_MAIN": {
+   "name_ja": "広電本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HIRODEN_UJINA": {
+   "name_ja": "宇品線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HIRODEN_EBA": {
+   "name_ja": "江波線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HIRODEN_YOKOGAWA": {
+   "name_ja": "横川線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HIRODEN_MINAMI": {
+   "name_ja": "皆実線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HIRODEN_HAKUSHIMA": {
+   "name_ja": "白島線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HIRODEN_MIYAJIMA": {
+   "name_ja": "宮島線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "ASTRAM": {
+   "name_ja": "アストラムライン",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
   }
  }
 }

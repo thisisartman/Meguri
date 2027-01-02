@@ -1,0 +1,189 @@
+{
+ "about": "Input of build_okayama_lines.py: every railway line with a station in Okayama. Keys as in tokyo-line-defs.json. Okayama had no pack before. Lines running on into another prefecture are numbered over their whole length (the published Shinkansen and JR Central lines keep their numbers); rows_from/rows_to keep rows to Okayama's stations.",
+ "romaji": {
+  "岡山駅前停留場": "Okayama-ekimae Stop",
+  "西大寺町・岡山芸術創造劇場ハレノワ前停留場": "Saidaijicho Okayama Geijutsu Sozo Gekijo Hare-no-Wa-mae Stop",
+  "東山・おかでんミュージアム駅停留場": "Higashiyama Okaden Museum Station Stop"
+ },
+ "osm_names": {
+  "_why": "OSM names the stop by its short name.",
+  "西大寺町・岡山芸術創造劇場ハレノワ前停留場": [
+   "西大寺町"
+  ],
+  "東山・おかでんミュージアム駅停留場": [
+   "東山・おかでんミュージアム駅",
+   "東山"
+  ]
+ },
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_SANYO_SHINKANSEN",
+   "line_name_ja": "山陽新幹線",
+   "line_name_romaji": "Sanyo Shinkansen",
+   "op": "西日本旅客鉄道",
+   "wiki": "山陽新幹線",
+   "table": "駅一覧",
+   "from": "新大阪駅",
+   "rows_from": "岡山駅",
+   "rows_to": "新倉敷駅",
+   "why": "Numbered from Shin-Osaka, as the published row."
+  },
+  {
+   "line_id": "JR_SANYO",
+   "line_name_ja": "山陽本線",
+   "line_name_romaji": "Sanyo Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "山陽本線",
+   "table": "上郡駅 - 岡山駅間",
+   "then": [
+    [
+     "山陽本線",
+     "岡山駅 - 福山駅間"
+    ]
+   ],
+   "rows_from": "三石駅",
+   "rows_to": "笠岡駅",
+   "why": "Numbered from Kamigori; the sections before and after are separate tables."
+  },
+  {
+   "line_id": "JR_AKO",
+   "line_name_ja": "赤穂線",
+   "line_name_romaji": "Ako Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "赤穂線",
+   "table": "播州赤穂駅 - 東岡山駅 - 岡山駅間",
+   "rows_from": "寒河駅"
+  },
+  {
+   "line_id": "JR_UNO",
+   "line_name_ja": "宇野線",
+   "line_name_romaji": "Uno Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "宇野線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_HONSHIBISAN",
+   "line_name_ja": "本四備讃線",
+   "line_name_romaji": "Honshi-Bisan Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "本四備讃線",
+   "table": "駅一覧",
+   "rows_to": "児島駅"
+  },
+  {
+   "line_id": "JR_TSUYAMA",
+   "line_name_ja": "津山線",
+   "line_name_romaji": "Tsuyama Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "津山線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_KIBI",
+   "line_name_ja": "吉備線",
+   "line_name_romaji": "Kibi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "吉備線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_HAKUBI",
+   "line_name_ja": "伯備線",
+   "line_name_romaji": "Hakubi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "伯備線",
+   "table": "駅一覧",
+   "rows_to": "足立駅"
+  },
+  {
+   "line_id": "JR_KISHIN",
+   "line_name_ja": "姫新線",
+   "line_name_romaji": "Kishin Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "姫新線",
+   "table": "駅一覧",
+   "rows_from": "美作土居駅"
+  },
+  {
+   "line_id": "JR_INBI",
+   "line_name_ja": "因美線",
+   "line_name_romaji": "Inbi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "因美線",
+   "table": "駅一覧",
+   "rows_from": "美作河井駅"
+  },
+  {
+   "line_id": "JR_GEIBI",
+   "line_name_ja": "芸備線",
+   "line_name_romaji": "Geibi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "芸備線",
+   "table": "備中神代駅 - 三次駅間",
+   "then": [
+    [
+     "芸備線",
+     "三次駅 - 広島駅間"
+    ]
+   ],
+   "rows_to": "野馳駅"
+  },
+  {
+   "line_id": "IBARA",
+   "line_name_ja": "井原線",
+   "line_name_romaji": "Ibara Line",
+   "op": "井原鉄道",
+   "wiki": "井原鉄道井原線",
+   "table": "駅一覧",
+   "rows_to": "子守唄の里高屋駅"
+  },
+  {
+   "line_id": "MIZUSHIMA",
+   "line_name_ja": "水島本線",
+   "line_name_romaji": "Mizushima Main Line",
+   "op": "水島臨海鉄道",
+   "wiki": "水島臨海鉄道水島本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "CHIZUKYU",
+   "line_name_ja": "智頭線",
+   "line_name_romaji": "Chizu Line",
+   "op": "智頭急行",
+   "wiki": "智頭急行智頭線",
+   "table": "駅一覧",
+   "rows_from": "宮本武蔵駅",
+   "rows_to": "あわくら温泉駅"
+  },
+  {
+   "line_id": "OKADEN_HIGASHIYAMA",
+   "line_name_ja": "東山本線",
+   "line_name_romaji": "Higashiyama Line",
+   "op": "岡山電気軌道",
+   "order": [
+    "岡山駅前停留場",
+    "西川緑道公園停留場",
+    "柳川停留場",
+    "城下停留場",
+    "県庁通り停留場",
+    "西大寺町・岡山芸術創造劇場ハレノワ前停留場",
+    "京橋停留場",
+    "小橋停留場",
+    "中納言停留場",
+    "門田屋敷停留場",
+    "東山・おかでんミュージアム駅停留場"
+   ],
+   "why": "The stop list starts after 岡山駅前, the stop in front of Okayama Station, where the trams start."
+  },
+  {
+   "line_id": "OKADEN_SEIKIBASHI",
+   "line_name_ja": "清輝橋線",
+   "line_name_romaji": "Seikibashi Line",
+   "op": "岡山電気軌道",
+   "wiki": "岡山電気軌道清輝橋線",
+   "table": "停留場一覧"
+  }
+ ]
+}

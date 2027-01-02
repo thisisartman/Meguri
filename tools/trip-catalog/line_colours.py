@@ -61,6 +61,12 @@ ALIASES = {
     # Osaka
     "KITAKYU": ["北大阪急行電鉄南北線"],
     "OSAKA_MONORAIL_SAITO": ["大阪モノレール国際文化公園都市モノレール線"],
+    # Fukui, Shizuoka, Okayama: OSM names with the operator's name, or the line's common name
+    "FUKUTETSU": ["福井鉄道福武線"],
+    "GAKUNAN": ["岳南電車岳南線"],
+    "SHIZUTETSU": ["静岡鉄道静岡清水線"],
+    "OIGAWA_IKAWA": ["大井川鐵道井川線: 千頭 => 井川"],
+    "JR_HONSHIBISAN": ["JR瀬戸大橋線"],
 }
 
 # Long operator names in OSM line names, and the short form the catalogue uses

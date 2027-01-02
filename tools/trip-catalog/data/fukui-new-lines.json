@@ -1,0 +1,1535 @@
+{
+ "about": "Built by build_fukui_lines.py from data/fukui-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-fukui-stations-2027-01-02.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_HOKURIKU_SHINKANSEN",
+   "line_name_ja": "北陸新幹線",
+   "line_name_romaji": "Hokuriku Shinkansen",
+   "order_from": {
+    "article": "北陸新幹線",
+    "revid": 111905196,
+    "timestamp": "2026-11-25T22:14:42Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:芦原温泉駅",
+     "name_ja": "芦原温泉駅",
+     "name_romaji": "Awaraonsen Station",
+     "lat": "36.214602",
+     "lng": "136.235057",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:福井駅",
+     "name_ja": "福井駅",
+     "name_romaji": "Fukui Station",
+     "lat": "36.062150",
+     "lng": "136.223982",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:越前たけふ駅",
+     "name_ja": "越前たけふ駅",
+     "name_romaji": "Echizen-Takefu Station",
+     "lat": "35.895514",
+     "lng": "136.198905",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:敦賀駅",
+     "name_ja": "敦賀駅",
+     "name_romaji": "Tsuruga Station",
+     "lat": "35.645043",
+     "lng": "136.078064",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 24
+    }
+   ]
+  },
+  {
+   "line_id": "JR_HOKURIKU",
+   "line_name_ja": "北陸本線",
+   "line_name_romaji": "Hokuriku Line",
+   "order_from": {
+    "article": "北陸本線",
+    "revid": 112339104,
+    "timestamp": "2026-12-29T22:08:29Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新疋田駅",
+     "name_ja": "新疋田駅",
+     "name_romaji": "Shin-Hikida Station",
+     "lat": "35.594533",
+     "lng": "136.100475",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:敦賀駅",
+     "name_ja": "敦賀駅",
+     "name_romaji": "Tsuruga Station",
+     "lat": "35.645043",
+     "lng": "136.078064",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "HAPILINE",
+   "line_name_ja": "ハピラインふくい線",
+   "line_name_romaji": "Hapi-Line Fukui Line",
+   "order_from": {
+    "article": "ハピラインふくい線",
+    "revid": 112351631,
+    "timestamp": "2026-12-30T21:47:51Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:敦賀駅",
+     "name_ja": "敦賀駅",
+     "name_romaji": "Tsuruga Station",
+     "lat": "35.645043",
+     "lng": "136.078064",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南今庄駅",
+     "name_ja": "南今庄駅",
+     "name_romaji": "Minami-Imajo Station",
+     "lat": "35.757558",
+     "lng": "136.184584",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:今庄駅",
+     "name_ja": "今庄駅",
+     "name_romaji": "Imajo Station",
+     "lat": "35.773575",
+     "lng": "136.198540",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:湯尾駅",
+     "name_ja": "湯尾駅",
+     "name_romaji": "Yunoo Station",
+     "lat": "35.803310",
+     "lng": "136.192971",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:南条駅",
+     "name_ja": "南条駅",
+     "name_romaji": "Nanjo Station",
+     "lat": "35.832199",
+     "lng": "136.193084",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:王子保駅",
+     "name_ja": "王子保駅",
+     "name_romaji": "Oshio Station",
+     "lat": "35.866318",
+     "lng": "136.165571",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:しきぶ駅",
+     "name_ja": "しきぶ駅",
+     "name_romaji": "Shikibu Station",
+     "lat": "35.887728",
+     "lng": "136.166161",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:武生駅",
+     "name_ja": "武生駅",
+     "name_romaji": "Takefu Station",
+     "lat": "35.903116",
+     "lng": "136.171067",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:鯖江駅",
+     "name_ja": "鯖江駅",
+     "name_romaji": "Sabae Station",
+     "lat": "35.943599",
+     "lng": "136.188939",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:北鯖江駅",
+     "name_ja": "北鯖江駅",
+     "name_romaji": "Kita-Sabae Station",
+     "lat": "35.971760",
+     "lng": "136.198494",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:大土呂駅",
+     "name_ja": "大土呂駅",
+     "name_romaji": "Odoro Station",
+     "lat": "36.010080",
+     "lng": "136.216447",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:越前花堂駅",
+     "name_ja": "越前花堂駅",
+     "name_romaji": null,
+     "lat": "36.038728",
+     "lng": "136.218092",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:福井駅",
+     "name_ja": "福井駅",
+     "name_romaji": "Fukui Station",
+     "lat": "36.062150",
+     "lng": "136.223982",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:森田駅",
+     "name_ja": "森田駅",
+     "name_romaji": "Morita Station",
+     "lat": "36.109644",
+     "lng": "136.222633",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:春江駅",
+     "name_ja": "春江駅",
+     "name_romaji": "Harue Station",
+     "lat": "36.129412",
+     "lng": "136.228729",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:丸岡駅",
+     "name_ja": "丸岡駅",
+     "name_romaji": "Maruoka Station",
+     "lat": "36.162773",
+     "lng": "136.233547",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:芦原温泉駅",
+     "name_ja": "芦原温泉駅",
+     "name_romaji": "Awaraonsen Station",
+     "lat": "36.214602",
+     "lng": "136.235057",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:細呂木駅",
+     "name_ja": "細呂木駅",
+     "name_romaji": "Hosorogi Station",
+     "lat": "36.241205",
+     "lng": "136.257111",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:牛ノ谷駅",
+     "name_ja": "牛ノ谷駅",
+     "name_romaji": "Ushinoya Station",
+     "lat": "36.258725",
+     "lng": "136.281404",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 19
+    }
+   ]
+  },
+  {
+   "line_id": "JR_OBAMA",
+   "line_name_ja": "小浜線",
+   "line_name_romaji": "Obama Line",
+   "order_from": {
+    "article": "小浜線",
+    "revid": 112037838,
+    "timestamp": "2026-12-05T21:14:39Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:敦賀駅",
+     "name_ja": "敦賀駅",
+     "name_romaji": "Tsuruga Station",
+     "lat": "35.645043",
+     "lng": "136.078064",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西敦賀駅",
+     "name_ja": "西敦賀駅",
+     "name_romaji": "Nishi-Tsuruga Station",
+     "lat": "35.618117",
+     "lng": "136.067662",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:粟野駅",
+     "name_ja": "粟野駅",
+     "name_romaji": "Awano Station",
+     "lat": "35.617310",
+     "lng": "136.027143",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:東美浜駅",
+     "name_ja": "東美浜駅",
+     "name_romaji": "Higashi-Mihama Station",
+     "lat": "35.614114",
+     "lng": "135.985921",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:美浜駅",
+     "name_ja": "美浜駅",
+     "name_romaji": "Mihama Station",
+     "lat": "35.605297",
+     "lng": "135.936825",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:気山駅",
+     "name_ja": "気山駅",
+     "name_romaji": "Kiyama Station",
+     "lat": "35.584505",
+     "lng": "135.909540",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:三方駅",
+     "name_ja": "三方駅",
+     "name_romaji": "Mikata Station",
+     "lat": "35.555743",
+     "lng": "135.909424",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:藤井駅",
+     "name_ja": "藤井駅",
+     "name_romaji": "Fujii Station",
+     "lat": "35.532199",
+     "lng": "135.906402",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:十村駅",
+     "name_ja": "十村駅",
+     "name_romaji": "Tomura Station",
+     "lat": "35.516293",
+     "lng": "135.896986",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:大鳥羽駅",
+     "name_ja": "大鳥羽駅",
+     "name_romaji": "Otaba Station",
+     "lat": "35.504715",
+     "lng": "135.867015",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:若狭有田駅",
+     "name_ja": "若狭有田駅",
+     "name_romaji": "Wakasa-Arita Station",
+     "lat": "35.485663",
+     "lng": "135.868384",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:上中駅",
+     "name_ja": "上中駅",
+     "name_romaji": "Kaminaka Station",
+     "lat": "35.463767",
+     "lng": "135.855478",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:新平野駅",
+     "name_ja": "新平野駅",
+     "name_romaji": "Shin-Hirano Station",
+     "lat": "35.473112",
+     "lng": "135.807553",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:東小浜駅",
+     "name_ja": "東小浜駅",
+     "name_romaji": "Higashi-Obama Station",
+     "lat": "35.485211",
+     "lng": "135.781213",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:小浜駅",
+     "name_ja": "小浜駅",
+     "name_romaji": "Obama Station",
+     "lat": "35.491666",
+     "lng": "135.745431",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:勢浜駅",
+     "name_ja": "勢浜駅",
+     "name_romaji": "Seihama Station",
+     "lat": "35.481127",
+     "lng": "135.708294",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:加斗駅",
+     "name_ja": "加斗駅",
+     "name_romaji": "Kato Station",
+     "lat": "35.480616",
+     "lng": "135.666020",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:若狭本郷駅",
+     "name_ja": "若狭本郷駅",
+     "name_romaji": "Wakasa-Hongo Station",
+     "lat": "35.482729",
+     "lng": "135.619417",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:若狭和田駅",
+     "name_ja": "若狭和田駅",
+     "name_romaji": "Wakasa-Wada Station",
+     "lat": "35.488848",
+     "lng": "135.580896",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:若狭高浜駅",
+     "name_ja": "若狭高浜駅",
+     "name_romaji": "Wakasa-Takahama Station",
+     "lat": "35.486272",
+     "lng": "135.547512",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:三松駅",
+     "name_ja": "三松駅",
+     "name_romaji": "Mitsumatsu Station",
+     "lat": "35.488803",
+     "lng": "135.520463",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:青郷駅",
+     "name_ja": "青郷駅",
+     "name_romaji": "Aonogo Station",
+     "lat": "35.481553",
+     "lng": "135.499681",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 22
+    }
+   ]
+  },
+  {
+   "line_id": "JR_ETSUMIHOKU",
+   "line_name_ja": "越美北線",
+   "line_name_romaji": "Etsumi-Hoku Line",
+   "order_from": {
+    "article": "越美北線",
+    "revid": 112375692,
+    "timestamp": "2027-01-01T21:46:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:福井駅",
+     "name_ja": "福井駅",
+     "name_romaji": "Fukui Station",
+     "lat": "36.062150",
+     "lng": "136.223982",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:越前花堂駅",
+     "name_ja": "越前花堂駅",
+     "name_romaji": null,
+     "lat": "36.038728",
+     "lng": "136.218092",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:六条駅",
+     "name_ja": "六条駅",
+     "name_romaji": "Rokujo Station",
+     "lat": "36.028026",
+     "lng": "136.239973",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:足羽駅",
+     "name_ja": "足羽駅",
+     "name_romaji": "Asuwa Station",
+     "lat": "36.020829",
+     "lng": "136.253535",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:越前東郷駅",
+     "name_ja": "越前東郷駅",
+     "name_romaji": "Echizen-Togo Station",
+     "lat": "36.018287",
+     "lng": "136.273592",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:一乗谷駅",
+     "name_ja": "一乗谷駅",
+     "name_romaji": "Ichijodani Station",
+     "lat": "36.013721",
+     "lng": "136.297450",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:越前高田駅",
+     "name_ja": "越前高田駅",
+     "name_romaji": "Echizen-Takada Station",
+     "lat": "36.024837",
+     "lng": "136.318788",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:市波駅",
+     "name_ja": "市波駅",
+     "name_romaji": "Ichinami Station",
+     "lat": "36.020000",
+     "lng": "136.330150",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:小和清水駅",
+     "name_ja": "小和清水駅",
+     "name_romaji": "Kowashozu Station",
+     "lat": "36.017426",
+     "lng": "136.350708",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:美山駅",
+     "name_ja": "美山駅",
+     "name_romaji": "Miyama Station",
+     "lat": "35.998616",
+     "lng": "136.364825",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:越前薬師駅",
+     "name_ja": "越前薬師駅",
+     "name_romaji": "Echizen-Yakushi Station",
+     "lat": "36.005316",
+     "lng": "136.384306",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:越前大宮駅",
+     "name_ja": "越前大宮駅",
+     "name_romaji": "Echizen-Omiya Station",
+     "lat": "35.999994",
+     "lng": "136.410219",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:計石駅",
+     "name_ja": "計石駅",
+     "name_romaji": "Hakariishi Station",
+     "lat": "35.997624",
+     "lng": "136.434484",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:牛ケ原駅",
+     "name_ja": "牛ケ原駅",
+     "name_romaji": "Ushigahara Station",
+     "lat": "35.998658",
+     "lng": "136.467695",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:北大野駅",
+     "name_ja": "北大野駅",
+     "name_romaji": "Kita-Ono Station",
+     "lat": "35.997960",
+     "lng": "136.488267",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:越前大野駅",
+     "name_ja": "越前大野駅",
+     "name_romaji": "Echizen-Ono Station",
+     "lat": "35.983274",
+     "lng": "136.496935",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:越前田野駅",
+     "name_ja": "越前田野駅",
+     "name_romaji": "Echizen-Tano Station",
+     "lat": "35.987021",
+     "lng": "136.526689",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:越前富田駅",
+     "name_ja": "越前富田駅",
+     "name_romaji": "Echizen-Tomida Station",
+     "lat": "35.991227",
+     "lng": "136.541177",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:下唯野駅",
+     "name_ja": "下唯野駅",
+     "name_romaji": "Shimo-Yuino Station",
+     "lat": "35.974021",
+     "lng": "136.560472",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:柿ケ島駅",
+     "name_ja": "柿ケ島駅",
+     "name_romaji": "Kakigashima Station",
+     "lat": "35.972561",
+     "lng": "136.571330",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:勝原駅",
+     "name_ja": "勝原駅",
+     "name_romaji": "Kadohara Station",
+     "lat": "35.967546",
+     "lng": "136.597130",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:越前下山駅",
+     "name_ja": "越前下山駅",
+     "name_romaji": "Echizen-Shimoyama Station",
+     "lat": "35.920588",
+     "lng": "136.634777",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:九頭竜湖駅",
+     "name_ja": "九頭竜湖駅",
+     "name_romaji": "Kuzuryuko Station",
+     "lat": "35.904482",
+     "lng": "136.661545",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 24
+    }
+   ]
+  },
+  {
+   "line_id": "ECHIZEN_KATSUYAMA",
+   "line_name_ja": "勝山永平寺線",
+   "line_name_romaji": "Katsuyama Eiheiji Line",
+   "order_from": {
+    "article": "えちぜん鉄道勝山永平寺線",
+    "revid": 111905230,
+    "timestamp": "2026-11-25T22:18:47Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:福井駅",
+     "name_ja": "福井駅",
+     "name_romaji": "Fukui Station",
+     "lat": "36.062150",
+     "lng": "136.223982",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新福井駅",
+     "name_ja": "新福井駅",
+     "name_romaji": "Shin-Fukui Station",
+     "lat": "36.064953",
+     "lng": "136.226900",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:福井口駅",
+     "name_ja": "福井口駅",
+     "name_romaji": "Fukuiguchi Station",
+     "lat": "36.070516",
+     "lng": "136.233069",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:越前開発駅",
+     "name_ja": "越前開発駅",
+     "name_romaji": "Echizen-Kaihotsu Station",
+     "lat": "36.075143",
+     "lng": "136.240963",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:越前新保駅",
+     "name_ja": "越前新保駅",
+     "name_romaji": "Echizen-Shinbo Station",
+     "lat": "36.080381",
+     "lng": "136.251103",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:追分口駅",
+     "name_ja": "追分口駅",
+     "name_romaji": "Oiwakeguchi Station",
+     "lat": "36.082680",
+     "lng": "136.261708",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:東藤島駅",
+     "name_ja": "東藤島駅",
+     "name_romaji": "Higashi-Fujishima Station",
+     "lat": "36.086615",
+     "lng": "136.269886",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:越前島橋駅",
+     "name_ja": "越前島橋駅",
+     "name_romaji": "Echizen-Shimabashi Station",
+     "lat": "36.090061",
+     "lng": "136.277181",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:観音町駅",
+     "name_ja": "観音町駅",
+     "name_romaji": "Kannonmachi Station",
+     "lat": "36.091759",
+     "lng": "136.290081",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:松岡駅",
+     "name_ja": "松岡駅",
+     "name_romaji": "Matsuoka Station",
+     "lat": "36.093979",
+     "lng": "136.301845",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:志比堺駅",
+     "name_ja": "志比堺駅",
+     "name_romaji": "Shiizakai Station",
+     "lat": "36.097984",
+     "lng": "136.311266",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:永平寺口駅",
+     "name_ja": "永平寺口駅",
+     "name_romaji": "Eiheijiguchi Station",
+     "lat": "36.095880",
+     "lng": "136.326665",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:下志比駅",
+     "name_ja": "下志比駅",
+     "name_romaji": "Shimoshii Station",
+     "lat": "36.090716",
+     "lng": "136.336248",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:光明寺駅",
+     "name_ja": "光明寺駅",
+     "name_romaji": "Komyoji Station",
+     "lat": "36.088560",
+     "lng": "136.344248",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:轟駅",
+     "name_ja": "轟駅",
+     "name_romaji": "Domeki Station",
+     "lat": "36.086840",
+     "lng": "136.360987",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:越前野中駅",
+     "name_ja": "越前野中駅",
+     "name_romaji": "Echizen-Nonaka Station",
+     "lat": "36.082928",
+     "lng": "136.376775",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:山王駅 (勝山永平寺線)",
+     "name_ja": "山王駅",
+     "name_romaji": "Sanno Station",
+     "lat": "36.079211",
+     "lng": "136.392493",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:越前竹原駅",
+     "name_ja": "越前竹原駅",
+     "name_romaji": "Echizen-Takehara Station",
+     "lat": "36.074114",
+     "lng": "136.413034",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:小舟渡駅",
+     "name_ja": "小舟渡駅",
+     "name_romaji": "Kobunato Station",
+     "lat": "36.075522",
+     "lng": "136.434014",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:保田駅",
+     "name_ja": "保田駅",
+     "name_romaji": "Hota Station",
+     "lat": "36.069878",
+     "lng": "136.451501",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:発坂駅",
+     "name_ja": "発坂駅",
+     "name_romaji": "Hossaka Station",
+     "lat": "36.072619",
+     "lng": "136.465759",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:比島駅",
+     "name_ja": "比島駅",
+     "name_romaji": "Hishima Station",
+     "lat": "36.065994",
+     "lng": "136.483569",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:勝山駅",
+     "name_ja": "勝山駅",
+     "name_romaji": "Katsuyama Station",
+     "lat": "36.056190",
+     "lng": "136.492053",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 23
+    }
+   ]
+  },
+  {
+   "line_id": "ECHIZEN_MIKUNI",
+   "line_name_ja": "三国芦原線",
+   "line_name_romaji": "Mikuni Awara Line",
+   "order_from": {
+    "article": "えちぜん鉄道三国芦原線",
+    "revid": 111905216,
+    "timestamp": "2026-11-25T22:17:23Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:福井駅",
+     "name_ja": "福井駅",
+     "name_romaji": "Fukui Station",
+     "lat": "36.062150",
+     "lng": "136.223982",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新福井駅",
+     "name_ja": "新福井駅",
+     "name_romaji": "Shin-Fukui Station",
+     "lat": "36.064953",
+     "lng": "136.226900",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:福井口駅",
+     "name_ja": "福井口駅",
+     "name_romaji": "Fukuiguchi Station",
+     "lat": "36.070516",
+     "lng": "136.233069",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:まつもと町屋駅",
+     "name_ja": "まつもと町屋駅",
+     "name_romaji": "Matsumoto-Machiya Station",
+     "lat": "36.076973",
+     "lng": "136.229289",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:西別院駅",
+     "name_ja": "西別院駅",
+     "name_romaji": "Nishi-Betsuin Station",
+     "lat": "36.075226",
+     "lng": "136.222716",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:田原町駅 (三国芦原線)",
+     "name_ja": "田原町駅",
+     "name_romaji": "Tawaramachi Station",
+     "lat": "36.074846",
+     "lng": "136.217341",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:福大前西福井駅",
+     "name_ja": "福大前西福井駅",
+     "name_romaji": "Fukudaimae-Nishi-Fukui Station",
+     "lat": "36.074190",
+     "lng": "136.210476",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:日華化学前駅",
+     "name_ja": "日華化学前駅",
+     "name_romaji": "Nikkakagaku-Mae Station",
+     "lat": "36.080620",
+     "lng": "136.206586",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:八ツ島駅",
+     "name_ja": "八ツ島駅",
+     "name_romaji": "Yatsushima Station",
+     "lat": "36.086341",
+     "lng": "136.206010",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:新田塚駅",
+     "name_ja": "新田塚駅",
+     "name_romaji": "Nittazuka Station",
+     "lat": "36.092343",
+     "lng": "136.205424",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:中角駅",
+     "name_ja": "中角駅",
+     "name_romaji": "Nakatsuno Station",
+     "lat": "36.101400",
+     "lng": "136.204510",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:仁愛グランド前駅",
+     "name_ja": "仁愛グランド前駅",
+     "name_romaji": "Jin'ai-Ground-Mae Station",
+     "lat": "36.113511",
+     "lng": "136.204362",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:鷲塚針原駅",
+     "name_ja": "鷲塚針原駅",
+     "name_romaji": "Washizuka-Haribara Station",
+     "lat": "36.120671",
+     "lng": "136.204900",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:太郎丸エンゼルランド駅",
+     "name_ja": "太郎丸エンゼルランド駅",
+     "name_romaji": "Taromaru Angelland Station",
+     "lat": "36.131303",
+     "lng": "136.205701",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:西春江ハートピア駅",
+     "name_ja": "西春江ハートピア駅",
+     "name_romaji": "Nishiharue Heartpia Station",
+     "lat": "36.139185",
+     "lng": "136.206286",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:西長田ゆりの里駅",
+     "name_ja": "西長田ゆりの里駅",
+     "name_romaji": "Nishinagata-Yurinosato Station",
+     "lat": "36.153819",
+     "lng": "136.206503",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:下兵庫こうふく駅",
+     "name_ja": "下兵庫こうふく駅",
+     "name_romaji": "Shimohyogo-Kofuku Station",
+     "lat": "36.170117",
+     "lng": "136.202540",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:大関駅",
+     "name_ja": "大関駅",
+     "name_romaji": "Ozeki Station",
+     "lat": "36.186825",
+     "lng": "136.203816",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:本荘駅",
+     "name_ja": "本荘駅",
+     "name_romaji": "Honjyo Station",
+     "lat": "36.204977",
+     "lng": "136.203054",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:番田駅",
+     "name_ja": "番田駅",
+     "name_romaji": "Banden Station",
+     "lat": "36.212420",
+     "lng": "136.202423",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:あわら湯のまち駅",
+     "name_ja": "あわら湯のまち駅",
+     "name_romaji": "Awara-Yunomachi Station",
+     "lat": "36.223060",
+     "lng": "136.193676",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:水居駅",
+     "name_ja": "水居駅",
+     "name_romaji": "Mizui Station",
+     "lat": "36.219102",
+     "lng": "136.171906",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:三国神社駅",
+     "name_ja": "三国神社駅",
+     "name_romaji": "Mikuni-Jinja Station",
+     "lat": "36.214834",
+     "lng": "136.158056",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:三国駅 (三国芦原線)",
+     "name_ja": "三国駅",
+     "name_romaji": "Mikuni Station",
+     "lat": "36.217131",
+     "lng": "136.149575",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:三国港駅",
+     "name_ja": "三国港駅",
+     "name_romaji": "Mikuni-Minato Station",
+     "lat": "36.220196",
+     "lng": "136.140066",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 25
+    }
+   ]
+  },
+  {
+   "line_id": "FUKUTETSU",
+   "line_name_ja": "福武線",
+   "line_name_romaji": "Fukubu Line",
+   "order_from": {
+    "article": "福井鉄道福武線",
+    "revid": 111905155,
+    "timestamp": "2026-11-25T22:08:23Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:たけふ新駅",
+     "name_ja": "たけふ新駅",
+     "name_romaji": "Takefu-Shin Station",
+     "lat": "35.906122",
+     "lng": "136.170258",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:北府駅",
+     "name_ja": "北府駅",
+     "name_romaji": "Kitago Station",
+     "lat": "35.910065",
+     "lng": "136.166586",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:スポーツ公園駅",
+     "name_ja": "スポーツ公園駅",
+     "name_romaji": null,
+     "lat": "35.919531",
+     "lng": "136.168240",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:家久駅",
+     "name_ja": "家久駅",
+     "name_romaji": "Iehisa Station",
+     "lat": "35.925794",
+     "lng": "136.170345",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:サンドーム西駅",
+     "name_ja": "サンドーム西駅",
+     "name_romaji": "Sundome Nishi Station",
+     "lat": "35.936406",
+     "lng": "136.180535",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:西鯖江駅",
+     "name_ja": "西鯖江駅",
+     "name_romaji": "Nishi-Sabae Station",
+     "lat": "35.946650",
+     "lng": "136.181813",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:西山公園駅",
+     "name_ja": "西山公園駅",
+     "name_romaji": "Nishiyama-Koen Station",
+     "lat": "35.951931",
+     "lng": "136.185728",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:水落駅",
+     "name_ja": "水落駅",
+     "name_romaji": "Mizuochi Station",
+     "lat": "35.962455",
+     "lng": "136.183142",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:神明駅",
+     "name_ja": "神明駅",
+     "name_romaji": "Shinmei Station",
+     "lat": "35.973056",
+     "lng": "136.181867",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:鳥羽中駅",
+     "name_ja": "鳥羽中駅",
+     "name_romaji": "Tobanaka Station",
+     "lat": "35.981566",
+     "lng": "136.187343",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:三十八社駅",
+     "name_ja": "三十八社駅",
+     "name_romaji": "Sanjuhassha Station",
+     "lat": "35.989079",
+     "lng": "136.193767",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:泰澄の里駅",
+     "name_ja": "泰澄の里駅",
+     "name_romaji": "Taichonosato Station",
+     "lat": "35.999244",
+     "lng": "136.198358",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:浅水駅",
+     "name_ja": "浅水駅",
+     "name_romaji": "Asozu Station",
+     "lat": "36.006710",
+     "lng": "136.201723",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:ハーモニーホール駅",
+     "name_ja": "ハーモニーホール駅",
+     "name_romaji": "Harmony Hall Station",
+     "lat": "36.013960",
+     "lng": "136.205317",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:清明駅",
+     "name_ja": "清明駅",
+     "name_romaji": null,
+     "lat": "36.022219",
+     "lng": "136.209501",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:江端駅",
+     "name_ja": "江端駅",
+     "name_romaji": "Ebata Station",
+     "lat": "36.028123",
+     "lng": "136.212321",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:ベル前駅",
+     "name_ja": "ベル前駅",
+     "name_romaji": "Bell-Mae Station",
+     "lat": "36.033831",
+     "lng": "136.213914",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:花堂駅",
+     "name_ja": "花堂駅",
+     "name_romaji": "Hanando Station",
+     "lat": "36.040881",
+     "lng": "136.215220",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:赤十字前駅",
+     "name_ja": "赤十字前駅",
+     "name_romaji": "Sekijujimae Station",
+     "lat": "36.048607",
+     "lng": "136.216665",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:商工会議所前駅",
+     "name_ja": "商工会議所前駅",
+     "name_romaji": "Shokokaigisho-Mae Station",
+     "lat": "36.053960",
+     "lng": "136.214934",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:足羽山公園口駅",
+     "name_ja": "足羽山公園口駅",
+     "name_romaji": "Asuwayama-Koenguchi Station",
+     "lat": "36.057999",
+     "lng": "136.215140",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:福井城址大名町駅",
+     "name_ja": "福井城址大名町駅",
+     "name_romaji": "Fukuijousidaimyoumachi Station",
+     "lat": "36.063870",
+     "lng": "136.217601",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:仁愛女子高校駅",
+     "name_ja": "仁愛女子高校駅",
+     "name_romaji": null,
+     "lat": "36.068261",
+     "lng": "136.218003",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:田原町駅 (三国芦原線)",
+     "name_ja": "田原町駅",
+     "name_romaji": "Tawaramachi Station",
+     "lat": "36.074846",
+     "lng": "136.217341",
+     "prefecture": "福井県",
+     "municipality": "",
+     "seq": 24,
+     "existing": true
+    }
+   ]
+  }
+ ]
+}

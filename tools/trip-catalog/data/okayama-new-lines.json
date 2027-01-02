@@ -1,0 +1,2101 @@
+{
+ "about": "Built by build_okayama_lines.py from data/okayama-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-okayama-stations-2027-01-02.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_SANYO_SHINKANSEN",
+   "line_name_ja": "山陽新幹線",
+   "line_name_romaji": "Sanyo Shinkansen",
+   "order_from": {
+    "article": "山陽新幹線",
+    "revid": 112351333,
+    "timestamp": "2026-12-30T20:36:37Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:新倉敷駅",
+     "name_ja": "新倉敷駅",
+     "name_romaji": "Shin-Kurashiki Station",
+     "lat": "34.565016",
+     "lng": "133.678665",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    }
+   ]
+  },
+  {
+   "line_id": "JR_SANYO",
+   "line_name_ja": "山陽本線",
+   "line_name_romaji": "Sanyo Line",
+   "order_from": {
+    "article": "山陽本線",
+    "revid": 111054473,
+    "timestamp": "2026-09-17T21:43:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:三石駅",
+     "name_ja": "三石駅",
+     "name_romaji": "Mitsuishi Station",
+     "lat": "34.804375",
+     "lng": "134.275745",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:吉永駅",
+     "name_ja": "吉永駅",
+     "name_romaji": "Yoshinaga Station",
+     "lat": "34.812240",
+     "lng": "134.204553",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:和気駅",
+     "name_ja": "和気駅",
+     "name_romaji": "Wake Station",
+     "lat": "34.797095",
+     "lng": "134.152623",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:熊山駅",
+     "name_ja": "熊山駅",
+     "name_romaji": "Kumayama Station",
+     "lat": "34.783465",
+     "lng": "134.109396",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:万富駅",
+     "name_ja": "万富駅",
+     "name_romaji": "Mantomi Station",
+     "lat": "34.758276",
+     "lng": "134.080564",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:瀬戸駅",
+     "name_ja": "瀬戸駅",
+     "name_romaji": "Seto Station",
+     "lat": "34.734414",
+     "lng": "134.041884",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:上道駅",
+     "name_ja": "上道駅",
+     "name_romaji": "Jyoto Station",
+     "lat": "34.699452",
+     "lng": "134.020570",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:東岡山駅",
+     "name_ja": "東岡山駅",
+     "name_romaji": "Higashi-Okayama Station",
+     "lat": "34.685788",
+     "lng": "133.988129",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:高島駅",
+     "name_ja": "高島駅",
+     "name_romaji": "Takashima Station",
+     "lat": "34.683071",
+     "lng": "133.957977",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:西川原駅",
+     "name_ja": "西川原駅",
+     "name_romaji": "Nishigawara Station",
+     "lat": "34.678907",
+     "lng": "133.937578",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北長瀬駅",
+     "name_ja": "北長瀬駅",
+     "name_romaji": "Kitanagase Station",
+     "lat": "34.653128",
+     "lng": "133.885461",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:庭瀬駅",
+     "name_ja": "庭瀬駅",
+     "name_romaji": "Niwase Station",
+     "lat": "34.642700",
+     "lng": "133.853969",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:中庄駅",
+     "name_ja": "中庄駅",
+     "name_romaji": "Nakasho Station",
+     "lat": "34.626310",
+     "lng": "133.807766",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:倉敷駅",
+     "name_ja": "倉敷駅",
+     "name_romaji": "Kurashiki Station",
+     "lat": "34.601950",
+     "lng": "133.765783",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:西阿知駅",
+     "name_ja": "西阿知駅",
+     "name_romaji": "Nishiachi Station",
+     "lat": "34.585774",
+     "lng": "133.727757",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:新倉敷駅",
+     "name_ja": "新倉敷駅",
+     "name_romaji": "Shin-Kurashiki Station",
+     "lat": "34.565016",
+     "lng": "133.678665",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:金光駅",
+     "name_ja": "金光駅",
+     "name_romaji": "Konko Station",
+     "lat": "34.540951",
+     "lng": "133.620783",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:鴨方駅",
+     "name_ja": "鴨方駅",
+     "name_romaji": "Kamogata Station",
+     "lat": "34.527234",
+     "lng": "133.587600",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:里庄駅",
+     "name_ja": "里庄駅",
+     "name_romaji": "Satosho Station",
+     "lat": "34.508102",
+     "lng": "133.551008",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:笠岡駅",
+     "name_ja": "笠岡駅",
+     "name_romaji": "Kasaoka Station",
+     "lat": "34.504723",
+     "lng": "133.504711",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 23
+    }
+   ]
+  },
+  {
+   "line_id": "JR_AKO",
+   "line_name_ja": "赤穂線",
+   "line_name_romaji": "Ako Line",
+   "order_from": {
+    "article": "赤穂線",
+    "revid": 112140945,
+    "timestamp": "2026-12-13T20:05:30Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:寒河駅",
+     "name_ja": "寒河駅",
+     "name_romaji": "Sogo Station",
+     "lat": "34.746263",
+     "lng": "134.297827",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:日生駅",
+     "name_ja": "日生駅",
+     "name_romaji": "Hinase Station",
+     "lat": "34.735062",
+     "lng": "134.276733",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:伊里駅",
+     "name_ja": "伊里駅",
+     "name_romaji": "Iri Station",
+     "lat": "34.741556",
+     "lng": "134.224494",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:備前片上駅",
+     "name_ja": "備前片上駅",
+     "name_romaji": "Bizen-Katakami Station",
+     "lat": "34.748310",
+     "lng": "134.197022",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:西片上駅",
+     "name_ja": "西片上駅",
+     "name_romaji": "Nishi-Katakami Station",
+     "lat": "34.745183",
+     "lng": "134.183713",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:伊部駅",
+     "name_ja": "伊部駅",
+     "name_romaji": "Imbe Station",
+     "lat": "34.738723",
+     "lng": "134.160876",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:香登駅",
+     "name_ja": "香登駅",
+     "name_romaji": "Kagato Station",
+     "lat": "34.727779",
+     "lng": "134.119625",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:長船駅",
+     "name_ja": "長船駅",
+     "name_romaji": "Osafune Station",
+     "lat": "34.699633",
+     "lng": "134.098721",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:邑久駅",
+     "name_ja": "邑久駅",
+     "name_romaji": "Oku Station",
+     "lat": "34.668410",
+     "lng": "134.091058",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:大富駅",
+     "name_ja": "大富駅",
+     "name_romaji": "Odomi Station",
+     "lat": "34.661322",
+     "lng": "134.070674",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:西大寺駅",
+     "name_ja": "西大寺駅",
+     "name_romaji": "Saidaiji Station",
+     "lat": "34.661965",
+     "lng": "134.037312",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:大多羅駅",
+     "name_ja": "大多羅駅",
+     "name_romaji": "Odara Station",
+     "lat": "34.665598",
+     "lng": "134.006430",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:東岡山駅",
+     "name_ja": "東岡山駅",
+     "name_romaji": "Higashi-Okayama Station",
+     "lat": "34.685788",
+     "lng": "133.988129",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高島駅",
+     "name_ja": "高島駅",
+     "name_romaji": "Takashima Station",
+     "lat": "34.683071",
+     "lng": "133.957977",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西川原駅",
+     "name_ja": "西川原駅",
+     "name_romaji": "Nishigawara Station",
+     "lat": "34.678907",
+     "lng": "133.937578",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 20,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_UNO",
+   "line_name_ja": "宇野線",
+   "line_name_romaji": "Uno Line",
+   "order_from": {
+    "article": "宇野線",
+    "revid": 111378845,
+    "timestamp": "2026-10-13T20:46:08Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大元駅",
+     "name_ja": "大元駅",
+     "name_romaji": "Omoto Station",
+     "lat": "34.647412",
+     "lng": "133.910772",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:備前西市駅",
+     "name_ja": "備前西市駅",
+     "name_romaji": "Bizen-Nishiichi Station",
+     "lat": "34.631840",
+     "lng": "133.900277",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:妹尾駅",
+     "name_ja": "妹尾駅",
+     "name_romaji": "Seno Station",
+     "lat": "34.608342",
+     "lng": "133.871476",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:備中箕島駅",
+     "name_ja": "備中箕島駅",
+     "name_romaji": "Bitchu-Mishima Station",
+     "lat": "34.605686",
+     "lng": "133.850672",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:早島駅",
+     "name_ja": "早島駅",
+     "name_romaji": "Hayashima Station",
+     "lat": "34.602316",
+     "lng": "133.833578",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:久々原駅",
+     "name_ja": "久々原駅",
+     "name_romaji": "Kuguhara Station",
+     "lat": "34.592174",
+     "lng": "133.827998",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:茶屋町駅",
+     "name_ja": "茶屋町駅",
+     "name_romaji": "Chayamachi Station",
+     "lat": "34.577084",
+     "lng": "133.825903",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:彦崎駅",
+     "name_ja": "彦崎駅",
+     "name_romaji": "Hikosaki Station",
+     "lat": "34.552111",
+     "lng": "133.834805",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:備前片岡駅",
+     "name_ja": "備前片岡駅",
+     "name_romaji": "Bizen-Kataoka Station",
+     "lat": "34.544060",
+     "lng": "133.861424",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:迫川駅",
+     "name_ja": "迫川駅",
+     "name_romaji": "Hazakawa Station",
+     "lat": "34.536505",
+     "lng": "133.879482",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:常山駅",
+     "name_ja": "常山駅",
+     "name_romaji": "Tsuneyama Station",
+     "lat": "34.531619",
+     "lng": "133.892533",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:八浜駅",
+     "name_ja": "八浜駅",
+     "name_romaji": "Hachihama Station",
+     "lat": "34.532046",
+     "lng": "133.918956",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:備前田井駅",
+     "name_ja": "備前田井駅",
+     "name_romaji": "Bizen-Tai Station",
+     "lat": "34.515796",
+     "lng": "133.943397",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:宇野駅",
+     "name_ja": "宇野駅",
+     "name_romaji": "Uno Station",
+     "lat": "34.494775",
+     "lng": "133.953919",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    }
+   ]
+  },
+  {
+   "line_id": "JR_HONSHIBISAN",
+   "line_name_ja": "本四備讃線",
+   "line_name_romaji": "Honshi-Bisan Line",
+   "order_from": {
+    "article": "本四備讃線",
+    "revid": 111003689,
+    "timestamp": "2026-09-13T08:00:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:茶屋町駅",
+     "name_ja": "茶屋町駅",
+     "name_romaji": "Chayamachi Station",
+     "lat": "34.577084",
+     "lng": "133.825903",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:植松駅",
+     "name_ja": "植松駅",
+     "name_romaji": "Uematsu Station",
+     "lat": "34.551333",
+     "lng": "133.827965",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:木見駅",
+     "name_ja": "木見駅",
+     "name_romaji": "Kimi Station",
+     "lat": "34.527656",
+     "lng": "133.823715",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:上の町駅",
+     "name_ja": "上の町駅",
+     "name_romaji": "Kaminocho Station",
+     "lat": "34.490667",
+     "lng": "133.815166",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:児島駅",
+     "name_ja": "児島駅",
+     "name_romaji": "Kojima Station",
+     "lat": "34.462741",
+     "lng": "133.807665",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    }
+   ]
+  },
+  {
+   "line_id": "JR_TSUYAMA",
+   "line_name_ja": "津山線",
+   "line_name_romaji": "Tsuyama Line",
+   "order_from": {
+    "article": "津山線",
+    "revid": 112137056,
+    "timestamp": "2026-12-13T12:16:59Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:法界院駅",
+     "name_ja": "法界院駅",
+     "name_romaji": "Hokaiin Station",
+     "lat": "34.684794",
+     "lng": "133.927486",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:備前原駅",
+     "name_ja": "備前原駅",
+     "name_romaji": "Bizen-Hara Station",
+     "lat": "34.704971",
+     "lng": "133.944888",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:玉柏駅",
+     "name_ja": "玉柏駅",
+     "name_romaji": "Tamagashi Station",
+     "lat": "34.716933",
+     "lng": "133.964463",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:牧山駅",
+     "name_ja": "牧山駅",
+     "name_romaji": "Makiyama Station",
+     "lat": "34.741038",
+     "lng": "133.960673",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:野々口駅",
+     "name_ja": "野々口駅",
+     "name_romaji": "Nonokuchi Station",
+     "lat": "34.771283",
+     "lng": "133.932525",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:金川駅",
+     "name_ja": "金川駅",
+     "name_romaji": "Kanagawa Station",
+     "lat": "34.792057",
+     "lng": "133.933733",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:建部駅",
+     "name_ja": "建部駅",
+     "name_romaji": "Takebe Station",
+     "lat": "34.842275",
+     "lng": "133.899148",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:福渡駅",
+     "name_ja": "福渡駅",
+     "name_romaji": "Fukuwatari Station",
+     "lat": "34.870434",
+     "lng": "133.903980",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:神目駅",
+     "name_ja": "神目駅",
+     "name_romaji": "Kome Station",
+     "lat": "34.896173",
+     "lng": "133.935200",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:弓削駅",
+     "name_ja": "弓削駅",
+     "name_romaji": "Yuge Station",
+     "lat": "34.925556",
+     "lng": "133.957848",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:誕生寺駅",
+     "name_ja": "誕生寺駅",
+     "name_romaji": "Tanjoji Station",
+     "lat": "34.951468",
+     "lng": "133.959395",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:小原駅",
+     "name_ja": "小原駅",
+     "name_romaji": "Obara Station",
+     "lat": "34.968556",
+     "lng": "133.962000",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:亀甲駅",
+     "name_ja": "亀甲駅",
+     "name_romaji": "Kamenoko Station",
+     "lat": "34.998795",
+     "lng": "133.959151",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:佐良山駅",
+     "name_ja": "佐良山駅",
+     "name_romaji": "Sarayama Station",
+     "lat": "35.032053",
+     "lng": "133.960786",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:津山口駅",
+     "name_ja": "津山口駅",
+     "name_romaji": "Tsuyamaguchi Station",
+     "lat": "35.054587",
+     "lng": "133.982858",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:津山駅",
+     "name_ja": "津山駅",
+     "name_romaji": "Tsuyama Station",
+     "lat": "35.054518",
+     "lng": "134.003275",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 17
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KIBI",
+   "line_name_ja": "吉備線",
+   "line_name_romaji": "Kibi Line",
+   "order_from": {
+    "article": "吉備線",
+    "revid": 112141164,
+    "timestamp": "2026-12-13T21:11:50Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:備前三門駅",
+     "name_ja": "備前三門駅",
+     "name_romaji": "Bizen-Mikado Station",
+     "lat": "34.667811",
+     "lng": "133.900327",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:大安寺駅",
+     "name_ja": "大安寺駅",
+     "name_romaji": "Daianji Station",
+     "lat": "34.662932",
+     "lng": "133.887640",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:備前一宮駅",
+     "name_ja": "備前一宮駅",
+     "name_romaji": "Bizen-Ichinomiya Station",
+     "lat": "34.678841",
+     "lng": "133.864083",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:吉備津駅",
+     "name_ja": "吉備津駅",
+     "name_romaji": "Kibitsu Station",
+     "lat": "34.674411",
+     "lng": "133.846053",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:備中高松駅",
+     "name_ja": "備中高松駅",
+     "name_romaji": "Bitchu-Takamatsu Station",
+     "lat": "34.686550",
+     "lng": "133.822341",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:足守駅",
+     "name_ja": "足守駅",
+     "name_romaji": "Ashimori Station",
+     "lat": "34.698095",
+     "lng": "133.802819",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:服部駅",
+     "name_ja": "服部駅",
+     "name_romaji": "Hattori Station",
+     "lat": "34.691122",
+     "lng": "133.775269",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:東総社駅",
+     "name_ja": "東総社駅",
+     "name_romaji": "Higashi-Soja Station",
+     "lat": "34.677639",
+     "lng": "133.750958",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:総社駅",
+     "name_ja": "総社駅",
+     "name_romaji": "Soja Station",
+     "lat": "34.673566",
+     "lng": "133.738075",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "JR_HAKUBI",
+   "line_name_ja": "伯備線",
+   "line_name_romaji": "Hakubi Line",
+   "order_from": {
+    "article": "伯備線",
+    "revid": 111892975,
+    "timestamp": "2026-11-24T22:01:38Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡山駅",
+     "name_ja": "岡山駅",
+     "name_romaji": "Okayama Station",
+     "lat": "34.665409",
+     "lng": "133.917825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北長瀬駅",
+     "name_ja": "北長瀬駅",
+     "name_romaji": "Kitanagase Station",
+     "lat": "34.653128",
+     "lng": "133.885461",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:庭瀬駅",
+     "name_ja": "庭瀬駅",
+     "name_romaji": "Niwase Station",
+     "lat": "34.642700",
+     "lng": "133.853969",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中庄駅",
+     "name_ja": "中庄駅",
+     "name_romaji": "Nakasho Station",
+     "lat": "34.626310",
+     "lng": "133.807766",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:倉敷駅",
+     "name_ja": "倉敷駅",
+     "name_romaji": "Kurashiki Station",
+     "lat": "34.601950",
+     "lng": "133.765783",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:清音駅",
+     "name_ja": "清音駅",
+     "name_romaji": "Kiyone Station",
+     "lat": "34.643535",
+     "lng": "133.733471",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:総社駅",
+     "name_ja": "総社駅",
+     "name_romaji": "Soja Station",
+     "lat": "34.673566",
+     "lng": "133.738075",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豪渓駅",
+     "name_ja": "豪渓駅",
+     "name_romaji": "Gokei Station",
+     "lat": "34.706307",
+     "lng": "133.722595",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:日羽駅",
+     "name_ja": "日羽駅",
+     "name_romaji": "Hiwa Station",
+     "lat": "34.715892",
+     "lng": "133.689717",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:美袋駅",
+     "name_ja": "美袋駅",
+     "name_romaji": "Minagi Station",
+     "lat": "34.720051",
+     "lng": "133.654363",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:備中広瀬駅",
+     "name_ja": "備中広瀬駅",
+     "name_romaji": "Bitchu-Hirose Station",
+     "lat": "34.758503",
+     "lng": "133.606820",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:備中高梁駅",
+     "name_ja": "備中高梁駅",
+     "name_romaji": "Bitchu-Takahashi Station",
+     "lat": "34.788614",
+     "lng": "133.616429",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:木野山駅",
+     "name_ja": "木野山駅",
+     "name_romaji": "Kinoyama Station",
+     "lat": "34.825663",
+     "lng": "133.614454",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:備中川面駅",
+     "name_ja": "備中川面駅",
+     "name_romaji": "Bitchu-Kawamo Station",
+     "lat": "34.850071",
+     "lng": "133.588605",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:方谷駅",
+     "name_ja": "方谷駅",
+     "name_romaji": "Hokoku Station",
+     "lat": "34.876780",
+     "lng": "133.556664",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:井倉駅",
+     "name_ja": "井倉駅",
+     "name_romaji": "Ikura Station",
+     "lat": "34.931645",
+     "lng": "133.514858",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:石蟹駅",
+     "name_ja": "石蟹駅",
+     "name_romaji": "Ishiga Station",
+     "lat": "34.954946",
+     "lng": "133.479453",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:新見駅",
+     "name_ja": "新見駅",
+     "name_romaji": "Niimi Station",
+     "lat": "34.987199",
+     "lng": "133.456741",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:布原駅",
+     "name_ja": "布原駅",
+     "name_romaji": "Nunohara Station",
+     "lat": "34.987615",
+     "lng": "133.421382",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:備中神代駅",
+     "name_ja": "備中神代駅",
+     "name_romaji": "Bitchu-Kojiro Station",
+     "lat": "34.994457",
+     "lng": "133.400650",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:足立駅",
+     "name_ja": "足立駅",
+     "name_romaji": "Ashidachi Station",
+     "lat": "35.038859",
+     "lng": "133.383614",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 22
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KISHIN",
+   "line_name_ja": "姫新線",
+   "line_name_romaji": "Kishin Line",
+   "order_from": {
+    "article": "姫新線",
+    "revid": 112201308,
+    "timestamp": "2026-12-18T12:49:55Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:美作土居駅",
+     "name_ja": "美作土居駅",
+     "name_romaji": "Mimasaka-Doi Station",
+     "lat": "34.995074",
+     "lng": "134.259908",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:美作江見駅",
+     "name_ja": "美作江見駅",
+     "name_romaji": "Mimasaka-Emi Station",
+     "lat": "35.013426",
+     "lng": "134.219763",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:楢原駅",
+     "name_ja": "楢原駅",
+     "name_romaji": "Narahara Station",
+     "lat": "35.019702",
+     "lng": "134.189447",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:林野駅",
+     "name_ja": "林野駅",
+     "name_romaji": "Hayashino Station",
+     "lat": "35.013932",
+     "lng": "134.152149",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:勝間田駅",
+     "name_ja": "勝間田駅",
+     "name_romaji": "Katsumada Station",
+     "lat": "35.035772",
+     "lng": "134.118931",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:西勝間田駅",
+     "name_ja": "西勝間田駅",
+     "name_romaji": "Nishi-Katsumada Station",
+     "lat": "35.043594",
+     "lng": "134.089277",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:美作大崎駅",
+     "name_ja": "美作大崎駅",
+     "name_romaji": "Mimasaka-Osaki Station",
+     "lat": "35.045335",
+     "lng": "134.067500",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:東津山駅",
+     "name_ja": "東津山駅",
+     "name_romaji": "Higashi-Tsuyama Station",
+     "lat": "35.058638",
+     "lng": "134.031676",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:津山駅",
+     "name_ja": "津山駅",
+     "name_romaji": "Tsuyama Station",
+     "lat": "35.054518",
+     "lng": "134.003275",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:院庄駅",
+     "name_ja": "院庄駅",
+     "name_romaji": "Innosho Station",
+     "lat": "35.059044",
+     "lng": "133.957372",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:美作千代駅",
+     "name_ja": "美作千代駅",
+     "name_romaji": "Mimasaka-Sendai Station",
+     "lat": "35.058439",
+     "lng": "133.906171",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:坪井駅",
+     "name_ja": "坪井駅",
+     "name_romaji": "Tsuboi Station",
+     "lat": "35.062134",
+     "lng": "133.877347",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:美作追分駅",
+     "name_ja": "美作追分駅",
+     "name_romaji": "Mimasaka-Oiwake Station",
+     "lat": "35.058901",
+     "lng": "133.820116",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:美作落合駅",
+     "name_ja": "美作落合駅",
+     "name_romaji": "Mimasaka-Ochiai Station",
+     "lat": "35.023170",
+     "lng": "133.759656",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:古見駅 (姫新線)",
+     "name_ja": "古見駅",
+     "name_romaji": "Komi Station",
+     "lat": "35.049146",
+     "lng": "133.760625",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:久世駅",
+     "name_ja": "久世駅",
+     "name_romaji": "Kuse Station",
+     "lat": "35.080991",
+     "lng": "133.745281",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:中国勝山駅",
+     "name_ja": "中国勝山駅",
+     "name_romaji": "Chugoku-Katsuyama Station",
+     "lat": "35.080450",
+     "lng": "133.694694",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:月田駅",
+     "name_ja": "月田駅",
+     "name_romaji": "Tsukida Station",
+     "lat": "35.048216",
+     "lng": "133.666759",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:富原駅",
+     "name_ja": "富原駅",
+     "name_romaji": "Tomihara Station",
+     "lat": "35.054930",
+     "lng": "133.612200",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:刑部駅",
+     "name_ja": "刑部駅",
+     "name_romaji": "Osakabe Station",
+     "lat": "35.076260",
+     "lng": "133.565980",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:丹治部駅",
+     "name_ja": "丹治部駅",
+     "name_romaji": "Tajibe Station",
+     "lat": "35.046177",
+     "lng": "133.553516",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:岩山駅",
+     "name_ja": "岩山駅",
+     "name_romaji": "Iwayama Station",
+     "lat": "35.022842",
+     "lng": "133.512774",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:新見駅",
+     "name_ja": "新見駅",
+     "name_romaji": "Niimi Station",
+     "lat": "34.987199",
+     "lng": "133.456741",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 36,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_INBI",
+   "line_name_ja": "因美線",
+   "line_name_romaji": "Inbi Line",
+   "order_from": {
+    "article": "因美線",
+    "revid": 112201296,
+    "timestamp": "2026-12-18T12:48:36Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:美作河井駅",
+     "name_ja": "美作河井駅",
+     "name_romaji": "Mimasaka-Kawai Station",
+     "lat": "35.205307",
+     "lng": "134.107010",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:知和駅",
+     "name_ja": "知和駅",
+     "name_romaji": "Chiwa Station",
+     "lat": "35.192854",
+     "lng": "134.077514",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:美作加茂駅",
+     "name_ja": "美作加茂駅",
+     "name_romaji": "Mimasaka-Kamo Station",
+     "lat": "35.169440",
+     "lng": "134.062263",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:三浦駅",
+     "name_ja": "三浦駅",
+     "name_romaji": "Miura Station",
+     "lat": "35.141664",
+     "lng": "134.078021",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:美作滝尾駅",
+     "name_ja": "美作滝尾駅",
+     "name_romaji": "Mimasaka-Takio Station",
+     "lat": "35.123657",
+     "lng": "134.071382",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:高野駅 (因美線)",
+     "name_ja": "高野駅",
+     "name_romaji": "Takano Station",
+     "lat": "35.080420",
+     "lng": "134.066007",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:東津山駅",
+     "name_ja": "東津山駅",
+     "name_romaji": "Higashi-Tsuyama Station",
+     "lat": "35.058638",
+     "lng": "134.031676",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:津山駅",
+     "name_ja": "津山駅",
+     "name_romaji": "Tsuyama Station",
+     "lat": "35.054518",
+     "lng": "134.003275",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 20,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_GEIBI",
+   "line_name_ja": "芸備線",
+   "line_name_romaji": "Geibi Line",
+   "order_from": {
+    "article": "芸備線",
+    "revid": 111904652,
+    "timestamp": "2026-11-25T20:26:35Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新見駅",
+     "name_ja": "新見駅",
+     "name_romaji": "Niimi Station",
+     "lat": "34.987199",
+     "lng": "133.456741",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:布原駅",
+     "name_ja": "布原駅",
+     "name_romaji": "Nunohara Station",
+     "lat": "34.987615",
+     "lng": "133.421382",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:備中神代駅",
+     "name_ja": "備中神代駅",
+     "name_romaji": "Bitchu-Kojiro Station",
+     "lat": "34.994457",
+     "lng": "133.400650",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:坂根駅",
+     "name_ja": "坂根駅",
+     "name_romaji": "Sakane Station",
+     "lat": "34.972967",
+     "lng": "133.370735",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:市岡駅",
+     "name_ja": "市岡駅",
+     "name_romaji": "Ichioka Station",
+     "lat": "34.966310",
+     "lng": "133.346770",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:矢神駅",
+     "name_ja": "矢神駅",
+     "name_romaji": "Yagami Station",
+     "lat": "34.943190",
+     "lng": "133.332614",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:野馳駅",
+     "name_ja": "野馳駅",
+     "name_romaji": "Nochi Station",
+     "lat": "34.914975",
+     "lng": "133.316774",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    }
+   ]
+  },
+  {
+   "line_id": "IBARA",
+   "line_name_ja": "井原線",
+   "line_name_romaji": "Ibara Line",
+   "order_from": {
+    "article": "井原鉄道井原線",
+    "revid": 110498351,
+    "timestamp": "2026-08-02T02:39:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:総社駅",
+     "name_ja": "総社駅",
+     "name_romaji": "Soja Station",
+     "lat": "34.673566",
+     "lng": "133.738075",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:清音駅",
+     "name_ja": "清音駅",
+     "name_romaji": "Kiyone Station",
+     "lat": "34.643535",
+     "lng": "133.733471",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:川辺宿駅",
+     "name_ja": "川辺宿駅",
+     "name_romaji": "Kawabejuku Station",
+     "lat": "34.632404",
+     "lng": "133.714810",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:吉備真備駅",
+     "name_ja": "吉備真備駅",
+     "name_romaji": "Kibinomakibi Station",
+     "lat": "34.626741",
+     "lng": "133.691913",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:備中呉妹駅",
+     "name_ja": "備中呉妹駅",
+     "name_romaji": "Bitchu-Kurese Station",
+     "lat": "34.621610",
+     "lng": "133.661917",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:三谷駅",
+     "name_ja": "三谷駅",
+     "name_romaji": "Mitani Station",
+     "lat": "34.616430",
+     "lng": "133.619597",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:矢掛駅",
+     "name_ja": "矢掛駅",
+     "name_romaji": "Yakage Station",
+     "lat": "34.629342",
+     "lng": "133.590021",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:小田駅",
+     "name_ja": "小田駅",
+     "name_romaji": "Oda Station",
+     "lat": "34.605994",
+     "lng": "133.542440",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:早雲の里荏原駅",
+     "name_ja": "早雲の里荏原駅",
+     "name_romaji": "Sounnosato-Ebara Station",
+     "lat": "34.596785",
+     "lng": "133.507993",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:井原駅",
+     "name_ja": "井原駅",
+     "name_romaji": "Ibara Station",
+     "lat": "34.592924",
+     "lng": "133.469096",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:いずえ駅",
+     "name_ja": "いずえ駅",
+     "name_romaji": "Izue Station",
+     "lat": "34.587989",
+     "lng": "133.450862",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:子守唄の里高屋駅",
+     "name_ja": "子守唄の里高屋駅",
+     "name_romaji": "Komoriuta No Sato Takaya Station",
+     "lat": "34.581806",
+     "lng": "133.433361",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 12
+    }
+   ]
+  },
+  {
+   "line_id": "MIZUSHIMA",
+   "line_name_ja": "水島本線",
+   "line_name_romaji": "Mizushima Main Line",
+   "order_from": {
+    "article": "水島臨海鉄道水島本線",
+    "revid": 111477880,
+    "timestamp": "2026-10-22T20:15:26Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:倉敷市駅",
+     "name_ja": "倉敷市駅",
+     "name_romaji": "Kurashikishi Station",
+     "lat": "34.600941",
+     "lng": "133.764964",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:球場前駅",
+     "name_ja": "球場前駅",
+     "name_romaji": "Kyujo-Mae Station",
+     "lat": "34.591237",
+     "lng": "133.747355",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:西富井駅",
+     "name_ja": "西富井駅",
+     "name_romaji": "Nishitomi Station",
+     "lat": "34.577570",
+     "lng": "133.743345",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:福井駅 (水島本線)",
+     "name_ja": "福井駅",
+     "name_romaji": "Fukui Station",
+     "lat": "34.569769",
+     "lng": "133.744444",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:浦田駅",
+     "name_ja": "浦田駅",
+     "name_romaji": "Urada Station",
+     "lat": "34.561133",
+     "lng": "133.749862",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:弥生駅",
+     "name_ja": "弥生駅",
+     "name_romaji": "Yayoi Station",
+     "lat": "34.543717",
+     "lng": "133.747404",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:栄駅 (水島本線)",
+     "name_ja": "栄駅",
+     "name_romaji": "Sakae Station",
+     "lat": "34.537766",
+     "lng": "133.744886",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:常盤駅 (水島本線)",
+     "name_ja": "常盤駅",
+     "name_romaji": "Tokiwa Station",
+     "lat": "34.534551",
+     "lng": "133.743470",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:水島駅",
+     "name_ja": "水島駅",
+     "name_romaji": "Mizushima Station",
+     "lat": "34.529195",
+     "lng": "133.741293",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:三菱自工前駅",
+     "name_ja": "三菱自工前駅",
+     "name_romaji": "Mitsubishijiko-Mae Station",
+     "lat": "34.522958",
+     "lng": "133.733115",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "CHIZUKYU",
+   "line_name_ja": "智頭線",
+   "line_name_romaji": "Chizu Line",
+   "order_from": {
+    "article": "智頭急行智頭線",
+    "revid": 112064039,
+    "timestamp": "2026-12-07T21:14:42Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:宮本武蔵駅",
+     "name_ja": "宮本武蔵駅",
+     "name_romaji": null,
+     "lat": "35.101655",
+     "lng": "134.330387",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:大原駅",
+     "name_ja": "大原駅",
+     "name_romaji": "Ohara Station",
+     "lat": "35.123990",
+     "lng": "134.327863",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:西粟倉駅",
+     "name_ja": "西粟倉駅",
+     "name_romaji": "Nishi-Awakura Station",
+     "lat": "35.160799",
+     "lng": "134.335943",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:あわくら温泉駅",
+     "name_ja": "あわくら温泉駅",
+     "name_romaji": "Awakura Onsen Station",
+     "lat": "35.188656",
+     "lng": "134.336875",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "OKADEN_HIGASHIYAMA",
+   "line_name_ja": "東山本線",
+   "line_name_romaji": "Higashiyama Line",
+   "order_from": "The stop list starts after 岡山駅前, the stop in front of Okayama Station, where the trams start.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡山駅前停留場",
+     "name_ja": "岡山駅前停留場",
+     "name_romaji": "Okayama-ekimae Stop",
+     "lat": "34.665571",
+     "lng": "133.920487",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:西川緑道公園停留場",
+     "name_ja": "西川緑道公園停留場",
+     "name_romaji": "Nishigawaryokudokouen Stop",
+     "lat": "34.665573",
+     "lng": "133.923153",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:柳川停留場",
+     "name_ja": "柳川停留場",
+     "name_romaji": "Yanagawa Stop",
+     "lat": "34.665616",
+     "lng": "133.925825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:城下停留場",
+     "name_ja": "城下停留場",
+     "name_romaji": "Shiroshita Stop",
+     "lat": "34.665663",
+     "lng": "133.929840",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:県庁通り停留場",
+     "name_ja": "県庁通り停留場",
+     "name_romaji": "Kenchoudori Stop",
+     "lat": "34.662627",
+     "lng": "133.930471",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:西大寺町・岡山芸術創造劇場ハレノワ前停留場",
+     "name_ja": "西大寺町・岡山芸術創造劇場ハレノワ前停留場",
+     "name_romaji": "Saidaijicho Okayama Geijutsu Sozo Gekijo Hare-no-Wa-mae Stop",
+     "lat": "34.658567",
+     "lng": "133.930510",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:小橋停留場",
+     "name_ja": "小橋停留場",
+     "name_romaji": "Kobashi Stop",
+     "lat": "34.657661",
+     "lng": "133.936385",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:中納言停留場",
+     "name_ja": "中納言停留場",
+     "name_romaji": "Chunagon Stop",
+     "lat": "34.657517",
+     "lng": "133.937703",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:門田屋敷停留場",
+     "name_ja": "門田屋敷停留場",
+     "name_romaji": "Kadotayashiki Stop",
+     "lat": "34.656262",
+     "lng": "133.939012",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:東山・おかでんミュージアム駅停留場",
+     "name_ja": "東山・おかでんミュージアム駅停留場",
+     "name_romaji": "Higashiyama Okaden Museum Station Stop",
+     "lat": "34.656248",
+     "lng": "133.942675",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "OKADEN_SEIKIBASHI",
+   "line_name_ja": "清輝橋線",
+   "line_name_romaji": "Seikibashi Line",
+   "order_from": {
+    "article": "岡山電気軌道清輝橋線",
+    "revid": 112137065,
+    "timestamp": "2026-12-13T12:17:45Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:柳川停留場",
+     "name_ja": "柳川停留場",
+     "name_romaji": "Yanagawa Stop",
+     "lat": "34.665616",
+     "lng": "133.925825",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:郵便局前停留場",
+     "name_ja": "郵便局前停留場",
+     "name_romaji": "Yubinkyokumae Stop",
+     "lat": "34.662789",
+     "lng": "133.926214",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:田町停留場",
+     "name_ja": "田町停留場",
+     "name_romaji": "Tamati Stop",
+     "lat": "34.660772",
+     "lng": "133.926258",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:新西大寺町筋停留場",
+     "name_ja": "新西大寺町筋停留場",
+     "name_romaji": "Shinsaidaizichosuzi Stop",
+     "lat": "34.658663",
+     "lng": "133.926324",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:大雲寺前停留場",
+     "name_ja": "大雲寺前停留場",
+     "name_romaji": "Daiunjimae Stop",
+     "lat": "34.656692",
+     "lng": "133.926321",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:東中央町停留場",
+     "name_ja": "東中央町停留場",
+     "name_romaji": "Higashichuocho Stop",
+     "lat": "34.654682",
+     "lng": "133.926196",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:清輝橋停留場",
+     "name_ja": "清輝橋停留場",
+     "name_romaji": "Seikibashi Stop",
+     "lat": "34.651767",
+     "lng": "133.925782",
+     "prefecture": "岡山県",
+     "municipality": "",
+     "seq": 7
+    }
+   ]
+  }
+ ]
+}

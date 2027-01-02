@@ -65,7 +65,7 @@ def metres(lat1, lng1, lat2, lng2):
     return 6371000 * math.hypot(math.radians(lat2 - lat1), math.radians(lng2 - lng1) * math.cos(math.radians(lat1)))
 
 
-CELL = re.compile(r"^[|!][^|\n\[]*?\|?\s*(?:'''|\{\{[^}]*\}\}\s*)*\[\[([^\]|#]+?(?:駅|停留場))(?:\s*\([^)]*\))?(?:\|([^\]]+))?\]\]", re.M)
+CELL = re.compile(r"^[|!][^|\n\[]*?\|?\s*(?:'''|\{\{[^}]*\}\}\s*)*\[\[([^\]|#]+?(?:駅|停留場))(?:[\s_]*\([^)]*\))?(?:\|([^\]]+))?\]\]", re.M)
 
 
 def wiki_tables(title):
