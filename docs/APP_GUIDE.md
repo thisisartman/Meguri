@@ -695,9 +695,9 @@ An answered row leaves the list; with nothing left the page says "All sorted." a
 **Back.** Goes to Nearby.
 
 **On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
-**On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
 - Landscape: My book (top row, totals, My Map and Timeline, "Your Categories") on the left, and a page on the right, side by side. At first the right side shows the Stamps group's page; tap another group's tile, or the Timeline square, to show it there instead. The tile or square shown is highlighted. That first page has its name at the top and no "Back" arrow.
 - Portrait: My book in the sheet, only as tall as it needs. Tap a tile or the Timeline square: it opens in the same sheet, with a "Back" (icon) arrow and its name at the top.
+- Everything opened from there stays in the sheet (#301): a group's page (section 2.12.1), its categories (section 2.13), a category's collection pages (section 2.14), line stamp books (section 2.15), and an item opened from a category, a collection page, a stamp book or the Timeline (its own page, section 2.10). Each has a "Back" arrow. The Trip report from a Timeline day, and "My Map" from its square or a category's map, still open as full pages.
 - Back: one level at a time (item, then collection page, then category, then group). In portrait the last step goes back to My book, then to Nearby. In landscape it stops at the page beside My book; Back from there goes to Nearby.
 - The open pages are kept when you turn the tablet; if none was chosen, portrait shows My book and landscape the Stamps group. A category of your own removed while open falls back the same way.
 
