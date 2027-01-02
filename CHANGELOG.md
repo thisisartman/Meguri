@@ -5,15 +5,41 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ## [Unreleased]
 
 ### New
+- Two new categories: Place cards, for mountain, ropeway and similar cards such as the Hakkaisan Ropeway's, and Ferry stamps. Add them by hand from Add; they are in My Book under Cards and Stamps
+- Every card, built-in or one of your own in Cards, has a "Back" photo square after the card's own, for the back of the card
+- Edit Details: "Where in the building", one or two short lines on where the stamp or card is inside the place
+- A thing's hours show the week, Monday to Sunday, under "Open now": closed days faint and struck through, today in bold
+- One page for every place and collectible. At the top, the picture beside a box of key facts (a wide picture goes across the top instead): the name, the day collected, the lines or the card's series, the city and prefecture, a goshuin's price, and icons for the kind of place and each kind to collect there, with how many are collected and still to collect. Under it the tabs Info, the place's collectibles ("Stamps and Ekitags" on a station) and Photos; every page opens on Info. A bar stays at the bottom: Call, Report and Collect before collecting; Share, Add photo and Report after
+- A stamp, an Ekitag or a card opened by itself, from a list, a search, a pin, the Timeline, an alert or Add photos, opens its own page with Info and Photos. Back returns to where you were
+- "Show on the map" in a page's top bar opens the map with that pin picked
+- Info on a page: a station's lines as labels in their colours, each opening its line page; "Open" with the week and a Call button with the number; "Way there" (on a card "Hand-out place") with when you last confirmed it, the address opening Google Maps, and Directions; "Ask at" with where in the building (or "(to add)") and one Japanese sentence to show the staff, with Copy and Show full screen
+- A goshuin's Info shows its listed price, or "Unknown" with "Add price"; Edit Details has "Listed price" for a goshuin
+- The collectibles tab of every place is one grid of squares, with the kinds there as filters above it and how many of each are collected and still to collect. Tap a kind to see only those; the cross shows all again
+- Every photo shows its label on a strip at its foot. Tap the strip to change it: pick one of the labels for that kind of place (Station stamp, Ekitag, Station photo and Sign at a station; Card, Back, Manhole cover and Location for a card), one you typed before, or type a new one. A photo opens full screen with a tap
 - Bulk add: + › Add › "Bulk add" ticks what you already have from the whole catalogue, a group per page, with a search for stations, cards and places. "Collected: Today" sets one day for the whole batch (no future days), and "Add N" adds them, with Undo. The welcome screen's "Add manually" opens it too
 - My Book: two squares under the totals. My Map shows your finds on a small map and opens the full map; Timeline shows the latest day, its count and a few of its finds, and opens the Timeline
 
 ### Improved
+- Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
+- A station's photos and a collectible's second photos are on the Photos tab, not under the squares
+- Report availability, Suggest a correction and Add something here open a short form in Meguri instead of a GitHub page: pick what is wrong (for availability also when: now, until a day, or from one day to another), add a note if you like, and your mail app opens with the report ready to send. A station tile's "Tell the catalogue" opens the same form. Nothing is sent until you press Send in your mail app, and no GitHub account is needed. The email's subject starts with [Meguri feedback], as Send feedback's does
+- Line labels in the catalogue that comes with the app now have their official colours: 99 of its 107 lines, among them the Yamanote Line, the Tokyo Metro and Toei lines, the Tokyu, Keio and Odakyu lines, and the Niigata JR lines such as the Joetsu Line in sky blue and the Echigo Line in green. The colours come from OpenStreetMap, and from Japanese Wikipedia where OpenStreetMap has none or more than one. A line with no stated colour, or where the sources disagree, stays grey: the Hokuhoku Line, the Hokuriku Shinkansen, the Oito Line, the Keisei Oshiage Line, the Tobu Nikko Line, the Chichibu Main Line and the two cable cars. Phones that use region packs get the colours when the packs are next updated
+- Backups carry the fields the new item pages need: where in the building, a hand-out status, the official hand-out text, a listed price, a photo's own label, a line's colour and a card's details. Older backups still restore and add as before, with these empty
 - Add page: "From your photos" and "Bulk add" sit side by side at the top, the same size
 - My Map: the full map of your finds is called My Map (was "Where you collected")
 - Catalogue: while card pictures aren't on the phone, a banner at the top offers to download them, asking first with how many and about how big. It was on the Rapid check page
 - My Book: Rapid check is gone (Bulk add replaces it), and the Timeline row is now the Timeline square
 - App guide updated for Bulk add, My Map and the Timeline square
+
+### Fixed
+- "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call
+- Remove on a collectible's or a place's page closes the page, back to where it was opened. Before, the page stayed open showing the removed thing as collected
+- Back on a place or collectible page never closes Meguri: a page with nothing under it, such as a new collectible's page, goes to Nearby
+- New collectible: the name fields show how many of their 80 letters are used once you are close to the limit; before, typing just stopped
+- Back during the tour closed the page under it, or left Meguri, while the tour kept going. Back now goes one step back in the tour, and on the first step ends it, as "Skip tour" does
+- Back while a tile's Collect fan is open closes the fan first, without collecting
+- Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
+- A report's email subject names a station once: "浦佐駅", not "浦佐駅 浦佐駅" when its place has the same name; the town stands in when known
 
 ## [0.8.4] - 2026-12-27
 

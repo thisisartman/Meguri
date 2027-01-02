@@ -289,6 +289,7 @@ Shared behaviour:
   - Reacts to:
     - Faded when "None here" is marked.
     - If the tile leaves the list mid-hold (re-sorted on a new position), the fan closes and nothing is chosen (`QuickCollect.kt:319-338`).
+    - Back while the fan is open closes it before anything else, and nothing is collected (#288, `QuickFanState.cancel`).
   - Haptic: tick on tap. Hold: `LongPress`. Moving onto a fan button: `TextHandleMove`. Collect from the fan: tick.
   - Source: `ui/NearbyScreen.kt:697-703`, `:728-734`; `ui/QuickCollect.kt:98-106`, `:250-344`
   - Status: As built, to confirm. **Differs today:** a collect from the fan ticks, while "Collect" on the place page confirms.
@@ -382,7 +383,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Back arrow "Back"** (TalkBack)
   - Does: closes the page. In Nearby's tablet sheet it returns to the list and restores the sheet's earlier height (`PlaceScreen.kt:124`, `:131`; `NearbyScreen.kt:144`).
-  - Reacts to: system Back does the same.
+  - Reacts to: system Back does the same, except on a tab other than Info: there system Back selects Info first, and only on Info does it leave the page (owner, 2026-12-31; `tabBack` in `ItemPage.kt`, the BackHandler under `tab` in `ItemPageScreen.kt`). The back arrow always leaves. Sheets, dialogs and the full-screen photo over the page close first (they are composed after the handler or have their own window); so do the tour and the Collect fan (overlay priority). In a tablet sheet the same rule holds inside the sheet, after a stowed sheet comes back up; in Nearby's sheet a pin card closes first (`backToInfo = picked == null`).
   - Haptic: none.
   - Status: As built, to confirm.
 
@@ -431,7 +432,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **"More options"** (TalkBack, ⋮ on the card) → menu
   - "Edit details": opens the edit sheet (`PlaceScreen.kt:518`).
-  - "Report availability" / "Suggest a correction" / "Add something here": open the GitHub form in a browser, with this thing filled in (`:520-533`).
+  - "Report availability" / "Suggest a correction" / "Add something here": open the report form in Meguri (`ui/ReportSheet.kt`); "Send by email" opens the mail app with a ready email (0.8.5; was the GitHub form in a browser).
   - "Remove collectible" (your own thing) or "Remove from my collection" (a collected catalogue thing): asks first, then removes (`:535-538`, `:404-417`). Removing the only thing at a place closes the page (`:225`).
   - Haptic: none.
   - Status: As built, to confirm.
@@ -924,11 +925,12 @@ Photos shared into Meguri from another app, or from Settings' review.
 - Status: As built, to confirm.
 
 ## Item photos (`ui/FindPhotos.kt`, on the place page)
-- **Photo square** (★ marks the cover): opens the photo dialog (`:187`, `:357`).
+- **Photo square** (★ marks the cover): opens the photo full screen (0.8.5).
+- **Label strip** at the foot of a photo square: opens the Label sheet (0.8.5, `ui/PhotoLabels.kt`).
 - **Empty square** ("Add: …"), or "Another photo"
   - Does: offers "Take a photo", "Choose from the gallery" or "Cancel" (`:188`, `:198-206`).
-- In the photo dialog:
-  - **"Type"** and **"Name (optional)"**: apply only on "Done" (`:241-246`).
+- In the Label sheet:
+  - **A label row** or **"Add a label"**: applies only on "Done"; a listed kind sets the photo's kind, a typed label keeps it.
   - **"Set as cover photo" / "Remove cover photo"**: change the cover and close (`:257`, `:261`).
   - **"Done"**: saves and closes (`:268`).
   - **"Remove photo"**: asks "Remove this photo?" (`:273-279`).
@@ -1150,7 +1152,7 @@ Covered under Catalogue above. During onboarding, region choice happens in Nearb
   - Does: each step opens its own screen (`App.kt:555-569`, `Tour.kt:297-386`).
   - Reacts to:
     - The dim takes every other touch.
-    - System Back goes to the page underneath while the tour keeps running. There is no BackHandler (`Tour.kt:341`).
+    - System Back does the tour's "Back"; on the first step it ends the tour as "Skip tour" does (#288, `TourFlow.onBack`). It is registered at the overlay priority (`OverlayBack.kt`), so it comes before the page underneath, which used to get Back while the tour kept running.
     - The tour survives rotation.
 - **What's new** (after an update, never on a fresh install)
   - Phone: a dialog with the three latest version chips, "More" and "Close". Back or a tap outside closes it (`WhatsNew.kt:335-380`, `App.kt:176`).

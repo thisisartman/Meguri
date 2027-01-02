@@ -20,7 +20,7 @@ object CheckGroups {
     /** The groups' names, in the app's language. */
     data class Labels(
         val manhole: String, val eki: String, val goshuin: String, val dam: String, val museum: String,
-        val roadside: String, val otherStations: String, val custom: String,
+        val roadside: String, val placeCard: String, val ferry: String, val otherStations: String, val custom: String,
     )
 
     /**
@@ -46,7 +46,8 @@ object CheckGroups {
         }
         eki.filter { it.item.id !in placed }.takeIf { it.isNotEmpty() }?.let { out += CheckGroup("e:_", labels.eki + ", " + labels.otherStations, it) }
         listOf(ItemType.GOSHUIN to ("g" to labels.goshuin), ItemType.DAM_CARD to ("dam" to labels.dam),
-            ItemType.MUSEUM_STAMP to ("mus" to labels.museum), ItemType.ROADSIDE_STATION to ("road" to labels.roadside)).forEach { (type, kl) ->
+            ItemType.MUSEUM_STAMP to ("mus" to labels.museum), ItemType.ROADSIDE_STATION to ("road" to labels.roadside),
+            ItemType.PLACE_CARD to ("pcard" to labels.placeCard), ItemType.FERRY_STAMP to ("ferry" to labels.ferry)).forEach { (type, kl) ->
             candidates.filter { it.item.type == type }.takeIf { it.isNotEmpty() }?.let { out += CheckGroup(kl.first, kl.second, it) }
         }
         candidates.filter { it.item.type == ItemType.CUSTOM }.groupBy { it.item.customTypeId.orEmpty() }.forEach { (id, l) ->

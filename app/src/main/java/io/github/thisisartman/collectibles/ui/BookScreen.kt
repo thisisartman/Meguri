@@ -124,7 +124,12 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController) {
                         is BookPage.Line -> LineScreen(vm, page.id, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Timeline -> TimelineScreen(vm, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Unclassified -> UnclassifiedScreen(vm, onBack = onBack, inSheet = true)
-                        is BookPage.Item -> PlaceScreen(vm, page.id, page.id, onBack = onBack ?: {}, inSheet = true)
+                        is BookPage.Item -> ItemPageScreen(
+                            vm, page.id, itemPage = true, openArg = null, onBack = onBack ?: {}, inSheet = true,
+                            onOpenItem = { open(BookPage.Item(it)) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                            // A line label opens the line's page in the same sheet, so Back returns here
+                            onOpenLine = { l -> open(BookPage.Line(l)) },
+                        )
                     }
                 }
             }

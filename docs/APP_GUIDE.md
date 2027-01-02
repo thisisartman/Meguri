@@ -39,7 +39,7 @@ One person, on one phone. There is no sign-in, no sharing of a collection betwee
 
 ### 1.3 Categories
 
-What you collect is a "category". The app has seven built-in categories, and you can add your own (section 3.15). The internal names are the values of `ItemType` (`data/Entities.kt:13`).
+What you collect is a "category". The app has nine built-in categories, and you can add your own (section 3.15). The internal names are the values of `ItemType` (`data/Entities.kt:13`).
 
 | Internal name | Singular label | Plural label | Card or stamp | Icon | Colour, light theme | Colour, dark theme |
 |---|---|---|---|---|---|---|
@@ -50,6 +50,8 @@ What you collect is a "category". The app has seven built-in categories, and you
 | `DAM_CARD` | "Dam card" | "Dam cards" | Card | `ic_type_dam` | #5A6470 | #9AA6B2 |
 | `MUSEUM_STAMP` | "Museum stamp" | "Museum stamps" | Stamp | `ic_type_museum` | #5F6B12 | #A8B84E |
 | `ROADSIDE_STATION` | "Roadside station stamp" | "Roadside stations" | Stamp | `ic_type_roadside` | #B85C00 | #E89A4A |
+| `PLACE_CARD` (0.8.5) | "Place card" | "Place cards" | Card | `ic_type_place_card` (Maki aerialway) | #6B5B95 | #A898CC |
+| `FERRY_STAMP` (0.8.5) | "Ferry stamp" | "Ferry stamps" | Stamp | `ic_type_ferry` (Maki ferry) | #1F6F9E | #5AA8D6 |
 | `CUSTOM` | "Your own category" (fallback) | same | from its icon | its chosen icon | its chosen colour (fallback #7A5AA8) | its chosen colour (fallback #A88AD2) |
 
 Sources: labels `ui/Format.kt:86-95` and `ui/Format.kt:170-177`; card or stamp `ui/CustomTypes.kt:65-69`; icons `ui/Marks.kt:103-113`; colours `ui/Theme.kt:115-116`.
@@ -58,7 +60,8 @@ Notes:
 
 - Station stamps and Ekitag share one colour. An Ekitag tile on Nearby carries a small Ekitag badge so the two can be told apart (`ui/NearbyScreen.kt:599-617`).
 - A goshuin's icon comes from its Japanese name: a torii for a shrine (神社, 大社, 神宮, 八幡宮, 天満宮, 稲荷, 宮), the GSI temple symbol for a temple (寺, 院, 不動, 観音, 大師, 坊), else the general goshuin icon (`ui/CustomTypes.kt:126-144`).
-- Goshuin and museum stamps are "open-ended": they count up with no total (`ui/BookKinds.kt:71`). The other built-in categories count against the catalogue ("12/48").
+- Goshuin, museum stamps, place cards and ferry stamps are "open-ended": they count up with no total (`BookKinds.openEnded`). The other built-in categories count against the catalogue ("12/48").
+- Place cards (mountain, ropeway and similar cards, such as the Hakkaisan Ropeway's) and ferry stamps are new in 0.8.5 (item pages, part 1). Nothing in the catalogue has them yet: they are added by hand on the Add form, and they show in My Book (Cards and Stamps) with nothing in them until then. They do not alert yet. Colours and names are provisional; the Japanese names are プレイスカード and フェリースタンプ.
 - Ekitag is never offered on the Add form ("Ekitags come from the station", `ui/NewItemScreen.kt:57-58`) and never alerts (`data/CollectionDao.kt:40-49`, which leaves out `EKITAG`).
 
 What the bundled catalogue holds (counted from `app/src/main/assets/catalogue/trip-niigata.csv`, 754 rows; a station on two lines is two rows):
@@ -261,7 +264,7 @@ On a tablet Nearby's list is a sheet beside the corner islands, not under them (
 - Drag the handle to move the sheet between its handle only, half, and full height. Tap "Nearby" to bring a stowed sheet back; hold "Nearby" to open it full.
 - Back lowers a full sheet to half, after closing a pin's card and clearing the search.
 - The sheet keeps its height when you turn the tablet.
-- Opening a place (a tile, a search result or a pin's card) shows its page inside the sheet (at full height when the tablet is sideways, halfway when it is upright, so the map keeps the top half): a "Back" (icon) arrow and the kind at the top, then the place page as on a phone (section 2.10). The map pans to the place, quickly but visibly, and puts it in the part of the map the sheet leaves uncovered. "Back" returns to the list at the same scroll position; tapping "Nearby" does the same. Other ways in (notifications, My book, Trip) still open the full-screen page for now.
+- Opening a place (a tile, a search result or a pin's card) shows its page inside the sheet (at full height when the tablet is sideways, halfway when it is upright, so the map keeps the top half): the place page as on a phone, with its top bar (section 2.10). The map pans to the place, quickly but visibly, and puts it in the part of the map the sheet leaves uncovered. "Back" returns to the list at the same scroll position; tapping "Nearby" does the same. A collectible tile or search result opens that collectible's own page there; a Places tile the place page. A collectible opened from inside the page opens over it, and "Back" returns to the page.
 
 **One-handed mode** (Settings › Appearance, tablets only, off by default; `ui/WideLayout.kt`, `OneHanded`). Everything moves to the side "Interface alignment" picks:
 - The two corner islands become one tall island in that bottom corner. Top to bottom: +, "Search", "My book", "My location", "Nearby", "Settings". Each works as before (holds included); + opens its card just above the island. A tap lights the whole button as a rounded square. The separate "My location" button is gone; the island's "My location" goes to you, or asks for location when there is no position yet.
@@ -491,43 +494,55 @@ Not confirmed from code: after "Not in Meguri? Add it" and saving, Back from the
 
 ### 2.10 Item page (the place page)
 
-Rewritten for 0.8.3 (station page, owner boards 5 to 7). The route `item/{id}` opens the page of the place the item belongs to, with every thing collected there on one page (`ui/PlaceScreen.kt`; route at `ui/App.kt:438-440`; also inside Nearby's sheet and My Book on a tablet). Each thing at the place (a station's stamp and its Ekitag, a card, a goshuin, a Spot) has its own sheet, opened from the page (below).
+Rewritten for 0.8.5 (item pages, Phase 4; owner rounds 1 to 5, 2026-12-22 to 2026-12-30). One page for every place and every collectible (`ui/ItemPageScreen.kt`; its rules in `ui/ItemPage.kt` and `ui/ItemBox.kt`). Two routes open it (`ui/App.kt`): `place/{id}` opens the page of the place a thing is at, and `item/{id}` opens a collectible's own page. Both also open inside Nearby's sheet and My Book on a tablet.
 
-**How you get there.** Tap any tile, list row, search result, pin card text or timeline row; an alert or its "Collect" action; or the end of a scan or add. A search result on Nearby and a timeline row also open the tapped thing's own sheet over the page (a timeline row not for the place's first thing, a search result for any). (Figure 6; the figure shows the page before 0.8.3)
+**A place page, or a collectible's own page** (`pageOf`).
+- Every place has a place page with three tabs, however many collectibles it holds: a station, a roadside station, a museum or a shrine with one stamp or goshuin. A Places tile on Nearby opens it.
+- A collectible opened by itself (a tile, a list row, a search result, a pin's card, a Timeline row, an alert or its "Collect", the end of a scan or an add, an Add photos result) opens its own page, with two tabs (Info and Photos), when its place holds more than it. A station's stamp or Ekitag always has its own page. A roadside station or a Spot is the place itself, so it opens the place page, as does a collectible alone at its place.
+- A manhole card alone at its spot has no place page: it opens its own page.
+- The 0.8.3 sheet over the place page is gone: what it held is on the collectible's own page.
 
-<p><img src="guide-media/shots/06-item.png" width="300" alt="Item page of Urasa's station stamp"></p>
+**Top bar.** "Back" (icon), the title, "Show on the map" (icon, a map; only when the thing has a position) and "More options" (icon, three dots).
+- The title: the place's name; on a collectible's own page "%1$s stamp" for a station stamp (「%1$sのスタンプ」), "%1$s Ekitag" for an Ekitag, the code for a manhole card, else its name.
+- "Show on the map" opens "Map: All" with the thing's pin picked and the map moved to it (`MapPick`). On a tablet the pin is picked but the map does not move to it yet.
+- "More options": "Edit Details", "Report availability", "Suggest a correction", "Add something here", and "Remove collectible" or "Remove from my collection" for a thing you added or collected (the dialogs are described below). On a place page these act on the place's main thing: the roadside station or Spot that is the place, else the station's first stamp. There, Remove shows only when the place holds one thing; anything else is removed from its own page.
 
-*Figure 6. The Station page for Urasa as it was before 0.8.3: the header, "Directions", the Ekitag with its own "Collect", "Where to get it", the photo squares, the stamp's find under "Collected", and "Photo" and "Stamp again" at the bottom. None of the bottom buttons exist any more.*
+**Top picture and box** (`topLayout`, `TopPicture`, `ItemBox`).
+- The picture: a place's picture (below); on a collectible's page your photo, else a manhole card's downloaded picture.
+- A picture no wider than the room beside the box (half the page wide and the box tall), or square, sits on the left at its own shape with the box on the right: portrait cards, round stamps, Ekitags, goshuin pages. A wider picture, such as the Matsudai roadside oval, goes across the top at full width with the box under it. On a tablet's wider page, wider pictures still sit beside the box.
+- No picture: an empty square with "Add photo" beside the box. Tap it to add one, as the bar's "Add photo" does.
+- Tap the picture, or "Open cover photo" (icon, bottom right), for the full-screen viewer, with "Edit" (icon) when it is one of your photos.
+- The box, top to bottom: the name with an arrow (TalkBack: "Open Info"), which opens the Info tab and scrolls to it; the day collected (the first find, only once collected); one tag line (a station's lines, a station stamp's line, an Ekitag's line, a manhole card's series as a badge with its code, else the first line of the notes); the location (in Japanese the prefecture and city, the city read from the address when the catalogue has none; in English the prefecture); and for a goshuin its listed price, "¥500" (「500円」), only when known, never what you paid. A line with nothing to show is left out.
+- Under them, the type marks as icons: the place's kind in a rounded square (station, roadside station, shrine or temple, dam, city or town, place), a short line, then a circle per kind of collectible there (station stamp, Ekitag, manhole card, goshuin, a category of your own). Where there is more than one of a kind, its circle carries two small numbers: collected in colour at the top right, still to collect in grey at the bottom right. They count what the collectibles tab shows. TalkBack reads, for example, "Station stamp: 2 collected, 0 to collect". A manhole card handed out at a roadside station shows the roadside square and the manhole circle; a lone manhole card shows only its circle.
 
-**What makes a place** (`ui/Places.kt:43-149`). Things within 60 m of each other join one place; your own Spot never joins a station, and a thing with no position is a place of its own. The place's kind: a station wins; a dam or a roadside station stays one; else a Spot's chosen kind (section 2.9, "What is this place?"); else it comes from what is there (a Spot "Spot", a goshuin "Shrine or temple", a dam card "Dam", only manhole cards "City or town"). Its name is the station's name, else the place name, else the thing's name.
+**Tabs.** "Info", then on a place page its collectibles tab, then "Photos". Every page opens on Info, collected or not. Back on any other tab goes to Info first; on Info, Back leaves the page (0.8.5, owner 2026-12-31; `tabBack` in `ui/ItemPage.kt`). Anything open over the page (a sheet, a dialog, the full-screen photo, the tour, the Collect fan) closes first, and a page in a tablet's sheet works the same way; in Nearby's tablet sheet an open pin card closes before the tab goes back. The middle tab is "Stamps and Ekitags" on a station, "Stamps" or "Cards" where everything at the place is one or the other (a goshuin is not called a stamp), else "Collectibles".
+- **Info on a place page** (0.8.5, item pages phase 5; Round 5): on a station "Lines", its lines as labels (below); the name in the other language; the kind, the distance and "%1$d of %2$d"; the note; then the blocks "Open", "Way there" and "Ask at" (below) for the place's main thing.
+- **Info on a collectible's page:** the name lines and the missing-name line; a station stamp's or Ekitag's line as a label (an Ekitag line not in the station data, and the design, as plain chips); the line question on an Ekitag; "Collected %1$s" with "Change the date" (or "No stamp here?" / "None here?" while not collected); on a goshuin "Price"; the note; "Open"; "Way there" ("Hand-out place" on a card); "Ask at"; and "Finds" (all below).
+- **The collectibles tab** (every place): the kinds there as filters above one grid of squares, one per collectible (below). Tapping a collected square opens that collectible's own page.
+- **Photos:** a collectible's photo squares; on a place page each thing's squares under its kind, with a station's stamp and Ekitag as one group, "Station". Each photo carries its label (below). A station's photos ("Station photo") are here, not in the collectibles tab.
 
-**Picture at the top** (phone; `FixedHeroPage`, `ui/PlaceScreen.kt:397-483`).
-- The place's picture (below) is square, edge to edge, fixed at the top and drawn up under the status bar, with a dark shade there. With no picture, a half-height band shows the place's ring.
-- The rest of the page is a sheet with round top corners that scrolls up over the picture. Behind it the page takes the colour of the picture's bottom edge (the average of its bottom rows, `bottomEdgeColour`).
-- Tap the picture above the sheet: it opens full screen ("Open cover photo"). When the picture is one of your own photos, the full-screen view has "Edit" (icon) (`ui/PlaceScreen.kt:259-262`).
-- "Back" (icon) and "More options" (icon, three dots) sit as round dark buttons on the picture and fade as the sheet reaches them. There is no top bar on a phone.
-- "More options" lists one entry per thing: "Details" when the place has one thing, else "%1$s details" (for example "Station stamp details"). Each opens that thing's sheet, collected or not (`ui/PlaceScreen.kt:264-280`).
-- On a tablet, in a sheet: a row with "Back" (icon) and the place's kind as the title, then the picture as a rounded square (up to 340 dp) or a band with the ring, with "More options" (icon) at its top right (`PlaceHero`, `ui/PlaceScreen.kt:486-511`).
+**Info blocks** (`ui/InfoBlocks.kt`, `ui/WayThere.kt`, `ui/AskAt.kt`, `ui/LineLabels.kt`). Each block has a heading and a card, and is left out when it has nothing to show.
+- **Lines** (a station; `lineLabels`): each line through the station as a label in its own colour, side by side, with the station icon, the line's name and an arrow; text black or white, whichever reads better on the colour. A tap opens the line's page ("Open %1$s"; in My Book on a tablet in the same sheet, so "Back" returns). The colour comes from the catalogue's `line_colour` column (the line's official colour from OpenStreetMap, or from Japanese Wikipedia where OpenStreetMap has none or several; `tools/trip-catalog/line_colours.py`), in the bundled catalogue and the region packs; a line with none is drawn in neutral grey. No label is greyed or does nothing (owner, 2026-12-30), whatever the line holds at this station. The bundled catalogue has colours for 99 of its 107 lines (read 2026-12-30 and 2026-12-31); the other 8 are grey because no source states one colour (the Hokuhoku Line, the Hokuriku Shinkansen, the Oito Line in Niigata, the Keisei Oshiage Line, the Tobu Nikko Line, the Chichibu Main Line, the Takao and Mitake cable cars). The region packs published up to v2.3.1 have no colours, so a phone that uses packs shows grey labels until the packs are rebuilt.
+- **Open** (`OpenSection`; not on an Ekitag or a Digital category of your own, collected on the phone): the status ("Open now, until 17:00", red when closed; ", dates may vary" when the text says so), the week row Monday to Sunday (`WeekRow`), the hours and closed days as written, and a full-width "Call" button with the number. Hours Meguri can't read show as written with no status or week; with a number the Call button stays. With neither hours nor number the block is left out.
+- **Way there** (`WayThereSection`; "Hand-out place" on a card, built-in or your own): "Last confirmed" with "Card still handed out, Nov 2026" ("Stamp still there", or "Still there" for the rest) and "Your visit, 6 Nov 2026" under it, from your latest find (other sources come later); the place's name and address, which open Google Maps searching for that address (the place's name and town when there is no address), as does the round "Maps" button beside them ("Open the address in Google Maps"); "Directions" across the card (a name search, as before: stamps, Ekitags and a card's hand-out place route by the place's name, `directionsByName`; left out within 25 m); on a manhole or dam card "Cover"/"Dam" directions to the position printed on the card. The mapcode row comes later.
+- **Ask at** (`AskAtSection`; not on an Ekitag or a Spot): "Where in the building" (Edit Details), or "(to add)" when empty, with a pencil (TalkBack "Edit where to ask") that opens Edit Details. Then "Show staff": one sentence in Japanese, its meaning under it, "Copy" (icon; to the clipboard) and "Show" (the sentence alone, full screen, in large type, to turn the phone to the staff; "Close"). Sentences: a manhole card マンホールカードをください ("A manhole card, please"); a station, museum or roadside stamp, or a Stamps category of your own, スタンプはどこですか？ ("Where is the stamp?"); a goshuin 御朱印をお願いします ("A goshuin, please"); a dam card, place card, ferry stamp, or a Cards category of your own, 窓口でお尋ねください ("Ask at the counter"; the Japanese is a proposal still to confirm). In Japanese the meaning line says when to use it (「カードをもらうときに」 and so on). On a place page it is the main thing's spot.
+- **Price** (a goshuin; `priceRow`): "Price" with the listed price ("¥500"), or "Unknown" with "Add price" beside it, collected or not. "Add price" opens Edit Details, which on a goshuin has "Listed price" (digits, with ¥); the price is the item's, kept over a catalogue reload, never what a find cost.
+- The note and "The map for this place is not saved on this phone, so it needs internet here." sit as plain lines (they were rows of the 0.8.4 facts card, which is gone).
 
-**"Tidy this photo?"** (`TidyBubble`, `ui/PlaceScreen.kt:282-290`, `ui/PlaceScreen.kt:616-639`). Under the picture when it is a stamp photo Meguri kept whole (not cut and not cleaned): "Tidy this photo?", "Crop", "Boost" (only for a stamp Meguri can clean) and "Not now" (icon, a cross). "Crop" opens the photo editor and runs Auto-crop; "Boost" opens it with "Boost image" on; you still save there (section 2.11). "Not now" is remembered for that photo. The same bubble shows in a thing's sheet for its own photo.
+**Bottom bar** (fixed under the page; `barActions`).
+- Not collected (on a place page: nothing there collected yet): "Call" when there is a phone number, "Report" (icon, a flag), then "Collect" with "Collected on…" (icon, a calendar) beside it.
+- Collected (on a place page: anything there collected): "Share", "Add photo", "Report" (icon, a flag).
+- "Collect" collects it, dated now, with a firm vibration; hold it for the camera (an Ekitag: the photo picker for its screenshot); the calendar opens the "Collected" date picker and collects it on the day picked. On a place page it collects the first thing there still to collect.
+- "Report" opens "Report availability" (the report form, below) for the page's main thing.
+- "Share" sends the name, the code, the place and "Collected %1$s" as text through Android's share sheet. A picture to share comes later.
+- "Add photo" offers "Take a photo" and "Choose from the gallery" (an Ekitag goes straight to the photo picker), for the collectible, or on a place page its main thing once collected.
+- "Call" opens the phone's dialler with the number filled in.
 
-**Header** (`PlaceHeader`, `ui/PlaceScreen.kt:513-578`).
-- The name in the app's language in bold, the other language under it, and on the right the kind as a muted chip with its icon, such as "Station".
-- A muted chip with a pin and the prefecture (in Japanese, the prefecture and the city), and right after it a round "Directions, %1$s" (icon) button, or "Directions" (icon) when the distance is unknown. It is hidden when the place has no position or you are within 25 m. Tap: section 3.11.
-- There is no address line.
-- A grey line with the line names, the distance and "%1$d of %2$d" (how many things here you have).
+**"Tidy this photo?"** (`TidyBubble`, `ui/PlaceScreen.kt`). Under the top picture when it is a stamp photo Meguri kept whole (not cut and not cleaned): "Tidy this photo?", "Crop", "Boost" (only for a stamp Meguri can clean) and "Not now" (icon, a cross). "Crop" opens the photo editor and runs Auto-crop; "Boost" opens it with "Boost image" on; you still save there (section 2.11). "Not now" is remembered for that photo. On a collectible's page it is for its own photo.
 
-**Chips** (`ThingChip`, `ui/PlaceScreen.kt:303-319`, `ui/PlaceScreen.kt:580-614`). One chip per thing at the place, labelled with its kind (or its name, when two things share a kind): not collected, a "+" on a muted chip with an outline; collected, a check on a gold chip; marked "No stamp here" / "None here", a plain chip with a no-entry icon. While anything here is not collected, the hint "Tap to collect, hold for the camera" shows under them.
-- Tap a chip that is not collected: collects it at once, dated now, with a firm vibration, and opens its sheet (`ui/PlaceScreen.kt:205-206`). TalkBack reads the action "Collect %1$s".
-- Tap a collected or marked chip: opens its sheet ("Open %1$s").
-- Hold a chip (`ui/PlaceScreen.kt:207-226`):
-  - The thing already has a photo: opens its sheet ("Open %1$s").
-  - An Ekitag: collects it (dated today) if needed, then opens Android's photo picker for the screenshot ("Collect with a screenshot").
-  - Anything else: collects it if needed, then opens the camera ("Collect with the camera"). Backing out of the camera here keeps the find.
+**The collectibles tab** (`ui/CollectiblesTab.kt`; Round 4 and Round 5). Above the grid, the filter row: each kind of collectible there as its type mark from the box, with the same counts (collected in colour top right, still to collect in grey bottom right), then "All 4 shown" (「全4件を表示」). Tap a kind (TalkBack "Show only %1$s"): that icon is ringed, the others go faint, the grid shows only that kind, the line reads "Ekitag: 2 shown" and a round cross ("Clear filter") shows all again; tapping the ringed icon does the same. A roadside station or Spot is the place itself: its square is in the grid with no filter of its own, so a filter hides it; with nothing else there, there is no filter row. The filter is kept per place while the page is open.
 
-**"Your photos"** (`ui/PlaceScreen.kt:320-344`, `photoSections` at 875-889). The photo squares (below), one group per thing, under a label when there is more than one group. A station's stamp and Ekitag are one group, "Station". A picture stored on two things shows once. A station with no Ekitag has no Ekitag square.
-
-**A station's squares** (since round 9; `stationSquares` in `ui/StationTiles.kt`). On a station page the top squares are its collectibles only, one each (its stamps, one Ekitag, then a roadside station or card at the spot), so "%1$d of %2$d" counts exactly the squares shown and the ticked ones. A second photo of a collectible (a card's cover photo) and the station photos sit apart under "Your photos", as small squares with no check, with "+ Station photo" after them.
+**The grid's squares** (since round 9; `stationSquares` and `StationTiles` in `ui/StationTiles.kt`, for every place since 0.8.5; the chips of other places are gone). One square per collectible (a station's stamps, its Ekitags, then a roadside station or card at the spot; elsewhere each thing there), so "%1$d of %2$d" counts exactly the squares and the ticked ones. A collected square is large with its picture, a check and the day; one to collect is small and light. Tap one to collect: "Take a photo" or "Choose from the gallery" (an Ekitag straight to the photo picker). Its menu: "Collect" (dated now) or the day collected, "Collected on…" (a date picker), and "Report availability" ("Tell the catalogue", the report form, or "None here"). At a station with an Ekitag collected, "+ Ekitag" adds another tag there through "Which tag?" (not while a filter is on). Second photos of a collectible and the station photos are on the Photos tab.
 
 **The place's picture** (#293; `Places.picture` in `ui/Places.kt:159-168`). The picture at the top of the place page, the place's tile on Nearby (and a station's stamp-and-Ekitag tile), and a Spot in My Book show the same picture, from what you collected there:
 1. A cover you chose yourself ("Set as cover photo") on any of the place's things. With several, the one on the thing collected first. It is never replaced by the app.
@@ -537,44 +552,30 @@ Rewritten for 0.8.3 (station page, owner boards 5 to 7). The route `item/{id}` o
 
 A cover the app set by itself (a card, an Ekitag screenshot, a goshuin) counts as the thing's own picture, not as a chosen one; choosing by hand the very photo the app would have chosen looks the same to the app. The picture is worked out each time from the finds and photos, so nothing is written to the database. Ekitag pictures already in the app were made again on their ink wash in 0.8.3.
 
-**A thing's sheet** (`ThingSheet`, `ui/PlaceScreen.kt:641-836`). A sheet from the bottom, top to bottom:
-1. The thing's mark (64 dp; tap a picture to open it full screen, with "Edit" (icon) when it is one of your photos), its title (a station stamp or Ekitag leads with what it is, "Station stamp" or "Ekitag", with the station under it; anything else its name, with the kind under it), a check read as "Collected" when collected, "More options" (icon) and "Close" (icon).
-   - "More options" has "Edit Details", "Report availability", "Suggest a correction" and "Add something here", and for a thing you added or one you collected, "Remove collectible" or "Remove from my collection" (`ui/PlaceScreen.kt:838-873`). "Remove collectible" asks "Remove this collectible?", "It leaves Meguri with its finds and photos. Photos you took with the camera stay in your gallery."; "Remove from my collection" asks "Remove from your collection?", "Every find of it and their photos leave Meguri; it goes back to not collected. Photos you took with the camera stay in your gallery." Each has "Cancel" and "Remove".
-2. The name lines: a card's place and code, the name in the other language, code, prefecture and town, "Wave %1$s, %2$s" (`ui/ThingDetails.kt:76-96`), then the missing-name line (below).
-3. "Tidy this photo?", for the thing's own stamp photo kept whole.
-4. Collected: a calendar icon with "Collected %1$s" (the date, or "Date unavailable") and "Change the date" (icon, a pencil), which opens a date picker titled "Collected"; days after today cannot be picked, and the day is kept at noon (`ui/PlaceScreen.kt:731-743`). Not collected: "No stamp here?" / "None here?" (once marked, "No stamp here, checked %2$s" or "None here, checked %2$s", and "There is one", which clears the mark), then the button "Collect" with a "Collected on…" (icon, a calendar; 0.8.4) button beside it. "Collect" collects it dated now; the calendar opens the "Collected" date picker and collects it on the day picked, for something collected before today (`ui/PlaceScreen.kt`, `ThingSheet`). On a station page the same "Collected on…" is in an empty tile's menu (docs/COLLECTIBLE_GROUPS.md).
-5. Collected with no photo yet: "Add a photo?" with "Take photo" and "Choose photo"; an Ekitag shows only "Choose photo".
-6. With photos: "Photos" and the thing's own squares; an Ekitag's sheet has no station stamp square.
-7. The facts card, with no heading: hours, the place, the phone and notes, as in the table below.
-8. A tonal "Directions, %1$s" button, with "Cover, %1$s" or "Dam, %1$s" for a manhole or dam card.
-9. "Finds", one row per find (below).
+**Remove** ("More options" on the top bar). "Remove collectible" asks "Remove this collectible?", "It leaves Meguri with its finds and photos. Photos you took with the camera stay in your gallery."; "Remove from my collection" asks "Remove from your collection?", "Every find of it and their photos leave Meguri; it goes back to not collected. Photos you took with the camera stay in your gallery." Each has "Cancel" and "Remove".
 
-There are no bottom buttons on the page any more: no "Photo", no "Collect" and no "Collect again". A collected thing's sheet has no Collect button, so a second find of the same thing cannot be logged from this page. The 0.8.2 "Collected on…" calendar button was taken out on 2026-12-08 and came back in 0.8.4, beside "Collect" in the sheet of a thing not collected yet (item 4; owner, 2026-12-15).
+**The report form.** The three reports in "More options", and "Report" in the bar (0.8.5, item pages phase 3; they were GitHub forms in the browser), open "the report form", a sheet in Meguri (`ui/ReportSheet.kt`): its title (the report's name), the item's name, romaji and code under it, then one list to pick from.
+- "Report availability", "What is wrong?": "Out of stock or hand-out ended", "The hours are wrong", "Not handed out at this place", "The map position is wrong", "Something else". Then "When": "Now" (picked to start with), "Until a day" or "From one day to another"; the last two open a date picker (titled "Until" or "From", any day can be picked) and show the day on a button to change it.
+- "Suggest a correction", "What needs correcting?": "Name", "Place or address", "Hours", "Code or series", "Something else".
+- "Add something here", "What is new?": "A new collectible here", "A new place nearby".
+- "Note (optional)", up to 300 characters with a count under it, and "Your mail app opens with this report ready. Nothing is sent until you press Send there."
+- "Send by email" stays under the form and is on once something is picked (and, for a day, the day). It opens the phone's own mail app (a `mailto:` message, `Feedback.sendMail`) to the address Send feedback uses, with the subject and body filled in; Meguri sends nothing. With no mail app, "No mail app could open this. Install or set up a mail app and try again." shows and the form stays. Closing the form with something picked or typed asks "Discard changes?" first.
+- The email (`data/CatalogueReport.kt`), in English whatever the app's language, one field per line: subject "[Meguri feedback] Availability: <code, or the name when there is no code> <place, or the town>, <issue>" ("[Meguri feedback] Correction: …", "[Meguri feedback] Add: …"), for example "[Meguri feedback] Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock". The subject starts with the same tag as Send feedback, so both arrive together. Body: "Issue:", "When:" ("now", "until 2027-01-10", "2027-01-10 to 2027-01-20"; "-" for a correction or an addition), "Note:", "Item:" (name, romaji and code), "Code:", "Place:", "Address:", for "Add something here" "Position:" (the item's own map position), "App:" (Meguri and its version) and "Date:". A field with nothing in it reads "-", and line breaks in the note become spaces. Your own position is never in it.
 
 **Missing name** (#297): a thing with only a Japanese name shows "Add the English name" (「英語の名前を追加」) under its names, and one with only an English name shows "Add the Japanese name" (「日本語の名前を追加」). Tap: the Edit Details sheet opens at "Search", filled with the name it has, and searches OpenStreetMap once; picking a result fills in only the missing name (an English name that sat in "Name in Japanese" moves to "Name in English"), and nothing else changes until "Save". A result with no name in that language says so. Without a connection the line reads "Finding the Japanese name needs the internet once." and does nothing. Hidden once both names exist (`ui/NameGap.kt`, `MissingNameLine` in `ui/ThingDetails.kt`).
-
-**The facts card** (`ui/ThingDetails.kt:165-196`):
-
-| Row | Label by category | Value |
-|---|---|---|
-| Hours | "Hours" (manhole and dam cards, roadside, museum, your own); "Office hours" (goshuin); "Stamp location" (station stamp, Ekitag) | Hours and closed days, as in the catalogue |
-| Place | "Handed out at" (manhole and dam cards); "Shrine or temple office" (goshuin); "Station" (station stamp, Ekitag); "Where" (roadside, museum, your own) | Place name (when it differs from the item's name) and address |
-| Phone | "Call" | The number in the gold colour. Tap: opens the phone's dialler with it filled in |
-| Notes | none | The item's notes. The catalogue's two generated station notes are replaced by "Not every station has a stamp. If you can't see one, ask at the ticket gate." (Japanese in Japanese mode) (`ui/Format.kt:125-140`) |
-| Offline map | none | "The map for this place is not saved on this phone, so it needs internet here." when the item lies outside the offline pack |
-
-A row with no value is not shown.
 
 **Photo squares** (`ui/FindPhotos.kt`):
 - One square per photo kind for the category, filled with the first photo of that kind, or dotted with a camera and the kind's name. A second photo of a kind sits right after that kind's square, not after the empty squares (0.8.2).
 - Then any other photos, then a dotted square for another photo.
-- The cover photo's label ends with " ★".
+- Each photo carries its label in white on a dark strip at its foot (0.8.5, item pages phase 5): the label you typed, else its kind's name. The cover photo's label ends with " ★".
 - Tap a dotted square: the dialog "Add: %1$s" with "Take a photo", "Choose from the gallery" and "Cancel".
-- Tap a photo: a dialog titled with the photo's kind, such as "Station stamp": (Figure 9)
+- Tap a photo: the full-screen viewer, with "Edit" for Meguri's own copy.
+- Tap a photo's label strip (TalkBack "Change label: %1$s"): the "Label" sheet: (Figure 9, before 0.8.5)
   - The photo at card size, whole, with "Edit" (icon) under it. Tap it, or "View full screen" (icon), for the full-screen viewer.
-  - "Type": a drop-down of the kinds for this category plus "Other".
+  - The labels to pick, one row each (`labelChoices`, `ui/PhotoLabels.kt`): at a station "Station stamp", "Ekitag", "Station photo", "Sign"; on a card, built-in or your own, "Card", "Back", "Manhole cover", "Location"; any other kind its own photo kinds in order (table below). Then every label already typed on a photo of the same kind of place (station, card, or that category), once each, and the photo's own kind if it is none of these. Then "Add a label", to type a new one (up to 40 characters).
+  - Picking a listed kind sets the photo's kind and clears its own label; a typed label keeps the photo's kind as it was (a Cover stays a Cover; the label is only the text shown) and joins the list for the same kind of place next time. Labels are kept in backups.
   - "Set as cover photo" or "Remove cover photo". Either closes the dialog. With no cover photo chosen, the photo shown by default says "The first photo is shown until you choose one." and its button reads "Keep as cover photo". Since 0.8.2 that is the first photo of the item's main kind (stamp, goshuin, Ekitag or card), by earliest find and then earliest photo, a find with no date last; before, it was the newest photo (`data/CollectionDao.kt:19-24`).
-  - "Done": saves a changed kind and closes. Back after changing the kind asks before dropping the change.
+  - "Done": saves a changed label and closes.
   - "Remove photo" (red): asks first ("Remove this photo?"), then removes the photo and Meguri's copy. A long press shows "Removes Meguri's copy. A photo you took with the camera stays in your gallery."
 
 <p><img src="guide-media/shots/07-photo.png" width="300" alt="The photo dialog"></p>
@@ -586,18 +587,20 @@ Photo kinds by category (`photoKinds`, `ui/FindPhotos.kt:74-81`; labels at `ui/F
 | Category | Kinds, in order |
 |---|---|
 | Station stamp, Ekitag | "Station stamp", "Ekitag", "Station photo" |
-| Manhole card | "Card", "Manhole cover", "Location" |
+| Manhole card | "Card", "Back", "Manhole cover", "Location" |
 | Goshuin | "Goshuin", "Shrine or temple" |
-| Dam card | "Card", "Location" |
-| Museum stamp, roadside station | "Stamp", "Location" |
-| Your own | "The collectible", "Location" |
+| Dam card, place card | "Card", "Back", "Location" |
+| Museum stamp, roadside station, ferry stamp | "Stamp", "Location" |
+| Your own | "The collectible", "Location"; a category of your own in the Cards group also has "Back" after the first |
 | Spot | "Location" |
+
+"Back" (0.8.5, owner 2026-12-21: every card can hold its back) is on every card, built-in or your own, right after the card's own square. A back is never the item's picture on its own. A station's "Sign" is a label for the Photos tab to come, never a square of its own.
 
 Every category also has "Other": the dotted square after the others reads "Other", or "Another photo" once an Other photo exists (`ui/FindPhotos.kt:209`).
 
 A Spot has no "Stamp" or "Goshuin" square (#296, owner 2026-12-01): a stamp or goshuin handed out there is a thing of its own at the place, with its own squares. Photos a Spot already kept as "Stamp" or "Goshuin" (from before 0.8.0, or from an older backup) are not moved or changed: they show after the "Location" square under their old name. A photo given no kind on a Spot is never sorted as a stamp by what is on it (`photo/PhotoSort.kt`).
 
-**Adding a photo** (`ui/PlaceScreen.kt:168-191`). A new photo goes on the thing's latest find; on a station, an "Ekitag screenshot" goes on the Ekitag. For a thing not yet collected:
+**Adding a photo** (`ui/ItemPageScreen.kt`, `actionsFor`). A new photo goes on the thing's latest find; on a station, an "Ekitag screenshot" goes on the Ekitag. For a thing not yet collected:
 - From the camera: a find is made and the camera opens. Backing out of the camera without a photo removes that find again, so the thing is not collected (0.8.2; `ui/App.kt:201-205`). Holding a chip is the exception (above).
 - From the gallery ("Choose photo", or "Choose from the gallery" on a dotted square): the find is made on the day the photo was taken and at the place it was taken, never now or where you are (0.8.2). The day comes from the photo's own date taken, else the gallery's date taken; the place from the photo's location (`logFindFromPhoto`, `data/CollectionRepository.kt:68-79`; `data/SharedPhotoReader.kt:34-48`). A photo with no date makes a find with no date.
 
@@ -610,9 +613,9 @@ A Spot has no "Stamp" or "Goshuin" square (#296, owner 2026-12-01): a stamp or g
 - "Remove the find from %1$s" (icon, a bin). Tap: the dialog "Remove this find?" with "This removes the find from %1$s. If it is the only one, the collectible goes back to Not collected. Its photos leave Meguri; ones you took with the camera stay in your gallery." (for a find with no date, "This removes this find (date unavailable). If it is the only one, the collectible goes back to Not collected. Its photos leave Meguri; ones you took with the camera stay in your gallery."), "Remove" (red) and "Cancel".
 - Tap the row: the dialog "This find" with "How many" and the buttons "Decrease" and "Increase" (icons; 1 to 99), and, for goshuin and your own categories with "Note what I paid", "What you paid" in yen. "Done" saves; "Cancel" closes.
 
-**Edit Details sheet** (`ui/ItemEdit.kt`; opened from a thing's "More options").
+**Edit Details sheet** (`ui/ItemEdit.kt`; opened from "More options" on the top bar).
 - Title "Edit Details".
-- Fields "Name in Japanese", "Name in English", the place field labelled by kind ("Handed out at", "Shrine or temple office", "Station" or "Where"), "Address", "Hours" (several lines), "Notes" (several lines). For your own things, "Type" chips; for a Spot, the "What is this place?" chips (section 2.9; `ui/ItemEdit.kt:149-153`).
+- Fields "Name in Japanese", "Name in English", the place field labelled by kind ("Handed out at", "Shrine or temple office", "Station" or "Where"), "Address", "Where in the building" (0.8.5; up to two lines, 80 characters, with the hint "For example, at the ticket office by the north exit"; not on a Spot, whose collectibles each have their own), "Hours" (several lines), "Notes" (several lines). For your own things, "Type" chips; for a Spot, the "What is this place?" chips (section 2.9; `ui/ItemEdit.kt:149-153`). "Where in the building" is kept as `building_spot` (schema 12) and, like every field here, is not changed by a catalogue reload once saved. Since 0.8.5 it shows under "Ask at" on the item page's Info tab. On a goshuin, "Listed price" (digits, with ¥; 0.8.5) sets the price that the box and Info show.
 - "Position on the map", shown as a small map, or "Not set". An error line shows in red under it when a lookup fails. Cards also have "Cover position" or "Dam position" ("Latitude, longitude", "As printed on the card").
 - "Use where I am": takes your current position, or shows "No position yet."
 - "Google Maps link" and "Read": reads a place from a pasted link, opening a short link online first, or shows "That link has no place Meguri can read (a short link needs the network once)."
@@ -622,7 +625,7 @@ A Spot has no "Stamp" or "Goshuin" square (#296, owner 2026-12-01): a stamp or g
 
 Saving marks the item as edited. From then on a catalogue load leaves the whole item as it is, not only the fields you changed (`data/CatalogAndBackup.kt`).
 
-**Back.** Goes to the page the item was opened from; from a thing's sheet, Back closes the sheet first.
+**Back.** Goes to the page the item was opened from: a collectible's page opened from a place page goes back to the place page, on the tab it was on.
 
 ### 2.11 Photo viewer
 
@@ -692,9 +695,9 @@ An answered row leaves the list; with nothing left the page says "All sorted." a
 **Back.** Goes to Nearby.
 
 **On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
+**On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
 - Landscape: My book (top row, totals, My Map and Timeline, "Your Categories") on the left, and a page on the right, side by side. At first the right side shows the Stamps group's page; tap another group's tile, or the Timeline square, to show it there instead. The tile or square shown is highlighted. That first page has its name at the top and no "Back" arrow.
 - Portrait: My book in the sheet, only as tall as it needs. Tap a tile or the Timeline square: it opens in the same sheet, with a "Back" (icon) arrow and its name at the top.
-- Everything opened from there stays in the sheet (#301): a group's page (section 2.12.1), its categories (section 2.13), a category's collection pages (section 2.14), line stamp books (section 2.15), and an item opened from a category, a collection page, a stamp book or the Timeline (the place page with a compact row: "Back" and its kind). Each has a "Back" arrow. The Trip report from a Timeline day, and "My Map" from its square or a category's map, still open as full pages.
 - Back: one level at a time (item, then collection page, then category, then group). In portrait the last step goes back to My book, then to Nearby. In landscape it stops at the page beside My book; Back from there goes to Nearby.
 - The open pages are kept when you turn the tablet; if none was chosen, portrait shows My book and landscape the Stamps group. A category of your own removed while open falls back the same way.
 
@@ -1184,7 +1187,7 @@ Top to bottom (`ui/MoreScreen.kt:1058-1082`, `S_HELP`):
 - "Changelog", with "Every version and what changed". Tap: the Changelog page.
 - "List template", with "Fill it in a spreadsheet, then import it in Catalogue" (0.8.2, #326). Tap: saves the template for your own place lists (section 2.21.9, "Your lists").
 - "Shortcuts", with "Bottom bar and the Meguri icon". Tap (#300: the row couldn't be tapped before): the Shortcuts page, "Bottom bar" ("Tap Nearby again": "Expand list"; "Hold Nearby": "Search"; "Hold +": "Scan"; "Hold My book": "Settings") and "Hold the Meguri icon" ("Add": "Scan, search or add"; "My book"; "Trip": "Today's trip") (`ui/MoreScreen.kt:1127-1139`).
-- "Take the tour again", with "%1$d short steps" (the number of tour steps).
+- "Take the tour again", with "%1$d short steps" (the number of tour steps). During the tour the system Back does what the tour's "Back" does, one step back; on the first step it ends the tour, as "Skip tour" does (0.8.5, #288: it used to close the page under the tour, or leave Meguri, while the tour kept running).
 - "Show tips again", with "Each tip shows once more when you next open its page." Every tip already seen shows again wherever it appears: each first-time tip, the Nearby help bubble, and the walk-through before Scan's "Type code" (#300 added the last one).
 - The update rows (below).
 - "Logs", with "What the app recorded, to send when something goes wrong". Tap: the Logs page.
@@ -1231,7 +1234,7 @@ Each is a list of credits (`ui/AboutPages.kt:43-142`). "Map and data sources" st
 
 | Page | Name | Used for | Licence button |
 |---|---|---|---|
-| Sources | OpenStreetMap | "Map data, station positions and places" | ODbL |
+| Sources | OpenStreetMap | "Map data, station positions, line colours and places" | ODbL |
 | Sources | OpenFreeMap | "Map tiles when online" | OpenMapTiles |
 | Sources | Protomaps | "Offline map pack" | BSD-3-Clause |
 | Sources | Nominatim | "Finding a place when you add an item" | ODbL |
@@ -1265,11 +1268,12 @@ Each is a list of credits (`ui/AboutPages.kt:43-142`). "Map and data sources" st
   - OpenFreeMap: "Map tiles when online: the area you look at" ("Privacy").
   - Nominatim: "Place search, when adding or editing a collectible and for places in a Google Maps link and stops for a car trip: the name, and the area around your position (about 50 km, from a position rounded to about 1 km) so nearby places come first" ("Privacy").
   - FOSSGIS routing (0.8.3): "Road routes for car trips, when you plan one: the positions of the stops" ("Privacy").
-  - GitHub, three rows: region downloads (`privacy_regions`), catalogue reports (`privacy_reports`) and "Check for updates (on unless you turn it off): once a day, the latest version number. When you tap Update, that version's app file" ("Privacy").
+  - GitHub, two rows: region downloads (`privacy_regions`) and "Check for updates (on unless you turn it off): once a day, the latest version number. When you tap Update, that version's app file" ("Privacy").
   - Eki kara Manhole: "Card Pictures, when you tap Download: the card codes" ("Site").
   - Google Maps: "Directions open Google Maps with the place. A Google Maps link pasted or shared into Trip is opened once to see where it leads" ("Privacy").
   - Google Drive and WebDAV, for the weekly backup (`privacy_drive`, `privacy_webdav`; WebDAV has no button).
   - "Send feedback" (`privacy_feedback`, no button).
+  - "Catalogue reports" (0.8.5, no button; it was a GitHub row): "Report availability, Suggest a correction and Add something here, when you use them: what you picked, your note, the collectible's name, code, place and address (and its map position for Add something here), the app version and the date, mailed to the developer from your mail app. Never your own position".
   - Google Play services: "Position for alerts and reading cards run through Google Play services on this phone" ("Privacy").
 
 Section 4.6 lists every online call found in the code.
@@ -1508,7 +1512,7 @@ The Trip station picker uses a simpler match on station names (`ui/TripScreen.kt
 
 **What a backup file holds** (`data/CatalogAndBackup.kt:210-267`). A zip with:
 - `collectibles.db`: a copy of the database, with every write included (taken in one transaction, then merged into one file). This is what a restore reads.
-- `items.csv`, `finds.csv`, `photos.csv`, `lines.csv`: readable copies for a spreadsheet. Not confirmed from code that this is meant: these files leave out some fields (an item's category of your own and edit time, a find's quantity) and your categories (`data/CatalogAndBackup.kt:299-323`).
+- `items.csv`, `finds.csv`, `photos.csv`, `lines.csv`, `categories.csv`, and since 0.8.5 `details.csv` (card details: one row per detail, from the catalogue or read off a card, with whether the read was sure): readable copies for a spreadsheet. A restore reads only the database. Since 0.8.5 `items.csv` also has `building_spot`, `handout_status`, `handout_since`, `official_text` and `price_yen`, `photos.csv` a photo's `label`, and `lines.csv` the line's `colour` (ARGB, as `categories.csv` writes a colour).
 - `photos/<photo id>`: each photo's picture, in a backup with photos. A picture that cannot be read is left out; its row still travels.
 - `backup.json`: the app id, version, database schema, when it was made, and counts.
 
@@ -1516,7 +1520,7 @@ App settings (alerts, theme, language, weekly backup) are not in backups.
 
 **Restore** (`data/BackupRestore.kt:64-230`).
 1. The file is checked without changing anything: it must be a zip with the database (at most 256 MB; each picture at most 64 MB); the database must open, pass SQLite's integrity and link checks, and have a schema from this version or older (`data/BackupRestore.kt:121-155`). Otherwise the restore is refused with one of the messages in section 2.21.5.
-2. An older backup is opened as its own database, so it is brought up to date the way the app is.
+2. An older backup is opened as its own database, so it is brought up to date the way the app is. A backup from before 0.8.5 (schema 11 or older) reaches schema 12 with the new fields empty and no card details; a unit test checks that a schema 11 database after the migration has exactly the tables, columns, indices and links of a new one (`ItemPagesSchemaTest`).
 3. A safety copy of the current data, with photos, is saved to Downloads as `meguri-pre-restore-YYYYMMDD-HHMMSS.zip`. If it cannot be saved, nothing is replaced (`data/BackupRestore.kt:252-276`). With no data on the phone there is nothing to protect and no copy is made.
 4. Everything is replaced in one transaction, so a failure leaves the old data.
 5. Pictures carried in the backup are put back as Meguri's copies, for every photo whose picture this phone cannot open. A photo edited by hand keeps its edit's file name, so Meguri still knows it as edited (section 3.2).

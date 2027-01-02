@@ -27,7 +27,7 @@ class BulkAddTest {
 
     private val labels = CheckGroups.Labels(
         manhole = "Manhole cards", eki = "Station stamps", goshuin = "Goshuin", dam = "Dam cards", museum = "Museum stamps",
-        roadside = "Roadside stations", otherStations = "Other stations", custom = "Your own",
+        roadside = "Roadside stations", placeCard = "Place cards", ferry = "Ferry stamps", otherStations = "Other stations", custom = "Your own",
     )
 
     private val rows = listOf(

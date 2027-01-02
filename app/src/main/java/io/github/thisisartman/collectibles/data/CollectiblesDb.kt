@@ -17,7 +17,7 @@ import javax.inject.Singleton
  * fallback, because this database holds real finds (BUILD_PLAN ground rules).
  */
 @Database(
-    entities = [Item::class, Acquisition::class, Photo::class, Line::class, LineStation::class, CollectionType::class],
+    entities = [Item::class, Acquisition::class, Photo::class, Line::class, LineStation::class, CollectionType::class, ItemDetail::class],
     version = CollectiblesDb.VERSION,
     exportSchema = true,
 )
@@ -26,7 +26,7 @@ abstract class CollectiblesDb : RoomDatabase() {
 
     companion object {
         const val NAME = "collectibles.db"
-        const val VERSION = 11
+        const val VERSION = 12
 
         /**
          * v1 to v2 (2026-11-07), additions only, so every v1 row and every v1 backup stays as it is:
@@ -132,8 +132,33 @@ abstract class CollectiblesDb : RoomDatabase() {
             }
         }
 
+        /**
+         * v11 to v12 (2026-12-30, item pages): additions only. On item: where in the building, the hand-out status and
+         * its day, the official hand-out text, the listed price; on photo, a label you typed; on line, its colour; and
+         * the card details table. Every column added is nullable with no default, so every older row reads as before.
+         * The table and its index are exactly as Room writes them (12.json), or an older backup would not open.
+         */
+        val SQL_11_12 = listOf(
+            "ALTER TABLE `item` ADD COLUMN `building_spot` TEXT",
+            "ALTER TABLE `item` ADD COLUMN `handout_status` TEXT",
+            "ALTER TABLE `item` ADD COLUMN `handout_since` TEXT",
+            "ALTER TABLE `item` ADD COLUMN `official_text` TEXT",
+            "ALTER TABLE `item` ADD COLUMN `price_yen` INTEGER",
+            "ALTER TABLE `photo` ADD COLUMN `label` TEXT",
+            "ALTER TABLE `line` ADD COLUMN `colour` INTEGER",
+            "CREATE TABLE IF NOT EXISTS `item_detail` (`id` TEXT NOT NULL, `item_id` TEXT NOT NULL, `label_key` TEXT, `raw_label` TEXT, " +
+                "`value` TEXT NOT NULL, `source` TEXT NOT NULL, `side` TEXT, `seq` INTEGER NOT NULL, `read_at` INTEGER, `sure` INTEGER, " +
+                "PRIMARY KEY(`id`), FOREIGN KEY(`item_id`) REFERENCES `item`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            "CREATE INDEX IF NOT EXISTS `index_item_detail_item_id` ON `item_detail` (`item_id`)",
+        )
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                SQL_11_12.forEach { db.execSQL(it) }
+            }
+        }
+
         /** Used by the app and by restore, so an older backup migrates the same way the app does. */
-        val MIGRATIONS = arrayOf<Migration>(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+        val MIGRATIONS = arrayOf<Migration>(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
     }
 }
 

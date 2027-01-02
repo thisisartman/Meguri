@@ -78,6 +78,8 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             ItemType.PLACE -> R.string.type_place
             ItemType.MUSEUM_STAMP -> R.string.type_museum
             ItemType.ROADSIDE_STATION -> R.string.type_roadside
+            ItemType.PLACE_CARD -> R.string.type_place_card
+            ItemType.FERRY_STAMP -> R.string.type_ferry
         },
     )
 

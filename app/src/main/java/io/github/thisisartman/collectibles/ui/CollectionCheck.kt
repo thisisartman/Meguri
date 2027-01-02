@@ -98,6 +98,7 @@ fun CollectionCheckScreen(
         manhole = stringResource(R.string.type_manhole_plural), eki = stringResource(R.string.type_eki_plural),
         goshuin = stringResource(R.string.type_goshuin), dam = stringResource(R.string.type_dam_plural),
         museum = stringResource(R.string.type_museum_plural), roadside = stringResource(R.string.type_roadside_plural),
+        placeCard = stringResource(R.string.type_place_card_plural), ferry = stringResource(R.string.type_ferry_plural),
         otherStations = stringResource(R.string.book_other_stations), custom = stringResource(R.string.type_custom),
     )
     val groups = remember(rows, lines, stations, ja, customTypes, only, labels) {
