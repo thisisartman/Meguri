@@ -693,7 +693,7 @@ class CollectionRepository @Inject constructor(
                 android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
             } ?: return@runCatching false
             try {
-                !io.github.thisisartman.collectibles.photo.CardTrim.looksLikeCard(bmp) && io.github.thisisartman.collectibles.photo.CoverCrop.find(bmp) != null
+                !io.github.thisisartman.collectibles.photo.CardTrim.looksLikeCard(bmp) && io.github.thisisartman.collectibles.photo.CoverCrop.looksLikeCover(bmp)
             } finally { bmp.recycle() }
         }.getOrDefault(false)
     }
