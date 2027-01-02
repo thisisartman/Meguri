@@ -1117,7 +1117,7 @@ class CollectionRepository @Inject constructor(
         RepairQuestions(links, StationRepair.regroups(d, repairDone(), links.map { it.userItemId }.toSet()).filter { it.ask }, d)
     }
 
-    /** A link answered: Link moves the finds to the catalogue's station (and splits what is sure); Keep apart is kept. */
+    /** A link answered: Merge moves the finds to the catalogue's station (and splits what is sure); Skip is kept. */
     suspend fun answerLink(link: StationRepair.Link, yes: Boolean) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         if (!yes) { remember(StationRepair.DECLINED, link.userItemId); log.i("Repair", "Link ${link.userItemId} to ${link.catalogItemId}: kept apart"); return@withContext }
         val d = repairData()
@@ -1130,7 +1130,7 @@ class CollectionRepository @Inject constructor(
 
     fun customDeclined(): Set<String> = passPrefs.getStringSet(CustomSpots.DECLINED, null).orEmpty().toSet()
 
-    /** The merges to offer now ([CustomSpots.matches]), without the pairs answered Not the same. */
+    /** The merges to offer now ([CustomSpots.matches]), without the pairs answered Skip. */
     suspend fun customMatches(): List<CustomSpots.Match> = kotlinx.coroutines.withContext(Dispatchers.IO) {
         CustomSpots.matches(repairData(), customDeclined())
     }
@@ -1138,6 +1138,14 @@ class CollectionRepository @Inject constructor(
     private val _customOffers = kotlinx.coroutines.flow.MutableStateFlow<List<CustomSpots.Offer>>(emptyList())
     /** The merges waiting for an answer, for the region's row, the custom spot's page and Unclassified finds. */
     val customOffers: kotlinx.coroutines.flow.StateFlow<List<CustomSpots.Offer>> = _customOffers
+
+    /**
+     * The merge the custom spot's page menu offers (owner, 2027-01-02: after Skip the page still offers Merge): the
+     * best match for [spotId], a skipped pair included; null when nothing is like it.
+     */
+    suspend fun customMergeFor(spotId: String): CustomSpots.Offer? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        runCatching { CustomSpots.offers(repairData(), emptySet(), only = spotId).firstOrNull() }.getOrNull()
+    }
 
     /** Looks again, after a region download or update, an Add, or an answer. */
     suspend fun refreshCustomOffers() = kotlinx.coroutines.withContext(Dispatchers.IO) {
@@ -1148,7 +1156,7 @@ class CollectionRepository @Inject constructor(
     /**
      * A merge answered. Merge: the custom spot's finds (with their days, photos and notes) go to the catalogue's item,
      * its own notes on its first find, its cover where the item has none, then the spot goes; an Ekitag photo on a
-     * station's stamp is put on the station's Ekitag as the repair does. Not the same: remembered, never asked again.
+     * station's stamp is put on the station's Ekitag as the repair does. Skip: remembered, never asked again.
      */
     suspend fun answerCustomMatch(m: CustomSpots.Match, merge: Boolean) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         if (!merge) {

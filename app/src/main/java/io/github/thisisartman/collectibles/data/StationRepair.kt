@@ -23,7 +23,7 @@ object StationRepair {
         val lineStations: List<LineStation> = emptyList(),
     )
 
-    /** In the photo passes' preferences: the automatic part ran; links answered Keep apart; finds answered or left. */
+    /** In the photo passes' preferences: the automatic part ran; links answered Skip (Keep apart before 0.8.5); finds answered or left. */
     const val RAN = "station_repair_1"
     const val DECLINED = "station_repair_declined"
     const val DONE_FINDS = "station_repair_done"
@@ -66,7 +66,7 @@ object StationRepair {
     /**
      * Station stamps you added yourself with no position whose name is a catalogue station's, in romaji or Japanese
      * ("Tokamachi Station" is 十日町駅): offered for linking, so its finds count on the catalogue's station. Only when
-     * exactly one catalogue station has that name. [declined]: the ones answered Keep apart.
+     * exactly one catalogue station has that name. [declined]: the ones answered Skip.
      */
     fun links(d: Data, declined: Set<String> = emptySet()): List<Link> {
         val catalogue = d.items.filter { it.type == ItemType.EKI_STAMP && it.origin != Origin.USER && it.parentItemId == null }

@@ -99,8 +99,11 @@ class MainViewModel @Inject constructor(
         (q?.let { io.github.thisisartman.collectibles.data.Unclassified.entries(it.links, it.regroups).size } ?: 0) + offers.size
     }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
-    /** Custom spots whose place a region download or update brought: Merge or Not the same (owner, 2027-01-02). */
+    /** Custom spots whose place a region download or update brought: Merge or Skip (owner, 2027-01-02). */
     val customOffers: StateFlow<List<io.github.thisisartman.collectibles.data.CustomSpots.Offer>> get() = repo.customOffers
+
+    /** The merge a custom spot's page menu offers, a skipped one included ([CollectionRepository.customMergeFor]). */
+    suspend fun customMergeFor(spotId: String) = repo.customMergeFor(spotId)
 
     /** A merge answered; [then] runs once it is done (the custom spot's page then shows the catalogue's item). */
     fun answerCustom(m: io.github.thisisartman.collectibles.data.CustomSpots.Match, merge: Boolean, then: () -> Unit = {}) {
@@ -999,7 +1002,8 @@ class MainViewModel @Inject constructor(
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = _addPhotos.value?.addedAs(added, photos)
-        if (custom > 0) repo.refreshCustomOffers()
+        // Looked for after Add, not before the list after Add shows
+        if (custom > 0) viewModelScope.launch { repo.refreshCustomOffers() }
     }
 
     /**
