@@ -69,7 +69,7 @@ object BookKinds {
     data class Kind(val key: String, val type: ItemType, val customTypeId: String?, val collected: Int, val total: Int?, val groups: Int, val noStamp: Int = 0)
 
     /**
-     * My book's kinds by group (owner, 2026-12-15, board 17): Stamps, Cards, Digital, Your own, each with what you
+     * My book's kinds by group (owner, 2026-12-15, board 17): Stamps (Ekitag in it since 2027-01-02), Cards, Your own, each with what you
      * have in it; Places (null group) last, since they hold the others. Empty groups are left out.
      */
     data class GroupOfKinds(val group: io.github.thisisartman.collectibles.data.CollectibleGroup?, val kinds: List<Kind>) {

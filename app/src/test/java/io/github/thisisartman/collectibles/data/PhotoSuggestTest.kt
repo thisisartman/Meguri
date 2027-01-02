@@ -16,8 +16,8 @@ class PhotoSuggestTest {
     private val niigata = "新潟県"
     private val tokyo = "東京都"
     private val known = listOf(
-        PhotoSuggest.Known("card", ItemType.MANHOLE_CARD, "江戸川区 Y001", code = "13-100-Y001", prefecture = tokyo),
-        PhotoSuggest.Known("card2", ItemType.MANHOLE_CARD, "東京23区 L101", code = "13-100-L101", prefecture = tokyo),
+        PhotoSuggest.Known("card", ItemType.MANHOLE_CARD, "架空区 K001", code = "13-199-K001", prefecture = tokyo),
+        PhotoSuggest.Known("card2", ItemType.MANHOLE_CARD, "架空区 L102", code = "13-199-L102", prefecture = tokyo),
         PhotoSuggest.Known("urasa", ItemType.EKI_STAMP, "浦佐駅", "Urasa", prefecture = niigata),
         PhotoSuggest.Known("urasa-tag", ItemType.EKITAG, "浦佐駅", "Urasa", prefecture = niigata),
         PhotoSuggest.Known("omiya", ItemType.EKI_STAMP, "大宮駅", "Omiya", prefecture = "埼玉県"),
@@ -39,14 +39,14 @@ class PhotoSuggestTest {
     // Cards
 
     @Test fun aCardCodeIsThatCardWithItsCoverPosition() {
-        val r = s("マンホールカード\n13－100－Y001\n北緯35°38'56.4\" 東経139°52'59.6\"")!!
+        val r = s("マンホールカード\n13－199－K001\n北緯35°41'12.3\" 東経139°33'44.5\"")!!
         assertEquals(Rule.CARD, r.rule)
         assertEquals(Target.Existing("card"), r.target)
         assertEquals(PhotoBundle.CARD, r.kind)
-        assertEquals(35.649, r.cover!!.lat, 1e-3)
+        assertEquals(35.687, r.cover!!.lat, 1e-3)
     }
 
-    @Test fun aMisreadCardLetterStillFindsTheOneCard() = assertEquals(Target.Existing("card2"), s("13-100-I101")!!.target)
+    @Test fun aMisreadCardLetterStillFindsTheOneCard() = assertEquals(Target.Existing("card2"), s("13-199-I102")!!.target)
 
     @Test fun aCardNotOnThePhoneStaysUnsorted() = assertNull(s("15-999-Z001"))
 

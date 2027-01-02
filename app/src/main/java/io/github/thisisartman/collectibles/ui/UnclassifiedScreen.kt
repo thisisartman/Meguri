@@ -70,6 +70,8 @@ fun UnclassifiedScreen(vm: MainViewModel, onBack: (() -> Unit)?, inSheet: Boolea
     val entries = remember(q) { q?.let { Unclassified.entries(it.links, it.regroups) }.orEmpty() }
     val items = remember(q) { q?.data?.items.orEmpty().associateBy { it.id } }
     var openStation by rememberSaveable { mutableStateOf<String?>(null) }
+    // Custom spots whose place a region brought (owner, 2027-01-02), asked here too, before the station questions
+    val offers by vm.customOffers.collectAsStateWithLifecycle()
     Column(if (inSheet) Modifier else Modifier.fillMaxSize()) {
         if (inSheet) WideSheetTitle(stringResource(R.string.book_unclassified), onBack)
         else TopAppBar(
@@ -77,7 +79,7 @@ fun UnclassifiedScreen(vm: MainViewModel, onBack: (() -> Unit)?, inSheet: Boolea
             title = { Text(stringResource(R.string.book_unclassified)) },
             navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
-        if (entries.isEmpty()) {
+        if (entries.isEmpty() && offers.isEmpty()) {
             Text(stringResource(R.string.unclassified_done), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
         }
@@ -86,6 +88,17 @@ fun UnclassifiedScreen(vm: MainViewModel, onBack: (() -> Unit)?, inSheet: Boolea
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         LazyColumn(Modifier.weight(1f, fill = !inSheet), contentPadding = PaddingValues(bottom = 16.dp)) {
+            items(offers, key = { "merge:" + it.match.key }) { o ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(stringResource(R.string.custom_merge_q_region, o.target.displayName(ja), o.spot.displayName(ja)), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.custom_merge_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { vm.answerCustom(o.match, false) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.custom_merge_no)) }
+                        Button(onClick = { vm.answerCustom(o.match, true) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.custom_merge_yes)) }
+                    }
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            }
             items(entries, key = { it.key }) { e ->
                 when (e) {
                     is Unclassified.Entry.Link -> {

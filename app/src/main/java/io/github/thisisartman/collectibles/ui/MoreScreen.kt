@@ -109,8 +109,14 @@ class MoreViewModel @Inject constructor(
     val packs: io.github.thisisartman.collectibles.data.RegionPacks,
     /** Region downloads, one at a time (#321): held for the life of the app, so the queue outlives this page. */
     val downloads: RegionDownloads,
+    /** Custom spots whose place a region brought, asked on that region's row (owner, 2027-01-02). */
+    private val collection: io.github.thisisartman.collectibles.data.CollectionRepository,
 ) : ViewModel() {
     fun run(block: suspend () -> Unit) { work.launch(block) }
+
+    val customOffers get() = collection.customOffers
+
+    fun answerCustom(m: io.github.thisisartman.collectibles.data.CustomSpots.Match, merge: Boolean) = run { collection.answerCustomMatch(m, merge) }
 
     /** The pack index: the last one read, then refreshed from the server when Catalogue opens. */
     val packIndex = downloads.index
@@ -244,7 +250,7 @@ class MoreViewModel @Inject constructor(
         refresh()
     }
 
-    /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own). */
+    /** A category of your own in [groupKey] (stamps, cards; null = Your own). */
     fun addCategory(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null) = saveCategory(
         CollectionType(
             id = java.util.UUID.randomUUID().toString(), name = name, color = color, icon = icon, hasCost = hasCost,
@@ -817,8 +823,8 @@ fun MoreScreen(
                 SectionLine(titles.getValue(S_HELP), stringResource(R.string.settings_sub_help), R.drawable.ic_settings_help, last = true, selected = highlight == S_HELP) { section = S_HELP }
             }
             S_COLLECTIONS -> {
-                // Grouped (owner, 2026-12-15, boards 15 A and 17): Stamps, Cards, Digital and Your own, each category with
-                // its sub-categories listed under it. Built-in categories are listed too, so their sub-categories have a home
+                // Grouped (owner, 2026-12-15, boards 15 A and 17): Stamps (with Ekitag since 2027-01-02), Cards and Your
+                // own, each category with its sub-categories listed under it. Built-in categories are listed too, so their sub-categories have a home
                 val all by vm.customTypes.collectAsState()
                 val counts by vm.customCounts.collectAsState()
                 val cats = all.filter { it.parentType == null }
@@ -830,7 +836,7 @@ fun MoreScreen(
                 // Folded (owner, 2026-12-15): a category's sub-categories and Add sub-category show when it is opened
                 var unfolded by rememberSaveable { mutableStateOf(emptyList<String>()) }
                 @Composable
-                fun CategoryRow(key: String, icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?) {
+                fun CategoryRow(key: String, icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?, onPhone: Boolean = false) {
                     val isOpen = key in unfolded
                     fun fold() { unfolded = if (isOpen) unfolded - key else unfolded + key }
                     Row(
@@ -843,7 +849,10 @@ fun MoreScreen(
                             tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         androidx.compose.foundation.layout.Spacer(Modifier.width(16.dp))
-                        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        androidx.compose.foundation.layout.Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+                            if (onPhone) OnPhoneMark(Modifier.padding(start = 6.dp))
+                        }
                         Text("$n", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         androidx.compose.material3.IconButton(onClick = { fold() }) {
                             androidx.compose.material3.Icon(
@@ -875,11 +884,13 @@ fun MoreScreen(
                         modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
                     )
                     BookKinds.ORDER.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { type ->
-                        CategoryRow(type.name, typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null)
+                        CategoryRow(type.name, typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null,
+                            onPhone = io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone(type, null))
                         SubRows(type.name)
                     }
                     cats.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { t ->
-                        CategoryRow(t.id, customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0) { editing = t }
+                        CategoryRow(t.id, customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0, { editing = t },
+                            onPhone = io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone(t))
                         SubRows(t.id)
                     }
                     TextButton(onClick = { addingIn = g }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
@@ -1018,7 +1029,7 @@ fun MoreScreen(
                 SectionTitle(stringResource(R.string.data_section))
                 MoreRow(
                     stringResource(R.string.cat_yours),
-                    (listOf(R.string.group_stamps, R.string.group_cards, R.string.group_digital).map { stringResource(it) } + customNames).joinToString(", "),
+                    (listOf(R.string.group_stamps, R.string.group_cards).map { stringResource(it) } + customNames).joinToString(", "),
                     opens = true,
                 ) { section = S_COLLECTIONS }
                 val photoSummary by vm.photos.collectAsState()
@@ -1553,7 +1564,7 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
     val updates = io.github.thisisartman.collectibles.data.UpdateCheck
-    LaunchedEffect(Unit) { updates.refreshNote(app) }
+    LaunchedEffect(Unit) { updates.refreshNote(app); io.github.thisisartman.collectibles.data.UpdateInstall.restore(app) }
     val checking = updates.checking.value
     var sheet by remember { mutableStateOf<io.github.thisisartman.collectibles.data.UpdateCheck.Release?>(null) }
     val latestText = stringResource(R.string.update_latest)
@@ -1618,6 +1629,30 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
             Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // Background downloads and Install automatically (0.8.5, owner 2027-01-02), the last of the download settings
+    val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
+    // Turning it on asks for notifications (Android 13+), with the row saying why; a no keeps the switch on and the
+    // progress shows on this page only (round 2)
+    fun notificationsAllowed() = android.os.Build.VERSION.SDK_INT < 33 ||
+        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
+    var asking by remember { mutableStateOf(false) }
+    var allowed by remember { mutableStateOf(notificationsAllowed()) }
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> asking = false; allowed = ok }
+    val bgSub = when (downloads.sub(downloads.on(context), allowed, asking)) {
+        io.github.thisisartman.collectibles.data.BackgroundDownloads.Sub.ASKING -> stringResource(R.string.bg_downloads_asking)
+        io.github.thisisartman.collectibles.data.BackgroundDownloads.Sub.IN_APP_ONLY -> stringResource(R.string.bg_downloads_in_app)
+        io.github.thisisartman.collectibles.data.BackgroundDownloads.Sub.PLAIN -> stringResource(R.string.bg_downloads_sub)
+    }
+    ToggleRow(stringResource(R.string.bg_downloads), bgSub, downloads.on(context)) { on ->
+        downloads.set(context, on)
+        allowed = notificationsAllowed()
+        if (downloads.askNotifications(android.os.Build.VERSION.SDK_INT, allowed, on)) {
+            asking = true
+            askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    ToggleRow(stringResource(R.string.auto_install), stringResource(R.string.auto_install_sub), downloads.autoInstall(context)) { downloads.setAutoInstall(context, it) }
     RowDivider()
     UpdateNote(onHelp = onHelp)
     MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), opens = true, onClick = onHelp)
@@ -1659,7 +1694,7 @@ private fun UpdateSheet(release: io.github.thisisartman.collectibles.data.Update
                 androidx.compose.material3.Button(
                     onClick = {
                         if (release.apk == null) openLink(context, release.url)
-                        else io.github.thisisartman.collectibles.data.UpdateInstall.start(context, release)
+                        else requestUpdate(context, release)
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
@@ -1739,7 +1774,6 @@ private fun JobRow(
 fun groupLabel(g: io.github.thisisartman.collectibles.data.CollectibleGroup): Int = when (g) {
     io.github.thisisartman.collectibles.data.CollectibleGroup.STAMPS -> R.string.group_stamps
     io.github.thisisartman.collectibles.data.CollectibleGroup.CARDS -> R.string.group_cards
-    io.github.thisisartman.collectibles.data.CollectibleGroup.DIGITAL -> R.string.group_digital
     io.github.thisisartman.collectibles.data.CollectibleGroup.OWN -> R.string.group_own
 }
 
