@@ -39,7 +39,7 @@ class ItemPagesSchemaTest {
         val entities = db.getJSONArray("entities")
         val byName = (0 until entities.length()).associate { entities.getJSONObject(it).let { e -> e.getString("tableName") to e } }
         val detail = byName.getValue("item_detail")
-        assertEquals(detail.getString("createSql").replace("\${TABLE_NAME}", "item_detail"), CollectiblesDb.SQL_11_12.single { it.startsWith("CREATE TABLE") })
+        assertEquals(detail.getString("createSql").replace("\${TABLE_NAME}", "item_detail"), CollectiblesDb.SQL_11_12.single { it.startsWith("CREATE TABLE IF NOT EXISTS `item_detail`") })
         val index = detail.getJSONArray("indices").getJSONObject(0).getString("createSql").replace("\${TABLE_NAME}", "item_detail")
         assertEquals(index, CollectiblesDb.SQL_11_12.single { it.startsWith("CREATE INDEX") })
         fun nullable(table: String, column: String) {

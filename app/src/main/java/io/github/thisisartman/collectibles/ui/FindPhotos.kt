@@ -92,6 +92,11 @@ fun photoKinds(
     return if (io.github.thisisartman.collectibles.data.isCardKind(type, group)) listOf(kinds.first(), PhotoKind.BACK) + kinds.drop(1) else kinds
 }
 
+/** Whether an item is collected on the phone ([io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone]), with its category for one of your own. */
+@Composable
+fun onPhoneOf(item: io.github.thisisartman.collectibles.data.Item): Boolean =
+    io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone(item.type, LocalCustomTypes.current[item.customTypeId.orEmpty()])
+
 /** An item's group, its category's for one of your own (for [photoKinds]: only cards have a Back square). */
 @Composable
 fun groupOf(item: io.github.thisisartman.collectibles.data.Item): io.github.thisisartman.collectibles.data.CollectibleGroup? =

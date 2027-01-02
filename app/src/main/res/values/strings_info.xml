@@ -11,6 +11,24 @@
     <string name="info_in_other_language_en">In English</string>
     <string name="info_collected_of">Collected</string>
     <string name="line_open">Open %1$s</string>
+    <!-- A station with more than 4 lines: the rest fold behind this button (owner, 2027-01-02) -->
+    <string name="lines_more">+%1$d more</string>
+    <string name="lines_show_less">Show less</string>
+    <!-- What is at each line at a station (owner, 2027-01-02): a line with no stamp or Ekitag moves to Hidden lines -->
+    <string name="lines_hidden">Hidden lines</string>
+    <string name="lines_hidden_menu">Hidden lines (%1$d)</string>
+    <string name="lines_hidden_sub">No stamp or Ekitag here</string>
+    <string name="line_mark_set">Set what\'s here</string>
+    <string name="line_mark_set_for">Set what\'s here on %1$s</string>
+    <string name="line_mark_stamp">Station stamp</string>
+    <string name="line_mark_here">Here</string>
+    <string name="line_mark_not_here">Not here</string>
+    <string name="line_mark_from_catalogue">From the catalogue</string>
+    <string name="line_mark_yours">Your mark</string>
+    <string name="line_mark_use_catalogue">Use the catalogue</string>
+    <string name="line_mark_open_line">Open line</string>
+    <string name="line_mark_stamp_here">Stamp here</string>
+    <string name="line_mark_ekitag_here">Ekitag here</string>
 
     <!-- Way there -->
     <string name="way_last_confirmed">Last confirmed</string>

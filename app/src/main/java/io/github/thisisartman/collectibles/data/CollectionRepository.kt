@@ -40,6 +40,16 @@ class CollectionRepository @Inject constructor(
     fun lines(): Flow<List<Line>> = dao.observeLines()
     fun line(id: String): Flow<Line?> = dao.observeLine(id)
     fun lineStations(): Flow<List<LineStation>> = dao.observeLineStations()
+
+    /** Your stamp and Ekitag marks per station and line (0.8.5). */
+    fun lineMarks(): Flow<List<LineMark>> = dao.observeLineMarks()
+
+    /** Sets what is at a line at a station; null for either follows the catalogue, and both null drops the mark. */
+    suspend fun setLineMark(stationKey: String, lineId: String, stamp: Boolean?, ekitag: Boolean?) {
+        val m = LineAvailability.marked(dao.lineMark(stationKey, lineId), stationKey, lineId, stamp, ekitag, System.currentTimeMillis())
+        if (m == null) dao.deleteLineMark(stationKey, lineId) else dao.upsertLineMark(m)
+        log.i("Log", "Line mark $lineId at $stationKey: stamp $stamp, Ekitag $ekitag")
+    }
     fun stations(lineId: String): Flow<List<StationRow>> = dao.observeStations(lineId)
 
     /**
@@ -264,7 +274,7 @@ class CollectionRepository @Inject constructor(
 
     suspend fun latestFindId(itemId: String): String? = dao.latestFindId(itemId)
 
-    /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own), or a sub-category of [parentType]. */
+    /** A category of your own in [groupKey] (stamps, cards; null = Your own; "digital" from before 2027-01-02 reads as stamps), or a sub-category of [parentType]. */
     suspend fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null, parentType: String? = null): String {
         val id = newId()
         dao.upsertCollectionType(CollectionType(id = id, name = name.trim(), color = color, icon = icon, hasCost = hasCost, createdAt = now(),
@@ -475,8 +485,12 @@ class CollectionRepository @Inject constructor(
         } ?: false
     }.getOrDefault(false)
 
-    /** What the picker tells about a picked picture: its name, size and, where it says, when it was taken. */
-    private fun pickedInfo(picked: android.net.Uri): PhotoInfo {
+    /**
+     * What the picker tells about a picked picture: its name, size and when it was taken, dated as its find is
+     * ([SharedPhotoReader.takenAt]: EXIF first; the gallery's date taken is the file's time on many photos). [dated]
+     * false skips the date, for a look at the name only.
+     */
+    private fun pickedInfo(picked: android.net.Uri, dated: Boolean = true): PhotoInfo {
         val cols = arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.SIZE)
         var name: String? = null
         var size: Long? = null
@@ -485,10 +499,7 @@ class CollectionRepository @Inject constructor(
                 if (c.moveToFirst()) { name = c.getString(0); size = if (c.isNull(1)) null else c.getLong(1) }
             }
         }
-        val taken = runCatching {
-            context.contentResolver.query(picked, arrayOf(android.provider.MediaStore.Images.Media.DATE_TAKEN), null, null, null)
-                ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null }
-        }.getOrNull()
+        val taken = if (dated) runCatching { SharedPhotoReader.takenAt(context, picked) }.getOrNull() else null
         return PhotoInfo(picked.toString(), null, name, null, size, taken ?: now())
     }
 
@@ -500,7 +511,7 @@ class CollectionRepository @Inject constructor(
 
     /** Whether a picture is a phone screenshot ([PhotoSort.isScreenshot]), for a text suggestion (#206); [width] and [height] as read. */
     private suspend fun isScreenshot(uri: android.net.Uri, width: Int, height: Int): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
-        val name = pickedInfo(uri).displayName ?: uri.lastPathSegment
+        val name = pickedInfo(uri, dated = false).displayName ?: uri.lastPathSegment
         io.github.thisisartman.collectibles.photo.PhotoSort.isScreenshot(name, pickedFolder(uri), width, height, hasCameraExif(uri))
     }
 
@@ -682,7 +693,7 @@ class CollectionRepository @Inject constructor(
                 android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
             } ?: return@runCatching false
             try {
-                !io.github.thisisartman.collectibles.photo.CardTrim.looksLikeCard(bmp) && io.github.thisisartman.collectibles.photo.CoverCrop.find(bmp) != null
+                !io.github.thisisartman.collectibles.photo.CardTrim.looksLikeCard(bmp) && io.github.thisisartman.collectibles.photo.CoverCrop.looksLikeCover(bmp)
             } finally { bmp.recycle() }
         }.getOrDefault(false)
     }
@@ -1126,13 +1137,65 @@ class CollectionRepository @Inject constructor(
         RepairQuestions(links, StationRepair.regroups(d, repairDone(), links.map { it.userItemId }.toSet()).filter { it.ask }, d)
     }
 
-    /** A link answered: Link moves the finds to the catalogue's station (and splits what is sure); Keep apart is kept. */
+    /** A link answered: Merge moves the finds to the catalogue's station (and splits what is sure); Skip is kept. */
     suspend fun answerLink(link: StationRepair.Link, yes: Boolean) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         if (!yes) { remember(StationRepair.DECLINED, link.userItemId); log.i("Repair", "Link ${link.userItemId} to ${link.catalogItemId}: kept apart"); return@withContext }
         val d = repairData()
         val moved = d.finds.filter { it.itemId == link.userItemId }.map { it.id }.toSet()
         applyRepair(StationRepair.changes(d, link), "Linked")
         autoRegroups(repairData(), moved)
+    }
+
+    // ---- Custom spots (owner, 2027-01-02): a region that brings one's place asks to merge, never moves it by itself ----
+
+    fun customDeclined(): Set<String> = passPrefs.getStringSet(CustomSpots.DECLINED, null).orEmpty().toSet()
+
+    /** The merges to offer now ([CustomSpots.matches]), without the pairs answered Skip. */
+    suspend fun customMatches(): List<CustomSpots.Match> = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        CustomSpots.matches(repairData(), customDeclined())
+    }
+
+    private val _customOffers = kotlinx.coroutines.flow.MutableStateFlow<List<CustomSpots.Offer>>(emptyList())
+    /** The merges waiting for an answer, for the region's row, the custom spot's page and Unclassified finds. */
+    val customOffers: kotlinx.coroutines.flow.StateFlow<List<CustomSpots.Offer>> = _customOffers
+
+    /**
+     * The merge the custom spot's page menu offers (owner, 2027-01-02: after Skip the page still offers Merge): the
+     * best match for [spotId], a skipped pair included; null when nothing is like it.
+     */
+    suspend fun customMergeFor(spotId: String): CustomSpots.Offer? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        runCatching { CustomSpots.offers(repairData(), emptySet(), only = spotId).firstOrNull() }.getOrNull()
+    }
+
+    /** Looks again, after a region download or update, an Add, or an answer. */
+    suspend fun refreshCustomOffers() = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        _customOffers.value = runCatching { CustomSpots.offers(repairData(), customDeclined()) }
+            .onFailure { log.w("CustomSpot", "Looking for merges failed: $it") }.getOrDefault(emptyList())
+    }
+
+    /**
+     * A merge answered. Merge: the custom spot's finds (with their days, photos and notes) go to the catalogue's item,
+     * its own notes on its first find, its cover where the item has none, then the spot goes; an Ekitag photo on a
+     * station's stamp is put on the station's Ekitag as the repair does. Skip: remembered, never asked again.
+     */
+    suspend fun answerCustomMatch(m: CustomSpots.Match, merge: Boolean) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (!merge) {
+            remember(CustomSpots.DECLINED, m.key)
+            log.i("CustomSpot", "Spot ${m.spotId} and ${m.catalogItemId}: not the same")
+            refreshCustomOffers()
+            return@withContext
+        }
+        val plan = CustomSpots.merge(repairData(), m)
+        if (plan.drop == null) { refreshCustomOffers(); return@withContext }
+        backup.lock.withLock {
+            db.withTransaction {
+                plan.notes?.let { (findId, notes) -> dao.find(findId)?.let { dao.updateFinds(listOf(it.copy(notes = notes))) } }
+            }
+        }
+        applyRepair(plan.moves + listOfNotNull(plan.cover?.let { StationRepair.Change.Cover(m.catalogItemId, it) }) + StationRepair.Change.DropItem(plan.drop), "Merged custom spot")
+        autoRegroups(repairData(), plan.moves.map { it.findId }.toSet())
+        log.i("CustomSpot", "Spot ${m.spotId} merged into ${m.catalogItemId}: ${plan.moves.size} finds")
+        refreshCustomOffers()
     }
 
     /** Which line each photo is, answered ([assign]: photo id to item id); null leaves the finds as they are. */

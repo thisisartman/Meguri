@@ -11,6 +11,22 @@
     <string name="info_in_other_language_en">英語</string>
     <string name="info_collected_of">集めた数</string>
     <string name="line_open">%1$sを開く</string>
+    <string name="lines_more">ほか%1$d路線</string>
+    <string name="lines_show_less">閉じる</string>
+    <string name="lines_hidden">非表示の路線</string>
+    <string name="lines_hidden_menu">非表示の路線（%1$d）</string>
+    <string name="lines_hidden_sub">スタンプもエキタグもない路線</string>
+    <string name="line_mark_set">ここにあるものを設定</string>
+    <string name="line_mark_set_for">%1$sにあるものを設定</string>
+    <string name="line_mark_stamp">駅スタンプ</string>
+    <string name="line_mark_here">ある</string>
+    <string name="line_mark_not_here">ない</string>
+    <string name="line_mark_from_catalogue">カタログの情報</string>
+    <string name="line_mark_yours">自分で設定</string>
+    <string name="line_mark_use_catalogue">カタログに戻す</string>
+    <string name="line_mark_open_line">路線を開く</string>
+    <string name="line_mark_stamp_here">スタンプあり</string>
+    <string name="line_mark_ekitag_here">エキタグあり</string>
 
     <!-- Way there -->
     <string name="way_last_confirmed">最終確認</string>

@@ -434,6 +434,8 @@ class CatalogAndBackup @Inject constructor(
                 text("lines.csv", linesCsv(lines, ls))
                 // Card details (schema v12), which point at items.csv by item_id
                 text("details.csv", detailsCsv(rows.details))
+                // Your line marks (schema v12, 0.8.5): stamp and Ekitag per station and line, empty for the catalogue's
+                text("line_marks.csv", lineMarksCsv(rows.lineMarks))
                 var files = 0
                 if (withPhotos) onPhoto(0, photos.size)
                 if (withPhotos) photos.forEachIndexed { i, p ->
@@ -476,7 +478,7 @@ class CatalogAndBackup @Inject constructor(
         val rows = db.withTransaction {
             dbFile.inputStream().use { input -> target.outputStream().use { input.copyTo(it) } }
             if (wal.exists() && wal.length() > 0L) wal.inputStream().use { input -> targetWal.outputStream().use { input.copyTo(it) } }
-            Snapshot(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails())
+            Snapshot(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails(), dao.allLineMarks())
         }
         SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE).use { copy ->
             copy.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { c ->
@@ -494,6 +496,7 @@ class CatalogAndBackup @Inject constructor(
         val lineStations: List<LineStation>,
         val categories: List<CollectionType>,
         val details: List<ItemDetail>,
+        val lineMarks: List<LineMark>,
     )
 
     companion object {
@@ -542,6 +545,12 @@ class CatalogAndBackup @Inject constructor(
             details.forEach { d -> append(Csv.line(d.id, d.itemId, d.labelKey, d.rawLabel, d.value, d.source, d.side, d.seq, d.readAt, d.sure)) }
         }
 
+        /** Line marks (schema v12, 0.8.5): 1 here, 0 not here, empty for the catalogue's say. */
+        fun lineMarksCsv(marks: List<LineMark>) = buildString {
+            append(Csv.line("station_key", "line_id", "stamp", "ekitag", "updated_at"))
+            marks.forEach { m -> append(Csv.line(m.stationKey, m.lineId, m.stamp?.let { if (it) 1 else 0 }, m.ekitag?.let { if (it) 1 else 0 }, m.updatedAt)) }
+        }
+
         fun categoriesCsv(categories: List<CollectionType>) = buildString {
             append(Csv.line("id", "name", "name_ja", "color", "icon", "has_cost", "created_at", "group_key", "parent_type"))
             categories.forEach { c -> append(Csv.line(c.id, c.name, c.nameJa, c.color, c.icon, c.hasCost, c.createdAt, c.groupKey, c.parentType)) }
@@ -549,7 +558,8 @@ class CatalogAndBackup @Inject constructor(
     }
 }
 
-/** Built by tools/trip-catalog/make_catalog.py; copy the new CSV here when it changes. */
+/** The catalogue that ships in the app. It started as tools/trip-catalog/make_catalog.py's output and has been
+ * edited in place since, so it holds far more than that script writes: never copy the script's CSV over it. */
 const val BUNDLED_CATALOGUE = "catalogue/trip-niigata.csv"
 private const val KEY_BUNDLED_SHA = "bundled_sha"
 private const val KEY_REGIONS = "regions"

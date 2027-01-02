@@ -46,10 +46,12 @@ data class MergeOps(
     val removedPhotos: Int = 0,
     /** Card details the backup has and this phone doesn't (schema v12), on this phone's item ids. */
     val newDetails: List<ItemDetail> = emptyList(),
+    /** Line marks the backup has for a station and line this phone has none for (schema v12, 0.8.5). */
+    val newLineMarks: List<LineMark> = emptyList(),
 ) {
     val isEmpty get() = newCategories.isEmpty() && newItems.isEmpty() && itemUpdates.isEmpty() && newLines.isEmpty() &&
         newLineStations.isEmpty() && newFinds.isEmpty() && findUpdates.isEmpty() && newPhotos.isEmpty() && removedFinds.isEmpty() &&
-        newDetails.isEmpty()
+        newDetails.isEmpty() && newLineMarks.isEmpty()
 }
 
 /**
@@ -346,9 +348,17 @@ object BackupMerge {
             if (d.id in phoneDetailIds || (itemId to d.source) in phoneSources) null else d.copy(itemId = itemId)
         }
 
+        // Line marks: this phone's own mark for a station and line stays; one it lacks comes along. A station of your
+        // own is keyed by its item id, so that key is moved to this phone's item
+        val phoneMarks = phone.lineMarks.map { it.stationKey to it.lineId }.toMutableSet()
+        val newMarks = backup.lineMarks.mapNotNull { m ->
+            val key = itemMap[m.stationKey] ?: m.stationKey
+            if (!phoneMarks.add(key to m.lineId)) null else m.copy(stationKey = key)
+        }
+
         return Plan(
             conflicts = conflicts,
-            base = MergeOps(newCats, newItemsFinal, updates, newLines, newStations, newFinds, findUpdates.values.toList(), newPhotos, newDetails = newDetails),
+            base = MergeOps(newCats, newItemsFinal, updates, newLines, newStations, newFinds, findUpdates.values.toList(), newPhotos, newDetails = newDetails, newLineMarks = newMarks),
             backupSide = backupSide,
             heldFinds = heldFinds,
             heldPhotos = heldPhotos,

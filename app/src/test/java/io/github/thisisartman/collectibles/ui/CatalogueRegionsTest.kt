@@ -55,6 +55,15 @@ class CatalogueRegionsTest {
         assertEquals(RegionState.DOWNLOADED, CatalogueRegions.state("群馬県", RegionState.DOWNLOADED, q))
     }
 
+    @Test fun `waiting for wi-fi and a failed download show on their rows (0_8_5)`() {
+        val q = RegionQueue(RegionJob("新潟県", true), emptyList())
+        assertEquals(RegionState.WAITING_WIFI, CatalogueRegions.state("埼玉県", RegionState.NOT_DOWNLOADED, q, wifi = setOf("埼玉県")))
+        assertEquals(RegionState.FAILED, CatalogueRegions.state("千葉県", RegionState.PARTIAL, q, failed = "千葉県"))
+        // In the queue again (Retry, or Wi-Fi came): the queue wins
+        assertEquals(RegionState.DOWNLOADING, CatalogueRegions.state("新潟県", RegionState.NOT_DOWNLOADED, q, wifi = setOf("新潟県"), failed = "新潟県"))
+        assertEquals(RegionState.DOWNLOADED, CatalogueRegions.state("群馬県", RegionState.DOWNLOADED, q, wifi = setOf("埼玉県"), failed = "千葉県"))
+    }
+
     @Test fun `regions on this phone come first, each group in index order`() {
         val base = mapOf(
             "新潟県" to RegionState.NOT_DOWNLOADED, "群馬県" to RegionState.DOWNLOADED, "東京都" to RegionState.NOT_DOWNLOADED,

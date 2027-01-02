@@ -34,6 +34,15 @@ class WayThereTest {
     @Test fun aStampSaysTheStampIsStillThere() =
         assertEquals(R.string.way_confirmed_stamp, lastConfirmed(row("s", ItemType.EKI_STAMP, found = 1), listOf(find("2026-12-22", "s")))!!.what)
 
+    // Ekitag is in Stamps (2027-01-02), but there is no stamp to find: it reads Still there, as before
+    @Test fun anEkitagSaysStillThere() {
+        assertEquals(R.string.way_confirmed_other, lastConfirmed(row("t", ItemType.EKITAG, found = 1), listOf(find("2026-12-22", "t")))!!.what)
+        val own = row("o", ItemType.CUSTOM, found = 1)
+        val stamps = io.github.thisisartman.collectibles.data.CollectibleGroup.STAMPS
+        assertEquals(R.string.way_confirmed_other, lastConfirmed(own, listOf(find("2026-12-22", "o")), stamps, onPhone = true)!!.what)
+        assertEquals(R.string.way_confirmed_stamp, lastConfirmed(own, listOf(find("2026-12-22", "o")), stamps, onPhone = false)!!.what)
+    }
+
     @Test fun nothingCollectedNothingConfirmed() = assertNull(lastConfirmed(a001Row, emptyList()))
 
     @Test fun theAddressOpensMapsAtTheAddress() =

@@ -53,6 +53,8 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             NotificationChannel(CH_DATA, context.getString(R.string.channel_backups), NotificationManager.IMPORTANCE_LOW)
                 .apply { description = context.getString(R.string.job_channel_sub); setShowBadge(false) },
         )
+        // Progress of background downloads (0.8.5)
+        DownloadNotifier.createChannel(m, context)
         // The weekly backup's failure sounds once (Poco check, 2027-01-02); the Backups switch still governs it
         m.createNotificationChannel(
             NotificationChannel(BackupNotices.FAILED_CHANNEL, context.getString(R.string.channel_backup_failed), BackupNotices.FAILED_IMPORTANCE)
@@ -274,14 +276,18 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         if (!canPost(NotifyCategory.UPDATES)) return
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(context, UPDATE_ID, MainActivity.updateIntent(context, start = false), flags)
-        val start = PendingIntent.getActivity(context, UPDATE_ID + 100, MainActivity.updateIntent(context, start = true), flags)
+        // Download (0.8.5): with Background downloads on it downloads with Meguri closed; off, it opens the update page
+        // and the download runs there, as before
+        val start = if (io.github.thisisartman.collectibles.data.BackgroundDownloads.on(context) && io.github.thisisartman.collectibles.data.UpdateCheck.available.value?.apk != null) {
+            DownloadNotifier.downloadAction(context)
+        } else PendingIntent.getActivity(context, UPDATE_ID + 100, MainActivity.updateIntent(context, start = true), flags)
         val n = NotificationCompat.Builder(context, CH_UPDATES)
             .setSmallIcon(R.drawable.ic_notification)
             // No "Tap to update.": the Update button says it (#363)
             .setContentTitle(context.getString(R.string.update_notify_title, tag.removePrefix("v")))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(open)
-            .addAction(0, context.getString(R.string.update_button), start)
+            .addAction(0, context.getString(R.string.update_download_action), start)
             .setAutoCancel(true)
             .stack(NearbyStack.Kind.UPDATE, UPDATE_ID)
             .build()

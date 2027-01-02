@@ -33,10 +33,12 @@ object BookShelves {
 
     fun keyOf(g: CollectibleGroup): String = g.key ?: "own"
 
-    fun groupOf(key: String): CollectibleGroup? = CollectibleGroup.ORDER.firstOrNull { keyOf(it) == key }
+    /** A page kept from before Digital folded into Stamps (2027-01-02) opens Stamps. */
+    fun groupOf(key: String): CollectibleGroup? =
+        if (key == CollectibleGroup.LEGACY_DIGITAL) CollectibleGroup.STAMPS else CollectibleGroup.ORDER.firstOrNull { keyOf(it) == key }
 
     /**
-     * The four groups in order. [kinds]: what My Book counts ([BookKinds.kinds]); [custom]: your own top-level categories,
+     * The three groups in order. [kinds]: what My Book counts ([BookKinds.kinds]); [custom]: your own top-level categories,
      * oldest first, with their group. Built-in categories in My Book's order, then Spots (in Your own), then your own.
      */
     fun shelves(kinds: List<BookKinds.Kind>, custom: List<Pair<String, CollectibleGroup>>): List<Shelf> {

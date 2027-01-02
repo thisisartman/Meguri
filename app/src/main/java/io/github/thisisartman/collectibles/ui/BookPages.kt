@@ -3,7 +3,7 @@ package io.github.thisisartman.collectibles.ui
 import androidx.navigation.NavHostController
 
 /**
- * A page inside My book: a group of categories (Stamps, Cards, Digital, Your own; [Shelf], by [BookShelves.keyOf]), a
+ * A page inside My book: a group of categories (Stamps, Cards, Your own; [Shelf], by [BookShelves.keyOf]), a
  * category, one of its collections, a line's stamp book, the Timeline, or one item.
  */
 sealed interface BookPage {
