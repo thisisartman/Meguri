@@ -1,0 +1,5985 @@
+{
+ "about": "Built by build_osaka_lines.py from data/osaka-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-osaka-stations-2027-01-02.json and osm-tokyo-stations-2026-12-22.json and osm-saitama-stations-2026-12-22.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "order_from": {
+    "article": "東海道新幹線",
+    "revid": 112038663,
+    "timestamp": "2026-12-05T23:26:58Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新大阪駅",
+     "name_ja": "新大阪駅",
+     "name_romaji": "Shin-Osaka Station",
+     "lat": "34.733539",
+     "lng": "135.500189",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 17,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KATAMACHI",
+   "line_name_ja": "片町線",
+   "line_name_romaji": "Katamachi Line",
+   "order_from": {
+    "article": "片町線",
+    "revid": 111933307,
+    "timestamp": "2026-11-28T03:19:56Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:長尾駅",
+     "name_ja": "長尾駅",
+     "name_romaji": "Nagao Station",
+     "lat": "34.826158",
+     "lng": "135.713377",
+     "prefecture": "大阪府",
+     "municipality": "枚方市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:藤阪駅",
+     "name_ja": "藤阪駅",
+     "name_romaji": "Fujisaka Station",
+     "lat": "34.814383",
+     "lng": "135.702770",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:津田駅",
+     "name_ja": "津田駅",
+     "name_romaji": "Tsuda Station",
+     "lat": "34.801200",
+     "lng": "135.697659",
+     "prefecture": "大阪府",
+     "municipality": "枚方市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:河内磐船駅",
+     "name_ja": "河内磐船駅",
+     "name_romaji": "Kawachi-Iwafune Station",
+     "lat": "34.776500",
+     "lng": "135.684502",
+     "prefecture": "大阪府",
+     "municipality": "交野市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:星田駅",
+     "name_ja": "星田駅",
+     "name_romaji": "Hoshida Station",
+     "lat": "34.767502",
+     "lng": "135.663856",
+     "prefecture": "大阪府",
+     "municipality": "交野市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:寝屋川公園駅",
+     "name_ja": "寝屋川公園駅",
+     "name_romaji": "Neyagawakoen Station",
+     "lat": "34.755769",
+     "lng": "135.653173",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:忍ケ丘駅",
+     "name_ja": "忍ケ丘駅",
+     "name_romaji": "Shinobugaoka Station",
+     "lat": "34.745935",
+     "lng": "135.645479",
+     "prefecture": "大阪府",
+     "municipality": "四條畷市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:四条畷駅",
+     "name_ja": "四条畷駅",
+     "name_romaji": "Shijonawate Station",
+     "lat": "34.730445",
+     "lng": "135.639345",
+     "prefecture": "大阪府",
+     "municipality": "大東市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野崎駅",
+     "name_ja": "野崎駅",
+     "name_romaji": "Nozaki Station",
+     "lat": "34.718524",
+     "lng": "135.636942",
+     "prefecture": "大阪府",
+     "municipality": "大東市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:住道駅",
+     "name_ja": "住道駅",
+     "name_romaji": "Suminodo Station",
+     "lat": "34.706207",
+     "lng": "135.621241",
+     "prefecture": "大阪府",
+     "municipality": "大東市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鴻池新田駅",
+     "name_ja": "鴻池新田駅",
+     "name_romaji": "Konoike-shinden Station",
+     "lat": "34.698822",
+     "lng": "135.597819",
+     "prefecture": "大阪府",
+     "municipality": "東大阪市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:徳庵駅",
+     "name_ja": "徳庵駅",
+     "name_romaji": "Tokuan Station",
+     "lat": "34.692445",
+     "lng": "135.581387",
+     "prefecture": "大阪府",
+     "municipality": "東大阪市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:放出駅",
+     "name_ja": "放出駅",
+     "name_romaji": "Hanaten Station",
+     "lat": "34.688003",
+     "lng": "135.563112",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鴫野駅",
+     "name_ja": "鴫野駅",
+     "name_romaji": "Shigino Station",
+     "lat": "34.692686",
+     "lng": "135.545146",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 23,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:京橋駅",
+     "name_ja": "京橋駅",
+     "name_romaji": "Kyobashi Station",
+     "lat": "34.696082",
+     "lng": "135.534267",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 24,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_HANWA",
+   "line_name_ja": "阪和線",
+   "line_name_romaji": "Hanwa Line",
+   "order_from": {
+    "article": "阪和線",
+    "revid": 112322564,
+    "timestamp": "2026-12-28T11:10:19Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:天王寺駅",
+     "name_ja": "天王寺駅",
+     "name_romaji": "Tennoji Station",
+     "lat": "34.647343",
+     "lng": "135.515241",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:美章園駅",
+     "name_ja": "美章園駅",
+     "name_romaji": "Bishoen Station",
+     "lat": "34.638222",
+     "lng": "135.523773",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南田辺駅",
+     "name_ja": "南田辺駅",
+     "name_romaji": "Minami-Tanabe Station",
+     "lat": "34.625666",
+     "lng": "135.520663",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鶴ケ丘駅",
+     "name_ja": "鶴ケ丘駅",
+     "name_romaji": "Tsurugaoka Station",
+     "lat": "34.617730",
+     "lng": "135.516675",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長居駅",
+     "name_ja": "長居駅",
+     "name_romaji": "Nagai Station",
+     "lat": "34.610852",
+     "lng": "135.512490",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:我孫子町駅",
+     "name_ja": "我孫子町駅",
+     "name_romaji": "Abikocho Station",
+     "lat": "34.602024",
+     "lng": "135.506566",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:杉本町駅",
+     "name_ja": "杉本町駅",
+     "name_romaji": "Sugimotocho Station",
+     "lat": "34.593023",
+     "lng": "135.503075",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:浅香駅",
+     "name_ja": "浅香駅",
+     "name_romaji": "Asaka Station",
+     "lat": "34.585208",
+     "lng": "135.502380",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:堺市駅",
+     "name_ja": "堺市駅",
+     "name_romaji": "Sakaishi Station",
+     "lat": "34.577824",
+     "lng": "135.498684",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三国ケ丘駅",
+     "name_ja": "三国ケ丘駅",
+     "name_romaji": "Mikunigaoka Station",
+     "lat": "34.566464",
+     "lng": "135.492861",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:百舌鳥駅",
+     "name_ja": "百舌鳥駅",
+     "name_romaji": "Mozu Station",
+     "lat": "34.558359",
+     "lng": "135.488978",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上野芝駅",
+     "name_ja": "上野芝駅",
+     "name_romaji": "Uenoshiba Station",
+     "lat": "34.549768",
+     "lng": "135.478421",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:津久野駅",
+     "name_ja": "津久野駅",
+     "name_romaji": "Tsukuno Station",
+     "lat": "34.542258",
+     "lng": "135.468075",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鳳駅",
+     "name_ja": "鳳駅",
+     "name_romaji": "Otori Station",
+     "lat": "34.532007",
+     "lng": "135.458929",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:富木駅",
+     "name_ja": "富木駅",
+     "name_romaji": "Tonoki Station",
+     "lat": "34.522811",
+     "lng": "135.451401",
+     "prefecture": "大阪府",
+     "municipality": "高石市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北信太駅",
+     "name_ja": "北信太駅",
+     "name_romaji": "Kita-Shinoda Station",
+     "lat": "34.510480",
+     "lng": "135.441360",
+     "prefecture": "大阪府",
+     "municipality": "和泉市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:信太山駅",
+     "name_ja": "信太山駅",
+     "name_romaji": "Shinodayama Station",
+     "lat": "34.499771",
+     "lng": "135.432594",
+     "prefecture": "大阪府",
+     "municipality": "和泉市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:和泉府中駅",
+     "name_ja": "和泉府中駅",
+     "name_romaji": "Izumi-Fuchu Station",
+     "lat": "34.487950",
+     "lng": "135.423878",
+     "prefecture": "大阪府",
+     "municipality": "和泉市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:久米田駅",
+     "name_ja": "久米田駅",
+     "name_romaji": "Kumeda Station",
+     "lat": "34.466035",
+     "lng": "135.405749",
+     "prefecture": "大阪府",
+     "municipality": "岸和田市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:下松駅",
+     "name_ja": "下松駅",
+     "name_romaji": "Shimomatsu Station",
+     "lat": "34.457499",
+     "lng": "135.396884",
+     "prefecture": "大阪府",
+     "municipality": "岸和田市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東岸和田駅",
+     "name_ja": "東岸和田駅",
+     "name_romaji": "Higashi-Kishiwada Station",
+     "lat": "34.449450",
+     "lng": "135.385971",
+     "prefecture": "大阪府",
+     "municipality": "岸和田市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東貝塚駅",
+     "name_ja": "東貝塚駅",
+     "name_romaji": "Higashi-Kaizuka Station",
+     "lat": "34.439737",
+     "lng": "135.372476",
+     "prefecture": "大阪府",
+     "municipality": "貝塚市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:和泉橋本駅",
+     "name_ja": "和泉橋本駅",
+     "name_romaji": "Izumi-Hashimoto Station",
+     "lat": "34.427551",
+     "lng": "135.358910",
+     "prefecture": "大阪府",
+     "municipality": "貝塚市",
+     "seq": 23,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東佐野駅",
+     "name_ja": "東佐野駅",
+     "name_romaji": "Higashi-Sano Station",
+     "lat": "34.416509",
+     "lng": "135.349978",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:熊取駅",
+     "name_ja": "熊取駅",
+     "name_romaji": "Kumatori Station",
+     "lat": "34.406331",
+     "lng": "135.341221",
+     "prefecture": "大阪府",
+     "municipality": "熊取町",
+     "seq": 25,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日根野駅",
+     "name_ja": "日根野駅",
+     "name_romaji": "Hineno Station",
+     "lat": "34.390860",
+     "lng": "135.331320",
+     "prefecture": "大阪府",
+     "municipality": "泉佐野市",
+     "seq": 26,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長滝駅",
+     "name_ja": "長滝駅",
+     "name_romaji": "Nagataki Station",
+     "lat": "34.381987",
+     "lng": "135.320077",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:新家駅",
+     "name_ja": "新家駅",
+     "name_romaji": "Shinge Station",
+     "lat": "34.372348",
+     "lng": "135.298963",
+     "prefecture": "大阪府",
+     "municipality": "泉南市",
+     "seq": 28,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:和泉砂川駅",
+     "name_ja": "和泉砂川駅",
+     "name_romaji": "Izumi-sunagawa Station",
+     "lat": "34.360528",
+     "lng": "135.281478",
+     "prefecture": "大阪府",
+     "municipality": "泉南市",
+     "seq": 29,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:和泉鳥取駅",
+     "name_ja": "和泉鳥取駅",
+     "name_romaji": "Izumi-tottori Station",
+     "lat": "34.342562",
+     "lng": "135.263203",
+     "prefecture": "大阪府",
+     "municipality": "阪南市",
+     "seq": 30,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山中渓駅",
+     "name_ja": "山中渓駅",
+     "name_romaji": "Yamanakadani Station",
+     "lat": "34.325789",
+     "lng": "135.269791",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 31
+    }
+   ]
+  },
+  {
+   "line_id": "JR_SAKURAJIMA",
+   "line_name_ja": "桜島線",
+   "line_name_romaji": "Sakurajima Line",
+   "order_from": {
+    "article": "桜島線",
+    "revid": 112011126,
+    "timestamp": "2026-12-03T20:51:25Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:西九条駅",
+     "name_ja": "西九条駅",
+     "name_romaji": "Nishikujo Station",
+     "lat": "34.682270",
+     "lng": "135.466310",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:安治川口駅",
+     "name_ja": "安治川口駅",
+     "name_romaji": "Ajikawaguchi Station",
+     "lat": "34.673624",
+     "lng": "135.444024",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:ユニバーサルシティ駅",
+     "name_ja": "ユニバーサルシティ駅",
+     "name_romaji": "Universal City Station",
+     "lat": "34.667942",
+     "lng": "135.438676",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:桜島駅",
+     "name_ja": "桜島駅",
+     "name_romaji": "Sakurajima Station",
+     "lat": "34.662123",
+     "lng": "135.432257",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 4,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KANSAI_AIRPORT",
+   "line_name_ja": "関西空港線",
+   "line_name_romaji": "Kansai Airport Line",
+   "order_from": {
+    "article": "関西空港線",
+    "revid": 111320303,
+    "timestamp": "2026-10-08T20:37:43Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:日根野駅",
+     "name_ja": "日根野駅",
+     "name_romaji": "Hineno Station",
+     "lat": "34.390860",
+     "lng": "135.331320",
+     "prefecture": "大阪府",
+     "municipality": "泉佐野市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:りんくうタウン駅",
+     "name_ja": "りんくうタウン駅",
+     "name_romaji": "Rinku Town Station",
+     "lat": "34.410752",
+     "lng": "135.299656",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:関西空港駅",
+     "name_ja": "関西空港駅",
+     "name_romaji": "Kansai Airport Station",
+     "lat": "34.435926",
+     "lng": "135.243413",
+     "prefecture": "大阪府",
+     "municipality": "田尻町",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_MIDOSUJI",
+   "line_name_ja": "Osaka Metro御堂筋線",
+   "line_name_romaji": "Osaka Metro Midosuji Line",
+   "order_from": {
+    "article": "Osaka Metro御堂筋線",
+    "revid": 111842629,
+    "timestamp": "2026-11-20T20:44:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:江坂駅",
+     "name_ja": "江坂駅",
+     "name_romaji": "Esaka Station",
+     "lat": "34.758866",
+     "lng": "135.497099",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:東三国駅",
+     "name_ja": "東三国駅",
+     "name_romaji": "Higashi-Mikuni Station",
+     "lat": "34.741149",
+     "lng": "135.498505",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:新大阪駅",
+     "name_ja": "新大阪駅",
+     "name_romaji": "Shin-Osaka Station",
+     "lat": "34.733539",
+     "lng": "135.500189",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西中島南方駅",
+     "name_ja": "西中島南方駅",
+     "name_romaji": "Nishinakajima-Minamigata Station",
+     "lat": "34.726637",
+     "lng": "135.498596",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:中津駅",
+     "name_ja": "中津駅",
+     "name_romaji": "Nakatsu Station",
+     "lat": "34.711040",
+     "lng": "135.496831",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:梅田駅",
+     "name_ja": "梅田駅",
+     "name_romaji": "Umeda Station",
+     "lat": "34.703413",
+     "lng": "135.497588",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:淀屋橋駅（京阪）",
+     "name_ja": "淀屋橋駅（京阪）",
+     "name_romaji": "Yodoyabashi Station (Keihan)",
+     "lat": "34.692501",
+     "lng": "135.501293",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本町駅",
+     "name_ja": "本町駅",
+     "name_romaji": "Hommachi Station",
+     "lat": "34.683542",
+     "lng": "135.500670",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:心斎橋駅",
+     "name_ja": "心斎橋駅",
+     "name_romaji": "Shinsaibashi Station",
+     "lat": "34.675354",
+     "lng": "135.499201",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:難波駅",
+     "name_ja": "難波駅",
+     "name_romaji": "Namba Station",
+     "lat": "34.663663",
+     "lng": "135.501775",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:大国町駅",
+     "name_ja": "大国町駅",
+     "name_romaji": "Daikokucho Station",
+     "lat": "34.656242",
+     "lng": "135.497868",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:動物園前駅",
+     "name_ja": "動物園前駅",
+     "name_romaji": "Dobutsuen-Mae Station",
+     "lat": "34.648790",
+     "lng": "135.504546",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:天王寺駅",
+     "name_ja": "天王寺駅",
+     "name_romaji": "Tennoji Station",
+     "lat": "34.647343",
+     "lng": "135.515241",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:昭和町駅",
+     "name_ja": "昭和町駅",
+     "name_romaji": "Showacho Station",
+     "lat": "34.633126",
+     "lng": "135.516925",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:西田辺駅",
+     "name_ja": "西田辺駅",
+     "name_romaji": "Nishi-Tanabe Station",
+     "lat": "34.621554",
+     "lng": "135.515157",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:長居駅",
+     "name_ja": "長居駅",
+     "name_romaji": "Nagai Station",
+     "lat": "34.610852",
+     "lng": "135.512490",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:我孫子駅",
+     "name_ja": "我孫子駅",
+     "name_romaji": "Abiko Station",
+     "lat": "34.599082",
+     "lng": "135.512785",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:北花田駅",
+     "name_ja": "北花田駅",
+     "name_romaji": "Kita-Hanada Station",
+     "lat": "34.582282",
+     "lng": "135.516411",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:新金岡駅",
+     "name_ja": "新金岡駅",
+     "name_romaji": "Shin-Kanaoka Station",
+     "lat": "34.568486",
+     "lng": "135.515366",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:中百舌鳥駅",
+     "name_ja": "中百舌鳥駅",
+     "name_romaji": "Nakamozu Station",
+     "lat": "34.556307",
+     "lng": "135.504437",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 20
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_TANIMACHI",
+   "line_name_ja": "Osaka Metro谷町線",
+   "line_name_romaji": "Osaka Metro Tanimachi Line",
+   "order_from": {
+    "article": "Osaka Metro谷町線",
+    "revid": 111784500,
+    "timestamp": "2026-11-15T20:23:17Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大日駅",
+     "name_ja": "大日駅",
+     "name_romaji": "Dainichi Station",
+     "lat": "34.749905",
+     "lng": "135.578834",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:守口駅",
+     "name_ja": "守口駅",
+     "name_romaji": "Moriguchi Station",
+     "lat": "34.738467",
+     "lng": "135.564383",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:太子橋今市駅",
+     "name_ja": "太子橋今市駅",
+     "name_romaji": "Taishibashi-Imaichi Station",
+     "lat": "34.731777",
+     "lng": "135.555706",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:千林大宮駅",
+     "name_ja": "千林大宮駅",
+     "name_romaji": "Sembayashi-Omiya Station",
+     "lat": "34.724222",
+     "lng": "135.549249",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:関目高殿駅",
+     "name_ja": "関目高殿駅",
+     "name_romaji": "Sekime-Takadono Station",
+     "lat": "34.715336",
+     "lng": "135.545822",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:野江内代駅",
+     "name_ja": "野江内代駅",
+     "name_romaji": "Noe-Uchindai Station",
+     "lat": "34.709392",
+     "lng": "135.538573",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:都島駅",
+     "name_ja": "都島駅",
+     "name_romaji": "Miyakojima Station",
+     "lat": "34.708973",
+     "lng": "135.525858",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:天神橋筋六丁目駅",
+     "name_ja": "天神橋筋六丁目駅",
+     "name_romaji": "Tenjinbashisuji 6-Chome Station",
+     "lat": "34.710654",
+     "lng": "135.511851",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:中崎町駅",
+     "name_ja": "中崎町駅",
+     "name_romaji": "Nakazakicho Station",
+     "lat": "34.707226",
+     "lng": "135.505623",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:東梅田駅",
+     "name_ja": "東梅田駅",
+     "name_romaji": "Higashi-Umeda Station",
+     "lat": "34.700595",
+     "lng": "135.499818",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:南森町駅",
+     "name_ja": "南森町駅",
+     "name_romaji": "Minamimorimachi Station",
+     "lat": "34.697578",
+     "lng": "135.511002",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:天満橋駅（京阪）",
+     "name_ja": "天満橋駅（京阪）",
+     "name_romaji": "Temmabashi Station (Keihan)",
+     "lat": "34.690330",
+     "lng": "135.516422",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:谷町四丁目駅",
+     "name_ja": "谷町四丁目駅",
+     "name_romaji": "Tanimachi 4-Chome Station",
+     "lat": "34.682358",
+     "lng": "135.517315",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:谷町六丁目駅",
+     "name_ja": "谷町六丁目駅",
+     "name_romaji": "Tanimachi 6-Chome Station",
+     "lat": "34.676018",
+     "lng": "135.518134",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:谷町九丁目駅",
+     "name_ja": "谷町九丁目駅",
+     "name_romaji": "Tanimachi 9-Chome Station",
+     "lat": "34.667085",
+     "lng": "135.515839",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:四天王寺前夕陽ヶ丘駅",
+     "name_ja": "四天王寺前夕陽ヶ丘駅",
+     "name_romaji": "Shitennoji-Mae Yuhigaoka Station",
+     "lat": "34.658816",
+     "lng": "135.514245",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:天王寺駅",
+     "name_ja": "天王寺駅",
+     "name_romaji": "Tennoji Station",
+     "lat": "34.647343",
+     "lng": "135.515241",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:阿倍野駅",
+     "name_ja": "阿倍野駅",
+     "name_romaji": "Abeno Station",
+     "lat": "34.642486",
+     "lng": "135.511992",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:文の里駅",
+     "name_ja": "文の里駅",
+     "name_romaji": "Fuminosato Station",
+     "lat": "34.636157",
+     "lng": "135.517996",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:田辺駅",
+     "name_ja": "田辺駅",
+     "name_romaji": "Tanabe Station",
+     "lat": "34.628789",
+     "lng": "135.525012",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:駒川中野駅",
+     "name_ja": "駒川中野駅",
+     "name_romaji": "Komagawa-Nakano Station",
+     "lat": "34.621649",
+     "lng": "135.532508",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:平野駅 (Osaka Metro谷町線)",
+     "name_ja": "平野駅",
+     "name_romaji": "Hirano Station",
+     "lat": "34.621296",
+     "lng": "135.548643",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:喜連瓜破駅",
+     "name_ja": "喜連瓜破駅",
+     "name_romaji": "Kire-Uriwari Station",
+     "lat": "34.609262",
+     "lng": "135.551310",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:出戸駅",
+     "name_ja": "出戸駅",
+     "name_romaji": "Deto Station",
+     "lat": "34.609098",
+     "lng": "135.565177",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:長原駅 (Osaka Metro谷町線)",
+     "name_ja": "長原駅",
+     "name_romaji": "Nagahara Station",
+     "lat": "34.602908",
+     "lng": "135.573675",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:八尾南駅",
+     "name_ja": "八尾南駅",
+     "name_romaji": "Yao-Minami Station",
+     "lat": "34.597329",
+     "lng": "135.582515",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 26
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_YOTSUBASHI",
+   "line_name_ja": "Osaka Metro四つ橋線",
+   "line_name_romaji": "Osaka Metro Yotsubashi Line",
+   "order_from": {
+    "article": "Osaka Metro四つ橋線",
+    "revid": 111580814,
+    "timestamp": "2026-10-30T21:08:49Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:西梅田駅",
+     "name_ja": "西梅田駅",
+     "name_romaji": "Nishi-Umeda Station",
+     "lat": "34.699482",
+     "lng": "135.495650",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:肥後橋駅",
+     "name_ja": "肥後橋駅",
+     "name_romaji": "Higobashi Station",
+     "lat": "34.691496",
+     "lng": "135.496339",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:本町駅",
+     "name_ja": "本町駅",
+     "name_romaji": "Hommachi Station",
+     "lat": "34.683542",
+     "lng": "135.500670",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:四ツ橋駅",
+     "name_ja": "四ツ橋駅",
+     "name_romaji": "Yotsubashi Station",
+     "lat": "34.674038",
+     "lng": "135.496753",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:難波駅",
+     "name_ja": "難波駅",
+     "name_romaji": "Namba Station",
+     "lat": "34.663663",
+     "lng": "135.501775",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大国町駅",
+     "name_ja": "大国町駅",
+     "name_romaji": "Daikokucho Station",
+     "lat": "34.656242",
+     "lng": "135.497868",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:花園町駅",
+     "name_ja": "花園町駅",
+     "name_romaji": "Hanazonocho Station",
+     "lat": "34.644281",
+     "lng": "135.496576",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:岸里駅",
+     "name_ja": "岸里駅",
+     "name_romaji": "Kishinosato Station",
+     "lat": "34.634417",
+     "lng": "135.493857",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:玉出駅",
+     "name_ja": "玉出駅",
+     "name_romaji": "Tamade Station",
+     "lat": "34.623778",
+     "lng": "135.490403",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:北加賀屋駅",
+     "name_ja": "北加賀屋駅",
+     "name_romaji": "Kitakagaya Station",
+     "lat": "34.621309",
+     "lng": "135.479414",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:住之江公園駅",
+     "name_ja": "住之江公園駅",
+     "name_romaji": "Suminoekoen Station",
+     "lat": "34.609189",
+     "lng": "135.472323",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_CHUO",
+   "line_name_ja": "Osaka Metro中央線",
+   "line_name_romaji": "Osaka Metro Chuo Line",
+   "order_from": {
+    "article": "Osaka Metro中央線",
+    "revid": 112363808,
+    "timestamp": "2026-12-31T18:52:54Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:夢洲駅",
+     "name_ja": "夢洲駅",
+     "name_romaji": "Yumeshima Station",
+     "lat": "34.652946",
+     "lng": "135.390524",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:コスモスクエア駅",
+     "name_ja": "コスモスクエア駅",
+     "name_romaji": "Cosmo Square Station",
+     "lat": "34.642577",
+     "lng": "135.412215",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:大阪港駅",
+     "name_ja": "大阪港駅",
+     "name_romaji": "Osakako Station",
+     "lat": "34.653930",
+     "lng": "135.434414",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:朝潮橋駅",
+     "name_ja": "朝潮橋駅",
+     "name_romaji": "Asashiobashi Station",
+     "lat": "34.660863",
+     "lng": "135.448813",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:弁天町駅",
+     "name_ja": "弁天町駅",
+     "name_romaji": "Bentencho Station",
+     "lat": "34.670288",
+     "lng": "135.461830",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:九条駅 (Osaka Metro中央線)",
+     "name_ja": "九条駅",
+     "name_romaji": "Kujo Station",
+     "lat": "34.675314",
+     "lng": "135.473526",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:阿波座駅",
+     "name_ja": "阿波座駅",
+     "name_romaji": "Awaza Station",
+     "lat": "34.681632",
+     "lng": "135.486251",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:本町駅",
+     "name_ja": "本町駅",
+     "name_romaji": "Hommachi Station",
+     "lat": "34.683542",
+     "lng": "135.500670",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:堺筋本町駅",
+     "name_ja": "堺筋本町駅",
+     "name_romaji": "Sakaisuji-Hommachi Station",
+     "lat": "34.681875",
+     "lng": "135.506933",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:谷町四丁目駅",
+     "name_ja": "谷町四丁目駅",
+     "name_romaji": "Tanimachi 4-Chome Station",
+     "lat": "34.682358",
+     "lng": "135.517315",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:森ノ宮駅",
+     "name_ja": "森ノ宮駅",
+     "name_romaji": "Morinomiya Station",
+     "lat": "34.680447",
+     "lng": "135.534005",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:緑橋駅",
+     "name_ja": "緑橋駅",
+     "name_romaji": "Midoribashi Station",
+     "lat": "34.681443",
+     "lng": "135.544615",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:深江橋駅",
+     "name_ja": "深江橋駅",
+     "name_romaji": "Fukaebashi Station",
+     "lat": "34.679112",
+     "lng": "135.557453",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:高井田駅 (Osaka Metro中央線)",
+     "name_ja": "高井田駅",
+     "name_romaji": "Takaida Station",
+     "lat": "34.678380",
+     "lng": "135.571924",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:長田駅",
+     "name_ja": "長田駅",
+     "name_romaji": "Nagata Station",
+     "lat": "34.678758",
+     "lng": "135.591060",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_SENNICHIMAE",
+   "line_name_ja": "Osaka Metro千日前線",
+   "line_name_romaji": "Osaka Metro Sennichimae Line",
+   "order_from": {
+    "article": "Osaka Metro千日前線",
+    "revid": 111944413,
+    "timestamp": "2026-11-28T21:41:26Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:野田阪神駅",
+     "name_ja": "野田阪神駅",
+     "name_romaji": "Nodahanshin Station",
+     "lat": "34.694371",
+     "lng": "135.474873",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:玉川駅",
+     "name_ja": "玉川駅",
+     "name_romaji": "Tamagawa Station",
+     "lat": "34.689550",
+     "lng": "135.476199",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:阿波座駅",
+     "name_ja": "阿波座駅",
+     "name_romaji": "Awaza Station",
+     "lat": "34.681632",
+     "lng": "135.486251",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西長堀駅",
+     "name_ja": "西長堀駅",
+     "name_romaji": "Nishi-Nagahori Station",
+     "lat": "34.675707",
+     "lng": "135.486908",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:桜川駅",
+     "name_ja": "桜川駅",
+     "name_romaji": "Sakuragawa Station",
+     "lat": "34.668305",
+     "lng": "135.490266",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:難波駅",
+     "name_ja": "難波駅",
+     "name_romaji": "Namba Station",
+     "lat": "34.663663",
+     "lng": "135.501775",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日本橋駅 (Osaka Metro千日前線)",
+     "name_ja": "日本橋駅",
+     "name_romaji": "Nippombashi Station",
+     "lat": "34.666718",
+     "lng": "135.506149",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:谷町九丁目駅",
+     "name_ja": "谷町九丁目駅",
+     "name_romaji": "Tanimachi 9-Chome Station",
+     "lat": "34.667085",
+     "lng": "135.515839",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鶴橋駅",
+     "name_ja": "鶴橋駅",
+     "name_romaji": "Tsuruhashi Station",
+     "lat": "34.665404",
+     "lng": "135.530210",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今里駅",
+     "name_ja": "今里駅",
+     "name_romaji": "Imazato Station",
+     "lat": "34.669607",
+     "lng": "135.542982",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:新深江駅",
+     "name_ja": "新深江駅",
+     "name_romaji": "Shin-Fukae Station",
+     "lat": "34.668185",
+     "lng": "135.554297",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:小路駅",
+     "name_ja": "小路駅",
+     "name_romaji": "Shoji Station",
+     "lat": "34.661431",
+     "lng": "135.556281",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:北巽駅",
+     "name_ja": "北巽駅",
+     "name_romaji": "Kita-Tatsumi Station",
+     "lat": "34.653504",
+     "lng": "135.555039",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:南巽駅",
+     "name_ja": "南巽駅",
+     "name_romaji": "Minami-Tatsumi Station",
+     "lat": "34.642498",
+     "lng": "135.553110",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_SAKAISUJI",
+   "line_name_ja": "Osaka Metro堺筋線",
+   "line_name_romaji": "Osaka Metro Sakaisuji Line",
+   "order_from": {
+    "article": "Osaka Metro堺筋線",
+    "revid": 112225919,
+    "timestamp": "2026-12-20T10:52:33Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:天神橋筋六丁目駅",
+     "name_ja": "天神橋筋六丁目駅",
+     "name_romaji": "Tenjinbashisuji 6-Chome Station",
+     "lat": "34.710654",
+     "lng": "135.511851",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:扇町駅",
+     "name_ja": "扇町駅",
+     "name_romaji": "Ogimachi Station",
+     "lat": "34.704476",
+     "lng": "135.510843",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:南森町駅",
+     "name_ja": "南森町駅",
+     "name_romaji": "Minamimorimachi Station",
+     "lat": "34.697578",
+     "lng": "135.511002",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北浜駅（京阪）",
+     "name_ja": "北浜駅（京阪）",
+     "name_romaji": "Kitahama Station (Keihan)",
+     "lat": "34.691505",
+     "lng": "135.507584",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:堺筋本町駅",
+     "name_ja": "堺筋本町駅",
+     "name_romaji": "Sakaisuji-Hommachi Station",
+     "lat": "34.681875",
+     "lng": "135.506933",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長堀橋駅",
+     "name_ja": "長堀橋駅",
+     "name_romaji": "Nagahoribashi Station",
+     "lat": "34.675318",
+     "lng": "135.506297",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:日本橋駅 (Osaka Metro千日前線)",
+     "name_ja": "日本橋駅",
+     "name_romaji": "Nippombashi Station",
+     "lat": "34.666718",
+     "lng": "135.506149",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:恵美須町駅",
+     "name_ja": "恵美須町駅",
+     "name_romaji": "Ebisucho Station",
+     "lat": "34.655598",
+     "lng": "135.505664",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:動物園前駅",
+     "name_ja": "動物園前駅",
+     "name_romaji": "Dobutsuen-Mae Station",
+     "lat": "34.648790",
+     "lng": "135.504546",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:天下茶屋駅",
+     "name_ja": "天下茶屋駅",
+     "name_romaji": "Tengachaya Station",
+     "lat": "34.637684",
+     "lng": "135.497131",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_NAGAHORI",
+   "line_name_ja": "Osaka Metro長堀鶴見緑地線",
+   "line_name_romaji": "Osaka Metro Nagahori Tsurumi-ryokuchi Line",
+   "order_from": {
+    "article": "Osaka Metro長堀鶴見緑地線",
+    "revid": 112377908,
+    "timestamp": "2027-01-02T01:54:22Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大正駅",
+     "name_ja": "大正駅",
+     "name_romaji": "Taisho Station",
+     "lat": "34.665439",
+     "lng": "135.480337",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:ドーム前千代崎駅",
+     "name_ja": "ドーム前千代崎駅",
+     "name_romaji": "Dome-Mae Chiyozaki Station",
+     "lat": "34.671454",
+     "lng": "135.479492",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:西長堀駅",
+     "name_ja": "西長堀駅",
+     "name_romaji": "Nishi-Nagahori Station",
+     "lat": "34.675707",
+     "lng": "135.486908",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西大橋駅",
+     "name_ja": "西大橋駅",
+     "name_romaji": "Nishiohashi Station",
+     "lat": "34.675493",
+     "lng": "135.494473",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:心斎橋駅",
+     "name_ja": "心斎橋駅",
+     "name_romaji": "Shinsaibashi Station",
+     "lat": "34.675354",
+     "lng": "135.499201",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長堀橋駅",
+     "name_ja": "長堀橋駅",
+     "name_romaji": "Nagahoribashi Station",
+     "lat": "34.675318",
+     "lng": "135.506297",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:松屋町駅",
+     "name_ja": "松屋町駅",
+     "name_romaji": "Matsuyamachi Station",
+     "lat": "34.675417",
+     "lng": "135.512219",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:谷町六丁目駅",
+     "name_ja": "谷町六丁目駅",
+     "name_romaji": "Tanimachi 6-Chome Station",
+     "lat": "34.676018",
+     "lng": "135.518134",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:玉造駅",
+     "name_ja": "玉造駅",
+     "name_romaji": "Tamatsukuri Station",
+     "lat": "34.673204",
+     "lng": "135.532858",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:森ノ宮駅",
+     "name_ja": "森ノ宮駅",
+     "name_romaji": "Morinomiya Station",
+     "lat": "34.680447",
+     "lng": "135.534005",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大阪ビジネスパーク駅",
+     "name_ja": "大阪ビジネスパーク駅",
+     "name_romaji": "Osaka Business Park Station",
+     "lat": "34.692412",
+     "lng": "135.529477",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:京橋駅（京阪）",
+     "name_ja": "京橋駅（京阪）",
+     "name_romaji": "Kyobashi Station (Keihan)",
+     "lat": "34.696989",
+     "lng": "135.532166",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蒲生四丁目駅",
+     "name_ja": "蒲生四丁目駅",
+     "name_romaji": "Gamo 4-Chome Station",
+     "lat": "34.701538",
+     "lng": "135.546266",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:今福鶴見駅",
+     "name_ja": "今福鶴見駅",
+     "name_romaji": "Imafuku-Tsurumi Station",
+     "lat": "34.701973",
+     "lng": "135.559892",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:横堤駅",
+     "name_ja": "横堤駅",
+     "name_romaji": "Yokozutsumi Station",
+     "lat": "34.703634",
+     "lng": "135.573412",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:鶴見緑地駅",
+     "name_ja": "鶴見緑地駅",
+     "name_romaji": "Tsurumi-Ryokuchi Station",
+     "lat": "34.710953",
+     "lng": "135.580681",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:門真南駅",
+     "name_ja": "門真南駅",
+     "name_romaji": "Kadoma-Minami Station",
+     "lat": "34.717075",
+     "lng": "135.593111",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_IMAZATOSUJI",
+   "line_name_ja": "Osaka Metro今里筋線",
+   "line_name_romaji": "Osaka Metro Imazatosuji Line",
+   "order_from": {
+    "article": "Osaka Metro今里筋線",
+    "revid": 112317985,
+    "timestamp": "2026-12-28T03:03:46Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:井高野駅",
+     "name_ja": "井高野駅",
+     "name_romaji": "Itakano Station",
+     "lat": "34.760002",
+     "lng": "135.547261",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:瑞光四丁目駅",
+     "name_ja": "瑞光四丁目駅",
+     "name_romaji": "Zuiko 4-Chome Station",
+     "lat": "34.752210",
+     "lng": "135.544553",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:だいどう豊里駅",
+     "name_ja": "だいどう豊里駅",
+     "name_romaji": "Daido-Toyosato Station",
+     "lat": "34.743935",
+     "lng": "135.544540",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:太子橋今市駅",
+     "name_ja": "太子橋今市駅",
+     "name_romaji": "Taishibashi-Imaichi Station",
+     "lat": "34.731777",
+     "lng": "135.555706",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:清水駅 (Osaka Metro今里筋線)",
+     "name_ja": "清水駅",
+     "name_romaji": "Shimizu Station",
+     "lat": "34.722269",
+     "lng": "135.560806",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:新森古市駅",
+     "name_ja": "新森古市駅",
+     "name_romaji": "Shimmori-Furuichi Station",
+     "lat": "34.715262",
+     "lng": "135.558302",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:関目成育駅",
+     "name_ja": "関目成育駅",
+     "name_romaji": "Sekime-Seiiku Station",
+     "lat": "34.713095",
+     "lng": "135.546450",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:蒲生四丁目駅",
+     "name_ja": "蒲生四丁目駅",
+     "name_romaji": "Gamo 4-Chome Station",
+     "lat": "34.701538",
+     "lng": "135.546266",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鴫野駅",
+     "name_ja": "鴫野駅",
+     "name_romaji": "Shigino Station",
+     "lat": "34.692686",
+     "lng": "135.545146",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:緑橋駅",
+     "name_ja": "緑橋駅",
+     "name_romaji": "Midoribashi Station",
+     "lat": "34.681443",
+     "lng": "135.544615",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今里駅",
+     "name_ja": "今里駅",
+     "name_romaji": "Imazato Station",
+     "lat": "34.669607",
+     "lng": "135.542982",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "METRO_NEWTRAM",
+   "line_name_ja": "Osaka Metro南港ポートタウン線",
+   "line_name_romaji": "Osaka Metro Nanko Port Town Line",
+   "order_from": {
+    "article": "Osaka Metro南港ポートタウン線",
+    "revid": 109696988,
+    "timestamp": "2026-05-26T10:35:29Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:コスモスクエア駅",
+     "name_ja": "コスモスクエア駅",
+     "name_romaji": "Cosmo Square Station",
+     "lat": "34.642577",
+     "lng": "135.412215",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:トレードセンター前駅",
+     "name_ja": "トレードセンター前駅",
+     "name_romaji": "Trade Center-Mae Station",
+     "lat": "34.638694",
+     "lng": "135.412146",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:中ふ頭駅",
+     "name_ja": "中ふ頭駅",
+     "name_romaji": "Nakafuto Station",
+     "lat": "34.634049",
+     "lng": "135.417440",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:ポートタウン西駅",
+     "name_ja": "ポートタウン西駅",
+     "name_romaji": "Port Town-Nishi Station",
+     "lat": "34.630904",
+     "lng": "135.422814",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:ポートタウン東駅",
+     "name_ja": "ポートタウン東駅",
+     "name_romaji": "Port Town-Higashi Station",
+     "lat": "34.630888",
+     "lng": "135.429149",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:フェリーターミナル駅",
+     "name_ja": "フェリーターミナル駅",
+     "name_romaji": "Ferry Terminal Station",
+     "lat": "34.619248",
+     "lng": "135.434961",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:南港東駅",
+     "name_ja": "南港東駅",
+     "name_romaji": "Nanko-Higashi Station",
+     "lat": "34.613823",
+     "lng": "135.438632",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:南港口駅",
+     "name_ja": "南港口駅",
+     "name_romaji": "Nanko-Guchi Station",
+     "lat": "34.613816",
+     "lng": "135.445961",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:平林駅 (Osaka Metro南港ポートタウン線)",
+     "name_ja": "平林駅",
+     "name_romaji": "Hirabayashi Station",
+     "lat": "34.610665",
+     "lng": "135.458627",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:住之江公園駅",
+     "name_ja": "住之江公園駅",
+     "name_romaji": "Suminoekoen Station",
+     "lat": "34.609189",
+     "lng": "135.472323",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KITAKYU",
+   "line_name_ja": "北大阪急行線",
+   "line_name_romaji": "Kita-Osaka Kyuko Line",
+   "order_from": {
+    "article": "北大阪急行電鉄南北線",
+    "revid": 111622054,
+    "timestamp": "2026-11-03T04:11:02Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:箕面萱野駅",
+     "name_ja": "箕面萱野駅",
+     "name_romaji": "Minoh-Kayano Station",
+     "lat": "34.831376",
+     "lng": "135.489060",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:箕面船場阪大前駅",
+     "name_ja": "箕面船場阪大前駅",
+     "name_romaji": "Minoh-Semba Handai-Mae Station",
+     "lat": "34.821811",
+     "lng": "135.490232",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:千里中央駅",
+     "name_ja": "千里中央駅",
+     "name_romaji": "Senri-Chuo Station",
+     "lat": "34.809880",
+     "lng": "135.495052",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:桃山台駅",
+     "name_ja": "桃山台駅",
+     "name_romaji": "Momoyamadai Station",
+     "lat": "34.793111",
+     "lng": "135.497318",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:緑地公園駅",
+     "name_ja": "緑地公園駅",
+     "name_romaji": "Ryokuchi-Koen Station",
+     "lat": "34.775423",
+     "lng": "135.495378",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:江坂駅",
+     "name_ja": "江坂駅",
+     "name_romaji": "Esaka Station",
+     "lat": "34.758866",
+     "lng": "135.497099",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_MAIN",
+   "line_name_ja": "京阪本線・鴨東線",
+   "line_name_romaji": "Keihan Main Line and Oto Line",
+   "order_from": {
+    "article": "京阪本線",
+    "revid": 112204858,
+    "timestamp": "2026-12-18T20:28:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:淀屋橋駅（京阪）",
+     "name_ja": "淀屋橋駅（京阪）",
+     "name_romaji": "Yodoyabashi Station (Keihan)",
+     "lat": "34.692501",
+     "lng": "135.501293",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北浜駅（京阪）",
+     "name_ja": "北浜駅（京阪）",
+     "name_romaji": "Kitahama Station (Keihan)",
+     "lat": "34.691505",
+     "lng": "135.507584",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:天満橋駅（京阪）",
+     "name_ja": "天満橋駅（京阪）",
+     "name_romaji": "Temmabashi Station (Keihan)",
+     "lat": "34.690330",
+     "lng": "135.516422",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:京橋駅（京阪）",
+     "name_ja": "京橋駅（京阪）",
+     "name_romaji": "Kyobashi Station (Keihan)",
+     "lat": "34.696989",
+     "lng": "135.532166",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野江駅",
+     "name_ja": "野江駅",
+     "name_romaji": "Noe Station",
+     "lat": "34.707121",
+     "lng": "135.543261",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:関目駅",
+     "name_ja": "関目駅",
+     "name_romaji": "Sekime Station",
+     "lat": "34.712502",
+     "lng": "135.546932",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:森小路駅",
+     "name_ja": "森小路駅",
+     "name_romaji": "Morishoji Station",
+     "lat": "34.719379",
+     "lng": "135.551634",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:千林駅",
+     "name_ja": "千林駅",
+     "name_romaji": "Sembayashi Station",
+     "lat": "34.724309",
+     "lng": "135.555012",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:滝井駅",
+     "name_ja": "滝井駅",
+     "name_romaji": "Takii Station",
+     "lat": "34.727606",
+     "lng": "135.557271",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:土居駅",
+     "name_ja": "土居駅",
+     "name_romaji": "Doi Station",
+     "lat": "34.730714",
+     "lng": "135.559922",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:守口市駅",
+     "name_ja": "守口市駅",
+     "name_romaji": "Moriguchishi Station",
+     "lat": "34.735304",
+     "lng": "135.565198",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:西三荘駅",
+     "name_ja": "西三荘駅",
+     "name_romaji": "Nishisanso Station",
+     "lat": "34.737338",
+     "lng": "135.575658",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:門真市駅",
+     "name_ja": "門真市駅",
+     "name_romaji": "Kadomashi Station",
+     "lat": "34.737312",
+     "lng": "135.582563",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:古川橋駅",
+     "name_ja": "古川橋駅",
+     "name_romaji": "Furukawabashi Station",
+     "lat": "34.740073",
+     "lng": "135.591662",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:大和田駅 (京阪本線・鴨東線)",
+     "name_ja": "大和田駅",
+     "name_romaji": "Owada Station",
+     "lat": "34.743006",
+     "lng": "135.602864",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:萱島駅",
+     "name_ja": "萱島駅",
+     "name_romaji": "Kayashima Station",
+     "lat": "34.747350",
+     "lng": "135.610831",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:寝屋川市駅",
+     "name_ja": "寝屋川市駅",
+     "name_romaji": "Neyagawashi Station",
+     "lat": "34.764067",
+     "lng": "135.620840",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:香里園駅",
+     "name_ja": "香里園駅",
+     "name_romaji": "Korien Station",
+     "lat": "34.784758",
+     "lng": "135.630986",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:光善寺駅",
+     "name_ja": "光善寺駅",
+     "name_romaji": "Kozenji Station",
+     "lat": "34.797873",
+     "lng": "135.630203",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:枚方公園駅",
+     "name_ja": "枚方公園駅",
+     "name_romaji": "Hirakata-Koen Station",
+     "lat": "34.811397",
+     "lng": "135.639387",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:枚方市駅（京阪）",
+     "name_ja": "枚方市駅（京阪）",
+     "name_romaji": "Hirakatashi Station (Keihan)",
+     "lat": "34.816139",
+     "lng": "135.648721",
+     "prefecture": "大阪府",
+     "municipality": "枚方市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:御殿山駅",
+     "name_ja": "御殿山駅",
+     "name_romaji": "Goten-Yama Station",
+     "lat": "34.829165",
+     "lng": "135.653952",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:牧野駅",
+     "name_ja": "牧野駅",
+     "name_romaji": "Makino Station",
+     "lat": "34.843855",
+     "lng": "135.665588",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:樟葉駅（京阪）",
+     "name_ja": "樟葉駅（京阪）",
+     "name_romaji": "Kuzuha Station (Keihan)",
+     "lat": "34.861950",
+     "lng": "135.675364",
+     "prefecture": "大阪府",
+     "municipality": "枚方市",
+     "seq": 24,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_NAKANOSHIMA",
+   "line_name_ja": "京阪中之島線",
+   "line_name_romaji": "Keihan Nakanoshima Line",
+   "order_from": {
+    "article": "京阪中之島線",
+    "revid": 111124600,
+    "timestamp": "2026-09-23T21:49:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:中之島駅",
+     "name_ja": "中之島駅",
+     "name_romaji": "Nakanoshima Station",
+     "lat": "34.690895",
+     "lng": "135.486781",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:渡辺橋駅",
+     "name_ja": "渡辺橋駅",
+     "name_romaji": "Watanabebashi Station",
+     "lat": "34.693805",
+     "lng": "135.494438",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:大江橋駅",
+     "name_ja": "大江橋駅",
+     "name_romaji": "Oebashi Station",
+     "lat": "34.694327",
+     "lng": "135.499760",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:なにわ橋駅",
+     "name_ja": "なにわ橋駅",
+     "name_romaji": "Naniwabashi Station",
+     "lat": "34.692937",
+     "lng": "135.506024",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:天満橋駅（京阪）",
+     "name_ja": "天満橋駅（京阪）",
+     "name_romaji": "Temmabashi Station (Keihan)",
+     "lat": "34.690330",
+     "lng": "135.516422",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 5,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_KATANO",
+   "line_name_ja": "京阪交野線",
+   "line_name_romaji": "Keihan Katano Line",
+   "order_from": {
+    "article": "京阪交野線",
+    "revid": 109403631,
+    "timestamp": "2026-05-05T18:52:40Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:枚方市駅（京阪）",
+     "name_ja": "枚方市駅（京阪）",
+     "name_romaji": "Hirakatashi Station (Keihan)",
+     "lat": "34.816139",
+     "lng": "135.648721",
+     "prefecture": "大阪府",
+     "municipality": "枚方市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:宮之阪駅",
+     "name_ja": "宮之阪駅",
+     "name_romaji": "Miyanosaka Station",
+     "lat": "34.813644",
+     "lng": "135.656711",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:星ヶ丘駅 (京阪交野線)",
+     "name_ja": "星ヶ丘駅",
+     "name_romaji": "Hoshigaoka Station",
+     "lat": "34.807422",
+     "lng": "135.659881",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:村野駅",
+     "name_ja": "村野駅",
+     "name_romaji": "Murano Station",
+     "lat": "34.801763",
+     "lng": "135.664210",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:郡津駅",
+     "name_ja": "郡津駅",
+     "name_romaji": "Kozu Station",
+     "lat": "34.794537",
+     "lng": "135.669728",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:交野市駅",
+     "name_ja": "交野市駅",
+     "name_romaji": "Katanoshi Station",
+     "lat": "34.786997",
+     "lng": "135.675501",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:河内森駅",
+     "name_ja": "河内森駅",
+     "name_romaji": "Kawachimori Station",
+     "lat": "34.773929",
+     "lng": "135.685490",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:私市駅",
+     "name_ja": "私市駅",
+     "name_romaji": "Kisaichi Station",
+     "lat": "34.767719",
+     "lng": "135.686601",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_KYOTO",
+   "line_name_ja": "阪急京都本線",
+   "line_name_romaji": "Hankyu Kyoto Main Line",
+   "order_from": {
+    "article": "阪急京都本線",
+    "revid": 111982073,
+    "timestamp": "2026-12-01T14:09:11Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪梅田駅",
+     "name_ja": "大阪梅田駅",
+     "name_romaji": "Osaka-Umeda Station",
+     "lat": "34.705419",
+     "lng": "135.498372",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:十三駅",
+     "name_ja": "十三駅",
+     "name_romaji": "Juso Station",
+     "lat": "34.720541",
+     "lng": "135.482178",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:南方駅",
+     "name_ja": "南方駅",
+     "name_romaji": "Minamikata Station",
+     "lat": "34.725665",
+     "lng": "135.499707",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:崇禅寺駅",
+     "name_ja": "崇禅寺駅",
+     "name_romaji": "Sozenji Station",
+     "lat": "34.730981",
+     "lng": "135.510161",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:淡路駅",
+     "name_ja": "淡路駅",
+     "name_romaji": "Awaji Station",
+     "lat": "34.739255",
+     "lng": "135.516892",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:上新庄駅",
+     "name_ja": "上新庄駅",
+     "name_romaji": "Kami-Shinjo Station",
+     "lat": "34.750273",
+     "lng": "135.533055",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:相川駅",
+     "name_ja": "相川駅",
+     "name_romaji": "Aikawa Station",
+     "lat": "34.757645",
+     "lng": "135.533608",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:正雀駅",
+     "name_ja": "正雀駅",
+     "name_romaji": "Shojaku Station",
+     "lat": "34.775606",
+     "lng": "135.545762",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:摂津市駅",
+     "name_ja": "摂津市駅",
+     "name_romaji": "Settsushi Station",
+     "lat": "34.786754",
+     "lng": "135.553937",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:南茨木駅",
+     "name_ja": "南茨木駅",
+     "name_romaji": "Minami-Ibaraki Station",
+     "lat": "34.802357",
+     "lng": "135.565179",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:茨木市駅",
+     "name_ja": "茨木市駅",
+     "name_romaji": "Ibaraki-Shi Station",
+     "lat": "34.816666",
+     "lng": "135.575840",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:総持寺駅",
+     "name_ja": "総持寺駅",
+     "name_romaji": "Sojiji Station",
+     "lat": "34.826982",
+     "lng": "135.584623",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:富田駅",
+     "name_ja": "富田駅",
+     "name_romaji": "Tonda Station",
+     "lat": "34.835116",
+     "lng": "135.592599",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:高槻市駅",
+     "name_ja": "高槻市駅",
+     "name_romaji": "Takatsuki-Shi Station",
+     "lat": "34.849863",
+     "lng": "135.623248",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:上牧駅 (阪急京都本線)",
+     "name_ja": "上牧駅",
+     "name_romaji": "Kammaki Station",
+     "lat": "34.872080",
+     "lng": "135.661763",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:水無瀬駅",
+     "name_ja": "水無瀬駅",
+     "name_romaji": "Minase Station",
+     "lat": "34.877572",
+     "lng": "135.667577",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_SENRI",
+   "line_name_ja": "阪急千里線",
+   "line_name_romaji": "Hankyu Senri Line",
+   "order_from": {
+    "article": "阪急千里線",
+    "revid": 109783576,
+    "timestamp": "2026-06-02T21:59:15Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:天神橋筋六丁目駅",
+     "name_ja": "天神橋筋六丁目駅",
+     "name_romaji": "Tenjinbashisuji 6-Chome Station",
+     "lat": "34.710654",
+     "lng": "135.511851",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柴島駅",
+     "name_ja": "柴島駅",
+     "name_romaji": "Kunijima Station",
+     "lat": "34.728474",
+     "lng": "135.511534",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:淡路駅",
+     "name_ja": "淡路駅",
+     "name_romaji": "Awaji Station",
+     "lat": "34.739255",
+     "lng": "135.516892",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:下新庄駅",
+     "name_ja": "下新庄駅",
+     "name_romaji": "Shimo-Shinjo Station",
+     "lat": "34.746167",
+     "lng": "135.520030",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:吹田駅 (阪急千里線)",
+     "name_ja": "吹田駅",
+     "name_romaji": "Suita Station",
+     "lat": "34.759678",
+     "lng": "135.517369",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:豊津駅",
+     "name_ja": "豊津駅",
+     "name_romaji": "Toyotsu Station",
+     "lat": "34.764349",
+     "lng": "135.509255",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:関大前駅",
+     "name_ja": "関大前駅",
+     "name_romaji": "Kandai-Mae Station",
+     "lat": "34.771090",
+     "lng": "135.506038",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:千里山駅",
+     "name_ja": "千里山駅",
+     "name_romaji": "Senriyama Station",
+     "lat": "34.779210",
+     "lng": "135.505411",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:南千里駅",
+     "name_ja": "南千里駅",
+     "name_romaji": "Minami-Senri Station",
+     "lat": "34.792524",
+     "lng": "135.508731",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:山田駅 (阪急千里線)",
+     "name_ja": "山田駅",
+     "name_romaji": "Yamada Station",
+     "lat": "34.804238",
+     "lng": "135.515686",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:北千里駅",
+     "name_ja": "北千里駅",
+     "name_romaji": "Kita-Senri Station",
+     "lat": "34.820029",
+     "lng": "135.511056",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_TAKARAZUKA",
+   "line_name_ja": "阪急宝塚本線",
+   "line_name_romaji": "Hankyu Takarazuka Main Line",
+   "order_from": {
+    "article": "阪急宝塚本線",
+    "revid": 111592741,
+    "timestamp": "2026-10-31T20:24:13Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪梅田駅",
+     "name_ja": "大阪梅田駅",
+     "name_romaji": "Osaka-Umeda Station",
+     "lat": "34.705419",
+     "lng": "135.498372",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中津駅",
+     "name_ja": "中津駅",
+     "name_romaji": "Nakatsu Station",
+     "lat": "34.711040",
+     "lng": "135.496831",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:十三駅",
+     "name_ja": "十三駅",
+     "name_romaji": "Juso Station",
+     "lat": "34.720541",
+     "lng": "135.482178",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三国駅",
+     "name_ja": "三国駅",
+     "name_romaji": "Mikuni Station",
+     "lat": "34.737565",
+     "lng": "135.482980",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:庄内駅",
+     "name_ja": "庄内駅",
+     "name_romaji": "Shonai Station",
+     "lat": "34.750259",
+     "lng": "135.475041",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:服部天神駅",
+     "name_ja": "服部天神駅",
+     "name_romaji": "Hattori-Tenjin Station",
+     "lat": "34.762991",
+     "lng": "135.475098",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:曽根駅",
+     "name_ja": "曽根駅",
+     "name_romaji": "Sone Station",
+     "lat": "34.771496",
+     "lng": "135.467594",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:岡町駅",
+     "name_ja": "岡町駅",
+     "name_romaji": "Okamachi Station",
+     "lat": "34.779160",
+     "lng": "135.465006",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:豊中駅",
+     "name_ja": "豊中駅",
+     "name_romaji": "Toyonaka Station",
+     "lat": "34.787640",
+     "lng": "135.461154",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:蛍池駅",
+     "name_ja": "蛍池駅",
+     "name_romaji": "Hotarugaike Station",
+     "lat": "34.794017",
+     "lng": "135.449432",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:石橋阪大前駅",
+     "name_ja": "石橋阪大前駅",
+     "name_romaji": "Ishibashi Handai-Mae Station",
+     "lat": "34.808003",
+     "lng": "135.445762",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:池田駅",
+     "name_ja": "池田駅",
+     "name_romaji": "Ikeda Station",
+     "lat": "34.821560",
+     "lng": "135.425791",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_MINOO",
+   "line_name_ja": "阪急箕面線",
+   "line_name_romaji": "Hankyu Minoo Line",
+   "order_from": {
+    "article": "阪急箕面線",
+    "revid": 109149519,
+    "timestamp": "2026-04-13T20:31:34Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:石橋阪大前駅",
+     "name_ja": "石橋阪大前駅",
+     "name_romaji": "Ishibashi Handai-Mae Station",
+     "lat": "34.808003",
+     "lng": "135.445762",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桜井駅 (阪急箕面線)",
+     "name_ja": "桜井駅",
+     "name_romaji": "Sakurai Station",
+     "lat": "34.816606",
+     "lng": "135.460476",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:牧落駅",
+     "name_ja": "牧落駅",
+     "name_romaji": "Makiochi Station",
+     "lat": "34.823377",
+     "lng": "135.465874",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:箕面駅",
+     "name_ja": "箕面駅",
+     "name_romaji": "Minoh Station",
+     "lat": "34.834781",
+     "lng": "135.468244",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_KOBE",
+   "line_name_ja": "阪急神戸本線",
+   "line_name_romaji": "Hankyu Kobe Main Line",
+   "order_from": {
+    "article": "阪急神戸本線",
+    "revid": 112358999,
+    "timestamp": "2026-12-31T10:21:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪梅田駅",
+     "name_ja": "大阪梅田駅",
+     "name_romaji": "Osaka-Umeda Station",
+     "lat": "34.705419",
+     "lng": "135.498372",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中津駅",
+     "name_ja": "中津駅",
+     "name_romaji": "Nakatsu Station",
+     "lat": "34.711040",
+     "lng": "135.496831",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:十三駅",
+     "name_ja": "十三駅",
+     "name_romaji": "Juso Station",
+     "lat": "34.720541",
+     "lng": "135.482178",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神崎川駅",
+     "name_ja": "神崎川駅",
+     "name_romaji": "Kanzakigawa Station",
+     "lat": "34.732341",
+     "lng": "135.472879",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    }
+   ]
+  },
+  {
+   "line_id": "HANSHIN_MAIN",
+   "line_name_ja": "阪神本線",
+   "line_name_romaji": "Hanshin Main Line",
+   "order_from": {
+    "article": "阪神本線",
+    "revid": 111911695,
+    "timestamp": "2026-11-26T11:27:24Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪梅田駅",
+     "name_ja": "大阪梅田駅",
+     "name_romaji": "Osaka-Umeda Station",
+     "lat": "34.705419",
+     "lng": "135.498372",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:福島駅",
+     "name_ja": "福島駅",
+     "name_romaji": "Fukushima Station",
+     "lat": "34.697258",
+     "lng": "135.486844",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野田駅 (阪神本線)",
+     "name_ja": "野田駅",
+     "name_romaji": "Noda Station",
+     "lat": "34.694417",
+     "lng": "135.476184",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:淀川駅",
+     "name_ja": "淀川駅",
+     "name_romaji": "Yodogawa Station",
+     "lat": "34.696317",
+     "lng": "135.465066",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:姫島駅",
+     "name_ja": "姫島駅",
+     "name_romaji": "Himejima Station",
+     "lat": "34.704384",
+     "lng": "135.458288",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:千船駅",
+     "name_ja": "千船駅",
+     "name_romaji": "Chibune Station",
+     "lat": "34.712359",
+     "lng": "135.445197",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    }
+   ]
+  },
+  {
+   "line_id": "HANSHIN_NAMBA",
+   "line_name_ja": "阪神なんば線",
+   "line_name_romaji": "Hanshin Namba Line",
+   "order_from": {
+    "article": "阪神なんば線",
+    "revid": 112051601,
+    "timestamp": "2026-12-06T22:13:33Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪難波駅",
+     "name_ja": "大阪難波駅",
+     "name_romaji": "Osaka Namba Station",
+     "lat": "34.667181",
+     "lng": "135.497776",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:桜川駅",
+     "name_ja": "桜川駅",
+     "name_romaji": "Sakuragawa Station",
+     "lat": "34.668305",
+     "lng": "135.490266",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:ドーム前千代崎駅",
+     "name_ja": "ドーム前千代崎駅",
+     "name_romaji": "Dome-Mae Chiyozaki Station",
+     "lat": "34.671454",
+     "lng": "135.479492",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:九条駅 (Osaka Metro中央線)",
+     "name_ja": "九条駅",
+     "name_romaji": "Kujo Station",
+     "lat": "34.675314",
+     "lng": "135.473526",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西九条駅",
+     "name_ja": "西九条駅",
+     "name_romaji": "Nishikujo Station",
+     "lat": "34.682270",
+     "lng": "135.466310",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:千鳥橋駅",
+     "name_ja": "千鳥橋駅",
+     "name_romaji": "Chidoribashi Station",
+     "lat": "34.685436",
+     "lng": "135.458008",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:伝法駅",
+     "name_ja": "伝法駅",
+     "name_romaji": "Dempo Station",
+     "lat": "34.689076",
+     "lng": "135.451776",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:福駅",
+     "name_ja": "福駅",
+     "name_romaji": "Fuku Station",
+     "lat": "34.699621",
+     "lng": "135.442997",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:出来島駅",
+     "name_ja": "出来島駅",
+     "name_romaji": "Dekijima Station",
+     "lat": "34.707060",
+     "lng": "135.436970",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_MAIN",
+   "line_name_ja": "南海本線",
+   "line_name_romaji": "Nankai Main Line",
+   "order_from": {
+    "article": "南海本線",
+    "revid": 112326697,
+    "timestamp": "2026-12-28T20:22:13Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:難波駅",
+     "name_ja": "難波駅",
+     "name_romaji": "Namba Station",
+     "lat": "34.663663",
+     "lng": "135.501775",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今宮戎駅",
+     "name_ja": "今宮戎駅",
+     "name_romaji": "Imaimiyaebisu Station",
+     "lat": "34.655058",
+     "lng": "135.501572",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:新今宮駅",
+     "name_ja": "新今宮駅",
+     "name_romaji": "Shin-Imamiya Station",
+     "lat": "34.649849",
+     "lng": "135.502195",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:萩ノ茶屋駅",
+     "name_ja": "萩ノ茶屋駅",
+     "name_romaji": "Haginochaya Station",
+     "lat": "34.645841",
+     "lng": "135.499127",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:天下茶屋駅",
+     "name_ja": "天下茶屋駅",
+     "name_romaji": "Tengachaya Station",
+     "lat": "34.637684",
+     "lng": "135.497131",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岸里玉出駅",
+     "name_ja": "岸里玉出駅",
+     "name_romaji": "Kishinosato-Tamade Station",
+     "lat": "34.629562",
+     "lng": "135.494754",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:粉浜駅",
+     "name_ja": "粉浜駅",
+     "name_romaji": "Kohama Station",
+     "lat": "34.618229",
+     "lng": "135.491782",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:住吉大社駅",
+     "name_ja": "住吉大社駅",
+     "name_romaji": "Sumiyoshitaisha Station",
+     "lat": "34.612897",
+     "lng": "135.490309",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:住ノ江駅",
+     "name_ja": "住ノ江駅",
+     "name_romaji": "Suminoe Station",
+     "lat": "34.605561",
+     "lng": "135.487224",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:七道駅",
+     "name_ja": "七道駅",
+     "name_romaji": "Shichido Station",
+     "lat": "34.592459",
+     "lng": "135.480721",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:堺駅",
+     "name_ja": "堺駅",
+     "name_romaji": "Sakai Station",
+     "lat": "34.581913",
+     "lng": "135.468818",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:湊駅",
+     "name_ja": "湊駅",
+     "name_romaji": "Minato Station",
+     "lat": "34.570577",
+     "lng": "135.460000",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:石津川駅",
+     "name_ja": "石津川駅",
+     "name_romaji": "Ishizugawa Station",
+     "lat": "34.559396",
+     "lng": "135.453224",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:諏訪ノ森駅",
+     "name_ja": "諏訪ノ森駅",
+     "name_romaji": "Suwanomori Station",
+     "lat": "34.550335",
+     "lng": "135.448194",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:浜寺公園駅",
+     "name_ja": "浜寺公園駅",
+     "name_romaji": "Hamaderakoen Station",
+     "lat": "34.541109",
+     "lng": "135.444114",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:羽衣駅",
+     "name_ja": "羽衣駅",
+     "name_romaji": "Hagoromo Station",
+     "lat": "34.534146",
+     "lng": "135.441663",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:高石駅",
+     "name_ja": "高石駅",
+     "name_romaji": "Takaishi Station",
+     "lat": "34.521667",
+     "lng": "135.433015",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:北助松駅",
+     "name_ja": "北助松駅",
+     "name_romaji": "Kita-Sukematsu Station",
+     "lat": "34.514794",
+     "lng": "135.423161",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:松ノ浜駅",
+     "name_ja": "松ノ浜駅",
+     "name_romaji": "Matsunohama Station",
+     "lat": "34.508967",
+     "lng": "135.414791",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:泉大津駅",
+     "name_ja": "泉大津駅",
+     "name_romaji": "Izumiotsu Station",
+     "lat": "34.503242",
+     "lng": "135.406642",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:忠岡駅",
+     "name_ja": "忠岡駅",
+     "name_romaji": "Tadaoka Station",
+     "lat": "34.488540",
+     "lng": "135.397619",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:春木駅",
+     "name_ja": "春木駅",
+     "name_romaji": "Haruki Station",
+     "lat": "34.477462",
+     "lng": "135.392003",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:和泉大宮駅",
+     "name_ja": "和泉大宮駅",
+     "name_romaji": "Izumi-Omiya Station",
+     "lat": "34.467586",
+     "lng": "135.384690",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:岸和田駅",
+     "name_ja": "岸和田駅",
+     "name_romaji": "Kishiwada Station",
+     "lat": "34.460321",
+     "lng": "135.378105",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:蛸地蔵駅",
+     "name_ja": "蛸地蔵駅",
+     "name_romaji": "Takojizo Station",
+     "lat": "34.456229",
+     "lng": "135.369891",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:貝塚駅",
+     "name_ja": "貝塚駅",
+     "name_romaji": "Kaizuka Station",
+     "lat": "34.445520",
+     "lng": "135.357577",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:二色浜駅",
+     "name_ja": "二色浜駅",
+     "name_romaji": "Nishikinohama Station",
+     "lat": "34.432508",
+     "lng": "135.345090",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:鶴原駅",
+     "name_ja": "鶴原駅",
+     "name_romaji": "Tsuruhara Station",
+     "lat": "34.426694",
+     "lng": "135.338594",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:井原里駅",
+     "name_ja": "井原里駅",
+     "name_romaji": "Iharanosato Station",
+     "lat": "34.419598",
+     "lng": "135.330692",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:泉佐野駅",
+     "name_ja": "泉佐野駅",
+     "name_romaji": "Izumisano Station",
+     "lat": "34.411190",
+     "lng": "135.316982",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:羽倉崎駅",
+     "name_ja": "羽倉崎駅",
+     "name_romaji": "Hagurazaki Station",
+     "lat": "34.399426",
+     "lng": "135.299835",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:吉見ノ里駅",
+     "name_ja": "吉見ノ里駅",
+     "name_romaji": "Yoshiminosato Station",
+     "lat": "34.391173",
+     "lng": "135.289452",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:岡田浦駅",
+     "name_ja": "岡田浦駅",
+     "name_romaji": "Okadaura Station",
+     "lat": "34.384362",
+     "lng": "135.276558",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:樽井駅",
+     "name_ja": "樽井駅",
+     "name_romaji": "Tarui Station",
+     "lat": "34.374262",
+     "lng": "135.261495",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:尾崎駅",
+     "name_ja": "尾崎駅",
+     "name_romaji": "Ozaki Station",
+     "lat": "34.361553",
+     "lng": "135.240730",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:鳥取ノ荘駅",
+     "name_ja": "鳥取ノ荘駅",
+     "name_romaji": "Tottorinosho Station",
+     "lat": "34.351319",
+     "lng": "135.231705",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 36
+    },
+    {
+     "key": "EKI_STAMP:箱作駅",
+     "name_ja": "箱作駅",
+     "name_romaji": "Hakotsukuri Station",
+     "lat": "34.341431",
+     "lng": "135.212789",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 37
+    },
+    {
+     "key": "EKI_STAMP:淡輪駅",
+     "name_ja": "淡輪駅",
+     "name_romaji": "Tannowa Station",
+     "lat": "34.331329",
+     "lng": "135.178361",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:みさき公園駅",
+     "name_ja": "みさき公園駅",
+     "name_romaji": "Misaki-Koen Station",
+     "lat": "34.324177",
+     "lng": "135.161204",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 39
+    },
+    {
+     "key": "EKI_STAMP:孝子駅",
+     "name_ja": "孝子駅",
+     "name_romaji": "Kyoshi Station",
+     "lat": "34.290819",
+     "lng": "135.150837",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 40
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_KOYA",
+   "line_name_ja": "南海高野線",
+   "line_name_romaji": "Nankai Koya Line",
+   "order_from": {
+    "article": "南海高野線",
+    "revid": 111835359,
+    "timestamp": "2026-11-20T06:27:19Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:難波駅",
+     "name_ja": "難波駅",
+     "name_romaji": "Namba Station",
+     "lat": "34.663663",
+     "lng": "135.501775",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今宮戎駅",
+     "name_ja": "今宮戎駅",
+     "name_romaji": "Imaimiyaebisu Station",
+     "lat": "34.655058",
+     "lng": "135.501572",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新今宮駅",
+     "name_ja": "新今宮駅",
+     "name_romaji": "Shin-Imamiya Station",
+     "lat": "34.649849",
+     "lng": "135.502195",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:萩ノ茶屋駅",
+     "name_ja": "萩ノ茶屋駅",
+     "name_romaji": "Haginochaya Station",
+     "lat": "34.645841",
+     "lng": "135.499127",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:天下茶屋駅",
+     "name_ja": "天下茶屋駅",
+     "name_romaji": "Tengachaya Station",
+     "lat": "34.637684",
+     "lng": "135.497131",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岸里玉出駅",
+     "name_ja": "岸里玉出駅",
+     "name_romaji": "Kishinosato-Tamade Station",
+     "lat": "34.629562",
+     "lng": "135.494754",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:帝塚山駅",
+     "name_ja": "帝塚山駅",
+     "name_romaji": "Tezukayama Station",
+     "lat": "34.621488",
+     "lng": "135.498239",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:住吉東駅",
+     "name_ja": "住吉東駅",
+     "name_romaji": "Sumiyoshihigashi Station",
+     "lat": "34.613549",
+     "lng": "135.497586",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:沢ノ町駅",
+     "name_ja": "沢ノ町駅",
+     "name_romaji": "Sawanocho Station",
+     "lat": "34.605847",
+     "lng": "135.496931",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:我孫子前駅",
+     "name_ja": "我孫子前駅",
+     "name_romaji": "Abikomae Station",
+     "lat": "34.600438",
+     "lng": "135.496943",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:浅香山駅",
+     "name_ja": "浅香山駅",
+     "name_romaji": "Asakayama Station",
+     "lat": "34.589055",
+     "lng": "135.490869",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:堺東駅",
+     "name_ja": "堺東駅",
+     "name_romaji": "Sakaihigashi Station",
+     "lat": "34.575513",
+     "lng": "135.484958",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:三国ケ丘駅",
+     "name_ja": "三国ケ丘駅",
+     "name_romaji": "Mikunigaoka Station",
+     "lat": "34.566464",
+     "lng": "135.492861",
+     "prefecture": "大阪府",
+     "municipality": "堺市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:百舌鳥八幡駅",
+     "name_ja": "百舌鳥八幡駅",
+     "name_romaji": "Mozuhachiman Station",
+     "lat": "34.560604",
+     "lng": "135.498554",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:中百舌鳥駅",
+     "name_ja": "中百舌鳥駅",
+     "name_romaji": "Nakamozu Station",
+     "lat": "34.556307",
+     "lng": "135.504437",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:白鷺駅",
+     "name_ja": "白鷺駅",
+     "name_romaji": "Shirasagi Station",
+     "lat": "34.550172",
+     "lng": "135.513395",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:初芝駅",
+     "name_ja": "初芝駅",
+     "name_romaji": "Hatsushiba Station",
+     "lat": "34.542415",
+     "lng": "135.526262",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:萩原天神駅",
+     "name_ja": "萩原天神駅",
+     "name_romaji": "Hagiharatenjin Station",
+     "lat": "34.537443",
+     "lng": "135.534574",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:北野田駅",
+     "name_ja": "北野田駅",
+     "name_romaji": "Kitanoda Station",
+     "lat": "34.523035",
+     "lng": "135.543165",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:狭山駅",
+     "name_ja": "狭山駅",
+     "name_romaji": "Sayama Station",
+     "lat": "34.516248",
+     "lng": "135.548550",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:大阪狭山市駅",
+     "name_ja": "大阪狭山市駅",
+     "name_romaji": "Osakasayamashi Station",
+     "lat": "34.504134",
+     "lng": "135.557470",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:金剛駅",
+     "name_ja": "金剛駅",
+     "name_romaji": "Kongo Station",
+     "lat": "34.495231",
+     "lng": "135.559402",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:滝谷駅",
+     "name_ja": "滝谷駅",
+     "name_romaji": "Takidani Station",
+     "lat": "34.479218",
+     "lng": "135.562284",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:千代田駅",
+     "name_ja": "千代田駅",
+     "name_romaji": "Chiyoda Station",
+     "lat": "34.468881",
+     "lng": "135.566379",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:河内長野駅",
+     "name_ja": "河内長野駅",
+     "name_romaji": "Kawachinagano Station",
+     "lat": "34.451368",
+     "lng": "135.573460",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:三日市町駅",
+     "name_ja": "三日市町駅",
+     "name_romaji": "Mikkaichicho Station",
+     "lat": "34.436620",
+     "lng": "135.571303",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:美加の台駅",
+     "name_ja": "美加の台駅",
+     "name_romaji": "Mikanodai Station",
+     "lat": "34.424369",
+     "lng": "135.577595",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:千早口駅",
+     "name_ja": "千早口駅",
+     "name_romaji": "Chihayaguchi Station",
+     "lat": "34.411722",
+     "lng": "135.590105",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:天見駅",
+     "name_ja": "天見駅",
+     "name_romaji": "Amami Station",
+     "lat": "34.397172",
+     "lng": "135.595534",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 29
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_SHIOMIBASHI",
+   "line_name_ja": "南海高野線（汐見橋線）",
+   "line_name_romaji": "Nankai Koya Line (Shiomibashi Line)",
+   "order_from": {
+    "article": "南海高野線",
+    "revid": 111835359,
+    "timestamp": "2026-11-20T06:27:19Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:汐見橋駅",
+     "name_ja": "汐見橋駅",
+     "name_romaji": "Shiomibashi Station",
+     "lat": "34.667955",
+     "lng": "135.486277",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:芦原町駅",
+     "name_ja": "芦原町駅",
+     "name_romaji": "Ashiharacho Station",
+     "lat": "34.660507",
+     "lng": "135.486461",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:木津川駅",
+     "name_ja": "木津川駅",
+     "name_romaji": "Kizugawa Station",
+     "lat": "34.654765",
+     "lng": "135.483180",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:津守駅",
+     "name_ja": "津守駅",
+     "name_romaji": "Tsumori Station",
+     "lat": "34.646997",
+     "lng": "135.483378",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:西天下茶屋駅",
+     "name_ja": "西天下茶屋駅",
+     "name_romaji": "Nishi-Tengachaya Station",
+     "lat": "34.638554",
+     "lng": "135.489241",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:岸里玉出駅",
+     "name_ja": "岸里玉出駅",
+     "name_romaji": "Kishinosato-Tamade Station",
+     "lat": "34.629562",
+     "lng": "135.494754",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_AIRPORT",
+   "line_name_ja": "南海空港線",
+   "line_name_romaji": "Nankai Airport Line",
+   "order_from": {
+    "article": "南海空港線",
+    "revid": 110970547,
+    "timestamp": "2026-09-10T17:53:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:泉佐野駅",
+     "name_ja": "泉佐野駅",
+     "name_romaji": "Izumisano Station",
+     "lat": "34.411190",
+     "lng": "135.316982",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:りんくうタウン駅",
+     "name_ja": "りんくうタウン駅",
+     "name_romaji": "Rinku Town Station",
+     "lat": "34.410752",
+     "lng": "135.299656",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:関西空港駅",
+     "name_ja": "関西空港駅",
+     "name_romaji": "Kansai Airport Station",
+     "lat": "34.435926",
+     "lng": "135.243413",
+     "prefecture": "大阪府",
+     "municipality": "田尻町",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_TAKASHINOHAMA",
+   "line_name_ja": "南海高師浜線",
+   "line_name_romaji": "Nankai Takashinohama Line",
+   "order_from": {
+    "article": "南海高師浜線",
+    "revid": 110185750,
+    "timestamp": "2026-07-06T17:01:28Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:羽衣駅",
+     "name_ja": "羽衣駅",
+     "name_romaji": "Hagoromo Station",
+     "lat": "34.534146",
+     "lng": "135.441663",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伽羅橋駅",
+     "name_ja": "伽羅橋駅",
+     "name_romaji": "Kyarabashi Station",
+     "lat": "34.528810",
+     "lng": "135.436652",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:高師浜駅",
+     "name_ja": "高師浜駅",
+     "name_romaji": "Takashinohama Station",
+     "lat": "34.527128",
+     "lng": "135.431687",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_TANAGAWA",
+   "line_name_ja": "南海多奈川線",
+   "line_name_romaji": "Nankai Tanagawa Line",
+   "order_from": {
+    "article": "南海多奈川線",
+    "revid": 111802601,
+    "timestamp": "2026-11-17T09:26:08Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:みさき公園駅",
+     "name_ja": "みさき公園駅",
+     "name_romaji": "Misaki-Koen Station",
+     "lat": "34.324177",
+     "lng": "135.161204",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:深日町駅",
+     "name_ja": "深日町駅",
+     "name_romaji": "Fukecho Station",
+     "lat": "34.318340",
+     "lng": "135.148413",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:深日港駅",
+     "name_ja": "深日港駅",
+     "name_romaji": "Fukeko Station",
+     "lat": "34.317405",
+     "lng": "135.141563",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:多奈川駅",
+     "name_ja": "多奈川駅",
+     "name_romaji": "Tanagawa Station",
+     "lat": "34.316683",
+     "lng": "135.137142",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    }
+   ]
+  },
+  {
+   "line_id": "NANKAI_SEMBOKU",
+   "line_name_ja": "南海泉北線",
+   "line_name_romaji": "Nankai Semboku Line",
+   "order_from": {
+    "article": "南海泉北線",
+    "revid": 112153256,
+    "timestamp": "2026-12-14T21:23:37Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:中百舌鳥駅",
+     "name_ja": "中百舌鳥駅",
+     "name_romaji": "Nakamozu Station",
+     "lat": "34.556307",
+     "lng": "135.504437",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:深井駅",
+     "name_ja": "深井駅",
+     "name_romaji": "Fukai Station",
+     "lat": "34.530376",
+     "lng": "135.497477",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:泉ケ丘駅",
+     "name_ja": "泉ケ丘駅",
+     "name_romaji": "Izumigaoka Station",
+     "lat": "34.497226",
+     "lng": "135.511664",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:栂・美木多駅",
+     "name_ja": "栂・美木多駅",
+     "name_romaji": "Toga-Mikita Station",
+     "lat": "34.485057",
+     "lng": "135.490355",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:光明池駅",
+     "name_ja": "光明池駅",
+     "name_romaji": "Komyoike Station",
+     "lat": "34.474586",
+     "lng": "135.475334",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:和泉中央駅",
+     "name_ja": "和泉中央駅",
+     "name_romaji": "Izumichuo Station",
+     "lat": "34.461323",
+     "lng": "135.456290",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_OSAKA",
+   "line_name_ja": "近鉄大阪線",
+   "line_name_romaji": "Kintetsu Osaka Line",
+   "order_from": {
+    "article": "近鉄大阪線",
+    "revid": 112230388,
+    "timestamp": "2026-12-20T20:20:52Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪上本町駅",
+     "name_ja": "大阪上本町駅",
+     "name_romaji": "Osaka Uehommachi Station",
+     "lat": "34.665581",
+     "lng": "135.520150",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:鶴橋駅",
+     "name_ja": "鶴橋駅",
+     "name_romaji": "Tsuruhashi Station",
+     "lat": "34.665404",
+     "lng": "135.530210",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今里駅 (近鉄大阪線)",
+     "name_ja": "今里駅",
+     "name_romaji": "Imazato Station",
+     "lat": "34.664761",
+     "lng": "135.549762",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:布施駅",
+     "name_ja": "布施駅",
+     "name_romaji": "Fuse Station",
+     "lat": "34.664115",
+     "lng": "135.563598",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:俊徳道駅",
+     "name_ja": "俊徳道駅",
+     "name_romaji": "Shuntokumichi Station",
+     "lat": "34.658305",
+     "lng": "135.571842",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:長瀬駅",
+     "name_ja": "長瀬駅",
+     "name_romaji": "Nagase Station",
+     "lat": "34.649490",
+     "lng": "135.577883",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:弥刀駅",
+     "name_ja": "弥刀駅",
+     "name_romaji": "Mito Station",
+     "lat": "34.641254",
+     "lng": "135.583470",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:久宝寺口駅",
+     "name_ja": "久宝寺口駅",
+     "name_romaji": "Kyuhojiguchi Station",
+     "lat": "34.634597",
+     "lng": "135.590589",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:近鉄八尾駅",
+     "name_ja": "近鉄八尾駅",
+     "name_romaji": "Kintetsu-Yao Station",
+     "lat": "34.629857",
+     "lng": "135.603293",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:河内山本駅",
+     "name_ja": "河内山本駅",
+     "name_romaji": "Kawachi-Yamamoto Station",
+     "lat": "34.627945",
+     "lng": "135.619326",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:高安駅",
+     "name_ja": "高安駅",
+     "name_romaji": "Takayasu Station",
+     "lat": "34.619066",
+     "lng": "135.624511",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:恩智駅",
+     "name_ja": "恩智駅",
+     "name_romaji": "Onji Station",
+     "lat": "34.609773",
+     "lng": "135.626259",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:法善寺駅",
+     "name_ja": "法善寺駅",
+     "name_romaji": "Hozenji Station",
+     "lat": "34.594704",
+     "lng": "135.626390",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:堅下駅",
+     "name_ja": "堅下駅",
+     "name_romaji": "Katashimo Station",
+     "lat": "34.589040",
+     "lng": "135.627244",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:安堂駅",
+     "name_ja": "安堂駅",
+     "name_romaji": "Ando Station",
+     "lat": "34.580100",
+     "lng": "135.629148",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:河内国分駅",
+     "name_ja": "河内国分駅",
+     "name_romaji": "Kawachi-Kokubu Station",
+     "lat": "34.566968",
+     "lng": "135.635590",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:大阪教育大前駅",
+     "name_ja": "大阪教育大前駅",
+     "name_romaji": "Osakakyoikudai-Mae Station",
+     "lat": "34.555445",
+     "lng": "135.644940",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_NARA",
+   "line_name_ja": "近鉄奈良線",
+   "line_name_romaji": "Kintetsu Nara Line",
+   "order_from": {
+    "article": "近鉄奈良線",
+    "revid": 112323125,
+    "timestamp": "2026-12-28T11:53:07Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪難波駅",
+     "name_ja": "大阪難波駅",
+     "name_romaji": "Osaka Namba Station",
+     "lat": "34.667181",
+     "lng": "135.497776",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日本橋駅 (Osaka Metro千日前線)",
+     "name_ja": "日本橋駅",
+     "name_romaji": "Nippombashi Station",
+     "lat": "34.666718",
+     "lng": "135.506149",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大阪上本町駅",
+     "name_ja": "大阪上本町駅",
+     "name_romaji": "Osaka Uehommachi Station",
+     "lat": "34.665581",
+     "lng": "135.520150",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鶴橋駅",
+     "name_ja": "鶴橋駅",
+     "name_romaji": "Tsuruhashi Station",
+     "lat": "34.665404",
+     "lng": "135.530210",
+     "prefecture": "大阪府",
+     "municipality": "大阪市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今里駅 (近鉄大阪線)",
+     "name_ja": "今里駅",
+     "name_romaji": "Imazato Station",
+     "lat": "34.664761",
+     "lng": "135.549762",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:布施駅",
+     "name_ja": "布施駅",
+     "name_romaji": "Fuse Station",
+     "lat": "34.664115",
+     "lng": "135.563598",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:河内永和駅",
+     "name_ja": "河内永和駅",
+     "name_romaji": "Kawachi-Eiwa Station",
+     "lat": "34.664293",
+     "lng": "135.573208",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:河内小阪駅",
+     "name_ja": "河内小阪駅",
+     "name_romaji": "Kawachi Kosaka Station",
+     "lat": "34.664022",
+     "lng": "135.581192",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:八戸ノ里駅",
+     "name_ja": "八戸ノ里駅",
+     "name_romaji": "Yaenosato Station",
+     "lat": "34.663744",
+     "lng": "135.589419",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:若江岩田駅",
+     "name_ja": "若江岩田駅",
+     "name_romaji": "Wakae-Iwata Station",
+     "lat": "34.663178",
+     "lng": "135.608113",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:河内花園駅",
+     "name_ja": "河内花園駅",
+     "name_romaji": "Kawachi-Hanazono Station",
+     "lat": "34.662839",
+     "lng": "135.617991",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:東花園駅",
+     "name_ja": "東花園駅",
+     "name_romaji": "Higashi-Hanazono Station",
+     "lat": "34.662521",
+     "lng": "135.626465",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:瓢簞山駅",
+     "name_ja": "瓢簞山駅",
+     "name_romaji": "Hyotan-Yama Station",
+     "lat": "34.662061",
+     "lng": "135.639022",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:枚岡駅",
+     "name_ja": "枚岡駅",
+     "name_romaji": "Hiraoka Station",
+     "lat": "34.669800",
+     "lng": "135.648170",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:額田駅 (近鉄奈良線)",
+     "name_ja": "額田駅",
+     "name_romaji": "Nukata Station",
+     "lat": "34.675343",
+     "lng": "135.651161",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:石切駅",
+     "name_ja": "石切駅",
+     "name_romaji": "Ishikiri Station",
+     "lat": "34.685228",
+     "lng": "135.655444",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_NAMBA",
+   "line_name_ja": "近鉄難波線",
+   "line_name_romaji": "Kintetsu Namba Line",
+   "order_from": {
+    "article": "近鉄難波線",
+    "revid": 111064764,
+    "timestamp": "2026-09-18T21:58:33Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪難波駅",
+     "name_ja": "大阪難波駅",
+     "name_romaji": "Osaka Namba Station",
+     "lat": "34.667181",
+     "lng": "135.497776",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日本橋駅 (Osaka Metro千日前線)",
+     "name_ja": "日本橋駅",
+     "name_romaji": "Nippombashi Station",
+     "lat": "34.666718",
+     "lng": "135.506149",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大阪上本町駅",
+     "name_ja": "大阪上本町駅",
+     "name_romaji": "Osaka Uehommachi Station",
+     "lat": "34.665581",
+     "lng": "135.520150",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_KEIHANNA",
+   "line_name_ja": "近鉄けいはんな線",
+   "line_name_romaji": "Kintetsu Keihanna Line",
+   "order_from": {
+    "article": "近鉄けいはんな線",
+    "revid": 110958524,
+    "timestamp": "2026-09-09T19:30:52Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:長田駅",
+     "name_ja": "長田駅",
+     "name_romaji": "Nagata Station",
+     "lat": "34.678758",
+     "lng": "135.591060",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:荒本駅",
+     "name_ja": "荒本駅",
+     "name_romaji": "Aramoto Station",
+     "lat": "34.678607",
+     "lng": "135.604896",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:吉田駅 (近鉄けいはんな線)",
+     "name_ja": "吉田駅",
+     "name_romaji": "Yoshita Station",
+     "lat": "34.680268",
+     "lng": "135.623006",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:新石切駅",
+     "name_ja": "新石切駅",
+     "name_romaji": "Shin-Ishikiri Station",
+     "lat": "34.680183",
+     "lng": "135.640880",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_MINAMI_OSAKA",
+   "line_name_ja": "近鉄南大阪線",
+   "line_name_romaji": "Kintetsu Minami-Osaka Line",
+   "order_from": {
+    "article": "近鉄南大阪線",
+    "revid": 112228979,
+    "timestamp": "2026-12-20T15:21:08Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪阿部野橋駅",
+     "name_ja": "大阪阿部野橋駅",
+     "name_romaji": "Osaka Abenobashi Station",
+     "lat": "34.645411",
+     "lng": "135.515421",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:河堀口駅",
+     "name_ja": "河堀口駅",
+     "name_romaji": "Koboreguchi Station",
+     "lat": "34.641169",
+     "lng": "135.524139",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:北田辺駅",
+     "name_ja": "北田辺駅",
+     "name_romaji": "Kita-Tanabe Station",
+     "lat": "34.632275",
+     "lng": "135.528897",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:今川駅 (近鉄南大阪線)",
+     "name_ja": "今川駅",
+     "name_romaji": "Imagawa Station",
+     "lat": "34.626079",
+     "lng": "135.531162",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:針中野駅",
+     "name_ja": "針中野駅",
+     "name_romaji": "Harinakano Station",
+     "lat": "34.617130",
+     "lng": "135.532978",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:矢田駅 (近鉄南大阪線)",
+     "name_ja": "矢田駅",
+     "name_romaji": "Yata Station",
+     "lat": "34.605745",
+     "lng": "135.532905",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:河内天美駅",
+     "name_ja": "河内天美駅",
+     "name_romaji": "Kawachi-Amami Station",
+     "lat": "34.586145",
+     "lng": "135.535425",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:布忍駅",
+     "name_ja": "布忍駅",
+     "name_romaji": "Nunose Station",
+     "lat": "34.577260",
+     "lng": "135.539712",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:高見ノ里駅",
+     "name_ja": "高見ノ里駅",
+     "name_romaji": "Takaminosato Station",
+     "lat": "34.575227",
+     "lng": "135.546314",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:河内松原駅",
+     "name_ja": "河内松原駅",
+     "name_romaji": "Kawachi-Matsubara Station",
+     "lat": "34.575441",
+     "lng": "135.557042",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:恵我ノ荘駅",
+     "name_ja": "恵我ノ荘駅",
+     "name_romaji": "Eganosho Station",
+     "lat": "34.573554",
+     "lng": "135.572856",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:高鷲駅",
+     "name_ja": "高鷲駅",
+     "name_romaji": "Takawashi Station",
+     "lat": "34.571566",
+     "lng": "135.584525",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:藤井寺駅",
+     "name_ja": "藤井寺駅",
+     "name_romaji": "Fujiidera Station",
+     "lat": "34.571584",
+     "lng": "135.594395",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:土師ノ里駅",
+     "name_ja": "土師ノ里駅",
+     "name_romaji": "Hajinosato Station",
+     "lat": "34.571770",
+     "lng": "135.615071",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:道明寺駅",
+     "name_ja": "道明寺駅",
+     "name_romaji": "Domyoji Station",
+     "lat": "34.568380",
+     "lng": "135.620337",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:古市駅",
+     "name_ja": "古市駅",
+     "name_romaji": "Furuichi Station",
+     "lat": "34.554199",
+     "lng": "135.609170",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:駒ヶ谷駅",
+     "name_ja": "駒ヶ谷駅",
+     "name_romaji": "Komagatani Station",
+     "lat": "34.545573",
+     "lng": "135.622166",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:上ノ太子駅",
+     "name_ja": "上ノ太子駅",
+     "name_romaji": "Kaminotaishi Station",
+     "lat": "34.532967",
+     "lng": "135.637798",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_NAGANO",
+   "line_name_ja": "近鉄長野線",
+   "line_name_romaji": "Kintetsu Nagano Line",
+   "order_from": {
+    "article": "近鉄長野線",
+    "revid": 112053587,
+    "timestamp": "2026-12-07T02:11:46Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:古市駅",
+     "name_ja": "古市駅",
+     "name_romaji": "Furuichi Station",
+     "lat": "34.554199",
+     "lng": "135.609170",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:喜志駅",
+     "name_ja": "喜志駅",
+     "name_romaji": "Kishi Station",
+     "lat": "34.522905",
+     "lng": "135.607345",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:富田林駅",
+     "name_ja": "富田林駅",
+     "name_romaji": "Tondabayashi Station",
+     "lat": "34.504529",
+     "lng": "135.601015",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:富田林西口駅",
+     "name_ja": "富田林西口駅",
+     "name_romaji": "Tondabayashi-Nishiguchi Station",
+     "lat": "34.500826",
+     "lng": "135.596690",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:川西駅",
+     "name_ja": "川西駅",
+     "name_romaji": "Kawanishi Station",
+     "lat": "34.492175",
+     "lng": "135.590870",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:滝谷不動駅",
+     "name_ja": "滝谷不動駅",
+     "name_romaji": "Takidanifudo Station",
+     "lat": "34.480964",
+     "lng": "135.586519",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:汐ノ宮駅",
+     "name_ja": "汐ノ宮駅",
+     "name_romaji": "Sionomiya Station",
+     "lat": "34.466813",
+     "lng": "135.579226",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:河内長野駅",
+     "name_ja": "河内長野駅",
+     "name_romaji": "Kawachinagano Station",
+     "lat": "34.451368",
+     "lng": "135.573460",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_DOMYOJI",
+   "line_name_ja": "近鉄道明寺線",
+   "line_name_romaji": "Kintetsu Domyoji Line",
+   "order_from": {
+    "article": "近鉄道明寺線",
+    "revid": 111916471,
+    "timestamp": "2026-11-26T22:01:52Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:道明寺駅",
+     "name_ja": "道明寺駅",
+     "name_romaji": "Domyoji Station",
+     "lat": "34.568380",
+     "lng": "135.620337",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柏原南口駅",
+     "name_ja": "柏原南口駅",
+     "name_romaji": "Kashiwara-Minamiguchi Station",
+     "lat": "34.581288",
+     "lng": "135.624947",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:柏原駅",
+     "name_ja": "柏原駅",
+     "name_romaji": "Kashiwara Station",
+     "lat": "34.586798",
+     "lng": "135.623237",
+     "prefecture": "大阪府",
+     "municipality": "柏原市",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_SHIGI",
+   "line_name_ja": "近鉄信貴線",
+   "line_name_romaji": "Kintetsu Shigi Line",
+   "order_from": {
+    "article": "近鉄信貴線",
+    "revid": 112217850,
+    "timestamp": "2026-12-19T22:32:11Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:河内山本駅",
+     "name_ja": "河内山本駅",
+     "name_romaji": "Kawachi-Yamamoto Station",
+     "lat": "34.627945",
+     "lng": "135.619326",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:服部川駅",
+     "name_ja": "服部川駅",
+     "name_romaji": "Hattorigawa Station",
+     "lat": "34.626352",
+     "lng": "135.641372",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:信貴山口駅",
+     "name_ja": "信貴山口駅",
+     "name_romaji": "Shigisanguchi Station",
+     "lat": "34.619967",
+     "lng": "135.642089",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    }
+   ]
+  },
+  {
+   "line_id": "OSAKA_MONORAIL",
+   "line_name_ja": "大阪モノレール本線",
+   "line_name_romaji": "Osaka Monorail Main Line",
+   "order_from": {
+    "article": "大阪モノレール本線",
+    "revid": 111054270,
+    "timestamp": "2026-09-17T20:47:34Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大阪空港駅",
+     "name_ja": "大阪空港駅",
+     "name_romaji": "Osaka Airport Station",
+     "lat": "34.791377",
+     "lng": "135.442003",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:蛍池駅",
+     "name_ja": "蛍池駅",
+     "name_romaji": "Hotarugaike Station",
+     "lat": "34.794017",
+     "lng": "135.449432",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柴原阪大前駅",
+     "name_ja": "柴原阪大前駅",
+     "name_romaji": "Shibahara-Handai-Mae Station",
+     "lat": "34.800347",
+     "lng": "135.458675",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:少路駅",
+     "name_ja": "少路駅",
+     "name_romaji": "Shoji Station",
+     "lat": "34.804265",
+     "lng": "135.475430",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:千里中央駅",
+     "name_ja": "千里中央駅",
+     "name_romaji": "Senri-Chuo Station",
+     "lat": "34.809880",
+     "lng": "135.495052",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山田駅 (阪急千里線)",
+     "name_ja": "山田駅",
+     "name_romaji": "Yamada Station",
+     "lat": "34.804238",
+     "lng": "135.515686",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:万博記念公園駅 (大阪モノレール本線)",
+     "name_ja": "万博記念公園駅",
+     "name_romaji": "Bampakukinenkoen Station",
+     "lat": "34.806867",
+     "lng": "135.530145",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:宇野辺駅",
+     "name_ja": "宇野辺駅",
+     "name_romaji": "Unobe Station",
+     "lat": "34.808065",
+     "lng": "135.554531",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:南茨木駅",
+     "name_ja": "南茨木駅",
+     "name_romaji": "Minami-Ibaraki Station",
+     "lat": "34.802357",
+     "lng": "135.565179",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:沢良宜駅",
+     "name_ja": "沢良宜駅",
+     "name_romaji": "Sawaragi Station",
+     "lat": "34.793095",
+     "lng": "135.565715",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:摂津駅",
+     "name_ja": "摂津駅",
+     "name_romaji": "Settsu Station",
+     "lat": "34.780155",
+     "lng": "135.561391",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:南摂津駅",
+     "name_ja": "南摂津駅",
+     "name_romaji": "Minami Settsu Station",
+     "lat": "34.765418",
+     "lng": "135.568595",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:大日駅",
+     "name_ja": "大日駅",
+     "name_romaji": "Dainichi Station",
+     "lat": "34.749905",
+     "lng": "135.578834",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:門真市駅",
+     "name_ja": "門真市駅",
+     "name_romaji": "Kadomashi Station",
+     "lat": "34.737312",
+     "lng": "135.582563",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "OSAKA_MONORAIL_SAITO",
+   "line_name_ja": "大阪モノレール彩都線",
+   "line_name_romaji": "Osaka Monorail Saito Line",
+   "order_from": {
+    "article": "大阪モノレール彩都線",
+    "revid": 110412974,
+    "timestamp": "2026-07-26T02:35:47Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:万博記念公園駅 (大阪モノレール本線)",
+     "name_ja": "万博記念公園駅",
+     "name_romaji": "Bampakukinenkoen Station",
+     "lat": "34.806867",
+     "lng": "135.530145",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:公園東口駅",
+     "name_ja": "公園東口駅",
+     "name_romaji": "Koen-Higashiguchi Station",
+     "lat": "34.810661",
+     "lng": "135.539567",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:阪大病院前駅",
+     "name_ja": "阪大病院前駅",
+     "name_romaji": "Handaibyoin-Mae Station",
+     "lat": "34.818633",
+     "lng": "135.529730",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:豊川駅 (大阪モノレール彩都線)",
+     "name_ja": "豊川駅",
+     "name_romaji": "Toyokawa Station",
+     "lat": "34.834633",
+     "lng": "135.526769",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:彩都西駅",
+     "name_ja": "彩都西駅",
+     "name_romaji": "Saito-Nishi Station",
+     "lat": "34.855262",
+     "lng": "135.522826",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    }
+   ]
+  },
+  {
+   "line_id": "HANKAI_MAIN",
+   "line_name_ja": "阪堺線",
+   "line_name_romaji": "Hankai Line",
+   "order_from": "The stop list names the first stops without 停留場 (恵美須町, 新今宮 / 天王寺, 阿倍野); they are the tram stops 恵美須町, 新今宮駅前, 天王寺駅前 and 阿倍野, not the stations.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:恵美須町駅",
+     "name_ja": "恵美須町駅",
+     "name_romaji": "Ebisucho Station",
+     "lat": "34.655598",
+     "lng": "135.505664",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新今宮駅前停留場",
+     "name_ja": "新今宮駅前停留場",
+     "name_romaji": "Shin-Imamiya-ekimae Stop",
+     "lat": "34.649342",
+     "lng": "135.503254",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:今池停留場",
+     "name_ja": "今池停留場",
+     "name_romaji": "Imaike Stop",
+     "lat": "34.645565",
+     "lng": "135.502259",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:今船停留場",
+     "name_ja": "今船停留場",
+     "name_romaji": "Imafune Stop",
+     "lat": "34.642796",
+     "lng": "135.501619",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:松田町停留場",
+     "name_ja": "松田町停留場",
+     "name_romaji": "Matsudacho Stop",
+     "lat": "34.639257",
+     "lng": "135.500856",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:北天下茶屋停留場",
+     "name_ja": "北天下茶屋停留場",
+     "name_romaji": "Kita-Tengachaya Stop",
+     "lat": "34.636813",
+     "lng": "135.500301",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:聖天坂停留場",
+     "name_ja": "聖天坂停留場",
+     "name_romaji": "Shotensaka Stop",
+     "lat": "34.633206",
+     "lng": "135.499490",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:天神ノ森停留場",
+     "name_ja": "天神ノ森停留場",
+     "name_romaji": "Tenjinnomori Stop",
+     "lat": "34.629623",
+     "lng": "135.498032",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:東玉出停留場",
+     "name_ja": "東玉出停留場",
+     "name_romaji": "Higashi-Tamade Stop",
+     "lat": "34.626542",
+     "lng": "135.495825",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:塚西停留場",
+     "name_ja": "塚西停留場",
+     "name_romaji": "Tsukanishi Stop",
+     "lat": "34.623037",
+     "lng": "135.494398",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:東粉浜停留場",
+     "name_ja": "東粉浜停留場",
+     "name_romaji": "Higashi-Kohama Stop",
+     "lat": "34.618302",
+     "lng": "135.492679",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:住吉停留場",
+     "name_ja": "住吉停留場",
+     "name_romaji": "Sumiyoshi Stop",
+     "lat": "34.614344",
+     "lng": "135.492110",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:住吉鳥居前停留場",
+     "name_ja": "住吉鳥居前停留場",
+     "name_romaji": "Sumiyoshitoriimae Stop",
+     "lat": "34.612727",
+     "lng": "135.491268",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:細井川停留場",
+     "name_ja": "細井川停留場",
+     "name_romaji": "Hosoigawa Stop",
+     "lat": "34.609964",
+     "lng": "135.491266",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:安立町停留場",
+     "name_ja": "安立町停留場",
+     "name_romaji": "Anryu-machi Stop",
+     "lat": "34.605356",
+     "lng": "135.490069",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:我孫子道停留場",
+     "name_ja": "我孫子道停留場",
+     "name_romaji": "Abikomichi Stop",
+     "lat": "34.600890",
+     "lng": "135.488974",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:大和川停留場",
+     "name_ja": "大和川停留場",
+     "name_romaji": "Yamatogawa Stop",
+     "lat": "34.594963",
+     "lng": "135.486811",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:高須神社停留場",
+     "name_ja": "高須神社停留場",
+     "name_romaji": "Takasu-jinja Stop",
+     "lat": "34.590715",
+     "lng": "135.485253",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:綾ノ町停留場",
+     "name_ja": "綾ノ町停留場",
+     "name_romaji": "Ayanocho Stop",
+     "lat": "34.587890",
+     "lng": "135.483030",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:神明町停留場",
+     "name_ja": "神明町停留場",
+     "name_romaji": "Shinmeicho Stop",
+     "lat": "34.585372",
+     "lng": "135.480245",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:妙国寺前停留場",
+     "name_ja": "妙国寺前停留場",
+     "name_romaji": "Myokokuji-Mae Stop",
+     "lat": "34.583538",
+     "lng": "135.478547",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:花田口停留場",
+     "name_ja": "花田口停留場",
+     "name_romaji": "Hanataguchi Stop",
+     "lat": "34.581646",
+     "lng": "135.476792",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:大小路停留場",
+     "name_ja": "大小路停留場",
+     "name_romaji": "Oshoji Stop",
+     "lat": "34.579047",
+     "lng": "135.474384",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:宿院停留場",
+     "name_ja": "宿院停留場",
+     "name_romaji": "Shukuin Stop",
+     "lat": "34.576384",
+     "lng": "135.471867",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:寺地町停留場",
+     "name_ja": "寺地町停留場",
+     "name_romaji": "Teradicho Stop",
+     "lat": "34.573396",
+     "lng": "135.469147",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:御陵前停留場",
+     "name_ja": "御陵前停留場",
+     "name_romaji": "Goryo-mae Stop",
+     "lat": "34.570418",
+     "lng": "135.466353",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:東湊停留場",
+     "name_ja": "東湊停留場",
+     "name_romaji": "Higashiminato Stop",
+     "lat": "34.564698",
+     "lng": "135.462538",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:石津北停留場",
+     "name_ja": "石津北停留場",
+     "name_romaji": "Ishizu-Kita Stop",
+     "lat": "34.560457",
+     "lng": "135.459063",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:石津停留場",
+     "name_ja": "石津停留場",
+     "name_romaji": "Ishizu Stop",
+     "lat": "34.555347",
+     "lng": "135.454935",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:船尾停留場",
+     "name_ja": "船尾停留場",
+     "name_romaji": "Funao Stop",
+     "lat": "34.549834",
+     "lng": "135.450483",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:浜寺駅前停留場",
+     "name_ja": "浜寺駅前停留場",
+     "name_romaji": "Hamadera-ekimae Stop",
+     "lat": "34.541949",
+     "lng": "135.443485",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 31
+    }
+   ]
+  },
+  {
+   "line_id": "HANKAI_UEMACHI",
+   "line_name_ja": "上町線",
+   "line_name_romaji": "Uemachi Line",
+   "order_from": "The stop list names the first stops without 停留場 (恵美須町, 新今宮 / 天王寺, 阿倍野); they are the tram stops 恵美須町, 新今宮駅前, 天王寺駅前 and 阿倍野, not the stations.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:阿倍野駅",
+     "name_ja": "阿倍野駅",
+     "name_romaji": "Abeno Station",
+     "lat": "34.642486",
+     "lng": "135.511992",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:松虫停留場",
+     "name_ja": "松虫停留場",
+     "name_romaji": "Matsumushi Stop",
+     "lat": "34.635657",
+     "lng": "135.509865",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:東天下茶屋停留場",
+     "name_ja": "東天下茶屋停留場",
+     "name_romaji": "Higashi-Tengachaya Stop",
+     "lat": "34.632809",
+     "lng": "135.508631",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:北畠停留場",
+     "name_ja": "北畠停留場",
+     "name_romaji": "Kitabatake Stop",
+     "lat": "34.627344",
+     "lng": "135.505479",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:姫松停留場",
+     "name_ja": "姫松停留場",
+     "name_romaji": "Himematsu Stop",
+     "lat": "34.624165",
+     "lng": "135.503207",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:帝塚山三丁目停留場",
+     "name_ja": "帝塚山三丁目停留場",
+     "name_romaji": "Tezukayama 3-Chome Stop",
+     "lat": "34.620640",
+     "lng": "135.500785",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:帝塚山四丁目停留場",
+     "name_ja": "帝塚山四丁目停留場",
+     "name_romaji": "Tezukayama 4-Chome Stop",
+     "lat": "34.617745",
+     "lng": "135.499076",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:神ノ木停留場",
+     "name_ja": "神ノ木停留場",
+     "name_romaji": "Kaminoki Stop",
+     "lat": "34.615872",
+     "lng": "135.497105",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:住吉停留場",
+     "name_ja": "住吉停留場",
+     "name_romaji": "Sumiyoshi Stop",
+     "lat": "34.614344",
+     "lng": "135.492110",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MIZUMA",
+   "line_name_ja": "水間線",
+   "line_name_romaji": "Mizuma Line",
+   "order_from": {
+    "article": "水間鉄道水間線",
+    "revid": 112206039,
+    "timestamp": "2026-12-19T00:16:00Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:貝塚駅",
+     "name_ja": "貝塚駅",
+     "name_romaji": "Kaizuka Station",
+     "lat": "34.445520",
+     "lng": "135.357577",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:貝塚市役所前駅",
+     "name_ja": "貝塚市役所前駅",
+     "name_romaji": "Kaizuka Shiyakusho-Mae Station",
+     "lat": "34.439483",
+     "lng": "135.360475",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:近義の里駅",
+     "name_ja": "近義の里駅",
+     "name_romaji": "Koginosato Station",
+     "lat": "34.437068",
+     "lng": "135.362707",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:石才駅",
+     "name_ja": "石才駅",
+     "name_romaji": "Ishizai Station",
+     "lat": "34.430798",
+     "lng": "135.368032",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:清児駅",
+     "name_ja": "清児駅",
+     "name_romaji": "Sechigo Station",
+     "lat": "34.424870",
+     "lng": "135.372233",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:名越駅",
+     "name_ja": "名越駅",
+     "name_romaji": "Nagose Station",
+     "lat": "34.421466",
+     "lng": "135.375007",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:森駅",
+     "name_ja": "森駅",
+     "name_romaji": "Mori Station",
+     "lat": "34.414334",
+     "lng": "135.381808",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:三ツ松駅",
+     "name_ja": "三ツ松駅",
+     "name_romaji": "Mitsumatsu Station",
+     "lat": "34.410895",
+     "lng": "135.383325",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:三ヶ山口駅",
+     "name_ja": "三ヶ山口駅",
+     "name_romaji": "Mikeyamaguchi Station",
+     "lat": "34.407245",
+     "lng": "135.384985",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:水間観音駅",
+     "name_ja": "水間観音駅",
+     "name_romaji": "Mizumakannon Station",
+     "lat": "34.403339",
+     "lng": "135.385527",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "NOSE_MYOKEN",
+   "line_name_ja": "能勢電鉄妙見線",
+   "line_name_romaji": "Nose Electric Railway Myoken Line",
+   "order_from": {
+    "article": "能勢電鉄妙見線",
+    "revid": 111785760,
+    "timestamp": "2026-11-16T00:13:18Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:光風台駅",
+     "name_ja": "光風台駅",
+     "name_romaji": "Kofudai Station",
+     "lat": "34.900119",
+     "lng": "135.431648",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:ときわ台駅 (能勢電鉄妙見線)",
+     "name_ja": "ときわ台駅",
+     "name_romaji": "Tokiwadai Station",
+     "lat": "34.906020",
+     "lng": "135.437962",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:妙見口駅",
+     "name_ja": "妙見口駅",
+     "name_romaji": "Myokenguchi Station",
+     "lat": "34.911591",
+     "lng": "135.444814",
+     "prefecture": "大阪府",
+     "municipality": "",
+     "seq": 14
+    }
+   ]
+  }
+ ]
+}

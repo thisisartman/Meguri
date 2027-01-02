@@ -219,5 +219,21 @@ python tools/trip-catalog/refine_kyoto.py tools/packs/catalogue-regions.csv
 - A new station's row is unconfirmed; a station already published as having a stamp keeps its availability on its new lines (17 rows).
 - Keys naming their line: 岩倉駅 (叡山電鉄鞍馬線), 大宮駅 (阪急京都本線), 石原駅 (山陰本線), 嵐山駅 (嵐電嵐山本線), 宇治駅 (京阪宇治線), 伏見駅, 十条駅 and 大久保駅 (近鉄京都線), 十条駅 (京都市営地下鉄烏丸線), 大江駅 (京都丹後鉄道宮福線), 東雲駅 (京都丹後鉄道宮舞線).
 - No OSM node: Keihan's Cable Hachimangu-Sanjo, and the Sagano Scenic Railway's Torokko Hozukyo and Torokko Kameoka. Nodes on no line: an amusement train and the Kasamatsu cable car (丹後海陸交通).
-- Colours: from OSM for the Nara, Katamachi, Maizuru, Kosei and Obama lines, the subway, Kintetsu Kyoto, Hankyu Arashiyama, Keihan Uji, Randen Kitano, Kurama and the Tango lines (Kyoto's OSM names with the operator's long name are in `ALIASES`). Neutral: the San'in Line (JR West colours only the Sagano section), Keihan Main and Keishin, Hankyu Kyoto and Randen Arashiyama (two colours each in OSM), the Eizan Line (only the word green), the cable cars and the Sagano Scenic Railway.
+- Colours: from OSM for the Nara, Katamachi, Maizuru, Kosei and Obama lines, the subway, Kintetsu Kyoto, Hankyu Arashiyama, Keihan Uji, Randen Kitano, Kurama and the Tango lines (Kyoto's OSM names with the operator's long name are in `ALIASES`). Neutral: the San'in Line (JR West colours only the Sagano section), Keishin, Hankyu Kyoto and Randen Arashiyama (two colours each in OSM), the Eizan Line (only the word green), the cable cars and the Sagano Scenic Railway.
 - Ekitag: JR West has none. The published Keihan, Hankyu, Kintetsu and Eizan tags already cover what the cached releases name; a Shiga campaign (2026-09) is a stamp rally and is not added.
+
+## Every Osaka line (2027-01-02)
+Osaka's published pack (2026-12) had only the stations with a listed paper stamp, on the JR lines, the Keihan Main Line and Hankyu Kyoto. With an Osaka OSM snapshot (594 nodes) and `data/osaka-line-defs.json`, in the regional catalogue:
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-27 tools/trip-catalog/sources/osm-osaka-stations-2027-01-02.json
+python tools/trip-catalog/build_osaka_lines.py
+python tools/trip-catalog/refine_osaka.py tools/packs/catalogue-regions.csv
+```
+
+- The published lines keep their numbers and get their other Osaka stations (Hanwa to Yamanakadani, Sakurajima, Kansai Airport, Katamachi, Keihan Main to Kuzuha, Hankyu Kyoto to Minase). New lines: the nine Osaka Metro lines, Kita-Osaka Kyuko, Keihan Nakanoshima and Katano, Hankyu Senri, Takarazuka, Minoo and Kobe, Hanshin Main and Namba, Nankai Main, Koya (with the Shiomibashi section), Airport, Takashinohama, Tanagawa and Semboku, Kintetsu Osaka, Nara, Namba, Keihanna, Minami-Osaka, Nagano, Domyoji and Shigi, the Osaka Monorail and its Saito line, Hankai's two tram lines, Mizuma, Nose Electric Myoken (Kofudai onwards) and the Tokaido Shinkansen at Shin-Osaka. 54 lines, 599 rows, 480 stations, all with a city.
+- Lines running into Hyogo, Nara, Wakayama or Kyoto are numbered over their whole length; `rows_from`/`rows_to` keep rows to Osaka's stations.
+- Hankai's stop list names its first stops without 停留場; the defs give an `order` with the tram stops 恵美須町, 新今宮駅前, 天王寺駅前 and 阿倍野. OSM spells 瓢箪山 with 箪 (`osm_names`). Ten tram stops and three Nankai stations have romaji in the defs.
+- A new station's row is unconfirmed; a station already published as having a stamp keeps its availability on its new lines (27 rows).
+- Colours: from OSM for the Osaka Metro lines, Kita-Osaka Kyuko, Keihan Katano, Hankyu Senri, Takarazuka and Minoo, Nankai Koya, Takashinohama, Tanagawa and Semboku, the Kintetsu lines, the monorail and Nose Electric. `line_colours.py` reads the operators' long names (大阪市高速電気軌道, 近畿日本鉄道, 阪急電鉄, 阪神電気鉄道, 南海電気鉄道, 京阪電気鉄道) and drops Kintetsu's and Hanshin's 普通; this also gives the published Yamatoji, Hanwa and Keihan Main lines a colour (they had none; no colour changed). Neutral: Hankyu Kyoto and Kobe and Nankai Main (several colours in OSM), Keihan Nakanoshima, Hanshin, Nankai Airport, the Hankai trams and Mizuma (no colour or no matching name).
+- Ekitag: the published Osaka tags (Keihan, Hankyu, the monorail, Kintetsu, Kita-Osaka Kyuko, Nose Electric, Hanshin) already cover what the cached releases name; JR West has none.

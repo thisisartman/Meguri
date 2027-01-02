@@ -57,7 +57,10 @@ ALIASES = {
     # Kyoto: OSM keeps the operator's long name (and the local trains' 普通)
     "KEIFUKU_ARASHIYAMA": ["京福電気鉄道嵐山本線"],
     "KEIFUKU_KITANO": ["京福電気鉄道北野線"],
-    "KINTETSU_KYOTO": ["近畿日本鉄道京都線 普通"],
+    "KINTETSU_KYOTO": ["近畿日本鉄道京都線"],
+    # Osaka
+    "KITAKYU": ["北大阪急行電鉄南北線"],
+    "OSAKA_MONORAIL_SAITO": ["大阪モノレール国際文化公園都市モノレール線"],
 }
 
 # Long operator names in OSM line names, and the short form the catalogue uses
@@ -65,8 +68,11 @@ OPERATORS = [
     ("東京地下鉄", "東京メトロ"), ("東京都交通局", "都営"), ("東急電鉄", "東急"), ("京王電鉄", "京王"),
     ("西武鉄道", "西武"), ("東武鉄道", "東武"), ("京成電鉄", "京成"), ("小田急電鉄", "小田急"), ("京浜急行電鉄", "京急"),
     ("名古屋鉄道", "名鉄"),
+    ("大阪市高速電気軌道", "OsakaMetro"), ("近畿日本鉄道", "近鉄"), ("阪急電鉄", "阪急"), ("阪神電気鉄道", "阪神"),
+    ("南海電気鉄道", "南海"), ("京阪電気鉄道", "京阪"),
 ]
-SHORT = ["東京メトロ", "都営", "東急", "京王", "西武", "東武", "京成", "小田急", "京急", "名鉄"]
+SHORT = ["東京メトロ", "都営", "東急", "京王", "西武", "東武", "京成", "小田急", "京急", "名鉄", "OsakaMetro", "近鉄", "阪急",
+         "阪神", "南海", "京阪"]
 # Operators of one or two lines, whose name in front of a line's may be left out
 SMALL = ["北越急行", "えちごトキめき鉄道", "秩父鉄道", "首都圏新都市鉄道", "東京臨海高速鉄道", "埼玉高速鉄道"]
 PREF_CODES = {"茨城県": "JP-08", "群馬県": "JP-10", "埼玉県": "JP-11", "東京都": "JP-13", "新潟県": "JP-15", "福井県": "JP-18",
@@ -88,6 +94,8 @@ def norm(name):
     s = re.sub(r"\([^)]*\)", "", s)
     s = re.sub(r"\s+", "", s)
     s = s.removeprefix("JR")
+    # Kintetsu's and Hanshin's local trains: 近畿日本鉄道大阪線 普通 (大阪上本町 <=> 伊勢中川)
+    s = s.removesuffix("普通")
     for long, short in OPERATORS:
         if s.startswith(long):
             s = short + s[len(long):]

@@ -1,0 +1,462 @@
+{
+ "about": "Input of build_osaka_lines.py: every railway line with a station in Osaka. Keys as in tokyo-line-defs.json. The published Osaka pack (2026-12) had only stations with a listed paper stamp; its lines keep their numbers and get their other stations (the JR Kyoto, Kobe, Yamatoji, Osaka Loop, Tozai and Osaka Higashi lines were already complete). Lines running on into another prefecture are numbered over their whole length; rows_from/rows_to keep rows to Osaka's stations.",
+ "romaji": {
+  "今池停留場": "Imaike Stop",
+  "今船停留場": "Imafune Stop",
+  "大和川停留場": "Yamatogawa Stop",
+  "安立町停留場": "Anryu-machi Stop",
+  "御陵前停留場": "Goryo-mae Stop",
+  "浜寺駅前停留場": "Hamadera-ekimae Stop",
+  "石津停留場": "Ishizu Stop",
+  "細井川停留場": "Hosoigawa Stop",
+  "船尾停留場": "Funao Stop",
+  "高須神社停留場": "Takasu-jinja Stop",
+  "浜寺公園駅": "Hamaderakoen Station",
+  "諏訪ノ森駅": "Suwanomori Station",
+  "高石駅": "Takaishi Station",
+  "新今宮駅前停留場": "Shin-Imamiya-ekimae Stop",
+  "天王寺駅前停留場": "Tennoji-ekimae Stop",
+  "恵美須町停留場": "Ebisucho Stop",
+  "阿倍野停留場": "Abeno Stop"
+ },
+ "osm_names": {
+  "_why": "OSM spells the name with another character.",
+  "瓢簞山駅": [
+   "瓢箪山"
+  ]
+ },
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道新幹線",
+   "table": "駅一覧",
+   "rows_from": "新大阪駅",
+   "rows_to": "新大阪駅"
+  },
+  {
+   "line_id": "JR_KATAMACHI",
+   "line_name_ja": "片町線",
+   "line_name_romaji": "Katamachi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "片町線",
+   "table": "本線（学研都市線）",
+   "rows_from": "長尾駅"
+  },
+  {
+   "line_id": "JR_HANWA",
+   "line_name_ja": "阪和線",
+   "line_name_romaji": "Hanwa Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "阪和線",
+   "table": "駅一覧",
+   "rows_to": "山中渓駅",
+   "why": "Kii onwards is in Wakayama."
+  },
+  {
+   "line_id": "JR_SAKURAJIMA",
+   "line_name_ja": "桜島線",
+   "line_name_romaji": "Sakurajima Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "桜島線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_KANSAI_AIRPORT",
+   "line_name_ja": "関西空港線",
+   "line_name_romaji": "Kansai Airport Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "関西空港線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_MIDOSUJI",
+   "line_name_ja": "Osaka Metro御堂筋線",
+   "line_name_romaji": "Osaka Metro Midosuji Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro御堂筋線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_TANIMACHI",
+   "line_name_ja": "Osaka Metro谷町線",
+   "line_name_romaji": "Osaka Metro Tanimachi Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro谷町線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_YOTSUBASHI",
+   "line_name_ja": "Osaka Metro四つ橋線",
+   "line_name_romaji": "Osaka Metro Yotsubashi Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro四つ橋線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_CHUO",
+   "line_name_ja": "Osaka Metro中央線",
+   "line_name_romaji": "Osaka Metro Chuo Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro中央線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_SENNICHIMAE",
+   "line_name_ja": "Osaka Metro千日前線",
+   "line_name_romaji": "Osaka Metro Sennichimae Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro千日前線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_SAKAISUJI",
+   "line_name_ja": "Osaka Metro堺筋線",
+   "line_name_romaji": "Osaka Metro Sakaisuji Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro堺筋線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_NAGAHORI",
+   "line_name_ja": "Osaka Metro長堀鶴見緑地線",
+   "line_name_romaji": "Osaka Metro Nagahori Tsurumi-ryokuchi Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro長堀鶴見緑地線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_IMAZATOSUJI",
+   "line_name_ja": "Osaka Metro今里筋線",
+   "line_name_romaji": "Osaka Metro Imazatosuji Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro今里筋線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "METRO_NEWTRAM",
+   "line_name_ja": "Osaka Metro南港ポートタウン線",
+   "line_name_romaji": "Osaka Metro Nanko Port Town Line",
+   "op": "大阪市高速電気軌道",
+   "wiki": "Osaka_Metro南港ポートタウン線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KITAKYU",
+   "line_name_ja": "北大阪急行線",
+   "line_name_romaji": "Kita-Osaka Kyuko Line",
+   "op": "北大阪急行電鉄",
+   "wiki": "北大阪急行電鉄南北線",
+   "table": "営業中の区間"
+  },
+  {
+   "line_id": "KEIHAN_MAIN",
+   "line_name_ja": "京阪本線・鴨東線",
+   "line_name_romaji": "Keihan Main Line and Oto Line",
+   "op": "京阪電気鉄道",
+   "wiki": "京阪本線",
+   "table": "駅一覧",
+   "rows_to": "樟葉駅",
+   "why": "Numbered as the published rows; Hashimoto onwards is in Kyoto."
+  },
+  {
+   "line_id": "KEIHAN_NAKANOSHIMA",
+   "line_name_ja": "京阪中之島線",
+   "line_name_romaji": "Keihan Nakanoshima Line",
+   "op": "京阪電気鉄道",
+   "wiki": "京阪中之島線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIHAN_KATANO",
+   "line_name_ja": "京阪交野線",
+   "line_name_romaji": "Keihan Katano Line",
+   "op": "京阪電気鉄道",
+   "wiki": "京阪交野線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "HANKYU_KYOTO",
+   "line_name_ja": "阪急京都本線",
+   "line_name_romaji": "Hankyu Kyoto Main Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急京都本線",
+   "table": "駅一覧",
+   "rows_to": "水無瀬駅"
+  },
+  {
+   "line_id": "HANKYU_SENRI",
+   "line_name_ja": "阪急千里線",
+   "line_name_romaji": "Hankyu Senri Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急千里線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "HANKYU_TAKARAZUKA",
+   "line_name_ja": "阪急宝塚本線",
+   "line_name_romaji": "Hankyu Takarazuka Main Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急宝塚本線",
+   "table": "駅一覧",
+   "rows_to": "池田駅"
+  },
+  {
+   "line_id": "HANKYU_MINOO",
+   "line_name_ja": "阪急箕面線",
+   "line_name_romaji": "Hankyu Minoo Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急箕面線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "HANKYU_KOBE",
+   "line_name_ja": "阪急神戸本線",
+   "line_name_romaji": "Hankyu Kobe Main Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急神戸本線",
+   "table": "駅一覧",
+   "rows_to": "神崎川駅"
+  },
+  {
+   "line_id": "HANSHIN_MAIN",
+   "line_name_ja": "阪神本線",
+   "line_name_romaji": "Hanshin Main Line",
+   "op": "阪神電気鉄道",
+   "wiki": "阪神本線",
+   "table": "駅一覧",
+   "rows_to": "千船駅"
+  },
+  {
+   "line_id": "HANSHIN_NAMBA",
+   "line_name_ja": "阪神なんば線",
+   "line_name_romaji": "Hanshin Namba Line",
+   "op": "阪神電気鉄道",
+   "wiki": "阪神なんば線",
+   "table": "駅一覧",
+   "rows_to": "出来島駅"
+  },
+  {
+   "line_id": "NANKAI_MAIN",
+   "line_name_ja": "南海本線",
+   "line_name_romaji": "Nankai Main Line",
+   "op": "南海電気鉄道",
+   "wiki": "南海本線",
+   "table": "駅一覧",
+   "rows_to": "孝子駅"
+  },
+  {
+   "line_id": "NANKAI_KOYA",
+   "line_name_ja": "南海高野線",
+   "line_name_romaji": "Nankai Koya Line",
+   "op": "南海電気鉄道",
+   "wiki": "南海高野線",
+   "table": "難波駅 - 岸里玉出駅 - 極楽橋駅間",
+   "rows_to": "天見駅"
+  },
+  {
+   "line_id": "NANKAI_SHIOMIBASHI",
+   "line_name_ja": "南海高野線（汐見橋線）",
+   "line_name_romaji": "Nankai Koya Line (Shiomibashi Line)",
+   "op": "南海電気鉄道",
+   "wiki": "南海高野線",
+   "table": "汐見橋駅 - 岸里玉出駅間"
+  },
+  {
+   "line_id": "NANKAI_AIRPORT",
+   "line_name_ja": "南海空港線",
+   "line_name_romaji": "Nankai Airport Line",
+   "op": "南海電気鉄道",
+   "wiki": "南海空港線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NANKAI_TAKASHINOHAMA",
+   "line_name_ja": "南海高師浜線",
+   "line_name_romaji": "Nankai Takashinohama Line",
+   "op": "南海電気鉄道",
+   "wiki": "南海高師浜線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NANKAI_TANAGAWA",
+   "line_name_ja": "南海多奈川線",
+   "line_name_romaji": "Nankai Tanagawa Line",
+   "op": "南海電気鉄道",
+   "wiki": "南海多奈川線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NANKAI_SEMBOKU",
+   "line_name_ja": "南海泉北線",
+   "line_name_romaji": "Nankai Semboku Line",
+   "op": "南海電気鉄道",
+   "wiki": "泉北高速鉄道線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KINTETSU_OSAKA",
+   "line_name_ja": "近鉄大阪線",
+   "line_name_romaji": "Kintetsu Osaka Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄大阪線",
+   "table": "駅一覧",
+   "rows_to": "大阪教育大前駅"
+  },
+  {
+   "line_id": "KINTETSU_NARA",
+   "line_name_ja": "近鉄奈良線",
+   "line_name_romaji": "Kintetsu Nara Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄奈良線",
+   "table": "駅一覧",
+   "rows_to": "石切駅"
+  },
+  {
+   "line_id": "KINTETSU_NAMBA",
+   "line_name_ja": "近鉄難波線",
+   "line_name_romaji": "Kintetsu Namba Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄難波線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KINTETSU_KEIHANNA",
+   "line_name_ja": "近鉄けいはんな線",
+   "line_name_romaji": "Kintetsu Keihanna Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄けいはんな線",
+   "table": "駅一覧",
+   "rows_to": "新石切駅"
+  },
+  {
+   "line_id": "KINTETSU_MINAMI_OSAKA",
+   "line_name_ja": "近鉄南大阪線",
+   "line_name_romaji": "Kintetsu Minami-Osaka Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄南大阪線",
+   "table": "駅一覧",
+   "rows_to": "上ノ太子駅"
+  },
+  {
+   "line_id": "KINTETSU_NAGANO",
+   "line_name_ja": "近鉄長野線",
+   "line_name_romaji": "Kintetsu Nagano Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄長野線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KINTETSU_DOMYOJI",
+   "line_name_ja": "近鉄道明寺線",
+   "line_name_romaji": "Kintetsu Domyoji Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄道明寺線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KINTETSU_SHIGI",
+   "line_name_ja": "近鉄信貴線",
+   "line_name_romaji": "Kintetsu Shigi Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄信貴線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "OSAKA_MONORAIL",
+   "line_name_ja": "大阪モノレール本線",
+   "line_name_romaji": "Osaka Monorail Main Line",
+   "op": "大阪モノレール",
+   "wiki": "大阪モノレール線",
+   "table": "営業中の区間"
+  },
+  {
+   "line_id": "OSAKA_MONORAIL_SAITO",
+   "line_name_ja": "大阪モノレール彩都線",
+   "line_name_romaji": "Osaka Monorail Saito Line",
+   "op": "大阪モノレール",
+   "wiki": "大阪モノレール彩都線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "HANKAI_MAIN",
+   "line_name_ja": "阪堺線",
+   "line_name_romaji": "Hankai Line",
+   "op": "阪堺電気軌道",
+   "order": [
+    "恵美須町停留場",
+    "新今宮駅前停留場",
+    "今池停留場",
+    "今船停留場",
+    "松田町停留場",
+    "北天下茶屋停留場",
+    "聖天坂停留場",
+    "天神ノ森停留場",
+    "東玉出停留場",
+    "塚西停留場",
+    "東粉浜停留場",
+    "住吉停留場",
+    "住吉鳥居前停留場",
+    "細井川停留場",
+    "安立町停留場",
+    "我孫子道停留場",
+    "大和川停留場",
+    "高須神社停留場",
+    "綾ノ町停留場",
+    "神明町停留場",
+    "妙国寺前停留場",
+    "花田口停留場",
+    "大小路停留場",
+    "宿院停留場",
+    "寺地町停留場",
+    "御陵前停留場",
+    "東湊停留場",
+    "石津北停留場",
+    "石津停留場",
+    "船尾停留場",
+    "浜寺駅前停留場"
+   ],
+   "why": "The stop list names the first stops without 停留場 (恵美須町, 新今宮 / 天王寺, 阿倍野); they are the tram stops 恵美須町, 新今宮駅前, 天王寺駅前 and 阿倍野, not the stations."
+  },
+  {
+   "line_id": "HANKAI_UEMACHI",
+   "line_name_ja": "上町線",
+   "line_name_romaji": "Uemachi Line",
+   "op": "阪堺電気軌道",
+   "order": [
+    "天王寺駅前停留場",
+    "阿倍野停留場",
+    "松虫停留場",
+    "東天下茶屋停留場",
+    "北畠停留場",
+    "姫松停留場",
+    "帝塚山三丁目停留場",
+    "帝塚山四丁目停留場",
+    "神ノ木停留場",
+    "住吉停留場"
+   ],
+   "why": "The stop list names the first stops without 停留場 (恵美須町, 新今宮 / 天王寺, 阿倍野); they are the tram stops 恵美須町, 新今宮駅前, 天王寺駅前 and 阿倍野, not the stations."
+  },
+  {
+   "line_id": "MIZUMA",
+   "line_name_ja": "水間線",
+   "line_name_romaji": "Mizuma Line",
+   "op": "水間鉄道",
+   "wiki": "水間鉄道水間線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NOSE_MYOKEN",
+   "line_name_ja": "能勢電鉄妙見線",
+   "line_name_romaji": "Nose Electric Railway Myoken Line",
+   "op": "能勢電鉄",
+   "wiki": "能勢電鉄妙見線",
+   "table": "駅一覧",
+   "rows_from": "光風台駅",
+   "why": "Kofudai to Myokenguchi are in Osaka; the stations before are in Hyogo."
+  }
+ ]
+}

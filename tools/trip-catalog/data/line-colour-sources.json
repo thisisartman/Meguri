@@ -203,17 +203,17 @@
   },
   "JR_TOKAIDO_CENTRAL": {
    "colour": "#F77321",
-   "source": "wikipedia:東海道線 (名古屋地区)",
+   "source": "wikipedia:東海道線_(名古屋地区)",
    "note": "路線色 in the infobox of the Nagoya and Shizuoka area articles (orange, line code CA); OSM has JR Central #F47921 and another relation #FFA500 (read 2027-01-02)"
   },
   "JR_CHUO_CENTRAL": {
    "colour": "#3B6C9C",
-   "source": "wikipedia:中央線 (名古屋地区)",
+   "source": "wikipedia:中央線_(名古屋地区)",
    "note": "路線色 in the infobox; the text says blue (line code CF); OSM has no colour on the line (read 2027-01-02)"
   },
   "JR_KANSAI": {
    "colour": "#3DBC87",
-   "source": "wikipedia:関西線 (名古屋地区)",
+   "source": "wikipedia:関西線_(名古屋地区)",
    "note": "路線色 in the infobox; the text says turquoise blue (line code CJ); OSM has no colour (read 2027-01-02)"
   },
   "NAGOYA_HIGASHIYAMA": {

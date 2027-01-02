@@ -1473,7 +1473,8 @@
     "route/11830285 JR東海道本線快速 [#007AC2]",
     "route/18814789 JR宝塚線・JR京都線 普通 (宝塚 => 高槻) [#0072ba]",
     "route/18799642 JR宝塚線・JR京都線 普通 (新三田 => 高槻) [#0072ba]",
-    "route/5329254 JR京都線 (track)"
+    "route/5329254 JR京都線 (track)",
+    "route/17269036 JR東海道本線普通 [#007AC2]"
    ]
   },
   "JR_KATAMACHI": {
@@ -1492,10 +1493,13 @@
   },
   "JR_YAMATOJI": {
    "name_ja": "大和路線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#02AD73",
+   "source": "osm",
+   "osm": [
+    "route_master/11810049 JR大和路線 普通 (JR難波 <=> 加茂) [#02AD73]",
+    "route/11810048 JR大和路線 普通 (JR難波 => 加茂) [#02AD73]",
+    "route/11808601 JR大和路線 普通 (加茂 => JR難波) [#02AD73]"
+   ]
   },
   "JR_MAIZURU": {
    "name_ja": "舞鶴線",
@@ -1509,10 +1513,11 @@
   },
   "KEIHAN_MAIN": {
    "name_ja": "京阪本線・鴨東線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#5BA094",
+   "source": "osm",
+   "osm": [
+    "route/1921059 京阪電気鉄道京阪本線・鴨東線 (track) [#5BA094]"
+   ]
   },
   "JR_KOBE": {
    "name_ja": "JR神戸線",
@@ -1544,19 +1549,23 @@
   },
   "JR_HANWA": {
    "name_ja": "阪和線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no colour tag in OSM",
+   "colour": "#F79C1F",
+   "source": "osm",
    "osm": [
+    "route_master/11557282 JR阪和線 普通 (天王寺 <=> 和歌山) [#F79C1F]",
+    "route/11000052 JR阪和線 普通 (和歌山 => 天王寺) [#F79C1F]",
+    "route/11000345 JR阪和線 普通 (天王寺 => 和歌山) [#F79C1F]",
     "route/1868625 JR阪和線 (track)"
    ]
   },
   "JR_HANWA_HAGOROMO": {
    "name_ja": "阪和線（羽衣線）",
-   "colour": "",
-   "source": "",
-   "why_empty": "no colour tag in OSM",
+   "colour": "#F79C1F",
+   "source": "osm",
    "osm": [
+    "route_master/11557282 JR阪和線 普通 (天王寺 <=> 和歌山) [#F79C1F]",
+    "route/11000052 JR阪和線 普通 (和歌山 => 天王寺) [#F79C1F]",
+    "route/11000345 JR阪和線 普通 (天王寺 => 和歌山) [#F79C1F]",
     "route/1868625 JR阪和線 (track)"
    ]
   },
@@ -1675,7 +1684,7 @@
   "JR_TOKAIDO_CENTRAL": {
    "name_ja": "東海道本線",
    "colour": "#F77321",
-   "source": "wikipedia:東海道線 (名古屋地区)",
+   "source": "wikipedia:東海道線_(名古屋地区)",
    "note": "路線色 in the infobox of the Nagoya and Shizuoka area articles (orange, line code CA); OSM has JR Central #F47921 and another relation #FFA500 (read 2027-01-02)",
    "osm_result": "OSM gives more than one colour: #F47921, #FFA500",
    "osm": [
@@ -1694,7 +1703,7 @@
   "JR_CHUO_CENTRAL": {
    "name_ja": "中央本線",
    "colour": "#3B6C9C",
-   "source": "wikipedia:中央線 (名古屋地区)",
+   "source": "wikipedia:中央線_(名古屋地区)",
    "note": "路線色 in the infobox; the text says blue (line code CF); OSM has no colour on the line (read 2027-01-02)",
    "osm_result": "no colour tag in OSM",
    "osm": [
@@ -1709,7 +1718,7 @@
   "JR_KANSAI": {
    "name_ja": "関西本線",
    "colour": "#3DBC87",
-   "source": "wikipedia:関西線 (名古屋地区)",
+   "source": "wikipedia:関西線_(名古屋地区)",
    "note": "路線色 in the infobox; the text says turquoise blue (line code CJ); OSM has no colour (read 2027-01-02)",
    "osm_result": "no colour tag in OSM",
    "osm": [
@@ -1998,8 +2007,11 @@
    "colour": "#153F97",
    "source": "wikipedia:近鉄名古屋線",
    "note": "路線色 in the infobox; OSM route master of the local trains agrees (#153F97), other relations have none (read 2027-01-02)",
-   "osm_result": "no colour tag in OSM",
+   "osm_result": "#153F97",
    "osm": [
+    "route_master/11949997 近鉄名古屋線 普通 (近鉄名古屋 => 伊勢中川) [#153F97]",
+    "route/11949878 近鉄名古屋線 普通 (近鉄名古屋 => 伊勢中川) [#153F97]",
+    "route/11949996 近畿日本鉄道名古屋線 普通 (伊勢中川 => 近鉄名古屋) [#153F97]",
     "route/1868218 近鉄名古屋線 (track)"
    ]
   },
@@ -2116,15 +2128,17 @@
    "osm": [
     "route_master/11940264 京阪宇治線 [#5BA094]",
     "route/11102876 京阪宇治線 (中書島=>宇治) [#5BA094]",
-    "route/11940245 京阪宇治線 (宇治 => 中書島) [#5BA094]"
+    "route/11940245 京阪宇治線 (宇治 => 中書島) [#5BA094]",
+    "route/1921070 京阪電気鉄道宇治線 (track)"
    ]
   },
   "KEIHAN_KEISHIN": {
    "name_ja": "京阪京津線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#ABCD25",
+   "source": "osm",
+   "osm": [
+    "route/3978024 京阪電気鉄道京津線 (track) [#abcd25]"
+   ]
   },
   "KEIHAN_CABLE": {
    "name_ja": "京阪鋼索線",
@@ -2160,14 +2174,15 @@
    "osm": [
     "route_master/11958583 近畿日本鉄道京都線 普通 (近鉄京都 <=> 大和西大寺) [#FAB202]",
     "route/11958414 近畿日本鉄道京都線 普通 (近鉄京都 => 大和西大寺) [#FAB202]",
-    "route/11958447 近畿日本鉄道京都線 普通 (大和西大寺 => 近鉄京都) [#FAB202]"
+    "route/11958447 近畿日本鉄道京都線 普通 (大和西大寺 => 近鉄京都) [#FAB202]",
+    "route/1860852 近畿日本鉄道京都線 (track)"
    ]
   },
   "HANKYU_KYOTO": {
    "name_ja": "阪急京都本線",
    "colour": "",
    "source": "",
-   "why_empty": "OSM gives more than one colour: #21AB36, #31B781",
+   "why_empty": "OSM gives more than one colour: #21AB36, #31B781, #32CD32",
    "osm": [
     "route_master/10255879 阪急京都本線 (大阪梅田 <=> 京都河原町) [#31b781]",
     "route/10255877 阪急京都本線 普通 (大阪梅田 => 京都河原町) [#21ab36]",
@@ -2181,7 +2196,8 @@
     "route/20712579 阪急京都本線 急行 (京都河原町 => 大阪梅田) [#21ab36]",
     "route/20712585 阪急京都本線 準特急 (京都河原町 => 大阪梅田) [#21ab36]",
     "route/20712583 阪急京都本線 通勤特急 (京都河原町 => 大阪梅田) [#21ab36]",
-    "route/20712581 阪急京都本線 特急 (京都河原町 => 大阪梅田) [#21ab36]"
+    "route/20712581 阪急京都本線 特急 (京都河原町 => 大阪梅田) [#21ab36]",
+    "route/1872143 阪急電鉄京都本線 [#32CD32]"
    ]
   },
   "HANKYU_ARASHIYAMA": {
@@ -2287,6 +2303,425 @@
    "source": "",
    "why_empty": "no OSM line of this name",
    "osm": []
+  },
+  "METRO_MIDOSUJI": {
+   "name_ja": "Osaka Metro御堂筋線",
+   "colour": "#E5171F",
+   "source": "osm",
+   "osm": [
+    "route_master/8028805 Osaka Metro御堂筋線 (江坂 <=> 中百舌鳥) [#E5171F]",
+    "route/2411153 Osaka Metro御堂筋線 (江坂 => 中百舌鳥) [#E5171F]",
+    "route/8028808 Osaka Metro御堂筋線 (中百舌鳥 => 江坂) [#E5171F]"
+   ]
+  },
+  "METRO_TANIMACHI": {
+   "name_ja": "Osaka Metro谷町線",
+   "colour": "#522886",
+   "source": "osm",
+   "osm": [
+    "route_master/8028879 大阪市高速電気軌道谷町線 [#522886]",
+    "route/444907 Osaka Metor谷町線 [#522886]",
+    "route/8028880 Osaka Metor谷町線 [#522886]"
+   ]
+  },
+  "METRO_YOTSUBASHI": {
+   "name_ja": "Osaka Metro四つ橋線",
+   "colour": "#0078BE",
+   "source": "osm",
+   "osm": [
+    "route_master/8028853 大阪市高速電気軌道四つ橋線 [#0078BE]",
+    "route/444899 Osaka Metro四つ橋線 [#0078BE]",
+    "route/8028854 Osaka Metro四つ橋線 [#0078BE]"
+   ]
+  },
+  "METRO_CHUO": {
+   "name_ja": "Osaka Metro中央線",
+   "colour": "#019A66",
+   "source": "osm",
+   "osm": [
+    "route_master/8028811 Osaka Metro中央線 [#019A66]",
+    "route/18943761 Osaka Metro中央線 (夢洲 => 森ノ宮) [#019A66]",
+    "route/444881 Osaka Metro中央線 (夢洲 => 長田) [#019A66]",
+    "route/8028818 Osaka Metro中央線 (長田 => 夢洲) [#019A66]",
+    "route/18943760 Osaka Metro中央線 (森ノ宮 => 夢洲) [#019A66]"
+   ]
+  },
+  "METRO_SENNICHIMAE": {
+   "name_ja": "Osaka Metro千日前線",
+   "colour": "#E44D93",
+   "source": "osm",
+   "osm": [
+    "route_master/8028801 大阪市高速電気軌道千日前線 [#E44D93]",
+    "route/444891 Osaka Metro千日前線 (野田阪神 => 南巽) [#E44D93]",
+    "route/8028803 Osaka Metro千日前線 (南巽 => 野田阪神) [#E44D93]"
+   ]
+  },
+  "METRO_SAKAISUJI": {
+   "name_ja": "Osaka Metro堺筋線",
+   "colour": "#814721",
+   "source": "osm",
+   "osm": [
+    "route_master/8028828 大阪市高速電気軌道堺筋線 [#814721]",
+    "route/444905 Osaka Metro堺筋線 [#814721]",
+    "route/8028830 Osaka Metro堺筋線 [#814721]"
+   ]
+  },
+  "METRO_NAGAHORI": {
+   "name_ja": "Osaka Metro長堀鶴見緑地線",
+   "colour": "#A9CC51",
+   "source": "osm",
+   "osm": [
+    "route_master/8028846 大阪市高速電気軌道長堀鶴見緑地線 [#A9CC51]",
+    "route/444878 Osaka Metro長堀鶴見緑地線 [#A9CC51]",
+    "route/8028831 Osaka Metro長堀鶴見緑地線 [#A9CC51]"
+   ]
+  },
+  "METRO_IMAZATOSUJI": {
+   "name_ja": "Osaka Metro今里筋線",
+   "colour": "#EE7B1A",
+   "source": "osm",
+   "osm": [
+    "route_master/8028826 大阪市高速電気軌道今里筋線 [#EE7B1A]",
+    "route/444889 Osaka Metro今里筋線 [#EE7B1A]",
+    "route/8028827 Osaka Metro今里筋線 [#EE7B1A]"
+   ]
+  },
+  "METRO_NEWTRAM": {
+   "name_ja": "Osaka Metro南港ポートタウン線",
+   "colour": "#00A0DE",
+   "source": "osm",
+   "osm": [
+    "route/444913 Osaka Metro南港ポートタウン線 [#00A0DE]",
+    "route/9603948 Osaka Metro南港ポートタウン線 [#00A0DE]"
+   ]
+  },
+  "KITAKYU": {
+   "name_ja": "北大阪急行線",
+   "colour": "#E5171F",
+   "source": "osm",
+   "osm": [
+    "route_master/21371800 北大阪急行電鉄南北線 (箕面萱野 <=> 江坂) [#E5171F]",
+    "route/21371799 北大阪急行電鉄南北線 (箕面萱野 => 江坂)",
+    "route/21371798 北大阪急行電鉄南北線 (江坂 => 箕面萱野)"
+   ]
+  },
+  "KEIHAN_NAKANOSHIMA": {
+   "name_ja": "京阪中之島線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/6050505 京阪電気鉄道中之島線 (track)"
+   ]
+  },
+  "KEIHAN_KATANO": {
+   "name_ja": "京阪交野線",
+   "colour": "#5BA094",
+   "source": "osm",
+   "osm": [
+    "route_master/11981444 京阪電気鉄道交野線 [#5BA094]",
+    "route/11981443 京阪電気鉄道交野線 [#5BA094]",
+    "route/11981442 京阪電気鉄道交野線 [#5BA094]",
+    "route/1921069 京阪電気鉄道交野線 (track)"
+   ]
+  },
+  "HANKYU_SENRI": {
+   "name_ja": "阪急千里線",
+   "colour": "#21AB36",
+   "source": "osm",
+   "osm": [
+    "route_master/11824440 阪急千里線 (天神橋筋六丁目 <=> 北千里) [#21ab36]",
+    "route/1872144 阪急千里線 普通 (天神橋筋六丁目 => 北千里) [#21ab36]",
+    "route/11824439 阪急千里線 普通 (北千里 => 天神橋筋六丁目) [#21ab36]"
+   ]
+  },
+  "HANKYU_TAKARAZUKA": {
+   "name_ja": "阪急宝塚本線",
+   "colour": "#F26627",
+   "source": "osm",
+   "osm": [
+    "route_master/11982565 阪急電鉄宝塚本線 [#f26627]",
+    "route/11982564 阪急電鉄宝塚本線 [#f26627]",
+    "route/11982563 阪急電鉄宝塚本線 [#f26627]",
+    "route/1872145 阪急電鉄宝塚本線 (track) [#F39800]"
+   ]
+  },
+  "HANKYU_MINOO": {
+   "name_ja": "阪急箕面線",
+   "colour": "#F26627",
+   "source": "osm",
+   "osm": [
+    "route_master/11989319 阪急電鉄箕面線 [#f26627]",
+    "route/11985116 阪急電鉄箕面線 [#f26627]",
+    "route/11985115 阪急電鉄箕面線 [#f26627]",
+    "route/6024250 阪急電鉄箕面線 (track) [#F39800]"
+   ]
+  },
+  "HANKYU_KOBE": {
+   "name_ja": "阪急神戸本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives more than one colour: #0000FF, #0D6FB8",
+   "osm": [
+    "route_master/11984990 阪急神戸本線 (大阪梅田 <=> 神戸三宮) [#0d6fb8]",
+    "route/11966252 阪急神戸本線 普通 (大阪梅田 => 神戸三宮) [#0d6fb8]",
+    "route/20733932 阪急神戸本線 快速 (大阪梅田 => 神戸三宮) [#0d6fb8]",
+    "route/11966498 阪急神戸本線 普通 (神戸三宮 => 大阪梅田) [#0d6fb8]",
+    "route/20733931 阪急神戸本線 快速 (神戸三宮 => 大阪梅田) [#0d6fb8]",
+    "route/1872146 阪急電鉄神戸本線 [#0000FF]"
+   ]
+  },
+  "HANSHIN_MAIN": {
+   "name_ja": "阪神本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: orangered",
+   "osm": [
+    "route_master/11662824 阪神電気鉄道本線 普通 (大阪梅田 <=> 元町) [orangered]",
+    "route/11658109 阪神電気鉄道本線 普通 (大阪梅田 => 元町) [orangered]",
+    "route/11662344 阪神電気鉄道本線 普通 (元町 => 大阪梅田) [orangered]",
+    "route/3414272 阪神電気鉄道本線 (track)"
+   ]
+  },
+  "HANSHIN_NAMBA": {
+   "name_ja": "阪神なんば線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: orangered",
+   "osm": [
+    "route/3414274 阪神電気鉄道なんば線 (track)",
+    "route/11923501 阪神電気鉄道阪神なんば線 [orangered]"
+   ]
+  },
+  "NANKAI_MAIN": {
+   "name_ja": "南海本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives more than one colour: #0065AF, #0077CE, #04873E, #FFB700",
+   "osm": [
+    "route_master/11936654 南海南海本線 [#0065AF]",
+    "route/11930463 南海本線 普通 (なんば => 和歌山市) [#0065AF]",
+    "route/18718955 南海本線 区急 (なんば => 和歌山市) [#04873e]",
+    "route/18718961 南海本線 -急行- (なんば => 和歌山市) [#ffb700]",
+    "route/18718960 南海本線 急行 (なんば => 和歌山市) [#ffb700]",
+    "route/18718956 南海本線 急行 (なんば => 和歌山港) [#ffb700]",
+    "route/11930462 南海本線 普通 (和歌山市 => なんば) [#0065AF]",
+    "route/18718954 南海本線 区急 (和歌山市 => なんば) [#04873e]",
+    "route/18718959 南海本線 -急行- (和歌山市 => なんば) [#ffb700]",
+    "route/18718958 南海本線 急行 (和歌山市 => なんば) [#ffb700]",
+    "route/18718957 南海本線 急行 (和歌山港 => なんば) [#ffb700]",
+    "route/18745763 南海本線 準急行 (羽倉崎 => なんば) [#0077ce]",
+    "route/18745762 南海本線 準急行 (春木 => なんば) [#0077ce]",
+    "route/1868476 南海本線 (なんば => 和歌山市) (track) [#0077ce]",
+    "route/18718962 南海本線 (和歌山市 => なんば) (track) [#0077ce]"
+   ]
+  },
+  "NANKAI_KOYA": {
+   "name_ja": "南海高野線",
+   "colour": "#009A41",
+   "source": "osm",
+   "osm": [
+    "route_master/11940652 南海電気鉄道高野線 [#009A41]",
+    "route/11940316 南海電気鉄道高野線 [#009A41]",
+    "route/11940651 南海電気鉄道高野線 [#009A41]",
+    "route/1868747 南海電気鉄道高野線 (track)"
+   ]
+  },
+  "NANKAI_SHIOMIBASHI": {
+   "name_ja": "南海高野線（汐見橋線）",
+   "colour": "#009A41",
+   "source": "osm",
+   "osm": [
+    "route_master/11940652 南海電気鉄道高野線 [#009A41]",
+    "route/11940316 南海電気鉄道高野線 [#009A41]",
+    "route/11940651 南海電気鉄道高野線 [#009A41]",
+    "route/1868747 南海電気鉄道高野線 (track)"
+   ]
+  },
+  "NANKAI_AIRPORT": {
+   "name_ja": "南海空港線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: blue, gray",
+   "osm": [
+    "route_master/9583745 南海電気鉄道空港線 [blue]",
+    "route/9583744 南海空港線 普通 (関西空港 => なんば) [gray]",
+    "route/9583743 南海空港線 普通 (なんば => 関西空港) [gray]",
+    "route/6047124 南海電気鉄道空港線 (泉佐野 => 関西空港) (track) [#594bac]",
+    "route/18676510 南海電気鉄道空港線 (関西空港 => 泉佐野) (track) [#594bac]"
+   ]
+  },
+  "NANKAI_TAKASHINOHAMA": {
+   "name_ja": "南海高師浜線",
+   "colour": "#0065AF",
+   "source": "osm",
+   "osm": [
+    "route_master/11984577 南海高師浜線 (羽衣 <=> 高師浜) [#0065AF]",
+    "route/11984576 南海高師浜線 普通 (羽衣 => 高師浜) [#0065AF]",
+    "route/11984573 南海高師浜線 普通 (高師浜 => 羽衣) [#0065AF]",
+    "route/19954893 南海高師浜線 (track)"
+   ]
+  },
+  "NANKAI_TANAGAWA": {
+   "name_ja": "南海多奈川線",
+   "colour": "#0065AF",
+   "source": "osm",
+   "osm": [
+    "route_master/11984569 南海多奈川線 (みさき公園 <=> 多奈川) [#0065AF]",
+    "route/11984568 南海多奈川線 普通 (みさき公園 => 多奈川) [#0065AF]",
+    "route/11984564 南海多奈川線 普通 (多奈川 => みさき公園) [#0065AF]",
+    "route/1868478 南海多奈川線 (track)"
+   ]
+  },
+  "NANKAI_SEMBOKU": {
+   "name_ja": "南海泉北線",
+   "colour": "#9BB43B",
+   "source": "osm",
+   "osm": [
+    "route/6011969 南海電気鉄道泉北線 (track)",
+    "route/9583674 南海電気鉄道泉北線（下り） [#9bb43b]",
+    "route/9583677 南海電気鉄道泉北線（上り） [#9bb43b]"
+   ]
+  },
+  "KINTETSU_OSAKA": {
+   "name_ja": "近鉄大阪線",
+   "colour": "#4694D1",
+   "source": "osm",
+   "osm": [
+    "route_master/11601651 近畿日本鉄道大阪線 普通 (大阪上本町 <=> 伊勢中川) [#4694D1]",
+    "route/11601510 近畿日本鉄道大阪線 普通 (伊勢中川 => 大阪上本町) [#4694D1]",
+    "route/11962196 近畿日本鉄道大阪線 普通 (大阪上本町 => 伊勢中川) [#4694D1]",
+    "route/1864804 近畿日本鉄道大阪線 (track)"
+   ]
+  },
+  "KINTETSU_NARA": {
+   "name_ja": "近鉄奈良線",
+   "colour": "#D21644",
+   "source": "osm",
+   "osm": [
+    "route_master/11958107 近畿日本鉄道奈良線 普通 (布施 <=> 近鉄奈良) [#d21644]",
+    "route/11958106 近畿日本鉄道奈良線 普通 (布施 => 近鉄奈良) [#d21644]",
+    "route/11958105 近畿日本鉄道奈良線 普通 (近鉄奈良 => 布施) [#d21644]",
+    "route/1864805 近畿日本鉄道奈良線 (track)"
+   ]
+  },
+  "KINTETSU_NAMBA": {
+   "name_ja": "近鉄難波線",
+   "colour": "#D21644",
+   "source": "osm",
+   "osm": [
+    "route_master/11955752 近畿日本鉄道難波線 普通 (大阪上本町 <=> 大阪難波) [#d21644]",
+    "route/11955751 近畿日本鉄道難波線 (大阪上本町=>大阪難波) [#d21644]",
+    "route/11955750 近畿日本鉄道難波線 (大阪難波=>大阪上本町) [#d21644]",
+    "route/6039857 近畿日本鉄道難波線 (track)"
+   ]
+  },
+  "KINTETSU_KEIHANNA": {
+   "name_ja": "近鉄けいはんな線",
+   "colour": "#65C03A",
+   "source": "osm",
+   "osm": [
+    "route_master/10258970 近畿日本鉄道けいはんな線 普通 (長田 <=> 学研奈良登美ヶ丘) [#65C03A]",
+    "route/1864803 近畿日本鉄道けいはんな線 普通 (長田 => 学研奈良登美ヶ丘) [#65C03A]",
+    "route/10258968 近畿日本鉄道けいはんな線 普通 (学研奈良登美ヶ丘 => 長田) [#65c03a]",
+    "route/10258949 近畿日本鉄道けいはんな線 (track) [#0D0]"
+   ]
+  },
+  "KINTETSU_MINAMI_OSAKA": {
+   "name_ja": "近鉄南大阪線",
+   "colour": "#028E46",
+   "source": "osm",
+   "osm": [
+    "route_master/11942340 近畿日本鉄道南大阪線 普通 (大阪阿部野橋 <=> 橿原神宮前) [#028E46]",
+    "route/11942103 近畿日本鉄道南大阪線 普通 (大阪阿部野橋 => 橿原神宮前) [#028E46]",
+    "route/11942101 近畿日本鉄道南大阪線 普通 (橿原神宮前 => 大阪阿部野橋) [#028E46]",
+    "route/5335519 近畿日本鉄道南大阪線 (track)"
+   ]
+  },
+  "KINTETSU_NAGANO": {
+   "name_ja": "近鉄長野線",
+   "colour": "#028E46",
+   "source": "osm",
+   "osm": [
+    "route_master/11949562 近畿日本鉄道長野線 普通 (古市 <=> 河内長野) [#028E46]",
+    "route/11944237 近畿日本鉄道長野線 普通 (河内長野 => 古市) [#028E46]",
+    "route/11944238 近畿日本鉄道長野線 普通 (古市 => 河内長野) [#028E46]",
+    "route/6039153 近畿日本鉄道長野線 (track)"
+   ]
+  },
+  "KINTETSU_DOMYOJI": {
+   "name_ja": "近鉄道明寺線",
+   "colour": "#028E46",
+   "source": "osm",
+   "osm": [
+    "route_master/11942342 近畿日本鉄道道明寺線 普通 (道明寺 <=> 柏原) [#028E46]",
+    "route/11942338 近畿日本鉄道道明寺線 普通 (道明寺 => 柏原) [#028E46]",
+    "route/11942335 近畿日本鉄道道明寺線 普通 (柏原 => 道明寺) [#028E46]",
+    "route/6043319 近畿日本鉄道道明寺線 (track)"
+   ]
+  },
+  "KINTETSU_SHIGI": {
+   "name_ja": "近鉄信貴線",
+   "colour": "#4694D1",
+   "source": "osm",
+   "osm": [
+    "route_master/11955066 近畿日本鉄道信貴線 普通 (河内山本 <=> 信貴山口) [#4694d1]",
+    "route/11955065 近畿日本鉄道信貴線 普通 (河内山本 => 信貴山口) [#4694d1]",
+    "route/11955062 近畿日本鉄道信貴線 普通 (信貴山口 => 河内山本) [#4694d1]",
+    "route/6040005 近畿日本鉄道信貴線 (track)"
+   ]
+  },
+  "OSAKA_MONORAIL": {
+   "name_ja": "大阪モノレール本線",
+   "colour": "#2E4FB5",
+   "source": "osm",
+   "osm": [
+    "route_master/9090016 大阪モノレール本線 [#2e4fb5]",
+    "route/9090015 大阪モノレール本線 (大阪空港 => 門真市) [#2e4fb5]",
+    "route/6011645 大阪モノレール本線 (門真市 => 大阪空港) [#2e4fb5]"
+   ]
+  },
+  "OSAKA_MONORAIL_SAITO": {
+   "name_ja": "大阪モノレール彩都線",
+   "colour": "#2E4FB5",
+   "source": "osm",
+   "osm": [
+    "route_master/7709854 大阪モノレール国際文化公園都市モノレール線 [#2e4fb5]",
+    "route/7709848 大阪モノレール国際文化公園都市モノレール線 (万博記念公園 => 彩都西) [#2e4fb5]",
+    "route/6037356 大阪モノレール国際文化公園都市モノレール線 (彩都西 => 万博記念公園) [#2e4fb5]"
+   ]
+  },
+  "HANKAI_MAIN": {
+   "name_ja": "阪堺線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "HANKAI_UEMACHI": {
+   "name_ja": "上町線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "MIZUMA": {
+   "name_ja": "水間線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "NOSE_MYOKEN": {
+   "name_ja": "能勢電鉄妙見線",
+   "colour": "#451C1D",
+   "source": "osm",
+   "osm": [
+    "route_master/11981616 能勢電鉄妙見線 [#451c1d]",
+    "route/11981613 能勢電鉄妙見線 [#451c1d]",
+    "route/11981615 能勢電鉄妙見線 [#451c1d]",
+    "route/1983242 能勢電鉄妙見線 (track)"
+   ]
   }
  }
 }
