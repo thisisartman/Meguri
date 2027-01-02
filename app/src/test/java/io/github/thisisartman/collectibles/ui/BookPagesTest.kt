@@ -52,7 +52,7 @@ class BookPagesTest {
     }
 
     @Test fun `with groups on My book, sideways shows the first group and a category opens on top of it`() {
-        val shelves = listOf("stamps", "cards", "digital", "own")
+        val shelves = listOf("stamps", "cards", "own")
         assertEquals(listOf(BookPage.Shelf("stamps")), BookPages.shown(emptyList(), kinds, portrait = false, shelves = shelves))
         assertEquals(emptyList<BookPage>(), BookPages.shown(emptyList(), kinds, portrait = true, shelves = shelves))
         val stack = BookPages.push(listOf(BookPage.Shelf("cards")), BookPage.Kind("MANHOLE_CARD"))
@@ -64,7 +64,7 @@ class BookPagesTest {
     }
 
     @Test fun `Spots open from the Your own page and Back returns to it`() {
-        val shelves = listOf("stamps", "cards", "digital", "own")
+        val shelves = listOf("stamps", "cards", "own")
         val stack = BookPages.push(listOf(BookPage.Shelf("own")), BookPage.Kind("PLACE"))
         assertEquals(stack, BookPages.shown(stack, kinds, portrait = false, shelves = shelves))
         assertEquals(listOf(BookPage.Shelf("own")), BookPages.back(stack, portrait = false))

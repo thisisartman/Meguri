@@ -129,9 +129,9 @@ class OpenBlockTest {
         assertNotNull(OpenBlock.forPage(PageOf.One(stamp, null), tue))
     }
 
-    @Test fun aDigitalCategoryOfYourOwnHasNoOpenBlockEither() {
+    @Test fun aCategoryOfYourOwnCollectedOnThePhoneHasNoOpenBlockEither() {
         val own = ItemPageTest.row("own", ItemType.CUSTOM, phone = "025-700-0000", customTypeId = "c1")
-        assertNull(OpenBlock.forPage(PageOf.One(own, null), tue, io.github.thisisartman.collectibles.data.CollectibleGroup.DIGITAL))
-        assertNotNull(OpenBlock.forPage(PageOf.One(own, null), tue, io.github.thisisartman.collectibles.data.CollectibleGroup.STAMPS))
+        assertNull(OpenBlock.forPage(PageOf.One(own, null), tue, onPhone = true))
+        assertNotNull(OpenBlock.forPage(PageOf.One(own, null), tue, onPhone = false))
     }
 }
