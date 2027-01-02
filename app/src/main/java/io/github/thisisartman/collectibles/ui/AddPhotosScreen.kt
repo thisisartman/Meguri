@@ -95,23 +95,26 @@ import java.util.Locale
 private val ORANGE = Color(0xFFF0A44B)
 private val GREEN = Color(0xFF5DBB8A)
 
-/** The "From your photos" card at the top of New collectible (the add-photos mockup, step 1). */
+/**
+ * One of the two ways to add many at once, side by side at the top of New collectible: "From your photos" (the
+ * add-photos mockup, step 1) and "Bulk add" (0.8.5, owner 2026-12-30). The same size, the button at the bottom.
+ */
 @Composable
-fun FromYourPhotosCard(onPick: () -> Unit) {
+fun AddWayCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String, button: String, onPick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth().clickable(onClick = onPick),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), modifier = modifier.clickable(onClick = onPick),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.PhotoLibrary, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.addp_from_photos), style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.padding(12.dp)) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Explain(text)
+            Spacer(Modifier.height(12.dp).weight(1f))
+            Button(onClick = onPick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text(button, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
-            Spacer(Modifier.height(6.dp))
-            Explain(stringResource(R.string.addp_from_photos_sub))
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onPick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.addp_choose)) }
         }
     }
 }
@@ -477,6 +480,7 @@ private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = 
     ItemType.ROADSIDE_STATION -> R.drawable.ic_type_roadside
     ItemType.MUSEUM_STAMP -> R.drawable.ic_type_museum
     ItemType.DAM_CARD -> R.drawable.ic_type_dam
+    ItemType.FERRY_STAMP -> R.drawable.ic_type_ferry
     ItemType.GOSHUIN -> goshuinIcon(item?.nameJa.orEmpty())
     ItemType.PLACE -> spotIcon(item?.spotKind())
     null -> placeKind?.let { k -> runCatching { PlaceKind.valueOf(k) }.getOrNull() }?.let { spotIcon(it) }
@@ -487,7 +491,7 @@ private fun placeIcon(type: ItemType?, item: Item?, placeKind: String?): Int? = 
 private fun thingIcon(type: ItemType?, kind: String): Int? = when (kind) {
     PhotoKind.STAMP -> when (type) {
         ItemType.MANHOLE_CARD -> R.drawable.ic_type_manhole
-        ItemType.DAM_CARD -> R.drawable.ic_type_card
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> R.drawable.ic_type_card
         ItemType.GOSHUIN -> R.drawable.ic_type_goshuin
         else -> R.drawable.ic_type_stamp
     }
@@ -663,14 +667,14 @@ private fun CollectedRow(date: Long?, ja: Boolean, onOpen: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit) {
+internal fun DateDialog(date: Long?, onClose: () -> Unit, allowFuture: Boolean = false, title: String? = null, onPick: (Long) -> Unit) {
     // The picker works in UTC days; a day picked is kept at noon here, as a find with a day and no time
     // Opens on the photo's day, else today, by the local calendar (Poco, 2027-01-01: it opened on 31 Dec on 1 Jan)
     val state = rememberDatePickerState(
         initialSelectedDateMillis = Dates.pickerStart(date, System.currentTimeMillis()),
-        // No days after today
+        // No days after today for a find; a report's "until" may be any day (allowFuture)
         selectableDates = object : androidx.compose.material3.SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
+            override fun isSelectableDate(utcTimeMillis: Long) = allowFuture || Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
         },
     )
     DatePickerDialog(
@@ -687,7 +691,7 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(android.R.string.cancel)) } },
-    ) { DatePicker(state, title = { Text(stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
+    ) { DatePicker(state, title = { Text(title ?: stringResource(R.string.addp_collected), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
 }
 
 /**

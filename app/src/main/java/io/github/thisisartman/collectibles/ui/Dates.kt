@@ -85,6 +85,13 @@ fun dateText(ms: Long): String = Dates.day(ms, LocalConfiguration.current.locale
 @Composable
 fun dateTimeText(ms: Long): String = Dates.dayTime(ms, LocalConfiguration.current.locales[0])
 
+/** A month and year ("Nov 2026", "2026年11月"), for Last confirmed on Way there (item pages, Round 5). */
+@Composable
+fun monthText(ms: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMM"), locale).format(java.util.Date(ms))
+}
+
 /** A day without its year when it is this year ("21 Nov", "11月21日"), for the Trip report's day chips (#147). */
 @Composable
 fun shortDateText(ms: Long): String {

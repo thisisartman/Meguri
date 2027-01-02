@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="where_title">保存先</string>
-    <string name="where_row">保存先</string>
+    <string name="where_row">バックアップの保存先</string>
+    <string name="where_folder_not_found">フォルダが見つかりません</string>
+    <string name="where_none">フォルダ未選択</string>
     <string name="where_folder">フォルダ</string>
     <string name="where_folder_sub">この端末の中</string>
     <string name="where_file">1つのファイル</string>

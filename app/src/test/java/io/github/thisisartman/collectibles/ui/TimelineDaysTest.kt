@@ -32,4 +32,27 @@ class TimelineDaysTest {
     @Test fun `no finds, no days`() {
         assertEquals(0, TimelineDays.byDay(emptyList<Pair<String, Long>>(), { it.second }, tokyo).size)
     }
+
+    // My Book's Timeline square (0.8.5): the latest day, its count, up to three of its finds and how many more
+    @Test fun `the square shows the latest day with three of its finds and the rest as more`() {
+        val finds = listOf("a" to at(28, 9), "b" to at(30, 8), "c" to at(30, 9), "d" to at(30, 10), "e" to at(30, 11), "f" to at(30, 12))
+        val days = TimelineDays.byDay(finds, { it.second }, tokyo)
+        val glance = TimelineDays.glance(days, count = { 5 }, key = { it.first })!!
+        assertEquals(at(30, 0), glance.start)
+        assertEquals(5, glance.count)
+        assertEquals(listOf("f", "e", "d"), glance.shown.map { it.first })
+        assertEquals(2, glance.more)
+    }
+
+    @Test fun `the square shows a thing found twice that day once`() {
+        val finds = listOf("a" to at(30, 8), "a" to at(30, 9), "b" to at(30, 10))
+        val days = TimelineDays.byDay(finds, { it.second }, tokyo)
+        val glance = TimelineDays.glance(days, count = { 3 }, key = { it.first })!!
+        assertEquals(listOf("b", "a"), glance.shown.map { it.first })
+        assertEquals(1, glance.more)
+    }
+
+    @Test fun `with no finds the square has no day`() {
+        assertEquals(null, TimelineDays.glance(emptyList<TimelineDays.Day<Pair<String, Long>>>(), count = { 0 }, key = { it.first }))
+    }
 }
