@@ -106,6 +106,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
 - Turning the weekly backup off takes its failure notification away
 - The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
+- A report's email subject names a station once: "浦佐駅", not "浦佐駅 浦佐駅" when its place has the same name; the town stands in when known
 
 ## [0.8.4] - 2026-12-27
 
