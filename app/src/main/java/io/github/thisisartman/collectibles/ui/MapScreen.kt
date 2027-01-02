@@ -53,8 +53,8 @@ import io.github.thisisartman.collectibles.data.ItemType
 /** Which items a map shows: everything, or one Nearby section. */
 enum class MapSection(val types: Set<ItemType>) {
     ALL(ItemType.entries.toSet()),
-    STAMPS(setOf(ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION)),
-    CARDS(setOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD)),
+    STAMPS(setOf(ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP)),
+    CARDS(setOf(ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD)),
     // Your own kinds that are neither a card nor a stamp; the tab, "Other", shows only when you have any
     MINE(setOf(ItemType.CUSTOM)),
     // Everything you have collected, from the profile page (#72)
@@ -89,6 +89,16 @@ fun ItemRow.toPin(): MapPin? {
     )
 }
 
+/**
+ * The thing an item page's map button asks the map to show ([ask]) just before opening it; the map takes it once
+ * ([take]), picks its pin and moves to it, as [Places.FindFocus] does for a page.
+ */
+object MapPick {
+    @Volatile private var pending: String? = null
+    fun ask(itemId: String) { pending = itemId }
+    fun take(): String? = pending.also { pending = null }
+}
+
 /** Full-screen map (#47, #51): tap a pin for a card with Details and Directions (#52). */
 @Composable
 fun MapScreen(vm: MainViewModel, nav: NavHostController, section: MapSection, kind: String? = null) {
@@ -104,7 +114,10 @@ fun MapScreen(vm: MainViewModel, nav: NavHostController, section: MapSection, ki
     }
     val pins = remember(shown) { shown.mapNotNull { it.toPin() } }
     val tick = rememberTick()
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    // Opened from an item page's map button: that pin picked, and the map moved to it once
+    val startPick by rememberSaveable { mutableStateOf(MapPick.take()) }
+    var picked by rememberSaveable { mutableStateOf(startPick) }
+    val startAt = shown.firstOrNull { it.item.id == startPick }?.item?.let { i -> i.lat?.let { la -> i.lng?.let { la to it } } }
     // Back closes a pin's card before it leaves the map, as on Nearby's map (review B2, 2026-11-29)
     androidx.activity.compose.BackHandler(enabled = picked != null) { picked = null }
     val row = shown.firstOrNull { it.item.id == picked }
@@ -124,6 +137,7 @@ fun MapScreen(vm: MainViewModel, nav: NavHostController, section: MapSection, ki
             onPinTap = { tick(); picked = it }, onMapTap = { picked = null },
             anchor = row?.item?.lat?.let { lat -> row.item.lng?.let { lat to it } }, onAnchorScreen = { pinAt = it },
             fitAllPins = section == MapSection.COLLECTED || section == MapSection.MINE,
+            focusOn = startAt,
         )
         Surface(
             Modifier.statusBarsPadding().padding(12.dp),

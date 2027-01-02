@@ -172,7 +172,7 @@ object AddPhotos {
     private fun sameDay(a: Long, b: Long): Boolean = dayOf(a) == dayOf(b)
 
     private val STATION_RULES = setOf(PhotoSuggest.Rule.EKITAG, PhotoSuggest.Rule.STATION)
-    private val STAMP_TYPES = setOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP)
+    private val STAMP_TYPES = setOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.FERRY_STAMP)
 
     /**
      * Whether [text] is enough for the reader to stop turning a photo in Add photos: a card's number, or a name it can
@@ -435,7 +435,7 @@ object AddPhotos {
         else -> PhotoKind.STAMP
     }
 
-    private fun isCard(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD
+    private fun isCard(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD || type == ItemType.PLACE_CARD
 
     /** What a review row counts its photos as. */
     enum class Count { EKITAG, STATION_STAMP, STAMP, CARD, COVER, GOSHUIN, PHOTO }
@@ -450,7 +450,7 @@ object AddPhotos {
         PhotoKind.MANHOLE -> Count.COVER
         PhotoKind.GOSHUIN -> Count.GOSHUIN
         PhotoKind.STAMP -> when (type) {
-            ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> Count.CARD
+            ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> Count.CARD
             ItemType.GOSHUIN -> Count.GOSHUIN
             ItemType.EKI_STAMP, ItemType.EKITAG -> Count.STATION_STAMP
             // Not known yet, a roadside station or a museum: a stamp, never a station stamp (round 11 on the phone:
@@ -463,7 +463,9 @@ object AddPhotos {
     /** The kinds an item of [type] has squares for, as its page shows them. */
     private fun squares(type: ItemType): List<String> = when (type) {
         ItemType.EKI_STAMP, ItemType.EKITAG -> listOf(PhotoKind.STAMP, PhotoKind.EKITAG, PhotoKind.PLACE)
-        ItemType.MANHOLE_CARD -> listOf(PhotoKind.STAMP, PhotoKind.MANHOLE, PhotoKind.PLACE)
+        // Every card has a Back square (item pages, owner 2026-12-21)
+        ItemType.MANHOLE_CARD -> listOf(PhotoKind.STAMP, PhotoKind.BACK, PhotoKind.MANHOLE, PhotoKind.PLACE)
+        ItemType.DAM_CARD, ItemType.PLACE_CARD -> listOf(PhotoKind.STAMP, PhotoKind.BACK, PhotoKind.PLACE)
         ItemType.PLACE -> listOf(PhotoKind.PLACE)
         else -> listOf(PhotoKind.STAMP, PhotoKind.PLACE)
     }
@@ -526,7 +528,7 @@ object AddPhotos {
     }
 
     // In the order offered: stamps first, then cards (a photo without a name is a stamp or a cover, owner 2026-12-22)
-    private val NEAR_TYPES = listOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.MANHOLE_CARD, ItemType.DAM_CARD)
+    private val NEAR_TYPES = listOf(ItemType.EKI_STAMP, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.FERRY_STAMP, ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD)
 
     fun spots(items: List<Item>): List<Spot> = items.filter { it.type in NEAR_TYPES }
         .map { Spot(it.id, it.type, it.nameJa, it.nameRomaji, it.lat, it.lng, it.coverLat, it.coverLng) }
@@ -965,10 +967,10 @@ object AddPhotos {
         return when (kindFor(type, p.kind, false, p.screenshot)) {
             PhotoKind.STAMP -> when (type) {
                 ItemType.EKI_STAMP, ItemType.EKITAG -> "station stamp"
-                ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> "card"
+                ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> "card"
                 ItemType.GOSHUIN -> "goshuin"
                 ItemType.CUSTOM -> "the collectible"
-                ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE -> "stamp"
+                ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE, ItemType.FERRY_STAMP -> "stamp"
             }
             PhotoKind.GOSHUIN -> "goshuin"
             PhotoKind.EKITAG -> "ekitag"

@@ -39,7 +39,10 @@ class BackupMergeTest {
     private fun rows(
         items: List<Item> = emptyList(), finds: List<Acquisition> = emptyList(), photos: List<Photo> = emptyList(),
         lines: List<Line> = emptyList(), stations: List<LineStation> = emptyList(), cats: List<CollectionType> = emptyList(),
-    ) = AllRows(items, finds, photos, lines, stations, cats)
+        details: List<ItemDetail> = emptyList(),
+    ) = AllRows(items, finds, photos, lines, stations, cats, details)
+    private fun detail(id: String, item: String, key: String, value: String, source: String = ItemDetail.SOURCE_CARD) =
+        ItemDetail(id, item, labelKey = key, value = value, source = source, side = "back", readAt = 5, sure = true)
 
     private fun plan(phone: AllRows, backup: AllRows) = BackupMerge.plan(phone, backup, tokyo, ::newId)
 
@@ -100,6 +103,10 @@ class BackupMergeTest {
         "relative_path" to relativePath, "size_bytes" to sizeBytes, "created_at" to createdAt, "original_uri" to originalUri, "cleaned" to cleaned,
     )
     private fun CollectionType.cols() = mapOf("id" to id, "name" to name, "name_ja" to nameJa, "color" to color, "icon" to icon, "has_cost" to hasCost, "created_at" to createdAt)
+    private fun ItemDetail.cols() = mapOf(
+        "id" to id, "item_id" to itemId, "label_key" to labelKey, "raw_label" to rawLabel, "value" to value, "source" to source,
+        "side" to side, "seq" to seq, "read_at" to readAt, "sure" to sure,
+    )
 
     /** This phone's rows into the database. */
     private fun load(r: AllRows) {
@@ -109,6 +116,7 @@ class BackupMergeTest {
         r.lineStations.forEach { insert("line_station", mapOf("line_id" to it.lineId, "item_id" to it.itemId, "seq" to it.seq)) }
         r.finds.forEach { insert("acquisition", it.cols()) }
         r.photos.forEach { insert("photo", it.cols()) }
+        r.details.forEach { insert("item_detail", it.cols()) }
     }
 
     /** The plan written in the same order as BackupRestore.writeMerge, then the phone's checks. */
@@ -123,6 +131,7 @@ class BackupMergeTest {
         ops.newFinds.forEach { insert("acquisition", it.cols()) }
         ops.findUpdates.forEach { insert("acquisition", it.cols(), update = true) }
         ops.newPhotos.forEach { insert("photo", it.cols()) }
+        ops.newDetails.forEach { insert("item_detail", it.cols()) }
         sql.createStatement().use { st -> st.executeQuery("PRAGMA foreign_key_check").use { assertFalse("no broken links", it.next()) } }
         // Every display picture is a photo of that item (the column has no key to catch it)
         sql.createStatement().use { st ->
@@ -138,7 +147,75 @@ class BackupMergeTest {
     private fun after(phone: AllRows, ops: MergeOps): AllRows {
         val items = phone.items.map { i -> ops.itemUpdates.firstOrNull { it.id == i.id } ?: i } + ops.newItems
         val finds = phone.finds.map { f -> ops.findUpdates.firstOrNull { it.id == f.id } ?: f } + ops.newFinds
-        return AllRows(items, finds, phone.photos + ops.newPhotos, phone.lines + ops.newLines, phone.lineStations + ops.newLineStations, phone.collectionTypes + ops.newCategories)
+        return AllRows(items, finds, phone.photos + ops.newPhotos, phone.lines + ops.newLines, phone.lineStations + ops.newLineStations, phone.collectionTypes + ops.newCategories, phone.details + ops.newDetails)
+    }
+
+    // Card details (item pages, schema v12)
+
+    @Test fun mergeBringsTheDetailsOfAnAddedItem() {
+        val phone = rows(items = listOf(card("p1", "15-202-A001")))
+        val backup = rows(
+            items = listOf(card("b1", "15-202-B001")), finds = listOf(find("bf1", "b1", day1)),
+            details = listOf(detail("d1", "b1", "lot", "003"), detail("d2", "b1", "series", "01", ItemDetail.SOURCE_CATALOGUE)),
+        )
+        load(phone)
+        val ops = plan(phone, backup).resolve(emptyMap(), 10)
+        write(ops)
+        assertEquals(listOf("d1", "d2"), ops.newDetails.map { it.id })
+        assertEquals(2, count("item_detail"))
+        // The same backup again adds nothing
+        assertTrue(plan(after(phone, ops), backup).nothingNew)
+    }
+
+    @Test fun aDetailFollowsItsItemToThePhonesId() {
+        // The backup's card is the phone's p1 (same key): its read comes along under p1
+        val phone = rows(items = listOf(card("p1", "15-202-A001")))
+        val backup = rows(items = listOf(card("b1", "15-202-A001")), details = listOf(detail("d1", "b1", "lot", "003")))
+        load(phone)
+        val ops = plan(phone, backup).resolve(emptyMap(), 10)
+        write(ops)
+        assertEquals(listOf("p1"), ops.newDetails.map { it.itemId })
+    }
+
+    @Test fun aCardReadOnThePhoneIsNotDoubled() {
+        // Read on both phones: this phone's read stays, the backup's read of the same card is not added beside it
+        val phone = rows(items = listOf(card("p1", "15-202-A001")), details = listOf(detail("pd", "p1", "lot", "003")))
+        val backup = rows(items = listOf(card("b1", "15-202-A001")), details = listOf(detail("bd", "b1", "lot", "004")))
+        load(phone)
+        val ops = plan(phone, backup).resolve(emptyMap(), 10)
+        assertTrue(ops.newDetails.isEmpty())
+        // A detail with the same id is the same detail
+        val same = rows(items = listOf(card("b1", "15-202-B001")), details = listOf(detail("pd", "b1", "lot", "003")))
+        assertTrue(plan(phone, same).resolve(emptyMap(), 10).newDetails.isEmpty())
+    }
+
+    @Test fun anOlderBackupMergesWithNoDetails() {
+        val phone = rows(items = listOf(card("p1", "15-202-A001")), details = listOf(detail("pd", "p1", "lot", "003")))
+        val backup = rows(items = listOf(card("b1", "15-202-B001")), finds = listOf(find("bf1", "b1", day1)))
+        load(phone)
+        val ops = plan(phone, backup).resolve(emptyMap(), 10)
+        write(ops)
+        assertTrue(ops.newDetails.isEmpty())
+        assertEquals(1, count("item_detail"))
+    }
+
+    @Test fun whereInTheBuildingAndThePriceFillAnEmptyItem() {
+        val phone = rows(items = listOf(own("p1", "彌彦神社")))
+        val backup = rows(items = listOf(own("b1", "彌彦神社").copy(buildingSpot = "社務所", priceYen = 500)))
+        load(phone)
+        val ops = plan(phone, backup).resolve(emptyMap(), 10)
+        write(ops)
+        assertEquals("社務所", ops.itemUpdates.single().buildingSpot)
+        assertEquals(500, ops.itemUpdates.single().priceYen)
+        // One already set here stays
+        val set = rows(items = listOf(own("p1", "彌彦神社").copy(buildingSpot = "授与所")))
+        assertTrue(plan(set, backup).resolve(emptyMap(), 10).itemUpdates.none { it.buildingSpot == "社務所" })
+    }
+
+    @Test fun aNewPhotoKeepsItsLabel() {
+        val backup = rows(items = listOf(own("b1", "彌彦神社")), finds = listOf(find("bf1", "b1", day1)), photos = listOf(photo("bp1", "bf1").copy(label = "鳥居")))
+        val ops = plan(rows(), backup).resolve(emptyMap(), 10)
+        assertEquals("鳥居", ops.newPhotos.single().label)
     }
 
     // Adding

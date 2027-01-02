@@ -10,7 +10,7 @@ What's coming to Meguri, roughly in order. Each item has an issue where you can 
 
 - **Item pages.** Each place gets its own page with three tabs: Info, Stamps and Ekitags, and Photos.
 - **My Book cleanup.** Rapid check goes: instead, you select several items and add them at once, inside the add and import flow you already use. Timeline moves into My Map, as a map and a timeline side by side. ([#185](https://github.com/thisisartman/Meguri/issues/185))
-- **Catalogue updates in the app.** Meguri checks for a newer catalogue and offers it.
+- **Catalogue updates in the app.** Once a day Meguri checks the region downloads, tells you which regions have an update, and shows each region's version. ([#394](https://github.com/thisisartman/Meguri/issues/394))
 - **Notifications**, refined. ([#363](https://github.com/thisisartman/Meguri/issues/363))
 - **Back on every page** and every state, on phones and tablets. ([#288](https://github.com/thisisartman/Meguri/issues/288))
 - **Page review.** The rest of the findings from the 0.8.0 page review, and the polish left from testing. ([#324](https://github.com/thisisartman/Meguri/issues/324), [#282](https://github.com/thisisartman/Meguri/issues/282), [#269](https://github.com/thisisartman/Meguri/issues/269), [#268](https://github.com/thisisartman/Meguri/issues/268))
