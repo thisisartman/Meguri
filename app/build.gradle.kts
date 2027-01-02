@@ -151,7 +151,7 @@ dependencies {
     // The real org.json for JVM unit tests (Android's copy is only a stub there)
     testImplementation("org.json:json:20261213")
     // A real SQLite on the JVM, for checking merges against the app's own schema (#209)
-    testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
+    testImplementation("org.xerial:sqlite-jdbc:3.55.0.0")
     // The adding matrix (AddMatrixTest): the real repository on an in-memory database, run only with -PaddMatrix
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation(libs.androidx.test.core)
