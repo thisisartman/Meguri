@@ -2,8 +2,10 @@ package io.github.thisisartman.collectibles.data
 
 import android.content.Context
 import android.content.pm.ServiceInfo
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
+import androidx.work.NetworkType
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
@@ -74,15 +76,19 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
         private const val KEY_SIZE = "size"
         private const val KEY_SHA = "sha256"
 
-        fun enqueue(context: Context, release: UpdateCheck.Release) {
+        /**
+         * The download now, or with [wifiOnly] (Wait for Wi-Fi) once an unmetered network is there. It takes the place
+         * of one already queued, so Download now is never held up by a download waiting for Wi-Fi.
+         */
+        fun enqueue(context: Context, release: UpdateCheck.Release, wifiOnly: Boolean = false) {
             val apk = release.apk ?: return
             val data = Data.Builder().putString(KEY_TAG, release.tag).putString(KEY_PAGE, release.url).putString(KEY_URL, apk.url)
                 .putLong(KEY_SIZE, apk.size).putString(KEY_SHA, apk.sha256).build()
-            val request = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
-                .setInputData(data)
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, request)
+            val builder = OneTimeWorkRequestBuilder<UpdateDownloadWorker>().setInputData(data)
+            // A job that waits for a network can't be expedited
+            if (wifiOnly) builder.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+            else builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, builder.build())
         }
 
         fun cancel(context: Context) = WorkManager.getInstance(context).cancelUniqueWork(WORK)
@@ -150,5 +156,32 @@ class DownloadsWorker(context: Context, params: WorkerParameters) : CoroutineWor
             // Appended, so a job that is just ending is followed by this one rather than kept in its place
             WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
+    }
+}
+
+/**
+ * Regions waiting for Wi-Fi (0.8.5, Wait for Wi-Fi at the mobile data question): when an unmetered network is there,
+ * they join the region queue, kept going by [DownloadsWorker] whichever way Background downloads is. The regions are
+ * kept in [BackgroundDownloads.wifiJobs], so their rows say so and Cancel on a row takes one out.
+ */
+class RegionWifiWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val regions = EntryPointAccessors.fromApplication(applicationContext, DownloadsEntryPoint::class.java).regions()
+        withContext(Dispatchers.Main) { regions.startWifiJobs() }
+        return Result.success()
+    }
+
+    companion object {
+        const val WORK = "regions_wifi"
+
+        fun enqueue(context: Context) {
+            val request = OneTimeWorkRequestBuilder<RegionWifiWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+                .build()
+            // The regions themselves are kept apart, so one job is enough however many regions wait
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, request)
+        }
+
+        fun cancel(context: Context) = WorkManager.getInstance(context).cancelUniqueWork(WORK)
     }
 }

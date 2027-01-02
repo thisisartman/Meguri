@@ -95,21 +95,7 @@ class BackgroundDownloadsTest {
         assertEquals(1, shown)
     }
 
-    // ---------------------------------------------------------------- how it installs
-    @Test fun android12UpWithMeguriAsInstallerInstallsWithoutAsking() {
-        assertEquals(BackgroundDownloads.InstallMode.SILENT, BackgroundDownloads.installMode(sdk = 31, installerIsUs = true, canInstall = true))
-        assertEquals(BackgroundDownloads.InstallMode.SILENT, BackgroundDownloads.installMode(sdk = 36, installerIsUs = true, canInstall = true))
-    }
-
-    @Test fun anotherInstallerOrOlderAndroidAsksToConfirm() {
-        assertEquals(BackgroundDownloads.InstallMode.CONFIRM, BackgroundDownloads.installMode(sdk = 34, installerIsUs = false, canInstall = true))
-        assertEquals(BackgroundDownloads.InstallMode.CONFIRM, BackgroundDownloads.installMode(sdk = 30, installerIsUs = true, canInstall = true))
-        assertEquals(BackgroundDownloads.InstallMode.CONFIRM, BackgroundDownloads.installMode(sdk = 29, installerIsUs = false, canInstall = true))
-    }
-
-    @Test fun notAllowedToInstallFallsBackToTheInstallButton() {
-        assertEquals(BackgroundDownloads.InstallMode.INSTALL_BUTTON, BackgroundDownloads.installMode(sdk = 34, installerIsUs = true, canInstall = false))
-    }
+    // How it installs: in BackgroundDownloadsRound2Test (a self-update, whoever installed Meguri)
 
     // ---------------------------------------------------------------- where downloads run
     @Test fun offKeepsTheDownloadInTheApp() {

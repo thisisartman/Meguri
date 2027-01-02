@@ -142,7 +142,16 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
     fun packsOf(pref: String) = idx?.of(pref).orEmpty()
     fun base(pref: String) = CatalogueRegions.baseState(packsOf(pref), installed, pref in local)
     val rows = CatalogueRegions.sorted(all) { base(it) }
-    val queued = (listOfNotNull(queue.running) + queue.waiting).map { it.prefecture }.toSet()
+    // Regions waiting for Wi-Fi (0.8.5): on their rows, with Cancel like the queue
+    val wifi = io.github.thisisartman.collectibles.data.BackgroundDownloads.wifiJobs(context).map { it.first }.toSet()
+    val queued = (listOfNotNull(queue.running) + queue.waiting).map { it.prefecture }.toSet() + wifi
+    // The mobile data question (0.8.5): every region Download asks on a metered network, each time
+    var askJobs by remember { mutableStateOf<List<RegionJob>?>(null) }
+    fun request(jobs: List<RegionJob>) {
+        if (jobs.isEmpty()) return
+        val meteredNow = context.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+        if (io.github.thisisartman.collectibles.data.BackgroundDownloads.askMobileData(meteredNow)) askJobs = jobs else vm.downloads.add(jobs)
+    }
 
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -174,17 +183,17 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (getAll.isNotEmpty()) Button(
-                    onClick = { vm.downloads.add(getAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    onClick = { request(getAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.catalogue_download_all, size(CatalogueRegions.bytes(getAll, idx, installed))), textAlign = TextAlign.Center) }
                 val updateLabel: @Composable () -> Unit = {
                     Text(stringResource(R.string.regions_update_all, size(CatalogueRegions.bytes(updateAll, idx, installed))), textAlign = TextAlign.Center)
                 }
                 // Only updates left: Update all is the main button (owner, 2026-12-22)
                 if (updateAll.isNotEmpty() && getAll.isEmpty()) Button(
-                    onClick = { vm.downloads.add(updateAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    onClick = { request(updateAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) { updateLabel() }
                 else if (updateAll.isNotEmpty()) OutlinedButton(
-                    onClick = { vm.downloads.add(updateAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    onClick = { request(updateAll) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) { updateLabel() }
             }
         }
@@ -206,7 +215,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
             val catalogue = packs.filter { !it.isMap }
             val map = packs.firstOrNull { it.isMap }
             val baseState = base(pref)
-            val state = CatalogueRegions.state(pref, baseState, queue)
+            val state = CatalogueRegions.state(pref, baseState, queue, wifi, error)
             val busy = pref in queued
             val open = pref in expanded
             val name = prefectureName(pref, ja)
@@ -247,8 +256,8 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = when (state) {
                             RegionState.UPDATE_AVAILABLE, RegionState.DOWNLOADING -> MaterialTheme.colorScheme.primary
-                            RegionState.PARTIAL -> MaterialTheme.colorScheme.error
-                            RegionState.NOT_DOWNLOADED, RegionState.WAITING -> MaterialTheme.colorScheme.onSurfaceVariant
+                            RegionState.PARTIAL, RegionState.FAILED -> MaterialTheme.colorScheme.error
+                            RegionState.NOT_DOWNLOADED, RegionState.WAITING, RegionState.WAITING_WIFI -> MaterialTheme.colorScheme.onSurfaceVariant
                             else -> MaterialTheme.colorScheme.onSurface
                         },
                     )
@@ -261,7 +270,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                     if (state == RegionState.UPDATE_AVAILABLE && idx != null) {
                         val upBytes = CatalogueRegions.updateBytes(pref, idx, installed, local.keys)
                         if (upBytes > 0) Button(
-                            onClick = { vm.downloads.add(listOf(RegionJob(pref, withMap = false))) },
+                            onClick = { request(listOf(RegionJob(pref, withMap = false))) },
                             modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
                         ) { Text(stringResource(R.string.catalogue_update, size(upBytes))) }
                     }
@@ -273,6 +282,11 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                     size(bytes), Modifier.padding(horizontal = 8.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // Retry on the row of the region whose download failed (0.8.5)
+                if (state == RegionState.FAILED) TextButton(
+                    onClick = { request(listOf(vm.downloads.failedJob?.takeIf { it.prefecture == pref } ?: RegionJob(pref, withMap = false))) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.dl_retry)) }
                 if (busy) IconButton(onClick = { vm.downloads.cancel(pref) }) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.catalogue_cancel, name))
                 }
@@ -323,16 +337,16 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                         ) {
                             when {
                                 !haveCatalogue -> Button(
-                                    onClick = { vm.downloadPrefecture(pref, withMap) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
+                                    onClick = { request(listOf(RegionJob(pref, withMap))) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
                                 ) {
                                     val total = size(core.sumOf { it.bytes } + if (withMap && map != null) map.bytes else 0)
                                     Text(stringResource(if (pref in local) R.string.catalogue_update else R.string.regions_download, total))
                                 }
                                 missing.isNotEmpty() -> Button(
-                                    onClick = { vm.downloadPrefecture(pref, withMap = false) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
+                                    onClick = { request(listOf(RegionJob(pref, withMap = false))) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
                                 ) { Text(stringResource(R.string.regions_download_rest, size(missing.sumOf { it.bytes }))) }
                                 catUpdates.isNotEmpty() && idx != null -> Button(
-                                    onClick = { vm.downloads.add(listOf(updateJob)) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
+                                    onClick = { request(listOf(updateJob)) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
                                 ) { Text(stringResource(R.string.catalogue_update, size(CatalogueRegions.bytes(listOf(updateJob), idx, installed)))) }
                             }
                             // Remove sits here, inside the region, and still asks first
@@ -358,10 +372,10 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                                 toggle = if (!haveCatalogue) withMap else null, onToggle = { withMap = it }, enabled = !busy,
                             ) {
                                 if (haveCatalogue && !mapHere) Button(
-                                    onClick = { vm.downloadPrefecture(pref, withMap = true) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
+                                    onClick = { request(listOf(RegionJob(pref, withMap = true))) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
                                 ) { Text(stringResource(R.string.regions_download, size(map.bytes))) }
                                 if (mapChanged) Button(
-                                    onClick = { vm.downloadPrefecture(pref, withMap = true) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
+                                    onClick = { request(listOf(RegionJob(pref, withMap = true))) }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp),
                                 ) { Text(stringResource(R.string.catalogue_update, size(map.bytes))) }
                                 if (mapHere) TextButton(onClick = { confirmMap = pref }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Text(stringResource(R.string.regions_remove))
@@ -421,6 +435,15 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
             },
             confirmButton = { TextButton(onClick = { confirmRemove = null; vm.removePrefecture(pref, context) }) { Text(stringResource(R.string.regions_remove)) } },
             dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+    askJobs?.let { jobs ->
+        val bytes = index?.let { CatalogueRegions.bytes(jobs, it, installed) } ?: 0L
+        MobileDataDialog(
+            size = size(bytes),
+            onDownload = { askJobs = null; vm.downloads.add(jobs) },
+            onWait = { askJobs = null; vm.downloads.waitForWifi(jobs) },
+            onDismiss = { askJobs = null },
         )
     }
     confirmMap?.let { pref ->
@@ -497,6 +520,18 @@ private fun stateText(state: RegionState, packs: List<Pack>, installed: Map<Stri
     RegionState.ON_PHONE -> stringResource(R.string.catalogue_state_on_phone)
     RegionState.WAITING -> stringResource(R.string.catalogue_state_waiting)
     RegionState.DOWNLOADING -> stringResource(R.string.catalogue_state_downloading, ((fraction ?: 0f) * 100).toInt())
+    RegionState.WAITING_WIFI -> stringResource(R.string.dl_waiting_wifi)
+    RegionState.FAILED -> stringResource(R.string.catalogue_state_failed)
+}
+
+/**
+ * The note on a region whose cards and stamps come with the app, until its catalogue is downloaded. It mentions the
+ * map only when the region has one to download (review Rg1, #324: Gunma promised a map it had none of).
+ */
+internal fun builtInNote(haveCatalogue: Boolean, builtIn: Boolean, hasMap: Boolean): Int? = when {
+    haveCatalogue || !builtIn -> null
+    hasMap -> R.string.regions_builtin
+    else -> R.string.regions_builtin_no_map
 }
 
 /**

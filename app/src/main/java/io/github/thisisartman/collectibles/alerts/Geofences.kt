@@ -212,6 +212,13 @@ class BootReceiver : BroadcastReceiver() {
                 cancel(DownloadNotifier.UPDATE_PROGRESS_ID); cancel(AlertNotifier.UPDATE_ID)
             }
             java.io.File(context.cacheDir, "updates").deleteRecursively()
+            // Installed by Install automatically with no Install tap: say so, or the app changed silently (round 2)
+            val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
+            val version = io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME
+            if (downloads.announceUpdated(downloads.autoInstalled(context), version)) DownloadNotifier(context).updated(version)
+            downloads.setAutoInstalled(context, null)
+            downloads.saveFailed(context, null, null)
+            DownloadNotifier(context).cancelFailed()
         }
     }
 }

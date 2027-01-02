@@ -12,39 +12,41 @@ import java.io.File
 
 /**
  * Install automatically (0.8.5): a checked update goes to Android's package installer in a session. On Android 12 and
- * up the session asks for no confirm ([PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED]); Android grants that
- * only when Meguri is the app that installed Meguri, so after a browser or Obtainium install the first one still shows
- * Android's confirm, and Android 10 and 11 always do. The confirm opens at once while Meguri is on screen, and
- * otherwise waits behind Install in the notification. Anything that goes wrong falls back to Install as by hand.
+ * up the session asks for no confirm ([PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED]). Android grants that
+ * to an app updating itself whoever installed it (a browser, Obtainium): PackageInstallerSession's
+ * computeUserActionRequirement accepts `isInstallerOfRecord || isSelfUpdate` (Android 12 and 14 sources, and the
+ * setRequireUserAction reference: "Updating itself"). It still needs "Install unknown apps" for Meguri, a target SDK
+ * Android accepts, no other app holding update ownership of Meguri (Android 14+), and not a second silent install
+ * within Android's throttle. When any of these fails Android answers STATUS_PENDING_USER_ACTION, and its confirm opens
+ * at once while Meguri is on screen, otherwise it waits behind Install in the notification. Android 10 and 11 always
+ * confirm. Anything that goes wrong falls back to Install as by hand.
  */
 object AutoInstall {
     const val ACTION_RESULT = "io.github.thisisartman.collectibles.INSTALL_RESULT"
     const val EXTRA_TAG = "tag"
     const val EXTRA_FILE = "file"
 
-    /** Whether Meguri is the app of record that installed Meguri (needed to skip the confirm). */
-    fun installerIsUs(context: Context): Boolean = runCatching {
-        val pm = context.packageManager
-        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            pm.getInstallSourceInfo(context.packageName).installingPackageName
-        } else {
-            @Suppress("DEPRECATION") pm.getInstallerPackageName(context.packageName)
-        }
-        installer == context.packageName
+    /** Another app (a store) holds update ownership of Meguri (Android 14+): Android then shows its reminder. */
+    fun otherUpdateOwner(context: Context): Boolean = Build.VERSION.SDK_INT >= 34 && runCatching {
+        val owner = context.packageManager.getInstallSourceInfo(context.packageName).updateOwnerPackageName
+        owner != null && owner != context.packageName
     }.getOrDefault(false)
 
     fun mode(context: Context): BackgroundDownloads.InstallMode = BackgroundDownloads.installMode(
-        Build.VERSION.SDK_INT, installerIsUs(context), context.packageManager.canRequestPackageInstalls(),
+        Build.VERSION.SDK_INT, context.packageManager.canRequestPackageInstalls(), otherUpdateOwner(context),
     )
 
     /** Hands [file] (checked) to Android's installer; or, when Meguri may not install apps, tells with Install. */
     fun begin(context: Context, file: File, tag: String) {
         val app = context.applicationContext
         val notifier = DownloadNotifier(app)
-        if (mode(app) == BackgroundDownloads.InstallMode.INSTALL_BUTTON) {
+        val mode = mode(app)
+        if (mode == BackgroundDownloads.InstallMode.INSTALL_BUTTON) {
             notifier.ready(tag, file)
             return
         }
+        // "Meguri updated to X" is told after an install with no Install tap; a confirm clears this (the receiver)
+        BackgroundDownloads.setAutoInstalled(app, if (mode == BackgroundDownloads.InstallMode.SILENT) tag else null)
         UpdateInstall.event(UpdateFlow.Event.InstallStarted)
         notifier.installing(tag)
         runCatching {
@@ -73,6 +75,7 @@ object AutoInstall {
 
     /** Back to Ready, with Install in the notification. */
     fun failed(context: Context, tag: String, file: File) {
+        BackgroundDownloads.setAutoInstalled(context, null)
         UpdateInstall.event(UpdateFlow.Event.InstallFailed)
         DownloadNotifier(context).installFailed(tag, file)
     }
@@ -95,6 +98,8 @@ class InstallResultReceiver : BroadcastReceiver() {
         val notifier = DownloadNotifier(app)
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                // A tap is needed after all: no "updated" notification for this one
+                BackgroundDownloads.setAutoInstalled(app, null)
                 val confirm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                 } else {

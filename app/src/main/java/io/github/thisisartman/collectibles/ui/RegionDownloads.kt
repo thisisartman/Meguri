@@ -1,5 +1,6 @@
 package io.github.thisisartman.collectibles.ui
 
+import io.github.thisisartman.collectibles.data.BackgroundDownloads
 import io.github.thisisartman.collectibles.data.PackIndex
 import io.github.thisisartman.collectibles.data.RegionPacks
 import kotlinx.coroutines.Job
@@ -41,14 +42,47 @@ class RegionDownloads @Inject constructor(
         indexLoading.value = false
     }
 
-    /** Adds [jobs] to the queue and starts it when idle. */
-    fun add(jobs: List<RegionJob>) {
+    /** The download that failed last, for Retry on its row (0.8.5). */
+    @Volatile var failedJob: RegionJob? = null
+        private set
+
+    /**
+     * Adds [jobs] to the queue and starts it when idle. With [keepAlive] (Background downloads on, or jobs that waited
+     * for Wi-Fi) a foreground job keeps the queue going with Meguri closed.
+     */
+    fun add(jobs: List<RegionJob>, keepAlive: Boolean = BackgroundDownloads.on(context)) {
         if (jobs.isEmpty()) return
         error.value = null
+        failedJob = null
+        // Download now, for a region that was waiting for Wi-Fi
+        val names = jobs.map { it.prefecture }.toSet()
+        val wifi = BackgroundDownloads.wifiJobs(context)
+        if (wifi.any { it.first in names }) setWifi(wifi.filter { it.first !in names })
         _queue.value = CatalogueRegions.add(_queue.value, jobs)
         if (runner?.isActive != true) runner = work.launch { drain() }
-        // Background downloads (0.8.5): a foreground job keeps the queue going with Meguri closed
-        if (io.github.thisisartman.collectibles.data.BackgroundDownloads.on(context)) io.github.thisisartman.collectibles.data.DownloadsWorker.enqueue(context)
+        if (keepAlive) io.github.thisisartman.collectibles.data.DownloadsWorker.enqueue(context)
+    }
+
+    /** Wait for Wi-Fi, at the mobile data question (0.8.5): the regions download by themselves on Wi-Fi. */
+    fun waitForWifi(jobs: List<RegionJob>) {
+        if (jobs.isEmpty()) return
+        setWifi(BackgroundDownloads.addWifiJobs(BackgroundDownloads.wifiJobs(context), jobs.map { it.prefecture to it.withMap }))
+    }
+
+    /** Regions waiting for Wi-Fi, for their rows. */
+    fun wifiWaiting(): Set<String> = BackgroundDownloads.wifiJobs(context).map { it.first }.toSet()
+
+    private fun setWifi(jobs: List<Pair<String, Boolean>>) {
+        BackgroundDownloads.setWifiJobs(context, jobs)
+        if (jobs.isEmpty()) io.github.thisisartman.collectibles.data.RegionWifiWorker.cancel(context)
+        else io.github.thisisartman.collectibles.data.RegionWifiWorker.enqueue(context)
+    }
+
+    /** Wi-Fi came: the regions that waited join the queue (called by [io.github.thisisartman.collectibles.data.RegionWifiWorker]). */
+    fun startWifiJobs() {
+        val jobs = BackgroundDownloads.wifiJobs(context).map { RegionJob(it.first, it.second) }
+        BackgroundDownloads.setWifiJobs(context, emptyList())
+        add(jobs, keepAlive = true)
     }
 
     /** Stops the region downloading and empties the queue (Cancel in the notification). */
@@ -61,6 +95,8 @@ class RegionDownloads @Inject constructor(
     fun cancel(prefecture: String) {
         if (CatalogueRegions.stopsRunning(_queue.value, prefecture)) stopRunning = true
         _queue.value = CatalogueRegions.cancel(_queue.value, prefecture)
+        val wifi = BackgroundDownloads.wifiJobs(context)
+        if (wifi.any { it.first == prefecture }) setWifi(wifi.filter { it.first != prefecture })
     }
 
     private suspend fun drain() {
@@ -74,7 +110,7 @@ class RegionDownloads @Inject constructor(
                 progress.value = job.prefecture to 0f
                 packs.install(chosen, stop = { stopRunning }) { done, total ->
                     progress.value = job.prefecture to (if (total > 0) done.toFloat() / total else 1f)
-                }.onFailure { if (it !is RegionPacks.Stopped) error.value = job.prefecture }
+                }.onFailure { if (it !is RegionPacks.Stopped) { failedJob = job; error.value = job.prefecture } }
             }
             progress.value = null
         }

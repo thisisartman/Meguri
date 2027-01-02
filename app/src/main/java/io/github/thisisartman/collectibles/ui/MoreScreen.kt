@@ -1633,7 +1633,27 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
     }
     // Background downloads and Install automatically (0.8.5, owner 2027-01-02), the last of the download settings
     val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
-    ToggleRow(stringResource(R.string.bg_downloads), stringResource(R.string.bg_downloads_sub), downloads.on(context)) { downloads.set(context, it) }
+    // Turning it on asks for notifications (Android 13+), with the row saying why; a no keeps the switch on and the
+    // progress shows on this page only (round 2)
+    fun notificationsAllowed() = android.os.Build.VERSION.SDK_INT < 33 ||
+        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
+    var asking by remember { mutableStateOf(false) }
+    var allowed by remember { mutableStateOf(notificationsAllowed()) }
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> asking = false; allowed = ok }
+    val bgSub = when (downloads.sub(downloads.on(context), allowed, asking)) {
+        io.github.thisisartman.collectibles.data.BackgroundDownloads.Sub.ASKING -> stringResource(R.string.bg_downloads_asking)
+        io.github.thisisartman.collectibles.data.BackgroundDownloads.Sub.IN_APP_ONLY -> stringResource(R.string.bg_downloads_in_app)
+        io.github.thisisartman.collectibles.data.BackgroundDownloads.Sub.PLAIN -> stringResource(R.string.bg_downloads_sub)
+    }
+    ToggleRow(stringResource(R.string.bg_downloads), bgSub, downloads.on(context)) { on ->
+        downloads.set(context, on)
+        allowed = notificationsAllowed()
+        if (downloads.askNotifications(android.os.Build.VERSION.SDK_INT, allowed, on)) {
+            asking = true
+            askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     ToggleRow(stringResource(R.string.auto_install), stringResource(R.string.auto_install_sub), downloads.autoInstall(context)) { downloads.setAutoInstall(context, it) }
     RowDivider()
     UpdateNote(onHelp = onHelp)
@@ -1676,7 +1696,7 @@ private fun UpdateSheet(release: io.github.thisisartman.collectibles.data.Update
                 androidx.compose.material3.Button(
                     onClick = {
                         if (release.apk == null) openLink(context, release.url)
-                        else io.github.thisisartman.collectibles.data.UpdateInstall.start(context, release)
+                        else requestUpdate(context, release)
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),

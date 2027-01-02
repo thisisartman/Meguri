@@ -26,9 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -242,6 +239,7 @@ fun UpdateNote(onHelp: (() -> Unit)? = null) {
                         stringResource(R.string.update_downloading, if (state.total > 0) (state.done * 100 / state.total).toInt() else 0)
                     io.github.thisisartman.collectibles.data.UpdateInstall.State.Checking -> stringResource(R.string.update_checking)
                     is io.github.thisisartman.collectibles.data.UpdateInstall.State.Installing -> stringResource(R.string.update_installing, release.tag)
+                    io.github.thisisartman.collectibles.data.UpdateInstall.State.Waiting -> stringResource(R.string.dl_waiting_wifi)
                     is io.github.thisisartman.collectibles.data.UpdateInstall.State.Ready -> stringResource(R.string.update_ready, release.tag)
                     is io.github.thisisartman.collectibles.data.UpdateInstall.State.Failed -> stringResource(
                         when (state.why) {
@@ -259,16 +257,30 @@ fun UpdateNote(onHelp: (() -> Unit)? = null) {
                 when {
                     state is io.github.thisisartman.collectibles.data.UpdateInstall.State.Ready ->
                         TextButton(onClick = { install.install(context) }) { Text(stringResource(R.string.update_install)) }
+                    // Retry continues the download from where it stopped (0.8.5); an update signed unlike the app offers its page
+                    state is io.github.thisisartman.collectibles.data.UpdateInstall.State.Failed && release.apk != null &&
+                        io.github.thisisartman.collectibles.data.BackgroundDownloads.retryable(state.why) ->
+                        TextButton(onClick = { requestUpdate(context, release) }) { Text(stringResource(R.string.dl_retry)) }
                     state is io.github.thisisartman.collectibles.data.UpdateInstall.State.Failed ->
-                        TextButton(onClick = { install.clear(); openLink(context, release.url) }) { Text(stringResource(R.string.update_page)) }
+                        TextButton(onClick = { install.clear(context); openLink(context, release.url) }) { Text(stringResource(R.string.update_page)) }
+                    // Cancel (no Pause): the next Update continues where it stopped
+                    state is io.github.thisisartman.collectibles.data.UpdateInstall.State.Downloading ||
+                        state == io.github.thisisartman.collectibles.data.UpdateInstall.State.Waiting ->
+                        TextButton(onClick = { install.cancel(context); io.github.thisisartman.collectibles.alerts.DownloadNotifier(context).cancelProgress() }) {
+                            Text(stringResource(R.string.cancel))
+                        }
                     state != null -> Unit
                     // No APK in this release (or not one named for it): its page, as before
                     release.apk == null -> TextButton(onClick = { openLink(context, release.url) }) { Text(stringResource(R.string.update_button)) }
-                    else -> TextButton(onClick = { install.start(context, release) }) { Text(stringResource(R.string.update_button)) }
+                    else -> TextButton(onClick = { requestUpdate(context, release) }) { Text(stringResource(R.string.update_button)) }
                 }
             }
             if (state is io.github.thisisartman.collectibles.data.UpdateInstall.State.Downloading) androidx.compose.material3.LinearProgressIndicator(
                 progress = { if (state.total > 0) (state.done.toFloat() / state.total).coerceIn(0f, 1f) else 0f },
+                modifier = Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 8.dp),
+            )
+            // Checking the download: a moving bar, as in the notification (0.8.5)
+            if (state == io.github.thisisartman.collectibles.data.UpdateInstall.State.Checking) androidx.compose.material3.LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 8.dp),
             )
             // Just before Android's installer opens (owner, 2026-12-04): what to do when Play Protect warns
@@ -312,10 +324,11 @@ fun InstallHelpPage() {
     }
 }
 
+
 /**
- * The one-time prompt (0.8.5, owner 2027-01-02): the first time an update download finishes, it asks whether updates
- * should install by themselves, with the Install automatically switch. Done keeps the switch as set, Not now leaves it
- * off; either way it never shows again.
+ * The one-time prompt (0.8.5, owner 2027-01-02): the first time an update download finishes, it asks once whether
+ * updates should install by themselves. Two buttons, no switch (round 2): Install automatically turns the switch on,
+ * Not now leaves it off; either way it never shows again.
  */
 @Composable
 fun AutoInstallPrompt() {
@@ -323,27 +336,60 @@ fun AutoInstallPrompt() {
     val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
     androidx.compose.runtime.LaunchedEffect(Unit) { downloads.loadPrompt(context) }
     if (!downloads.prompt.value) return
-    var on by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
     val version = io.github.thisisartman.collectibles.data.UpdateCheck.available.value?.tag?.removePrefix("v")
+    val canInstall = context.packageManager.canRequestPackageInstalls()
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { downloads.promptDone(context) },
         title = { Text(stringResource(R.string.auto_prompt_title)) },
         text = {
             Column {
                 if (version != null) Text(stringResource(R.string.auto_prompt_text, version))
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp)
-                        .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { on = it }),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.auto_install), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
-                }
+                // Android asks once before Meguri may install apps at all
+                if (!canInstall) Text(stringResource(R.string.auto_prompt_allow), Modifier.padding(top = 8.dp))
             }
         },
         confirmButton = {
-            TextButton(onClick = { downloads.setAutoInstall(context, on); downloads.promptDone(context) }) { Text(stringResource(R.string.auto_prompt_done)) }
+            TextButton(onClick = { downloads.setAutoInstall(context, true); downloads.promptDone(context) }) { Text(stringResource(R.string.auto_install)) }
         },
         dismissButton = { TextButton(onClick = { downloads.promptDone(context) }) { Text(stringResource(R.string.update_not_now)) } },
+    )
+}
+
+/**
+ * The mobile data question (0.8.5, round 2): a Download tapped on a metered network asks each time, with the size.
+ * Download goes ahead; Wait for Wi-Fi queues it to start by itself on Wi-Fi.
+ */
+@Composable
+fun MobileDataDialog(size: String, onDownload: () -> Unit, onWait: () -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dl_metered_title)) },
+        text = { Text(stringResource(R.string.dl_metered_text, size)) },
+        confirmButton = { TextButton(onClick = onDownload) { Text(stringResource(R.string.update_download_action)) } },
+        dismissButton = { TextButton(onClick = onWait) { Text(stringResource(R.string.dl_wait_wifi)) } },
+    )
+}
+
+/** Update, Download in the sheet, or Download in the notification with Meguri opening: asks first on mobile data. */
+fun requestUpdate(context: android.content.Context, release: io.github.thisisartman.collectibles.data.UpdateCheck.Release) {
+    val metered = context.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+    if (io.github.thisisartman.collectibles.data.BackgroundDownloads.askMobileData(metered)) updateAsk.value = release
+    else io.github.thisisartman.collectibles.data.UpdateInstall.start(context, release)
+}
+
+/** The release waiting on the mobile data question, or null. */
+val updateAsk = androidx.compose.runtime.mutableStateOf<io.github.thisisartman.collectibles.data.UpdateCheck.Release?>(null)
+
+/** Shown from the app frame, so the question appears wherever the Download was tapped. */
+@Composable
+fun UpdateMobileDataAsk() {
+    val context = LocalContext.current
+    val release = updateAsk.value ?: return
+    val size = android.text.format.Formatter.formatShortFileSize(context, release.apk?.size ?: 0L)
+    MobileDataDialog(
+        size = size,
+        onDownload = { updateAsk.value = null; io.github.thisisartman.collectibles.data.UpdateInstall.start(context, release) },
+        onWait = { updateAsk.value = null; io.github.thisisartman.collectibles.data.UpdateInstall.start(context, release, waitForWifi = true) },
+        onDismiss = { updateAsk.value = null },
     )
 }
