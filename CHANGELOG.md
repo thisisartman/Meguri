@@ -5,9 +5,9 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 ## [Unreleased]
 
 ### New
-- When the weekly backup fails, or can no longer reach its folder or file, a notification says so in the Weekly backup row's own words. It comes once until a backup works again, and a backup that works takes it away
+- When the weekly backup fails, or can no longer reach its folder or file, a notification says so in one sentence: "Weekly backup failed: choose a new folder.", or the server's own line. It comes once until a backup works again, and a backup that works takes it away
 - After 14 days without a backup, a notification reminds you: "No backup for 14 days" (or "No backup yet"), "Back up now, or turn on Weekly backup." At most once every 14 days, never while the weekly backup is working, and only once you have collected something
-- Both are on the Backups channel, follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap
+- Both follow the "Backups" switch in Settings › Notifications, and open Data & Backup on a tap. The reminder is quiet, on the Backups channel; the failure sounds once, on its own channel "Failed backups"
 - Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
 
 ### Improved
@@ -15,10 +15,12 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - The update notification no longer says "Tap to update.": its "Update" button says it
 - The Alerts channel says "near", as Settings does; the Backups channel and its switch in Settings say the same short line, naming Add from a backup and reminders
 - The weekly backup's failure line says "Choose where to save it again." instead of "Tap to choose where again."
-- In Japanese the get-off alert says 「浦佐で降りる」, as the Trip page does, instead of 「浦佐で降車」
+- In Japanese the get-off alert says 「浦佐駅で降りる」, as the Trip page does, instead of 「浦佐駅で降車」
 
 ### Fixed
 - Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
+- Turning the weekly backup off takes its failure notification away
+- The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
 
 ## [0.8.4] - 2026-12-27
 

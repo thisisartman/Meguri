@@ -1082,7 +1082,7 @@ Hidden while Alert type is Off (`:239`):
 Weekly backup page:
 - **Switch** (`:938-940`).
 - **"Where?"**: "Folder", "One file" or "Server" (`BackupPlaces.kt:38-59`). Each schedules the weekly job and runs one backup straight away (`AutoBackup.kt:92-127`).
-- **"Where"** row: changes the destination (`:955-957`).
+- **"Backup location"** row ("Folder not found" when the chosen folder is gone): changes the destination (`:955-957`).
 - **"Include photos"** (`:959-961`).
 - **"Keep"**: "Last 2" / "Last 4" / "Last 8". Hidden for One file (`:966-970`).
 - **"Run the weekly backup now"**: queues a backup and shows "Backing up…" (`:973-977`).
