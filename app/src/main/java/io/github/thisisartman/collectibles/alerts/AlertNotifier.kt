@@ -53,6 +53,11 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             NotificationChannel(CH_DATA, context.getString(R.string.channel_backups), NotificationManager.IMPORTANCE_LOW)
                 .apply { description = context.getString(R.string.job_channel_sub); setShowBadge(false) },
         )
+        // The weekly backup's failure sounds once (Poco check, 2027-01-02); the Backups switch still governs it
+        m.createNotificationChannel(
+            NotificationChannel(BackupNotices.FAILED_CHANNEL, context.getString(R.string.channel_backup_failed), BackupNotices.FAILED_IMPORTANCE)
+                .apply { description = context.getString(R.string.channel_backup_failed_sub) },
+        )
     }
 
     fun canPost(): Boolean = nm.areNotificationsEnabled() &&
@@ -286,18 +291,21 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
     )
 
     /**
-     * The weekly backup failed or lost its folder (#363): "Weekly backup" over what the Weekly backup row says. A tap
-     * opens Data & backup. False when the phone or the Backups switch keeps it from showing.
+     * The weekly backup failed or lost its folder (#363): "Weekly backup" over one sentence ([BackupNotices.noticeText]),
+     * on its own channel so it sounds once. A tap opens Data & backup. False when the phone or the Backups switch keeps
+     * it from showing.
      */
     fun notifyBackupFailed(text: Int): Boolean {
         if (!canPost(NotifyCategory.BACKUPS)) return false
         val line = context.getString(text)
-        val n = NotificationCompat.Builder(context, CH_DATA)
+        val n = NotificationCompat.Builder(context, BackupNotices.FAILED_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.more_auto))
             .setContentText(line)
             .setStyle(NotificationCompat.BigTextStyle().bigText(line))
             .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setOnlyAlertOnce(true)
             .setContentIntent(dataPage(BACKUP_FAILED_ID))
             .stack(NearbyStack.Kind.BACKUP, BACKUP_FAILED_ID)
             .setAutoCancel(true)

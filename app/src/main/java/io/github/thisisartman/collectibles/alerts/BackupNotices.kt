@@ -1,5 +1,6 @@
 package io.github.thisisartman.collectibles.alerts
 
+import androidx.core.app.NotificationManagerCompat
 import io.github.thisisartman.collectibles.R
 import io.github.thisisartman.collectibles.data.AutoBackup
 import io.github.thisisartman.collectibles.ui.MoreStart
@@ -41,6 +42,22 @@ object BackupNotices {
         if (autoWorking || !hasFinds) return false
         val since = maxOf(lastSuccessMs ?: anchorMs, lastRemindedMs ?: Long.MIN_VALUE)
         return now - since >= REMIND_AFTER_MS
+    }
+
+    /**
+     * The failure notice's own channel (Poco check, 2027-01-02): it sounds once, where the Backups channel's job cards
+     * stay quiet. A fresh id, as Android keeps a channel's importance once it is made.
+     */
+    const val FAILED_CHANNEL = "backup_failed"
+    const val FAILED_IMPORTANCE = NotificationManagerCompat.IMPORTANCE_DEFAULT
+
+    /**
+     * The failure notice's line, one sentence, as a collapsed card shows one line: a folder that failed says "Weekly
+     * backup failed: choose a new folder."; the rest say what the Weekly backup row says.
+     */
+    fun noticeText(problem: String?, where: AutoBackup.Where?): Int {
+        val row = problemText(problem)
+        return if (row == R.string.more_auto_sub_failed && where == AutoBackup.Where.FOLDER) R.string.backup_failed_notice else row
     }
 
     /** What went wrong, in the Weekly backup row's own words (`AutoBackup.lastProblem`). */
