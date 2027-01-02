@@ -112,6 +112,8 @@ object UpdateCheck {
         prefs(context).edit().putBoolean(KEY_ON, on).apply()
         onState.value = on
         refreshNote(context)
+        // The same switch runs the daily region pack check (#394)
+        PackUpdateCheck.schedule(context.applicationContext, on)
     }
 
     /** The Pre-release channel: pre-releases are offered too. Off (Stable) unless chosen. */
