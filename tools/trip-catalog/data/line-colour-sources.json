@@ -170,6 +170,36 @@
    "colour": "",
    "source": "",
    "note": "Cable car: no colour in OSM or in the Japanese Wikipedia colour list; a web search (2026-12-31) found no page of Mitake Tozan Railway stating a colour, so it stays neutral"
+  },
+  "JR_AGATSUMA": {
+   "colour": "#0F5474",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Takasaki branch colour (blue green); the line article's infobox gives the same (read 2027-01-02). OSM maps the line only as track, with no colour"
+  },
+  "JR_SUIGUN": {
+   "colour": "#368C44",
+   "source": "wikipedia:水郡線",
+   "note": "路線色 in the line article's infobox (green), read 2027-01-02; the colour list has no row for the line and OSM's relations have no colour tag"
+  },
+  "JR_SUIGUN_HITACHIOTA": {
+   "colour": "#368C44",
+   "source": "wikipedia:水郡線",
+   "note": "Branch of the Suigun Line, which it takes the colour of"
+  },
+  "JOMO_LINE": {
+   "colour": "",
+   "source": "",
+   "note": "Sources disagree: OSM #3EE1E0 and the line article #40E0D0 (turquoise), the colour list two colours (#51BA97 and #EE1B3C, from the operator's line page); read 2027-01-02"
+  },
+  "JOSHIN_LINE": {
+   "colour": "",
+   "source": "",
+   "note": "Sources disagree: the colour list gives blue (#004998, citing the operator's railway page), the line article's infobox red (#ED1A3D); OSM has no colour (read 2027-01-02)"
+  },
+  "WATARASE_KEIKOKU": {
+   "colour": "",
+   "source": "",
+   "note": "Only the line article's infobox gives a value, a plain grey (#666666); the colour list names none and OSM has none (read 2027-01-02)"
   }
  }
 }

@@ -1,0 +1,854 @@
+{
+ "about": "Built by build_ibaraki_lines.py from data/ibaraki-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-ibaraki-stations-2027-01-02.json and osm-tokyo-stations-2026-12-22.json and osm-saitama-stations-2026-12-22.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "TSUKUBA_EXPRESS",
+   "line_name_ja": "つくばエクスプレス",
+   "line_name_romaji": "Tsukuba Express",
+   "order_from": {
+    "article": "首都圏新都市鉄道つくばエクスプレス",
+    "revid": 111892797,
+    "timestamp": "2026-11-24T21:07:50Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:秋葉原駅",
+     "name_ja": "秋葉原駅",
+     "name_romaji": "Akihabara Station",
+     "lat": "35.698367",
+     "lng": "139.773032",
+     "prefecture": "東京都",
+     "municipality": "千代田区",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新御徒町駅",
+     "name_ja": "新御徒町駅",
+     "name_romaji": "Shin-Okachimachi Station",
+     "lat": "35.707060",
+     "lng": "139.781843",
+     "prefecture": "東京都",
+     "municipality": "台東区",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:浅草駅 (つくばエクスプレス)",
+     "name_ja": "浅草駅",
+     "name_romaji": "Asakusa Station",
+     "lat": "35.713617",
+     "lng": "139.792416",
+     "prefecture": "東京都",
+     "municipality": "台東区",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南千住駅",
+     "name_ja": "南千住駅",
+     "name_romaji": "Minami-Senju Station",
+     "lat": "35.733302",
+     "lng": "139.799014",
+     "prefecture": "東京都",
+     "municipality": "荒川区",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北千住駅",
+     "name_ja": "北千住駅",
+     "name_romaji": "Kita-Senju Station",
+     "lat": "35.748916",
+     "lng": "139.804754",
+     "prefecture": "東京都",
+     "municipality": "足立区",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:青井駅",
+     "name_ja": "青井駅",
+     "name_romaji": "Aoi Station",
+     "lat": "35.771744",
+     "lng": "139.820310",
+     "prefecture": "東京都",
+     "municipality": "足立区",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:六町駅",
+     "name_ja": "六町駅",
+     "name_romaji": "Rokucho Station",
+     "lat": "35.784856",
+     "lng": "139.821868",
+     "prefecture": "東京都",
+     "municipality": "足立区",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八潮駅",
+     "name_ja": "八潮駅",
+     "name_romaji": "Yashio Station",
+     "lat": "35.807828",
+     "lng": "139.844865",
+     "prefecture": "埼玉県",
+     "municipality": "八潮市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三郷中央駅",
+     "name_ja": "三郷中央駅",
+     "name_romaji": "Misato-Chuo Station",
+     "lat": "35.824554",
+     "lng": "139.878411",
+     "prefecture": "埼玉県",
+     "municipality": "三郷市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:守谷駅",
+     "name_ja": "守谷駅",
+     "name_romaji": "Moriya Station",
+     "lat": "35.950117",
+     "lng": "139.991930",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:みらい平駅",
+     "name_ja": "みらい平駅",
+     "name_romaji": "Miraidaira Station",
+     "lat": "35.994451",
+     "lng": "140.038253",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:みどりの駅",
+     "name_ja": "みどりの駅",
+     "name_romaji": "Midorino Station",
+     "lat": "36.029861",
+     "lng": "140.056339",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:万博記念公園駅",
+     "name_ja": "万博記念公園駅",
+     "name_romaji": "Bampaku-Kinenkoen Station",
+     "lat": "36.058320",
+     "lng": "140.059491",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:研究学園駅",
+     "name_ja": "研究学園駅",
+     "name_romaji": "Kenkyu-Gakuen Station",
+     "lat": "36.082134",
+     "lng": "140.082413",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:つくば駅",
+     "name_ja": "つくば駅",
+     "name_romaji": "Tsukuba Station",
+     "lat": "36.082650",
+     "lng": "140.111194",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 20
+    }
+   ]
+  },
+  {
+   "line_id": "KANTO_JOSO",
+   "line_name_ja": "関東鉄道常総線",
+   "line_name_romaji": "Kanto Railway Joso Line",
+   "order_from": {
+    "article": "関東鉄道常総線",
+    "revid": 111972263,
+    "timestamp": "2026-11-30T22:32:20Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:取手駅",
+     "name_ja": "取手駅",
+     "name_romaji": "Toride Station",
+     "lat": "35.895530",
+     "lng": "140.062958",
+     "prefecture": "茨城県",
+     "municipality": "取手市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西取手駅",
+     "name_ja": "西取手駅",
+     "name_romaji": "Nishi-Toride Station",
+     "lat": "35.909089",
+     "lng": "140.058951",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:寺原駅",
+     "name_ja": "寺原駅",
+     "name_romaji": "Terahara Station",
+     "lat": "35.911960",
+     "lng": "140.054542",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:新取手駅",
+     "name_ja": "新取手駅",
+     "name_romaji": "Shin-Toride Station",
+     "lat": "35.917463",
+     "lng": "140.042819",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:ゆめみ野駅",
+     "name_ja": "ゆめみ野駅",
+     "name_romaji": "Yumemino Station",
+     "lat": "35.921055",
+     "lng": "140.035217",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:稲戸井駅",
+     "name_ja": "稲戸井駅",
+     "name_romaji": "Inatoi Station",
+     "lat": "35.926384",
+     "lng": "140.022457",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:戸頭駅",
+     "name_ja": "戸頭駅",
+     "name_romaji": "Togashira Station",
+     "lat": "35.929333",
+     "lng": "140.014095",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:南守谷駅",
+     "name_ja": "南守谷駅",
+     "name_romaji": "Minami-Moriya Station",
+     "lat": "35.934284",
+     "lng": "140.002479",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:守谷駅",
+     "name_ja": "守谷駅",
+     "name_romaji": "Moriya Station",
+     "lat": "35.950117",
+     "lng": "139.991930",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新守谷駅",
+     "name_ja": "新守谷駅",
+     "name_romaji": "Shin-Moriya Station",
+     "lat": "35.966514",
+     "lng": "139.985651",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:小絹駅",
+     "name_ja": "小絹駅",
+     "name_romaji": "Kokinu Station",
+     "lat": "35.981199",
+     "lng": "139.983217",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:水海道駅",
+     "name_ja": "水海道駅",
+     "name_romaji": "Mitsukaido Station",
+     "lat": "36.018057",
+     "lng": "139.991651",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:北水海道駅",
+     "name_ja": "北水海道駅",
+     "name_romaji": "Kita-Mitsukaido Station",
+     "lat": "36.032086",
+     "lng": "139.992861",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:中妻駅",
+     "name_ja": "中妻駅",
+     "name_romaji": "Nakatsuma Station",
+     "lat": "36.047218",
+     "lng": "139.990605",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:三妻駅",
+     "name_ja": "三妻駅",
+     "name_romaji": "Mitsuma Station",
+     "lat": "36.073566",
+     "lng": "139.983024",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:南石下駅",
+     "name_ja": "南石下駅",
+     "name_romaji": "Minami-Ishige Station",
+     "lat": "36.102390",
+     "lng": "139.973862",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:石下駅",
+     "name_ja": "石下駅",
+     "name_romaji": "Ishige Station",
+     "lat": "36.117224",
+     "lng": "139.974253",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:玉村駅",
+     "name_ja": "玉村駅",
+     "name_romaji": "Tamamura Station",
+     "lat": "36.135665",
+     "lng": "139.969861",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:宗道駅",
+     "name_ja": "宗道駅",
+     "name_romaji": "Sodo Station",
+     "lat": "36.154105",
+     "lng": "139.970522",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:下妻駅",
+     "name_ja": "下妻駅",
+     "name_romaji": "Shimotsuma Station",
+     "lat": "36.181992",
+     "lng": "139.964444",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:大宝駅",
+     "name_ja": "大宝駅",
+     "name_romaji": "Daiho Station",
+     "lat": "36.203090",
+     "lng": "139.970298",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:騰波ノ江駅",
+     "name_ja": "騰波ノ江駅",
+     "name_romaji": "Tobanoe Station",
+     "lat": "36.223256",
+     "lng": "139.976435",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:黒子駅",
+     "name_ja": "黒子駅",
+     "name_romaji": "Kurogo Station",
+     "lat": "36.247311",
+     "lng": "139.974993",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:大田郷駅",
+     "name_ja": "大田郷駅",
+     "name_romaji": "Otago Station",
+     "lat": "36.278214",
+     "lng": "139.959641",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:下館駅",
+     "name_ja": "下館駅",
+     "name_romaji": "Shimodate Station",
+     "lat": "36.304205",
+     "lng": "139.978374",
+     "prefecture": "茨城県",
+     "municipality": "筑西市",
+     "seq": 25,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KANTO_RYUGASAKI",
+   "line_name_ja": "関東鉄道竜ヶ崎線",
+   "line_name_romaji": "Kanto Railway Ryugasaki Line",
+   "order_from": {
+    "article": "関東鉄道竜ヶ崎線",
+    "revid": 112252462,
+    "timestamp": "2026-12-22T22:25:04Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:龍ケ崎市駅",
+     "name_ja": "龍ケ崎市駅",
+     "name_romaji": "Ryugasakishi Station",
+     "lat": "35.930078",
+     "lng": "140.138243",
+     "prefecture": "茨城県",
+     "municipality": "龍ケ崎市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:入地駅",
+     "name_ja": "入地駅",
+     "name_romaji": "Ireji Station",
+     "lat": "35.919169",
+     "lng": "140.157004",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:竜ヶ崎駅",
+     "name_ja": "竜ヶ崎駅",
+     "name_romaji": "Ryugasaki Station",
+     "lat": "35.908414",
+     "lng": "140.179329",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 3
+    }
+   ]
+  },
+  {
+   "line_id": "KASHIMA_RINKAI",
+   "line_name_ja": "鹿島臨海鉄道大洗鹿島線",
+   "line_name_romaji": "Kashima Rinkai Railway Oarai Kashima Line",
+   "order_from": {
+    "article": "鹿島臨海鉄道大洗鹿島線",
+    "revid": 111477759,
+    "timestamp": "2026-10-22T19:42:03Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:水戸駅",
+     "name_ja": "水戸駅",
+     "name_romaji": "Mito Station",
+     "lat": "36.370781",
+     "lng": "140.476239",
+     "prefecture": "茨城県",
+     "municipality": "水戸市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東水戸駅",
+     "name_ja": "東水戸駅",
+     "name_romaji": "Higashi-Mito Station",
+     "lat": "36.361888",
+     "lng": "140.515709",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:常澄駅",
+     "name_ja": "常澄駅",
+     "name_romaji": "Tsunezumi Station",
+     "lat": "36.340822",
+     "lng": "140.558805",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:大洗駅",
+     "name_ja": "大洗駅",
+     "name_romaji": "Oarai Station",
+     "lat": "36.315073",
+     "lng": "140.562913",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:涸沼駅",
+     "name_ja": "涸沼駅",
+     "name_romaji": "Hinuma Station",
+     "lat": "36.265861",
+     "lng": "140.527172",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:鹿島旭駅",
+     "name_ja": "鹿島旭駅",
+     "name_romaji": "Kashima-Asahi Station",
+     "lat": "36.224614",
+     "lng": "140.512632",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:徳宿駅",
+     "name_ja": "徳宿駅",
+     "name_romaji": "Tokushuku Station",
+     "lat": "36.190546",
+     "lng": "140.514533",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:新鉾田駅",
+     "name_ja": "新鉾田駅",
+     "name_romaji": "Shin-Hokota Station",
+     "lat": "36.152384",
+     "lng": "140.520354",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:北浦湖畔駅",
+     "name_ja": "北浦湖畔駅",
+     "name_romaji": "Kitaurakohan Station",
+     "lat": "36.120475",
+     "lng": "140.536877",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:大洋駅",
+     "name_ja": "大洋駅",
+     "name_romaji": "Taiyo Station",
+     "lat": "36.108353",
+     "lng": "140.576371",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:鹿島灘駅",
+     "name_ja": "鹿島灘駅",
+     "name_romaji": "Kashimanada Station",
+     "lat": "36.075436",
+     "lng": "140.596853",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:鹿島大野駅",
+     "name_ja": "鹿島大野駅",
+     "name_romaji": "Kashima-Ono Station",
+     "lat": "36.050773",
+     "lng": "140.609777",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:長者ヶ浜潮騒はまなす公園前駅",
+     "name_ja": "長者ヶ浜潮騒はまなす公園前駅",
+     "name_romaji": "Chojagahama-Shiosai-Hamanasu-Koenmae Station",
+     "lat": "36.031568",
+     "lng": "140.618654",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:荒野台駅",
+     "name_ja": "荒野台駅",
+     "name_romaji": "Koyadai Station",
+     "lat": "36.016637",
+     "lng": "140.625357",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:鹿島神宮駅",
+     "name_ja": "鹿島神宮駅",
+     "name_romaji": "Kashima-Jingu Station",
+     "lat": "35.970655",
+     "lng": "140.626051",
+     "prefecture": "茨城県",
+     "municipality": "鹿嶋市",
+     "seq": 15,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "HITACHINAKA_MINATO",
+   "line_name_ja": "ひたちなか海浜鉄道湊線",
+   "line_name_romaji": "Hitachinaka Seaside Railway Minato Line",
+   "order_from": {
+    "article": "ひたちなか海浜鉄道湊線",
+    "revid": 111650803,
+    "timestamp": "2026-11-05T10:06:23Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:勝田駅",
+     "name_ja": "勝田駅",
+     "name_romaji": "Katsuta Station",
+     "lat": "36.394435",
+     "lng": "140.524243",
+     "prefecture": "茨城県",
+     "municipality": "ひたちなか市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:工機前駅",
+     "name_ja": "工機前駅",
+     "name_romaji": "Kokimae Station",
+     "lat": "36.387952",
+     "lng": "140.524735",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:金上駅",
+     "name_ja": "金上駅",
+     "name_romaji": "Kaneage Station",
+     "lat": "36.382576",
+     "lng": "140.533786",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:中根駅",
+     "name_ja": "中根駅",
+     "name_romaji": "Nakane Station",
+     "lat": "36.367390",
+     "lng": "140.562374",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:高田の鉄橋駅",
+     "name_ja": "高田の鉄橋駅",
+     "name_romaji": "Takadano-Tekkyo Station",
+     "lat": "36.352318",
+     "lng": "140.580358",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:那珂湊駅",
+     "name_ja": "那珂湊駅",
+     "name_romaji": "Nakaminato Station",
+     "lat": "36.345082",
+     "lng": "140.588117",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:殿山駅",
+     "name_ja": "殿山駅",
+     "name_romaji": "Tonoyama Station",
+     "lat": "36.349956",
+     "lng": "140.601984",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:平磯駅",
+     "name_ja": "平磯駅",
+     "name_romaji": "Hiraiso Station",
+     "lat": "36.357766",
+     "lng": "140.607668",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:美乃浜学園駅",
+     "name_ja": "美乃浜学園駅",
+     "name_romaji": "Minohamagakuen Station",
+     "lat": "36.372657",
+     "lng": "140.617008",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:磯崎駅",
+     "name_ja": "磯崎駅",
+     "name_romaji": "Isozaki Station",
+     "lat": "36.378011",
+     "lng": "140.617963",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:阿字ヶ浦駅",
+     "name_ja": "阿字ヶ浦駅",
+     "name_romaji": "Ajigaura Station",
+     "lat": "36.383617",
+     "lng": "140.612368",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "MOKA_LINE",
+   "line_name_ja": "真岡鐵道真岡線",
+   "line_name_romaji": "Moka Railway Moka Line",
+   "order_from": {
+    "article": "真岡鐵道真岡線",
+    "revid": 111629245,
+    "timestamp": "2026-11-03T15:06:52Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:下館駅",
+     "name_ja": "下館駅",
+     "name_romaji": "Shimodate Station",
+     "lat": "36.304205",
+     "lng": "139.978374",
+     "prefecture": "茨城県",
+     "municipality": "筑西市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:下館二高前駅",
+     "name_ja": "下館二高前駅",
+     "name_romaji": "Shimodate-Nikomae Station",
+     "lat": "36.319334",
+     "lng": "139.972027",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:折本駅",
+     "name_ja": "折本駅",
+     "name_romaji": "Orimoto Station",
+     "lat": "36.340615",
+     "lng": "139.971236",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:ひぐち駅",
+     "name_ja": "ひぐち駅",
+     "name_romaji": "Higuchi Station",
+     "lat": "36.358481",
+     "lng": "139.970447",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 4
+    }
+   ]
+  },
+  {
+   "line_id": "TSUKUBA_CABLE",
+   "line_name_ja": "筑波山ケーブルカー",
+   "line_name_romaji": "Mount Tsukuba Cable Car",
+   "order_from": "A funicular of two stations, as the Takao and Mitake cable cars in Tokyo; ja.wikipedia 筑波観光鉄道筑波山鋼索線.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:宮脇駅",
+     "name_ja": "宮脇駅",
+     "name_romaji": "Miyawaki Station",
+     "lat": "36.214604",
+     "lng": "140.100119",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:筑波山頂駅",
+     "name_ja": "筑波山頂駅",
+     "name_romaji": "Tsukubasancho Station",
+     "lat": "36.225843",
+     "lng": "140.100819",
+     "prefecture": "茨城県",
+     "municipality": "",
+     "seq": 2
+    }
+   ]
+  }
+ ]
+}

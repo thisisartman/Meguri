@@ -6,8 +6,11 @@
    "colour": "#00B3E6",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
    "note": "JR East Niigata branch colour (sky blue), from its route map as the article cites it",
-   "osm_result": "no colour tag in OSM",
+   "osm_result": "#00A7E3",
    "osm": [
+    "route_master/21018183 上越線 [#00A7E3]",
+    "route/21006366 上越線 [#00A7E3]",
+    "route/21018182 上越線 [#00A7E3]",
     "route/1924544 上越線 (track)"
    ]
   },
@@ -36,9 +39,13 @@
    "colour": "#00B3E6",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
    "note": "JR East Niigata branch colour for Naoetsu to Niigata (sky blue)",
-   "osm_result": "no colour tag in OSM",
+   "osm_result": "#9ACD32",
    "osm": [
-    "route/1876844 信越本線 (track)"
+    "route_master/21453301 信越本線 (高崎 ↔ 横川) [#9acd32]",
+    "route/21453299 信越本線 (高崎 → 横川) [#9acd32]",
+    "route/21453300 信越本線 (横川 → 高崎) [#9acd32]",
+    "route/1876844 信越本線 (track)",
+    "route/21361169 信越本線（横軽線） (track)"
    ]
   },
   "JR_IIYAMA": {
@@ -120,8 +127,11 @@
    "colour": "#00B3E6",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
    "note": "Branch of the Joetsu Line, which it takes the colour of",
-   "osm_result": "no colour tag in OSM",
+   "osm_result": "#00A7E3",
    "osm": [
+    "route_master/21018183 上越線 [#00A7E3]",
+    "route/21006366 上越線 [#00A7E3]",
+    "route/21018182 上越線 [#00A7E3]",
     "route/1924544 上越線 (track)"
    ]
   },
@@ -1245,6 +1255,354 @@
     "route_master/9346454 埼玉新都市交通伊奈線 [#10A899]",
     "route/9346453 埼玉新都市交通伊奈線 [#10A899]",
     "route/1949290 埼玉新都市交通伊奈線 [#10A899]"
+   ]
+  },
+  "WATARASE_KEIKOKU": {
+   "name_ja": "わたらせ渓谷線",
+   "colour": "",
+   "source": "",
+   "why_empty": "Only the line article's infobox gives a value, a plain grey (#666666); the colour list names none and OSM has none (read 2027-01-02)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1949287 わたらせ渓谷線 (track)"
+   ]
+  },
+  "JOMO_LINE": {
+   "name_ja": "上毛電気鉄道上毛線",
+   "colour": "",
+   "source": "",
+   "why_empty": "Sources disagree: OSM #3EE1E0 and the line article #40E0D0 (turquoise), the colour list two colours (#51BA97 and #EE1B3C, from the operator's line page); read 2027-01-02",
+   "osm_result": "#3EE1E0",
+   "osm": [
+    "route_master/11804813 上毛電気鉄道上毛線 [#3EE1E0]",
+    "route/11804580 上毛電気鉄道上毛線 [#3EE1E0]",
+    "route/11804680 上毛電気鉄道上毛線 [#3EE1E0]",
+    "route/1949382 上毛電気鉄道上毛線 (track)"
+   ]
+  },
+  "JOSHIN_LINE": {
+   "name_ja": "上信電鉄上信線",
+   "colour": "",
+   "source": "",
+   "why_empty": "Sources disagree: the colour list gives blue (#004998, citing the operator's railway page), the line article's infobox red (#ED1A3D); OSM has no colour (read 2027-01-02)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1949383 上信電鉄上信線 (track)"
+   ]
+  },
+  "TOBU_KIRYU": {
+   "name_ja": "東武桐生線",
+   "colour": "#E71212",
+   "source": "osm",
+   "osm": [
+    "route_master/11801496 東武鉄道桐生線 [#E71212]",
+    "route/1949386 東武鉄道桐生線 [#E71212]",
+    "route/11801494 東武鉄道桐生線 [#E71212]",
+    "route/11801495 東武鉄道桐生線 (track)"
+   ]
+  },
+  "TOBU_SANO": {
+   "name_ja": "東武佐野線",
+   "colour": "#E71212",
+   "source": "osm",
+   "osm": [
+    "route_master/11801887 東武佐野線 [#E71212]",
+    "route/1949291 東武佐野線 [#E71212]",
+    "route/11801886 東武佐野線 [#E71212]"
+   ]
+  },
+  "TOBU_KOIZUMI": {
+   "name_ja": "東武小泉線",
+   "colour": "#E71212",
+   "source": "osm",
+   "osm": [
+    "route_master/11801907 東武小泉線 [#E71212]",
+    "route/1949385 東武小泉線（館林⇒西小泉） [#E71212]",
+    "route/11801906 東武小泉線（西小泉⇒館林） [#E71212]",
+    "route/11801904 東武小泉線（太田⇒館林） [#E71212]",
+    "route/11801905 東武小泉線（館林⇒太田） [#E71212]"
+   ]
+  },
+  "TOBU_KOIZUMI_OTA": {
+   "name_ja": "東武小泉線（太田）",
+   "colour": "#E71212",
+   "source": "osm",
+   "osm": [
+    "route_master/11801907 東武小泉線 [#E71212]",
+    "route/1949385 東武小泉線（館林⇒西小泉） [#E71212]",
+    "route/11801906 東武小泉線（西小泉⇒館林） [#E71212]",
+    "route/11801904 東武小泉線（太田⇒館林） [#E71212]",
+    "route/11801905 東武小泉線（館林⇒太田） [#E71212]"
+   ]
+  },
+  "JR_RYOMO": {
+   "name_ja": "両毛線",
+   "colour": "#FFD400",
+   "source": "osm",
+   "osm": [
+    "route_master/21708127 両毛線 (高崎 ↔ 小山) [#FFD400]",
+    "route/21708125 両毛線 (高崎 → 小山) [#FFD400]",
+    "route/21708108 両毛線 (小山 → 高崎) [#FFD400]",
+    "route_master/21708129 両毛線 (新前橋 ↔ 小山) (track) [#FFD400]",
+    "route/1949276 両毛線 (新前橋 → 小山) (track) [#FFD400]",
+    "route/21708126 両毛線 (小山 → 新前橋) (track) [#FFD400]"
+   ]
+  },
+  "JR_SHINETSU_YOKOKAWA": {
+   "name_ja": "信越本線（横川）",
+   "colour": "#9ACD32",
+   "source": "osm",
+   "osm": [
+    "route_master/21453301 信越本線 (高崎 ↔ 横川) [#9acd32]",
+    "route/21453299 信越本線 (高崎 → 横川) [#9acd32]",
+    "route/21453300 信越本線 (横川 → 高崎) [#9acd32]",
+    "route/1876844 信越本線 (track)",
+    "route/21361169 信越本線（横軽線） (track)"
+   ]
+  },
+  "JR_AGATSUMA": {
+   "name_ja": "吾妻線",
+   "colour": "#0F5474",
+   "source": "wikipedia:日本の鉄道ラインカラー一覧",
+   "note": "JR East Takasaki branch colour (blue green); the line article's infobox gives the same (read 2027-01-02). OSM maps the line only as track, with no colour",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1949282 吾妻線 (track)",
+    "route/21017361 吾妻線（太子支線） (track)",
+    "route/21017874 吾妻線（旧線） (track)"
+   ]
+  },
+  "JR_MITO": {
+   "name_ja": "水戸線",
+   "colour": "#0000FF",
+   "source": "osm",
+   "osm": [
+    "route_master/21711006 JR水戸線 (小山 ↔ 友部) [#0000FF]",
+    "route/1949283 JR水戸線 (小山 → 友部) [#0000FF]",
+    "route/21711005 JR水戸線 (友部 → 小山) [#0000FF]"
+   ]
+  },
+  "JR_SUIGUN": {
+   "name_ja": "水郡線",
+   "colour": "#368C44",
+   "source": "wikipedia:水郡線",
+   "note": "路線色 in the line article's infobox (green), read 2027-01-02; the colour list has no row for the line and OSM's relations have no colour tag",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route_master/9062721 JR水郡線",
+    "route/1872551 JR水郡線（下り）",
+    "route/9062718 JR水郡線（上り）",
+    "route/5611715 JR水郡線常陸太田支線",
+    "route_master/9069209 水郡線 (track)",
+    "route/9069206 水郡線（下り） (track)",
+    "route/9069205 水郡線（上り） (track)",
+    "route/9069204 水郡線常陸太田支線 (track)"
+   ]
+  },
+  "JR_SUIGUN_HITACHIOTA": {
+   "name_ja": "水郡線（常陸太田支線）",
+   "colour": "#368C44",
+   "source": "wikipedia:水郡線",
+   "note": "Branch of the Suigun Line, which it takes the colour of",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route_master/9062721 JR水郡線",
+    "route/1872551 JR水郡線（下り）",
+    "route/9062718 JR水郡線（上り）",
+    "route/5611715 JR水郡線常陸太田支線",
+    "route_master/9069209 水郡線 (track)",
+    "route/9069206 水郡線（下り） (track)",
+    "route/9069205 水郡線（上り） (track)",
+    "route/9069204 水郡線常陸太田支線 (track)"
+   ]
+  },
+  "JR_KASHIMA": {
+   "name_ja": "鹿島線",
+   "colour": "#C56E2F",
+   "source": "osm",
+   "osm": [
+    "route_master/21272743 JR鹿島線 [#C56E2F]",
+    "route/1949513 JR鹿島線",
+    "route/18469350 鹿島線 (track)"
+   ]
+  },
+  "JR_SANIN": {
+   "name_ja": "山陰本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_NARA": {
+   "name_ja": "奈良線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_BIWAKO": {
+   "name_ja": "琵琶湖線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_KYOTO": {
+   "name_ja": "JR京都線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_KATAMACHI": {
+   "name_ja": "片町線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_YAMATOJI": {
+   "name_ja": "大和路線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_MAIZURU": {
+   "name_ja": "舞鶴線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "KEIHAN_MAIN": {
+   "name_ja": "京阪本線・鴨東線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_KOBE": {
+   "name_ja": "JR神戸線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_OSAKA_LOOP": {
+   "name_ja": "大阪環状線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_HANWA": {
+   "name_ja": "阪和線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_HANWA_HAGOROMO": {
+   "name_ja": "阪和線（羽衣線）",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_TOZAI": {
+   "name_ja": "JR東西線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_OSAKA_HIGASHI": {
+   "name_ja": "おおさか東線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_SAKURAJIMA": {
+   "name_ja": "桜島線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_KANSAI_AIRPORT": {
+   "name_ja": "関西空港線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "JR_SANYO_SHINKANSEN": {
+   "name_ja": "山陽新幹線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "KANTO_JOSO": {
+   "name_ja": "関東鉄道常総線",
+   "colour": "#0000FF",
+   "source": "osm",
+   "osm": [
+    "route_master/9062739 関東鉄道常総線 [#0000FF]",
+    "route/1949292 関東鉄道常総線（下り） [#0000FF]",
+    "route/9062738 関東鉄道常総線（上り） [#0000FF]"
+   ]
+  },
+  "KANTO_RYUGASAKI": {
+   "name_ja": "関東鉄道竜ヶ崎線",
+   "colour": "#0000FF",
+   "source": "osm",
+   "osm": [
+    "route_master/11832175 関東鉄道竜ヶ崎線 [#0000FF]",
+    "route/5611693 関東鉄道竜ヶ崎線（上り） [#0000FF]",
+    "route/11832174 関東鉄道竜ヶ崎線（下り） [#0000FF]"
+   ]
+  },
+  "KASHIMA_RINKAI": {
+   "name_ja": "鹿島臨海鉄道大洗鹿島線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: red",
+   "osm": [
+    "route_master/1949515 鹿島臨海鉄道大洗鹿島線 [red]",
+    "route/9062755 鹿島臨海鉄道大洗鹿島線",
+    "route/9062754 鹿島臨海鉄道大洗鹿島線"
+   ]
+  },
+  "HITACHINAKA_MINATO": {
+   "name_ja": "ひたちなか海浜鉄道湊線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route_master/9059061 ひたちなか海浜鉄道湊線 (track)",
+    "route/9059060 ひたちなか海浜鉄道湊線（下り）",
+    "route/5610304 ひたちなか海浜鉄道湊線（上り）"
+   ]
+  },
+  "MOKA_LINE": {
+   "name_ja": "真岡鐵道真岡線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1949285 真岡鐵道真岡線"
+   ]
+  },
+  "TSUKUBA_CABLE": {
+   "name_ja": "筑波山ケーブルカー",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/14679071 筑波山ケーブルカー (track)"
    ]
   }
  }

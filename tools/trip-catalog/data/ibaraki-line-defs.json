@@ -1,0 +1,73 @@
+{
+ "about": "Input of build_ibaraki_lines.py: the railway lines with a station in Ibaraki that the Ibaraki pack (JR East's six lines, built 2026-11-23) does not have. Keys as in tokyo-line-defs.json. The Tsukuba Express is the Tokyo pass's line, built over its whole length, so its Tokyo and Saitama stations must keep their line_seq; only its Ibaraki stations get rows, in the regional catalogue.",
+ "romaji": {
+  "工機前駅": "Kokimae Station",
+  "筑波山頂駅": "Tsukubasancho Station"
+ },
+ "osm_names": {},
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "TSUKUBA_EXPRESS",
+   "line_name_ja": "つくばエクスプレス",
+   "line_name_romaji": "Tsukuba Express",
+   "op": "首都圏新都市鉄道",
+   "wiki": "首都圏新都市鉄道つくばエクスプレス",
+   "table": "駅一覧",
+   "why": "As in the Tokyo pass; Moriya to Tsukuba are in Ibaraki, Minami-Nagareyama to Kashiwa-Tanaka in Chiba, which has no pack."
+  },
+  {
+   "line_id": "KANTO_JOSO",
+   "line_name_ja": "関東鉄道常総線",
+   "line_name_romaji": "Kanto Railway Joso Line",
+   "op": "関東鉄道",
+   "wiki": "関東鉄道常総線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KANTO_RYUGASAKI",
+   "line_name_ja": "関東鉄道竜ヶ崎線",
+   "line_name_romaji": "Kanto Railway Ryugasaki Line",
+   "op": "関東鉄道",
+   "wiki": "関東鉄道竜ヶ崎線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KASHIMA_RINKAI",
+   "line_name_ja": "鹿島臨海鉄道大洗鹿島線",
+   "line_name_romaji": "Kashima Rinkai Railway Oarai Kashima Line",
+   "op": "鹿島臨海鉄道",
+   "wiki": "鹿島臨海鉄道大洗鹿島線",
+   "table": "駅一覧",
+   "why": "Mito to Kashima-Jingu, as the table lists it: the line's trains run on over JR's Kashima Line from Kashima Soccer Stadium, which has no passenger trains of this line on most days."
+  },
+  {
+   "line_id": "HITACHINAKA_MINATO",
+   "line_name_ja": "ひたちなか海浜鉄道湊線",
+   "line_name_romaji": "Hitachinaka Seaside Railway Minato Line",
+   "op": "ひたちなか海浜鉄道",
+   "wiki": "ひたちなか海浜鉄道湊線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MOKA_LINE",
+   "line_name_ja": "真岡鐵道真岡線",
+   "line_name_romaji": "Moka Railway Moka Line",
+   "op": "真岡鐵道",
+   "wiki": "真岡鐵道真岡線",
+   "table": "駅一覧",
+   "why": "Shimodate to Higuchi get rows, their OSM nodes lying in Ibaraki; Kugeta's node and the stations beyond are in Tochigi, which has no pack."
+  },
+  {
+   "line_id": "TSUKUBA_CABLE",
+   "line_name_ja": "筑波山ケーブルカー",
+   "line_name_romaji": "Mount Tsukuba Cable Car",
+   "op": "筑波観光鉄道",
+   "order": [
+    "宮脇駅",
+    "筑波山頂駅"
+   ],
+   "why": "A funicular of two stations, as the Takao and Mitake cable cars in Tokyo; ja.wikipedia 筑波観光鉄道筑波山鋼索線."
+  }
+ ]
+}

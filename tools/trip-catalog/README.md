@@ -153,3 +153,36 @@ python tools/trip-catalog/add_ekitags.py app/src/main/assets/catalogue/trip-niig
 - Gap to the map of 2026-11-30, rows started by then against its count: Saitama 228/227, Tokyo 347/373 (Odakyu's 17 Tokyo tags of 2026-12-05 come after it), Gunma 8 placed and 57 unplaced against 64, Niigata 65/50. Tokyo's 26 are likely in JR East's own branch releases, which the jeki releases do not repeat: release 1549 points to https://www.jreast.co.jp/press/2026/hachioji/20260520_hc01.pdf for the 73 tagged stations of the Tama and Musashino area, and jreast.co.jp refuses scripted reads. Niigata's 50 has not moved since February 2025 while the releases name 65 tags there, so that figure looks stale.
 - No release names an Ekitag on Toei, Keikyu, Hokuso, the Tsukuba Express, the Nippori-Toneri Liner, the Arakawa tram or the cable cars.
 - `refine_niigata.py`, `refine_tokyo.py` and `refine_saitama.py` rerun with no change. Packs were not rebuilt.
+
+## Every Gunma line (2027-01-02)
+Gunma had 17 station items, all on lines reaching it from Niigata and Saitama (Joetsu Line, Joetsu Shinkansen). The Tokyo method again, with a Gunma OSM snapshot (141 station nodes, read 2027-01-02) and `data/gunma-line-defs.json`:
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-10 tools/trip-catalog/sources/osm-gunma-stations-2027-01-02.json
+python tools/trip-catalog/build_gunma_lines.py
+python tools/trip-catalog/refine_gunma.py app/src/main/assets/catalogue/trip-niigata.csv
+python <job>/fill_cities.py app/src/main/assets/catalogue/trip-niigata.csv --write
+python tools/trip-catalog/add_ekitags.py app/src/main/assets/catalogue/trip-niigata.csv
+python tools/trip-catalog/line_colours.py app/src/main/assets/catalogue/trip-niigata.csv tools/packs/catalogue-regions.csv <dir>/osm-colours-JP-*.json
+```
+
+- Lines (station rows in Gunma): Takasaki (3), Hachiko (3, to Kuragano), Hokuriku Shinkansen (2), Tobu Isesaki (13, under the Skytree Line's id and colour, as one line from Asakusa to Isesaki), Tobu Nikko (1), Koizumi (7) and its Ota branch (3), Kiryu (8), Sano (2), Ryomo (8, to Shin-Maebashi), Shin'etsu Line to Yokokawa (8; the planned Toyooka-Daruma station has no node, so its number stays free), Agatsuma (18), Jomo (23), Joshin (21), Watarase Keikoku (13). 117 new stations, 133 new rows, all with a city.
+- Two names needed the line in the key, since Tokyo has a station of the name: `EKI_STAMP:赤坂駅 (上毛電気鉄道上毛線)`, `EKI_STAMP:中野駅 (わたらせ渓谷線)`.
+- Gunma station nodes on no line: the Usui Pass Railway Heritage Park's trains (とうげのゆ, ぶんかむら, まるやま) and the Agatsuma Gorge rail bikes (吾妻峡八ッ場, 雁ヶ沢).
+- Ekitag: the 57 unplaced tags are placed (`unplaced` is empty), with batches added for the releases of 2024-10-04 and later that name them. JP-10 Ekitag rows 8 → 65 (JR East 24, Tobu 28, Watarase 7, Joshin 4, Jomo 2), against ekitag.jp's count of 64.
+- Colours: Agatsuma #0F5474 from the colour list (the infobox agrees); Jomo, Joshin and Watarase Keikoku stay neutral (sources disagree or only an infobox grey), as does the Tobu Nikko Line.
+- `build_tokyo_lines.py` now stops before writing if a station already on a line would get another line_seq, and reads several catalogues, so a line can cross from the bundled catalogue into the regional one.
+
+## Every Ibaraki line (2027-01-02)
+Ibaraki's pack (JR East's six lines, built 2026-11-23 from `data/lines-08.json` in the Ibaraki pack folder) lives in the regional catalogue `tools/packs/catalogue-regions.csv` (see tools/packs/README.md), seeded from the published pack. The lines it lacked are added there, with an Ibaraki OSM snapshot (142 nodes) and `data/ibaraki-line-defs.json`:
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-08 tools/trip-catalog/sources/osm-ibaraki-stations-2027-01-02.json
+python tools/trip-catalog/build_ibaraki_lines.py
+python tools/trip-catalog/refine_ibaraki.py tools/packs/catalogue-regions.csv
+```
+
+- Lines (rows in Ibaraki): Tsukuba Express (6, Moriya to Tsukuba, numbered on the whole line as in Tokyo), Kanto Railway Joso (25) and Ryugasaki (3), Kashima Rinkai Oarai-Kashima (15), Hitachinaka Minato (11), Moka (4, Shimodate to Higuchi), Mount Tsukuba Cable Car (2). 58 new stations, 66 new rows; every row has a city.
+- Ibaraki station nodes on no line: Sanuki (佐貫, the Joban Line's Ryugasaki-shi under its old name, a duplicate node) and Kamisu and Onoyahama (Kashima Rinkai's freight-only Rinko Line).
+- Colours: Suigun Line #368C44 from the line article (the colour list has no row and OSM no colour); Kanto Railway #0000FF and the Tsukuba Express #000084 from OSM; Kashima Rinkai (OSM has only the word red), Hitachinaka, Moka and the cable car stay neutral.
+- Ekitag: three JR East tags from the jeki releases that the published pack lacked: Koga (2024-01-25), Katsuta (2026-02-01) and Kashima Soccer Stadium (2026-08-07). Yuki is named only in a stamp rally of 2026-03 and is not added. The published rows are not changed, except that their city is filled; the Kanto Railway and Kashima Rinkai tags there (Shimotsuma, Ryugasaki, Oarai, Shin-Hokota) carry no line, so app 0.8.5 shows them as JR East's.
