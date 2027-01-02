@@ -118,16 +118,19 @@ object Places {
     }
 
     /**
-     * The things a station page shows a square for, in order: its stamps, one Ekitag (those you have or added
-     * yourself, and one per line where the catalogue has a tag for each line, else the first one still to get), then
-     * everything else at the spot (a roadside station, a card handed out there). Its "N of M" counts these same things
-     * (round 8 on the phone: Matsudai Station said "2 of 3" with no square for the roadside station). Pure, for tests.
+     * The things a station page shows a square for, in order: its stamps, its Ekitags (those you have or added
+     * yourself, one per line where the catalogue has a tag for each line, and one without a line), then everything
+     * else at the spot (a roadside station, a card handed out there). Its "N of M" counts these same things (round 8 on
+     * the phone: Matsudai Station said "2 of 3" with no square for the roadside station). Pure, for tests.
      */
     fun stationThings(things: List<ItemRow>): List<ItemRow> {
         val stamps = things.filter { it.item.type == ItemType.EKI_STAMP }
         val tags = things.filter { it.item.type == ItemType.EKITAG }
-        val keptTags = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
-            .ifEmpty { tags.take(1) }
+        val kept = tags.filter { it.collected || it.item.origin == io.github.thisisartman.collectibles.data.Origin.USER || it.item.lineName != null }
+        // The first tag without a line (JR East's) keeps its square beside the lined ones, unless one you have or added
+        // already stands for it (phone check 2027-01-02: JR East's was hidden beside another railway's at Ueno and Omiya)
+        val lineless = tags.firstOrNull { it.item.lineName == null }?.takeIf { kept.none { k -> k.item.lineName == null } }
+        val keptTags = tags.filter { it in kept || it === lineless }
         val rest = things.filter { it.item.type != ItemType.EKI_STAMP && it.item.type != ItemType.EKITAG }
         return stamps + keptTags + rest
     }
