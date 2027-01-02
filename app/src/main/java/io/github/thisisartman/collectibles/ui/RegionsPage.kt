@@ -108,6 +108,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
     val loading by vm.packIndexLoading.collectAsState()
     val progress by vm.packProgress.collectAsState()
     val error by vm.packError.collectAsState()
+    val failed by vm.downloads.failed.collectAsState()
     val queue by vm.downloads.queue.collectAsState()
     val installed by vm.packs.installed.collectAsState()
     // Each region's version on this phone, for "2.1 → 2.2" (#394)
@@ -215,7 +216,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
             val catalogue = packs.filter { !it.isMap }
             val map = packs.firstOrNull { it.isMap }
             val baseState = base(pref)
-            val state = CatalogueRegions.state(pref, baseState, queue, wifi, error)
+            val state = CatalogueRegions.state(pref, baseState, queue, wifi, failed.keys)
             val busy = pref in queued
             val open = pref in expanded
             val name = prefectureName(pref, ja)
@@ -282,9 +283,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                     size(bytes), Modifier.padding(horizontal = 8.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Retry on the row of the region whose download failed (0.8.5)
+                // Retry on the row of each region whose download failed (0.8.5), with the map it asked for
                 if (state == RegionState.FAILED) TextButton(
-                    onClick = { request(listOf(vm.downloads.failedJob?.takeIf { it.prefecture == pref } ?: RegionJob(pref, withMap = false))) },
+                    onClick = { request(listOf(failed[pref] ?: RegionJob(pref, withMap = false))) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.dl_retry)) }
                 if (busy) IconButton(onClick = { vm.downloads.cancel(pref) }) {

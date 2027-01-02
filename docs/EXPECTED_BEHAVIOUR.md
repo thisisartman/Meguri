@@ -992,7 +992,7 @@ The open section is saveable, so it survives rotation.
   - Install automatically needs no confirm on Android 12+ whoever installed Meguri; Android 10 and 11, another update owner, or a second install soon after one show Android's confirm. After an install with no tap, "Meguri updated to X" is posted.
 - **Update and region downloads on mobile data** (0.8.5)
   - Does: each tap of Update, Download, Download all or Update all on a metered network asks "Download on mobile data?" with the size; "Download" goes ahead, "Wait for Wi-Fi" starts it by itself on Wi-Fi (the note or the row reads "Waiting for Wi-Fi", with Cancel).
-  - Reacts to: Cancel keeps what was downloaded of the update; the next Update or Retry continues from there. A failed download shows "Retry" (the note, the notification, the region's row).
+  - Reacts to: Cancel keeps what was downloaded of the update or the region; the next Update, Download or Retry continues from there. A failed download shows "Retry" (the note, the notification, the region's row); a failed region download in the background also posts "Couldn't download <region>" with Retry. With one region downloading and others waiting, every region that fails shows "Couldn't download" with Retry, and the ones still waiting read "Waiting".
 - **Section rows** "Appearance", "Alerts", "Notifications", "Data & backup", "Catalogue", "Help and about"
   - Does: open that section. On a tablet sideways, the row is highlighted and the page shows beside the list (`:728-749`).
   - Reacts to: while weekly backup is on and its last run failed, the "Data & backup" subtitle shows the failure in the error colour (`:1297`).

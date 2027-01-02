@@ -54,9 +54,21 @@ class RegionPacks @Inject constructor(
     private val dir get() = File(context.filesDir, "packs").apply { mkdirs() }
 
     init {
-        // A download stopped part way leaves a ".part" file: 0.6.0's first-run load did, and Regions counted it in
-        // "On this phone" (seen on the 0.6.0 to 0.7.0 upgrade, 2026-11-24). Nothing is downloading yet at start
-        runCatching { File(context.filesDir, "packs").listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() } }
+        // A download stopped part way leaves a ".part" file, kept so the next Download or Retry continues it (0.8.5;
+        // "On this phone" leaves parts out, the 0.6.0 to 0.7.0 upgrade's count). Parts no pack can continue go at start:
+        // an older version's, and those from before parts were named after their version
+        runCatching { pruneParts(cachedIndex()) }
+    }
+
+    /** Deletes part files that belong to no pack of [index] at its current version. */
+    private fun pruneParts(index: PackIndex?) {
+        val names = dir.listFiles()?.map { it.name }.orEmpty()
+        PackDownload.staleParts(names, index).forEach { SafeFiles.child(dir, it)?.delete() }
+    }
+
+    /** Deletes the part files of [p], any version: its region was removed. */
+    private fun dropParts(p: Pack) {
+        dir.listFiles()?.filter { PackDownload.isPartOf(it.name, p.file) }?.forEach { it.delete() }
     }
     private val prefs get() = context.getSharedPreferences("packs", Context.MODE_PRIVATE)
 
@@ -93,6 +105,8 @@ class RegionPacks @Inject constructor(
             recordVersions(cachedIndex())
             File(dir, "index.json").writeText(text)
             recordVersions(index)
+            // A file replaced by a newer version: its part can't be continued
+            pruneParts(index)
             index
         }.onFailure { log.w("Packs", "Could not read the pack index: $it") }.getOrNull()
     }
@@ -119,13 +133,17 @@ class RegionPacks @Inject constructor(
                 log.i("Packs", "Stopped before ${p.id}")
                 return@withContext Result.failure(Stopped())
             }
-            val tmp = SafeFiles.child(dir, p.file + ".part")
+            // Named after this version, so a newer file never continues an older one's bytes (0.8.5)
+            val tmp = SafeFiles.child(dir, PackDownload.partName(p))
             val ok = runCatching {
                 @Suppress("NAME_SHADOWING") val tmp = tmp ?: error("bad pack file name")
-                // No more than the index says the file is (A6): an endless answer can't fill the phone
-                download(BuildConfig.PACKS_URL + p.file, tmp, p.bytes, stop) { n -> onProgress(done + n, total) }
+                dir.listFiles()?.filter { PackDownload.isPartOf(it.name, p.file) && it != tmp }?.forEach { it.delete() }
+                // Continues a part kept from a Cancel or a failure. No more than the index says the file is (A6): an
+                // endless answer can't fill the phone
+                PackDownload.fetch(BuildConfig.PACKS_URL + p.file, tmp, p.bytes, UserAgent.value, stop) { n -> onProgress(done + n, total) }
                 val sha = sha256(tmp)
-                check(sha == p.sha256) { "checksum differs for ${p.file}" }
+                // A whole file that doesn't match can't be continued: it goes, and the next try starts again
+                if (sha != p.sha256) { tmp.delete(); error("checksum differs for ${p.file}") }
                 if (p.isMap) {
                     check(tmp.renameTo(mapFile(p)) || (mapFile(p).delete() && tmp.renameTo(mapFile(p)))) { "could not keep ${p.file}" }
                 } else {
@@ -140,8 +158,9 @@ class RegionPacks @Inject constructor(
             }
             if (ok.isFailure) {
                 val e = ok.exceptionOrNull()!!
-                // The half-read file goes now, not at the next start
-                runCatching { tmp?.delete() }
+                // The part is kept after Cancel or a lost connection, so the next Download or Retry continues it
+                // (0.8.5); one that was whole goes, as a catalogue that didn't import would fail the same way again
+                if (tmp != null && tmp.length() >= p.bytes) runCatching { tmp.delete() }
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 if (e is Stopped) log.i("Packs", "Stopped during ${p.id}") else log.e("Packs", "Installing ${p.id} failed", e)
                 recordVersions(cachedIndex())
@@ -162,6 +181,8 @@ class RegionPacks @Inject constructor(
     /** Takes a prefecture off this phone: its map, and the items in its packs that you have not touched. */
     suspend fun remove(prefecture: String, index: PackIndex): Int = withContext(Dispatchers.IO) {
         var removed = 0
+        // Parts kept to continue go with the region, of packs on the phone or not
+        index.of(prefecture).forEach { dropParts(it) }
         for (p in index.of(prefecture).filter { it.id in installed.value }) {
             if (p.isMap) SafeFiles.child(dir, p.file)?.delete()
             else if (p.type != null) removed += catalogue.removeUntouched(prefecture, p.type)
@@ -176,6 +197,7 @@ class RegionPacks @Inject constructor(
 
     /** Takes only a prefecture's offline map off this phone (#321); its cards and stamps stay. */
     suspend fun removeMap(prefecture: String, index: PackIndex) = withContext(Dispatchers.IO) {
+        index.of(prefecture).filter { it.isMap }.forEach { dropParts(it) }
         for (p in index.of(prefecture).filter { it.isMap && it.id in installed.value }) {
             SafeFiles.child(dir, p.file)?.delete()
             prefs.edit().remove(p.id).apply()
@@ -229,26 +251,6 @@ class RegionPacks @Inject constructor(
         }
         check(c.responseCode == 200) { "HTTP ${c.responseCode} for $url" }
         return c.inputStream
-    }
-
-    private fun download(url: String, to: File, limit: Long, stop: () -> Boolean, onBytes: (Long) -> Unit) {
-        get(url).use { input ->
-            to.outputStream().use { out ->
-                val buf = ByteArray(64 * 1024)
-                var n = 0L
-                var last = 0L
-                while (true) {
-                    if (stop()) throw Stopped()
-                    val r = input.read(buf)
-                    if (r < 0) break
-                    n += r
-                    if (n > limit) throw SafeFiles.TooBig("more than the $limit bytes the index gives")
-                    out.write(buf, 0, r)
-                    if (n - last > 256 * 1024) { onBytes(n); last = n }
-                }
-                onBytes(n)
-            }
-        }
     }
 
     private fun sha256(f: File): String {

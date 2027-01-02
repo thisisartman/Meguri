@@ -19,6 +19,7 @@ import io.github.thisisartman.collectibles.data.BackgroundDownloads
 import io.github.thisisartman.collectibles.data.UpdateCheck
 import io.github.thisisartman.collectibles.data.UpdateInstall
 import io.github.thisisartman.collectibles.ui.RegionDownloads
+import io.github.thisisartman.collectibles.ui.RegionJob
 import java.io.File
 import javax.inject.Inject
 
@@ -171,6 +172,38 @@ class DownloadNotifier(context: Context) {
     fun cancelFailed() = nm.cancel(UPDATE_FAILED_ID)
 
     /**
+     * A region download failed in the background (Poco pass 5: only the update had this): "Couldn't download Niigata",
+     * "Retry continues where it stopped", with Retry, which queues every region named again. The jobs travel in the
+     * Retry intent, so it still works after Android closed Meguri. On the quiet Downloads channel, like the update's,
+     * under an id of its own.
+     */
+    fun regionsFailed(names: String, jobs: List<RegionJob>) {
+        val text = context.getString(R.string.dl_retry_text)
+        val retry = PendingIntent.getBroadcast(
+            context, CODE_RETRY_REGIONS,
+            Intent(context, DownloadReceiver::class.java).setAction(DownloadReceiver.ACTION_RETRY_REGIONS)
+                .putStringArrayListExtra(DownloadReceiver.EXTRA_REGIONS, retryExtra(jobs)),
+            flags,
+        )
+        post(
+            REGIONS_FAILED_ID,
+            NotificationCompat.Builder(context, CH_DOWNLOADS)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.dl_region_failed_title, names))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setGroup(alone("FAILED", REGIONS_FAILED_ID))
+                .setCategory(NotificationCompat.CATEGORY_ERROR)
+                .setContentIntent(PendingIntent.getActivity(context, CODE_CATALOGUE, MainActivity.catalogueIntent(context), flags))
+                .addAction(0, context.getString(R.string.dl_retry), retry)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    fun cancelRegionsFailed() = nm.cancel(REGIONS_FAILED_ID)
+
+    /**
      * After Install automatically installed an update with no Install tap (round 2): "Meguri updated to 0.8.6", "Tap to
      * see what's new"; the tap opens Meguri, which shows What's new for the version.
      */
@@ -254,6 +287,9 @@ class DownloadNotifier(context: Context) {
          * 3 is free below every item's id (1 trip, 4 nudge, 8 to 15 taken).
          */
         const val UPDATE_FAILED_ID = 3
+        /** A failed region download, with Retry (Poco pass 5); 2 is free below every item's id, like 3. */
+        const val REGIONS_FAILED_ID = 2
+        private const val CODE_RETRY_REGIONS = 210
         private const val CODE_UPDATED = 207
         private const val CODE_DOWNLOAD_METERED = 208
         private const val CODE_WAIT_WIFI = 209
@@ -270,6 +306,12 @@ class DownloadNotifier(context: Context) {
                     .apply { description = context.getString(R.string.channel_downloads_sub); setShowBadge(false) },
             )
         }
+
+        /** The regions Retry queues again, with their maps, as the notification carries them ("新潟県|1"). */
+        fun retryExtra(jobs: List<RegionJob>): ArrayList<String> = ArrayList(BackgroundDownloads.encodeWifiJobs(jobs.map { it.prefecture to it.withMap }))
+
+        fun retryJobs(extra: List<String>?): List<RegionJob> =
+            BackgroundDownloads.decodeWifiJobs(extra.orEmpty().toSet()).map { (p, m) -> RegionJob(p, m) }
 
         /** Download in the new-version notification with Background downloads on: starts it with Meguri closed. */
         fun downloadAction(context: Context): PendingIntent = PendingIntent.getBroadcast(
@@ -310,6 +352,10 @@ class DownloadReceiver : BroadcastReceiver() {
                 DownloadNotifier(context).cancelProgress()
             }
             ACTION_CANCEL_PACKS -> regions.cancelAll()
+            ACTION_RETRY_REGIONS -> {
+                DownloadNotifier(context).cancelRegionsFailed()
+                regions.retry(DownloadNotifier.retryJobs(intent.getStringArrayListExtra(EXTRA_REGIONS)))
+            }
         }
     }
 
@@ -319,5 +365,7 @@ class DownloadReceiver : BroadcastReceiver() {
         const val ACTION_CANCEL_PACKS = "io.github.thisisartman.collectibles.CANCEL_PACKS"
         const val ACTION_DOWNLOAD_METERED = "io.github.thisisartman.collectibles.DOWNLOAD_METERED"
         const val ACTION_WAIT_WIFI = "io.github.thisisartman.collectibles.WAIT_WIFI"
+        const val ACTION_RETRY_REGIONS = "io.github.thisisartman.collectibles.RETRY_REGIONS"
+        const val EXTRA_REGIONS = "regions"
     }
 }

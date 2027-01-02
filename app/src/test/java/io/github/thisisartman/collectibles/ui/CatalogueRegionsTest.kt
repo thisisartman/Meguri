@@ -58,10 +58,51 @@ class CatalogueRegionsTest {
     @Test fun `waiting for wi-fi and a failed download show on their rows (0_8_5)`() {
         val q = RegionQueue(RegionJob("新潟県", true), emptyList())
         assertEquals(RegionState.WAITING_WIFI, CatalogueRegions.state("埼玉県", RegionState.NOT_DOWNLOADED, q, wifi = setOf("埼玉県")))
-        assertEquals(RegionState.FAILED, CatalogueRegions.state("千葉県", RegionState.PARTIAL, q, failed = "千葉県"))
+        assertEquals(RegionState.FAILED, CatalogueRegions.state("千葉県", RegionState.PARTIAL, q, failed = setOf("千葉県")))
         // In the queue again (Retry, or Wi-Fi came): the queue wins
-        assertEquals(RegionState.DOWNLOADING, CatalogueRegions.state("新潟県", RegionState.NOT_DOWNLOADED, q, wifi = setOf("新潟県"), failed = "新潟県"))
-        assertEquals(RegionState.DOWNLOADED, CatalogueRegions.state("群馬県", RegionState.DOWNLOADED, q, wifi = setOf("埼玉県"), failed = "千葉県"))
+        assertEquals(RegionState.DOWNLOADING, CatalogueRegions.state("新潟県", RegionState.NOT_DOWNLOADED, q, wifi = setOf("新潟県"), failed = setOf("新潟県")))
+        assertEquals(RegionState.DOWNLOADED, CatalogueRegions.state("群馬県", RegionState.DOWNLOADED, q, wifi = setOf("埼玉県"), failed = setOf("千葉県")))
+    }
+
+    @Test fun `a region that fails keeps Retry while the next one downloads (Poco pass 5)`() {
+        // Niigata downloading, Aichi waiting, then the server drops
+        val niigata = RegionJob("新潟県", true)
+        val aichi = RegionJob("愛知県", false)
+        var q = RegionQueue(niigata, listOf(aichi))
+        var failed = CatalogueRegions.afterRun(emptyMap(), niigata, RegionRun.FAILED)
+        q = CatalogueRegions.next(q)
+        assertEquals(RegionState.FAILED, CatalogueRegions.state("新潟県", RegionState.ON_PHONE, q, failed = failed.keys))
+        assertEquals(RegionState.DOWNLOADING, CatalogueRegions.state("愛知県", RegionState.NOT_DOWNLOADED, q, failed = failed.keys))
+        // Aichi fails too: both rows say so, each with Retry
+        failed = CatalogueRegions.afterRun(failed, aichi, RegionRun.FAILED)
+        q = CatalogueRegions.next(q)
+        assertEquals(RegionState.FAILED, CatalogueRegions.state("新潟県", RegionState.ON_PHONE, q, failed = failed.keys))
+        assertEquals(RegionState.FAILED, CatalogueRegions.state("愛知県", RegionState.NOT_DOWNLOADED, q, failed = failed.keys))
+        // Retry keeps the map that was asked for
+        assertEquals(niigata, failed["新潟県"])
+    }
+
+    @Test fun `a region waiting behind a failure still reads Waiting`() {
+        val niigata = RegionJob("新潟県", true)
+        val q = RegionQueue(RegionJob("愛知県", false), listOf(RegionJob("東京都", false)))
+        val failed = CatalogueRegions.afterRun(emptyMap(), niigata, RegionRun.FAILED)
+        assertEquals(RegionState.WAITING, CatalogueRegions.state("東京都", RegionState.NOT_DOWNLOADED, q, failed = failed.keys))
+    }
+
+    @Test fun `retrying one region leaves the other failures on their rows`() {
+        val niigata = RegionJob("新潟県", true)
+        val aichi = RegionJob("愛知県", false)
+        val failed = CatalogueRegions.afterRun(CatalogueRegions.afterRun(emptyMap(), niigata, RegionRun.FAILED), aichi, RegionRun.FAILED)
+        val after = CatalogueRegions.afterAdd(failed, listOf(aichi))
+        assertEquals(setOf("新潟県"), after.keys)
+    }
+
+    @Test fun `a region that installs or is cancelled is no longer failed`() {
+        val niigata = RegionJob("新潟県", true)
+        val failed = CatalogueRegions.afterRun(emptyMap(), niigata, RegionRun.FAILED)
+        assertTrue(CatalogueRegions.afterRun(failed, niigata, RegionRun.DONE).isEmpty())
+        // Cancel while it ran again: its part is kept, and the row goes back to what is on the phone
+        assertTrue(CatalogueRegions.afterRun(failed, niigata, RegionRun.STOPPED).isEmpty())
     }
 
     @Test fun `regions on this phone come first, each group in index order`() {

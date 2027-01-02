@@ -137,6 +137,8 @@ class MoreViewModel @Inject constructor(
         suspend fun codes() = db.dao().allItems().filter { it.type == ItemType.MANHOLE_CARD && it.prefecture == prefecture }.mapNotNull { it.code }.toSet()
         val before = codes()
         packs.remove(prefecture, index)
+        // Its parts went with it, and nothing of it is left to retry
+        downloads.forget(prefecture)
         // The pictures of cards that went with the region go too; those of cards you kept stay (#321)
         CardPictures.remove(context.applicationContext, before - codes())
         refresh()

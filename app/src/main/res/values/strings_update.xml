@@ -83,6 +83,8 @@
     <string name="dl_waiting_wifi">Waiting for Wi-Fi</string>
     <string name="dl_retry">Retry</string>
     <string name="dl_failed_title">Couldn\'t download Meguri %1$s</string>
+    <!-- A region download failed in the background; %1$s is the region, or several as "Niigata, Aichi" -->
+    <string name="dl_region_failed_title">Couldn\'t download %1$s</string>
     <string name="dl_retry_text">Retry continues where it stopped</string>
     <string name="dl_updated_title">Meguri updated to %1$s</string>
     <string name="dl_updated_text">Tap to see what\'s new</string>

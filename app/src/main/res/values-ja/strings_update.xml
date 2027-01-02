@@ -82,6 +82,7 @@
     <string name="dl_waiting_wifi">Wi-Fi待ち</string>
     <string name="dl_retry">再試行</string>
     <string name="dl_failed_title">Meguri %1$sをダウンロードできませんでした</string>
+    <string name="dl_region_failed_title">%1$sをダウンロードできませんでした</string>
     <string name="dl_retry_text">再試行すると続きからダウンロードします</string>
     <string name="dl_updated_title">Meguri %1$sに更新しました</string>
     <string name="dl_updated_text">タップして新しくなったことを見る</string>

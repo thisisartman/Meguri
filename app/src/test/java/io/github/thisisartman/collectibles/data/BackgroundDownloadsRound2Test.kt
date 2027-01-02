@@ -42,6 +42,7 @@ class BackgroundDownloadsRound2Test {
             io.github.thisisartman.collectibles.alerts.AlertNotifier.BACKUP_REMIND_ID, io.github.thisisartman.collectibles.alerts.NearbyStack.SUMMARY_ID,
             io.github.thisisartman.collectibles.alerts.DownloadNotifier.UPDATE_PROGRESS_ID, io.github.thisisartman.collectibles.alerts.DownloadNotifier.PACKS_PROGRESS_ID,
             io.github.thisisartman.collectibles.alerts.DownloadNotifier.UPDATE_FAILED_ID,
+            io.github.thisisartman.collectibles.alerts.DownloadNotifier.REGIONS_FAILED_ID,
         )
         assertEquals(ids.size, ids.toSet().size)
         assertTrue(ids.all { it < 16 })

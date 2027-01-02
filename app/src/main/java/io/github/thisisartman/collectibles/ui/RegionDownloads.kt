@@ -42,9 +42,31 @@ class RegionDownloads @Inject constructor(
         indexLoading.value = false
     }
 
-    /** The download that failed last, for Retry on its row (0.8.5). */
-    @Volatile var failedJob: RegionJob? = null
-        private set
+    private val _failed = MutableStateFlow<Map<String, RegionJob>>(emptyMap())
+    /**
+     * Every region whose last download failed, with the job Retry runs again (0.8.5). All of them, not only the last
+     * (Poco pass 5: the region downloading when the server dropped lost its Retry to the one waiting behind it).
+     */
+    val failed: StateFlow<Map<String, RegionJob>> = _failed.asStateFlow()
+
+    /** True while the queue runs in the background (Background downloads, or Wi-Fi jobs): a failure is notified. */
+    @Volatile private var background = false
+
+    private fun setFailed(now: Map<String, RegionJob>) {
+        _failed.value = now
+        // The page's line names the latest failure still standing
+        error.value = now.keys.lastOrNull()
+        val notifier = io.github.thisisartman.collectibles.alerts.DownloadNotifier(context)
+        if (now.isEmpty()) notifier.cancelRegionsFailed()
+    }
+
+    /** Retry in the failure notification: every region that failed, queued again as the notification named them. */
+    fun retry(jobs: List<RegionJob>) = add(jobs, keepAlive = true)
+
+    /** The region was removed from this phone: it no longer offers Retry. */
+    fun forget(prefecture: String) {
+        if (prefecture in _failed.value) setFailed(_failed.value - prefecture)
+    }
 
     /**
      * Adds [jobs] to the queue and starts it when idle. With [keepAlive] (Background downloads on, or jobs that waited
@@ -52,8 +74,8 @@ class RegionDownloads @Inject constructor(
      */
     fun add(jobs: List<RegionJob>, keepAlive: Boolean = BackgroundDownloads.on(context)) {
         if (jobs.isEmpty()) return
-        error.value = null
-        failedJob = null
+        setFailed(CatalogueRegions.afterAdd(_failed.value, jobs))
+        if (keepAlive) background = true
         // Download now, for a region that was waiting for Wi-Fi
         val names = jobs.map { it.prefecture }.toSet()
         val wifi = BackgroundDownloads.wifiJobs(context)
@@ -108,11 +130,31 @@ class RegionDownloads @Inject constructor(
             if (idx != null) {
                 val chosen = CatalogueRegions.packsFor(job, idx, packs.installed.value)
                 progress.value = job.prefecture to 0f
-                packs.install(chosen, stop = { stopRunning }) { done, total ->
+                val result = packs.install(chosen, stop = { stopRunning }) { done, total ->
                     progress.value = job.prefecture to (if (total > 0) done.toFloat() / total else 1f)
-                }.onFailure { if (it !is RegionPacks.Stopped) { failedJob = job; error.value = job.prefecture } }
+                }
+                val run = when {
+                    result.isSuccess -> RegionRun.DONE
+                    result.exceptionOrNull() is RegionPacks.Stopped -> RegionRun.STOPPED
+                    else -> RegionRun.FAILED
+                }
+                // The queue goes on to the next region: a dropped server fails it too, and its row says so as well
+                setFailed(CatalogueRegions.afterRun(_failed.value, job, run))
+                if (run == RegionRun.FAILED && background) notifyFailed()
             }
             progress.value = null
         }
+        background = false
+    }
+
+    /** "Couldn't download Niigata" with Retry, on the Downloads channel (0.8.5, like the update's failure). */
+    private fun notifyFailed() {
+        val jobs = _failed.value.values.toList()
+        if (jobs.isEmpty()) return
+        val ja = context.resources.configuration.locales[0]?.language == "ja"
+        val names = jobs.map { j ->
+            if (ja) j.prefecture else index.value?.packs?.firstOrNull { it.prefecture == j.prefecture }?.prefectureEn?.ifBlank { null } ?: j.prefecture
+        }
+        io.github.thisisartman.collectibles.alerts.DownloadNotifier(context).regionsFailed(names.joinToString(if (ja) "、" else ", "), jobs)
     }
 }

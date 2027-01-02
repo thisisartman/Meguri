@@ -11,6 +11,9 @@ data class RegionQueue(val running: RegionJob? = null, val waiting: List<RegionJ
     val isEmpty get() = running == null && waiting.isEmpty()
 }
 
+/** How a region's download ended. */
+enum class RegionRun { DONE, FAILED, STOPPED }
+
 /** What a region's row says (#321). */
 enum class RegionState {
     /** Cards and stamps, and the map when the region has one. */
@@ -89,13 +92,26 @@ internal object CatalogueRegions {
     fun shortVersion(version: String): String = if (version.count { it == '.' } == 2 && version.endsWith(".0")) version.removeSuffix(".0") else version
 
     /** The row's state: Downloading or Waiting while the queue holds it, else [base]. */
-    fun state(prefecture: String, base: RegionState, queue: RegionQueue, wifi: Set<String> = emptySet(), failed: String? = null): RegionState = when {
+    fun state(prefecture: String, base: RegionState, queue: RegionQueue, wifi: Set<String> = emptySet(), failed: Set<String> = emptySet()): RegionState = when {
         queue.running?.prefecture == prefecture -> RegionState.DOWNLOADING
         queue.waiting.any { it.prefecture == prefecture } -> RegionState.WAITING
         prefecture in wifi -> RegionState.WAITING_WIFI
-        prefecture == failed -> RegionState.FAILED
+        prefecture in failed -> RegionState.FAILED
         else -> base
     }
+
+    /**
+     * The regions whose last download failed, each with the job Retry runs again (Poco pass 5: with one region
+     * downloading and one waiting, a dropped server left only the last one with Retry). A failure is added; a region
+     * that installed, or was stopped with Cancel, is taken out.
+     */
+    fun afterRun(failed: Map<String, RegionJob>, job: RegionJob, run: RegionRun): Map<String, RegionJob> = when (run) {
+        RegionRun.FAILED -> failed - job.prefecture + (job.prefecture to job)
+        RegionRun.DONE, RegionRun.STOPPED -> failed - job.prefecture
+    }
+
+    /** Regions queued again (Retry, Download) are no longer failed; the others keep their Retry. */
+    fun afterAdd(failed: Map<String, RegionJob>, jobs: List<RegionJob>): Map<String, RegionJob> = failed - jobs.map { it.prefecture }.toSet()
 
     /** True when something of the region is on this phone. */
     fun onPhone(base: RegionState) = base != RegionState.NOT_DOWNLOADED
