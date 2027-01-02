@@ -47,6 +47,9 @@ OPERATORS = {
     "東日本旅客鉄道": ("東日本旅客鉄道", "JR東日本", "East Japan Railway"),
     "東海旅客鉄道": ("東海旅客鉄道", "JR東海"),
     "東京地下鉄": ("東京地下鉄", "東京メト"),
+    "名古屋鉄道": ("名古屋鉄道", "名鉄"),
+    "名古屋市交通局": ("名古屋市交通局", "名古屋市営", "名古屋市"),
+    "近畿日本鉄道": ("近畿日本鉄道", "近鉄"),
 }
 
 
@@ -102,8 +105,12 @@ def line_order(d):
         tables = wiki_tables(d["wiki"])
         names = list(tables[d["table"]])
         # 'then': one more table, or a list of them (the Isesaki Line runs on over three tables)
+        # a [article, table] pair: a table of another article (JR Central's Tokaido Line: Shizuoka, then Nagoya area)
         for then in ([d["then"]] if isinstance(d.get("then"), str) else d.get("then", [])):
-            more = tables[then]
+            more = list(wiki_tables(then[0])[then[1]]) if isinstance(then, list) else tables[then]
+            if isinstance(then, list) and names[-1] in more:
+                # another article's table may start with a station before the join (熱海, 豊橋, ...)
+                more = more[more.index(names[-1]):]
             names += more[1:] if more[0] == names[-1] else more
     names = d.get("prepend", []) + names
     if d.get("rotate"):
@@ -181,7 +188,13 @@ def main(defs_name="tokyo-line-defs.json", out_path=OUT, pref="東京都", pref_
     for d in defs["lines"]:
         order = line_order(d)
         stations, prev, kept_at, missing = [], None, [], []
+        # 'rows_from'/'rows_to': the stations before/after are numbered but get no row (another prefecture's, and a
+        # station of the same name in this one must not stand in for them: Shizuoka's 清水 is not Nagoya's)
+        first = order.index(d["rows_from"]) + 1 if "rows_from" in d else 1
+        last = order.index(d["rows_to"]) + 1 if "rows_to" in d else len(order)
         for seq, name in enumerate(order, 1):
+            if not first <= seq <= last:
+                continue
             cands = by_name.get(norm(name), [])
             if not cands:
                 missing.append((seq, name))

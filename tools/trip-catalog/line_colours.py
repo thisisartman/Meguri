@@ -46,16 +46,27 @@ ALIASES = {
     "NEW_SHUTTLE": ["埼玉新都市交通伊奈線"],
     "TAKAO_CABLE": ["高尾登山電鉄"],
     "MITAKE_CABLE": ["御岳登山鉄道"],
+    # Nagoya: OSM names the subway lines with their number
+    "NAGOYA_HIGASHIYAMA": ["名古屋市営1号線東山線"],
+    "NAGOYA_MEIJO": ["名古屋市営名城線"],
+    "NAGOYA_MEIKO": ["名古屋市営名港線"],
+    "NAGOYA_TSURUMAI": ["名古屋市営3号線鶴舞線"],
+    "NAGOYA_SAKURADORI": ["名古屋市営6号線桜通線"],
+    "NAGOYA_KAMIIIDA": ["名古屋市営上飯田線"],
+    "LINIMO": ["愛知高速交通東部丘陵線"],
 }
 
 # Long operator names in OSM line names, and the short form the catalogue uses
 OPERATORS = [
     ("東京地下鉄", "東京メトロ"), ("東京都交通局", "都営"), ("東急電鉄", "東急"), ("京王電鉄", "京王"),
     ("西武鉄道", "西武"), ("東武鉄道", "東武"), ("京成電鉄", "京成"), ("小田急電鉄", "小田急"), ("京浜急行電鉄", "京急"),
+    ("名古屋鉄道", "名鉄"),
 ]
-SHORT = ["東京メトロ", "都営", "東急", "京王", "西武", "東武", "京成", "小田急", "京急"]
+SHORT = ["東京メトロ", "都営", "東急", "京王", "西武", "東武", "京成", "小田急", "京急", "名鉄"]
 # Operators of one or two lines, whose name in front of a line's may be left out
 SMALL = ["北越急行", "えちごトキめき鉄道", "秩父鉄道", "首都圏新都市鉄道", "東京臨海高速鉄道", "埼玉高速鉄道"]
+PREF_CODES = {"茨城県": "JP-08", "群馬県": "JP-10", "埼玉県": "JP-11", "東京都": "JP-13", "新潟県": "JP-15", "福井県": "JP-18",
+              "静岡県": "JP-22", "愛知県": "JP-23", "京都府": "JP-26", "大阪府": "JP-27", "岡山県": "JP-33", "広島県": "JP-34"}
 
 
 def colour(value):
@@ -193,15 +204,29 @@ def main(args):
             cols.insert(cols.index("line_seq") + 1, COLUMN)
         files.append((path, cols, rows))
     rows = [r for _, _, part in files for r in part]
-    lines, routes = osm_lines(snapshots)
-    names = {}
+    # A line reads the snapshots of the prefectures it has stations in (the file name's JP-xx), so JR Central's
+    # Tokaido Line in Aichi does not decide JR East's in Tokyo; a snapshot with no code in its name is read for every line
+    by_code = {}
+    for s in snapshots:
+        m = re.search(r"JP-\d\d", Path(s).name)
+        by_code.setdefault(m.group(0) if m else "", []).append(s)
+    names, prefs = {}, {}
     for r in rows:
         if r["line_id"]:
             names.setdefault(r["line_id"], r["line_name_ja"])
+            prefs.setdefault(r["line_id"], set()).add(PREF_CODES.get(r["prefecture"], ""))
+    read_for = {}
+    for line_id in names:
+        chosen = tuple(s for code, ss in sorted(by_code.items()) if code == "" or code in prefs[line_id] for s in ss)
+        read_for[line_id] = chosen
+    cache = {}
     record, empty, decided = {}, [], sources()
     unknown = set(decided) - set(names)
     assert not unknown, f"line-colour-sources.json names lines not in the catalogue: {sorted(unknown)}"
     for line_id, name in names.items():
+        if read_for[line_id] not in cache:
+            cache[read_for[line_id]] = osm_lines(read_for[line_id])
+        lines, routes = cache[read_for[line_id]]
         record[line_id] = decide(line_id, name, lines, routes, decided)
         if not record[line_id]["colour"]:
             empty.append(f"{line_id} {name}: {record[line_id]['why_empty']}")
