@@ -34,15 +34,10 @@
     <string name="here">ここ</string>
     <string name="m">%1$s m</string>
 
-    <string name="book_fold">たたむ</string>
-    <string name="book_unfold">開く</string>
     <string name="complete">コンプリート</string>
     <string name="book_title">コレクション</string>
     <string name="book_other_stations">その他の駅</string>
     <string name="book_no_prefecture">都道府県なし</string>
-    <string name="book_mark_owned">クイックチェック</string>
-    <string name="book_mark_done">%1$d件を取得済みにする</string>
-    <string name="book_marked">%1$d件を登録</string>
     <string name="cancel">キャンセル</string>
 
     <string name="item_your_record">記録</string>
@@ -54,6 +49,8 @@
     <string name="open_closed_today">本日は休み</string>
     <string name="open_today">本日は営業日</string>
     <string name="open_may_vary">・時期は変わることあり</string>
+    <string name="open_week_open">営業日: %1$s</string>
+    <string name="open_week_closed">休み: %1$s</string>
     <string name="item_office">授与所</string>
     <string name="item_office_hours">受付時間</string>
     <string name="item_station">駅</string>
@@ -62,7 +59,6 @@
     <string name="item_wave_only">第%1$s弾</string>
     <string name="back">戻る</string>
     <string name="nearby_finding">現在地を取得中…</string>
-    <string name="book_mark_choose">持っているものを選択</string>
     <string name="item_finding_position">位置を取得中…</string>
     <string name="item_position_saved">位置あり</string>
     <string name="item_find_map">地図</string>
@@ -130,7 +126,7 @@
     <string name="more_auto_sub_off">オフ</string>
     <string name="more_auto_sub_on">オン。最初のバックアップを準備中です。</string>
     <string name="more_auto_sub_last">オン。前回のバックアップ：%1$s</string>
-    <string name="more_auto_sub_failed">前回の毎週のバックアップに失敗しました。タップして保存先を選び直してください。</string>
+    <string name="more_auto_sub_failed">前回の毎週のバックアップに失敗しました。保存先を選び直してください。</string>
     <string name="more_auto_now">毎週のバックアップを今すぐ実行</string>
     <string name="more_import">カタログを読み込む（CSV）</string>
     <string name="more_import_done">カタログを読み込みました：新規%1$d件、更新%2$d件、路線%3$d本</string>
@@ -176,6 +172,9 @@
     <string name="alert_text_here">%1$s・ここです</string>
     <string name="alert_done">集める</string>
     <string name="alert_dismiss">閉じる</string>
+    <plurals name="nearby_stack">
+        <item quantity="other">近くに%dか所</item>
+    </plurals>
     <!-- Two minutes at a station (board 11) -->
     <string name="dwell_title">%1$sにいます</string>
     <string name="dwell_text">集められるもの：%1$s</string>
@@ -211,7 +210,7 @@
     <string name="welcome_other_ways">別の端末から移る場合は、設定 › データとバックアップ › バックアップを復元。カタログにないものも + で記録できます。</string>
 
     <!-- Colour setting (#57, Legion) -->
-    <string name="look_device_colours_sub">Meguriの色の代わりに、壁紙に合わせた端末の色を使います。種類ごとの色は変わりません。</string>
+    <string name="look_device_colours_sub">壁紙に合わせた色（種類ごとの色はそのまま）</string>
 
     <!-- Several photos per find (#54, Legion) -->
     <string name="photo_kind_stamp">スタンプ</string>
@@ -236,6 +235,8 @@
     <string name="kind_card">カード</string>
     <string name="kind_manhole">マンホール</string>
     <string name="kind_place">もらった場所</string>
+    <string name="kind_back">裏面</string>
+    <string name="kind_sign">駅名標</string>
     <string name="kind_goshuin">御朱印</string>
     <string name="kind_shrine">寺社</string>
     <string name="item_map_not_saved">この場所の地図は端末に保存されていないため、ここではインターネットが必要です。</string>
@@ -270,8 +271,6 @@
     <string name="a11y_less">減らす</string>
     <string name="a11y_more">増やす</string>
     <string name="nearby_tab_mine">その他</string>
-    <string name="check_title">クイックチェック</string>
-    <string name="check_hint">持っているものにチェックを付けます。左右にスワイプすると次のグループです。</string>
     <string name="check_nothing">先にカタログを読み込むと、持っているものにチェックを付けられます。</string>
     <string name="check_tick_some">持っているものを選んでください</string>
     <string name="check_added_count">%1$d件をコレクションに追加しました</string>
@@ -360,9 +359,8 @@
     <string name="settings_collections_sub">まだありません</string>
     <string name="photo_kind_label">種類</string>
     <string name="profile_today">今日</string>
-    <string name="profile_open_map">地図を開く</string>
     <string name="profile_collections">コレクション</string>
-    <string name="map_title_collected">集めた場所</string>
+    <string name="map_title_collected">マイマップ</string>
     <plurals name="profile_finds">
         <item quantity="other">取得</item>
     </plurals>
@@ -377,7 +375,7 @@
     <string name="onb_backup_link">Meguriのバックアップがありますか？取り込む</string>
     <string name="onb_already_how">どうやって取り込みますか？</string>
     <string name="onb_manual">手で追加する</string>
-    <string name="onb_manual_sub">場所ごとに、持っているものをすばやく選べます。写真はあとで追加できます。</string>
+    <string name="onb_manual_sub">持っているものをグループごとにチェックできます。検索もできます。写真はあとで追加できます。</string>
     <string name="onb_perm_title">Meguriに必要な許可</string>
     <string name="onb_perm_sub">このあとAndroidが一つずつ確認します。設定からいつでも変更できます。</string>
     <string name="onb_perm_location">位置情報</string>
@@ -402,21 +400,7 @@
     <plurals name="onb_load">
         <item quantity="other">%d地域を読み込む</item>
     </plurals>
-    <string name="onb_have_title">もう持っているものは？</string>
-    <string name="onb_have_sub">検索して場所をタップし、持っているものにチェック。今日の日付で追加され、写真はあとで追加できます。</string>
     <string name="onb_have_search">駅・カード・場所を検索</string>
-    <string name="onb_have_done">完了</string>
-    <string name="onb_have_skip">今はスキップ</string>
-    <string name="onb_ok">OK</string>
-    <plurals name="onb_added">
-        <item quantity="other">%d件追加</item>
-    </plurals>
-    <plurals name="onb_finished_title">
-        <item quantity="other">マイブックに%d件追加しました</item>
-    </plurals>
-    <string name="onb_finished_how">取得したものは右下の「コレクション」にあります。開いて写真や詳細を追加できます。</string>
-    <string name="onb_finished_profile">コレクションへ</string>
-    <string name="onb_finished_done">完了</string>
     <plurals name="profile_collections">
         <item quantity="other">カテゴリー</item>
     </plurals>
@@ -425,6 +409,8 @@
     <string name="edit_name_ja">名前（日本語）</string>
     <string name="edit_name_en">名前（英語）</string>
     <string name="edit_address">住所</string>
+    <string name="edit_building_spot">建物内の場所</string>
+    <string name="edit_building_spot_hint">例：北口の改札窓口</string>
     <string name="edit_hours">時間</string>
     <string name="edit_notes">メモ</string>
     <string name="edit_position">地図上の位置</string>
@@ -522,6 +508,10 @@
     <string name="photo_edit_failed">写真を保存できませんでした</string>
     <string name="type_roadside">道の駅</string>
     <string name="type_roadside_plural">道の駅</string>
+    <string name="type_place_card">プレイスカード</string>
+    <string name="type_place_card_plural">プレイスカード</string>
+    <string name="type_ferry">フェリースタンプ</string>
+    <string name="type_ferry_plural">フェリースタンプ</string>
     <string name="type_place">スポット</string>
     <string name="edit_type">種類</string>
     <string name="type_place_plural">スポット</string>
@@ -607,7 +597,9 @@
     <string name="look_colours_wallpaper">壁紙</string>
     <string name="look_language_old">このAndroidでは言語はスマホの設定で変えます。タップすると設定が開きます。</string>
     <string name="help_whats_new">新機能</string>
-    <string name="help_logs_sub">アプリの記録。不具合のときに送ってください</string>
+    <string name="help_whats_new_sub">%1$sの変更点</string>
+    <string name="help_changelog_sub">すべてのバージョンと変更点</string>
+    <string name="help_logs_sub">不具合の報告用</string>
     <string name="help_about_sub">バージョン、ライセンス、クレジット</string>
     <string name="alerts_when">通知モード</string>
     <string name="alerts_mode_off">オフ</string>
@@ -674,7 +666,8 @@
     <string name="about_version_copied">バージョンをコピーしました</string>
     <string name="about_credits">クレジット</string>
     <string name="about_sources">地図とデータの出典</string>
-    <string name="about_sources_intro">地図、場所、カタログの出典です。名前をタップするとサイトが、横のボタンでライセンスが開きます。</string>
+    <string name="about_sources_sub">地図・カード・駅・ダム</string>
+    <string name="about_sources_intro">地図、場所、カタログの出典です。</string>
     <string name="about_art">フォントとアイコン</string>
     <string name="about_inspired">参考にしたアプリ</string>
     <string name="about_inspired_intro">Meguri が考え方を参考にしたアプリです。コードは使っていません。</string>
@@ -682,13 +675,13 @@
     <string name="credit_cashew">更新履歴のスタイル</string>
     <string name="credit_kashcal">更新履歴：リリースごとの変更の一覧（追加・変更・修正）</string>
     <string name="about_licences">サードパーティのライセンス</string>
-    <string name="about_licences_sub">Meguriが使っている%1$d個のライブラリ</string>
+    <string name="about_licences_sub">ライブラリ%1$d個</string>
     <string name="about_licences_intro">名前をタップするとプロジェクトが、横のボタンでライセンスが開きます。</string>
     <string name="about_legal">法的情報</string>
     <string name="about_privacy">プライバシー</string>
     <string name="about_privacy_sub">記録はこのスマホの中だけに残ります</string>
     <string name="about_developer">開発者</string>
-    <string name="credit_osm">地図データ、駅の位置、場所</string>
+    <string name="credit_osm">地図データ、駅の位置、路線の色、場所</string>
     <string name="credit_openfreemap">オンライン時の地図タイル</string>
     <string name="credit_protomaps">オフライン地図</string>
     <string name="credit_nominatim">アイテム追加時の場所検索</string>
@@ -696,6 +689,7 @@
     <string name="credit_mlit_dams">ダムカードの一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">道の駅の一覧。出典：国土交通省ウェブサイト</string>
     <string name="credit_wikidata">一部のダムの位置、場所検索の市区町村一覧</string>
+    <string name="credit_wikipedia">OpenStreetMap にない路線の色</string>
     <string name="credit_gsi">神社・寺院の地図記号。出典：国土地理院</string>
     <string name="credit_noto">地図の文字</string>
     <string name="credit_mplus">エキタグ画像の駅名</string>
@@ -725,15 +719,6 @@
     <string name="privacy_play">通知のための現在地とカードの読み取りは、スマホのGoogle Playサービスを使います</string>
     <string name="photo_cover_auto">選ぶまでは最初の写真を表示します。</string>
     <string name="photo_cover_keep">カバー写真のままにする</string>
-    <string name="check_no_prefecture">都道府県なし</string>
-    <plurals name="check_left">
-        <item quantity="other">残り%1$d</item>
-    </plurals>
-    <string name="check_have">集める</string>
-    <string name="check_not_yet">まだ</string>
-    <string name="check_all_had">すべて持っています</string>
-    <string name="check_done">チェック完了</string>
-    <string name="check_pick_another">ほかの都道府県を選ぶ</string>
     <string name="remove">削除</string>
     <string name="more_options">その他のオプション</string>
     <string name="item_remove">アイテムを削除</string>
@@ -747,7 +732,7 @@
     <string name="photo_remove_title">この写真を削除しますか？</string>
     <string name="photo_missing">見つかりません</string>
     <!-- Region packs (0.5) -->
-    <string name="regions_intro">この端末で使用中：%1$s。</string>
+    <string name="regions_intro">この端末で使用中：%1$s</string>
     <string name="regions_offline">ダウンロードサーバーに接続できません。接続を確認して、もう一度開いてください。</string>
     <string name="regions_update_all">すべて更新 (%1$s)</string>
     <string name="regions_mobile_data">モバイルデータを使用</string>
@@ -777,6 +762,7 @@
     <string name="feedback_send">メールで送る</string>
     <string name="feedback_no_mail_app">メールアプリを開けませんでした。メールアプリを設定してからもう一度お試しください。</string>
     <string name="regions_builtin">カードとスタンプはアプリに入っています。ダウンロードしても記録はそのままで、更新と地図が追加されます。</string>
+    <string name="regions_builtin_no_map">カードとスタンプはアプリに入っています。ダウンロードしても記録はそのままで、更新が追加されます。</string>
     <string name="map_credits_title">地図データ</string>
     <string name="item_picture_open">カバー写真を開く</string>
     <plurals name="no_stamp_count"><item quantity="other">スタンプなし %d</item></plurals>
@@ -811,8 +797,8 @@
     <string name="place_add_photo">写真を追加</string>
     <string name="ring_a11y">%2$d件中%1$d件取得済み</string>
     <string name="look_nearby">近く</string>
-    <string name="look_switch_names">切り替えに名前を表示</string>
-    <string name="look_switch_names_sub">2つのアイコンの代わりに、「場所」と「スタンプ・カード」を件数つきで表示します</string>
+    <string name="look_switch_names">表示ボタンに名前</string>
+    <string name="look_switch_names_sub">「場所」と「スタンプ・カード」、件数つき</string>
     <string name="settings_list_sep">"、"</string>
     <string name="look_hand">画面の配置</string>
     <string name="look_hand_left">左</string>
@@ -823,10 +809,9 @@
     <string name="wide_sheet_handle">ドラッグハンドル</string>
     <string name="wide_sheet_show">一覧を表示</string>
     <string name="wide_sheet_show_page">ページを表示</string>
-    <string name="wide_check_pick">カテゴリーを選んでから、都道府県を選んでください</string>
     <string name="settings_sub_look">テーマ、色、近く、言語</string>
     <string name="settings_sub_look_wide">テーマ、色、近く、配置、言語</string>
-    <string name="settings_sub_alerts">通知モード、距離、更新頻度、カテゴリー、おやすみ時間モード</string>
+    <string name="settings_sub_alerts">モード、距離、頻度、おやすみ時間</string>
     <string name="settings_sub_notify">近くの通知、提案、バックアップ、アップデート</string>
     <string name="settings_sub_data">自分のカテゴリー、写真、カタログ、バックアップ、復元</string>
     <string name="settings_sub_catalogue">地域、オフライン地図、カードの画像、自分のリスト</string>
@@ -836,7 +821,7 @@
     <string name="trip_link_paste">Googleマップのリンクを貼り付け</string>
     <!-- Add photos (owner, 2026-12-06) -->
     <string name="addp_from_photos">写真から</string>
-    <string name="addp_from_photos_sub">1枚でも何枚でも。追加する前に、Meguriが読み取った内容を確認できます。</string>
+    <string name="addp_from_photos_sub">写真からアイテムを追加</string>
     <string name="addp_choose">写真を選ぶ</string>
     <string name="addp_or_type">または入力する</string>
     <string name="addp_reading">読み取り中 %1$d / %2$d</string>
@@ -1010,4 +995,15 @@
     <!-- 写真から追加（2026-12-22） -->
     <string name="addp_region_download">%1$sをダウンロード</string>
     <string name="addp_region_update">%1$sを更新</string>
+    <!-- 項目ページ：すべての場所とコレクションに一つのページ（0.8.5） -->
+    <string name="page_tab_info">情報</string>
+    <string name="page_tab_stamps_ekitags">スタンプとエキタグ</string>
+    <string name="page_title_stamp">%1$sのスタンプ</string>
+    <string name="page_title_ekitag">%1$sのエキタグ</string>
+    <string name="page_show_on_map">地図で見る</string>
+    <string name="page_open_info">情報を開く</string>
+    <string name="page_report">報告</string>
+    <string name="page_share">共有</string>
+    <string name="page_price">%1$s円</string>
+    <string name="page_mark_counts">%1$s：%2$d件取得済み、残り%3$d件</string>
 </resources>

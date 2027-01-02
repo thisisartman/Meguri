@@ -139,6 +139,8 @@ class AutoBackup @Inject constructor(
         releaseAll(except = null)
         prefs.edit().remove(KEY_FOLDER).remove(KEY_FILE).putBoolean(KEY_SERVER, false).remove(KEY_FAILED).remove(KEY_PROBLEM).apply()
         work.cancelUniqueWork(WORK_WEEKLY)
+        // Off, so its failure notice no longer applies (Poco check, 2027-01-02)
+        BackupReminder.weeklyOff(context)
     }
 
     /** [force]: you tapped Back up now after being told the last one was kept (A2), so it is replaced this time. */
@@ -432,6 +434,11 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val outcome = auto.runOnce(force = inputData.getBoolean(AutoBackup.FORCE, false))
         EntryPointAccessors.fromApplication(applicationContext, AutoBackupEntryPoint::class.java).log()
             .d("AutoBackup", "Worker attempt ${runAttemptCount + 1}: $outcome")
+        // A failure or a lost folder tells once (#363); a backup that works takes the notice away
+        runCatching {
+            EntryPointAccessors.fromApplication(applicationContext, BackupReminderEntryPoint::class.java).backupReminder()
+                .afterWeekly(outcome, runAttemptCount)
+        }
         return when (outcome) {
             AutoBackup.Outcome.Saved, AutoBackup.Outcome.NoFolder, AutoBackup.Outcome.Kept -> Result.success()
             AutoBackup.Outcome.LostAccess -> Result.failure()

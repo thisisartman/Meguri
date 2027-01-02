@@ -33,6 +33,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * What the Weekly backup page's "Backup location" row says (Poco check, 2027-01-02: "Folder, ?" once the folder was
+ * gone). Pure, so it is unit tested.
+ */
+object BackupLocation {
+    /** [res], then ", " and [name] when there is one: "Folder, Backups", "Folder not found". */
+    data class Text(val res: Int, val name: String? = null)
+
+    /** [chosen]: a folder, file or server was picked; [name]: what it is called now, null when it can't be read. */
+    fun of(where: AutoBackup.Where?, chosen: Boolean, name: String?): Text {
+        if (where == null || !chosen) return Text(R.string.where_none)
+        val kind = when (where) {
+            AutoBackup.Where.FILE -> R.string.where_file
+            AutoBackup.Where.SERVER -> R.string.where_server
+            AutoBackup.Where.FOLDER -> R.string.where_folder
+        }
+        return when {
+            name != null -> Text(kind, name)
+            where == AutoBackup.Where.FOLDER -> Text(R.string.where_folder_not_found)
+            else -> Text(kind, "?")
+        }
+    }
+}
+
 /** Where weekly backups go: a folder, one file (Google Drive), or a server. */
 @Composable
 fun WhereDialog(onPick: (AutoBackup.Where) -> Unit, onDismiss: () -> Unit) {

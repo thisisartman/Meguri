@@ -198,6 +198,17 @@ interface CollectionDao {
     @Query("UPDATE photo SET role = :role WHERE id = :id")
     suspend fun setPhotoRole(id: String, role: String)
 
+    /** A photo's label (item pages, Task 5.7): a built-in kind as its role with no label, or your own label over its role. */
+    @Query("UPDATE photo SET role = :role, label = :label WHERE id = :id")
+    suspend fun setPhotoRoleAndLabel(id: String, role: String, label: String?)
+
+    /** Every label typed on a photo, with the kind of thing it is on, for the Label sheet's choices. */
+    @Query(
+        "SELECT DISTINCT p.label AS label, i.type AS type, i.custom_type_id AS customTypeId FROM photo p " +
+            "JOIN acquisition a ON a.id = p.acquisition_id JOIN item i ON i.id = a.item_id WHERE p.label IS NOT NULL AND p.label != ''",
+    )
+    fun observePhotoLabels(): Flow<List<PhotoLabelRow>>
+
     /** A photo moved to another find (an Ekitag screenshot off a station stamp, [CollectionRepository.tidyPhotos]). */
     @Query("UPDATE photo SET acquisition_id = :findId WHERE id = :id")
     suspend fun movePhoto(id: String, findId: String)
@@ -291,6 +302,29 @@ interface CollectionDao {
 
     @Query("DELETE FROM item")
     suspend fun deleteAllItems()
+
+    // Card details (schema v12, item pages)
+    @Query("SELECT * FROM item_detail WHERE item_id = :itemId ORDER BY source, side, seq")
+    fun details(itemId: String): Flow<List<ItemDetail>>
+
+    @Query("SELECT * FROM item_detail ORDER BY item_id, source, side, seq")
+    suspend fun allDetails(): List<ItemDetail>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertDetails(rows: List<ItemDetail>)
+
+    @Query("DELETE FROM item_detail WHERE item_id = :itemId AND source = :source")
+    suspend fun deleteDetails(itemId: String, source: String)
+
+    @Query("DELETE FROM item_detail")
+    suspend fun deleteAllDetails()
+
+    /** A card read again replaces that card's earlier rows from the same source; the other source's rows stay. */
+    @Transaction
+    suspend fun replaceDetails(itemId: String, source: String, rows: List<ItemDetail>) {
+        deleteDetails(itemId, source)
+        insertDetails(rows)
+    }
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertItems(items: List<Item>)
