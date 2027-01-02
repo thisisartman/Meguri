@@ -129,4 +129,32 @@ class LineAvailabilityTest {
         val six = here(marks = (jrLines.take(5) + hibiya).map { mark(it.id, false, false) })
         assertFalse(foldLines(shownLineLabels(labels, six), open = false).folds)
     }
+
+    // Region Pack v2.4 gives JR East's line-less Ekitag row the company as its line name (line_id empty), 27 stations
+    private val v24Ja = jrTag.copy(lineName = "JR東日本")
+    private val v24En = jrTag.copy(lineName = "JR East")
+
+    @Test fun aV24JrEastTagNamedForTheCompanyCountsForEveryJrLine() {
+        for (t in listOf(v24Ja, v24En)) {
+            val h = here(listOf(row(jrStamp), row(metroStamp), row(t), row(metroTag)))
+            jrLines.forEach { assertEquals(it.id + " " + t.lineName, LineHere(stamp = true, ekitag = true), h[it.id]) }
+            assertEquals(LineHere(stamp = true, ekitag = true), h[ginza.id])
+            assertEquals(LineHere(stamp = true, ekitag = false), h[hibiya.id])
+        }
+        // The old packs' blank line name, and no line at all, the same
+        for (t in listOf(jrTag.copy(lineName = ""), jrTag.copy(lineName = " "), jrTag)) {
+            val h = here(listOf(row(jrStamp), row(metroStamp), row(t), row(metroTag)))
+            jrLines.forEach { assertTrue(it.id, h.getValue(it.id).ekitag) }
+            assertFalse(h.getValue(hibiya.id).ekitag)
+        }
+    }
+
+    @Test fun aCompanyNamedTagHasNoLineOfItsOwn() {
+        assertNull(LineAvailability.tagLine(v24Ja))
+        assertNull(LineAvailability.tagLine(v24En))
+        assertNull(LineAvailability.tagLine(jrTag))
+        assertNull(LineAvailability.tagLine(jrTag.copy(lineName = " ")))
+        assertEquals("山手線", LineAvailability.tagLine(jrTag.copy(lineName = "山手線")))
+        assertEquals("東京メトロ銀座線", LineAvailability.tagLine(metroTag))
+    }
 }

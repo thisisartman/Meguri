@@ -32,7 +32,7 @@ data class LineHere(val stamp: Boolean, val ekitag: Boolean, val stampMarked: Bo
  *
  * From the catalogue: a stamp item at the station on that line ([LineStation]), unless it is marked None here and not
  * collected. An Ekitag on that line: its line names the line (another operator's tag, from the row's line_id), or it
- * is JR East's or has no line, and the line is that operator's (JR East's tag stands for the station's JR lines; the
+ * is JR East's or has no line (a company's name as its line is none), and the line is that operator's (JR East's tag stands for the station's JR lines; the
  * line you pick for a collected tag does not narrow it). Your [LineMark] wins over both.
  *
  * Every catalogue station line comes from a stamp row, so by the catalogue alone no line is hidden; lines leave the
@@ -46,25 +46,39 @@ object LineAvailability {
         return main.catalogKey ?: main.id
     }
 
+    /**
+     * The company names a catalogue Ekitag row with no line carries as its line name: Region Pack v2.4 gives JR East's
+     * line-less rows line_name JR東日本 / JR East with an empty line_id (27 stations; Ueno on the second Poco pass).
+     */
+    private val COMPANY_NAMES = mapOf("JR東日本" to StationOperators.JR, "JR EAST" to StationOperators.JR)
+
+    private fun companyNamed(name: String): String? =
+        COMPANY_NAMES[java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFKC).trim().uppercase()]
+
+    /** The line a tag is on by its line name: null for none, a blank name, or a company's name (no line of its own). */
+    fun tagLine(tag: Item): String? = tag.lineName?.trim()?.takeIf { it.isNotEmpty() && companyNamed(it) == null }
+
     private fun names(tag: Item, line: Line): Boolean {
-        val n = tag.lineName?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+        val n = tagLine(tag) ?: return false
         return n == line.nameJa || n == line.nameRomaji
     }
 
     /**
      * A tag's operator: the one in its key (`EKITAG:上野駅:METRO`), else that of the station line its line names, else
-     * JR East's for a tag with no line (a catalogue Ekitag row with no line is JR East's, [StationOperators]).
+     * the company its line name is (JR東日本), else JR East's for a tag with no line (a catalogue Ekitag row with no line
+     * is JR East's, [StationOperators]).
      */
     private fun operatorOfTag(tag: Item, lines: List<Line>): String? =
         tag.catalogKey?.split(':')?.getOrNull(2)?.takeIf { it.isNotBlank() }
             ?: lines.firstOrNull { names(tag, it) }?.let { StationOperators.operatorOf(it.id) }
+            ?: tag.lineName?.let(::companyNamed)
             ?: StationOperators.JR.takeIf { tag.lineName.isNullOrBlank() }
 
     /** Whether [tag] counts for [line], among the station's [lines]. */
     fun tagCovers(tag: Item, line: Line, lines: List<Line>): Boolean {
         if (names(tag, line)) return true
         val op = operatorOfTag(tag, lines) ?: return false
-        val wide = op == StationOperators.JR || tag.lineName.isNullOrBlank()
+        val wide = op == StationOperators.JR || tagLine(tag) == null
         return wide && op == StationOperators.operatorOf(line.id)
     }
 

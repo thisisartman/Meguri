@@ -25,6 +25,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +44,9 @@ import io.github.thisisartman.collectibles.data.LineHere
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HiddenLinesSheet(lines: List<LineLabel>, ja: Boolean, onOpen: ((Line) -> Unit)?, onMark: (Line) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // No half-open stop: one Back closes it however long the list
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 24.dp)) {
             Text(stringResource(R.string.lines_hidden), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
@@ -77,7 +80,10 @@ fun LineMarkSheet(
 ) {
     val stampMark = here.stamp.takeIf { here.stampMarked }
     val tagMark = here.ekitag.takeIf { here.ekitagMarked }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // No half-open stop (second Poco pass, 2027-01-02): a mark adds Use the catalogue, the sheet grew past half the
+    // screen, and the first Back only took it half open
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
             // The line as on the page, without a tap: the sheet's title
             LineLabelRow(listOf(label), ja, onOpen = null, marks = mapOf(label.line.id to here))
