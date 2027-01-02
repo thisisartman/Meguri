@@ -282,13 +282,17 @@ object UpdateCheck {
  * Update from inside the app (#222): the release's APK is downloaded with progress, checked, and handed to
  * Android's installer, which asks the user once to allow Meguri to install apps. Checked before it is offered:
  * its size, its SHA-256 when GitHub gives one, that it is this app (same package), and that it is signed with the
- * same certificate as the app installed, so only a real Meguri release can replace this one.
+ * same certificate as the app installed, so only a real Meguri release can replace this one. With Background
+ * downloads on (0.8.5) the download runs in [UpdateDownloadWorker] with a progress notification; with Install
+ * automatically on, a checked download goes to [AutoInstall]. The steps follow [UpdateFlow].
  */
 object UpdateInstall {
     sealed interface State {
         data class Downloading(val done: Long, val total: Long) : State
         data object Checking : State
         data class Ready(val file: File) : State
+        /** Handed to Android's package installer by Install automatically, waiting for its answer. */
+        data class Installing(val file: File) : State
         data class Failed(val why: Why) : State
     }
 
@@ -297,22 +301,66 @@ object UpdateInstall {
 
     val state = mutableStateOf<State?>(null)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val lock = Any()
 
-    /** Starts downloading [release]'s APK; one at a time. */
+    /** Moves the steps on by [event] ([UpdateFlow]). */
+    fun event(event: UpdateFlow.Event) = synchronized(lock) { state.value = UpdateFlow.next(state.value, event) }
+
+    private fun busy(s: State?) = s is State.Downloading || s is State.Checking || s is State.Installing
+
+    /**
+     * Starts downloading [release]'s APK; one at a time. With Background downloads on it goes to the background job,
+     * otherwise it runs while the app is open, as before.
+     */
     fun start(context: Context, release: UpdateCheck.Release) {
         val apk = release.apk ?: return
-        val s = state.value
-        if (s is State.Downloading || s is State.Checking) return
+        if (busy(state.value)) return
         val app = context.applicationContext
-        state.value = State.Downloading(0, apk.size)
-        scope.launch {
-            state.value = runCatching { fetchAndCheck(app, release.tag, apk) }.getOrElse { State.Failed(Why.DOWNLOAD) }
+        event(UpdateFlow.Event.Start(apk.size))
+        when (BackgroundDownloads.route(BackgroundDownloads.on(app))) {
+            BackgroundDownloads.Route.BACKGROUND -> UpdateDownloadWorker.enqueue(app, release)
+            BackgroundDownloads.Route.IN_APP -> scope.launch {
+                download(app, release, stop = { false })
+                finished(app, fromBackground = false, tag = release.tag)
+            }
         }
     }
 
-    private fun fetchAndCheck(context: Context, tag: String, apk: UpdateCheck.Apk): State {
+    /**
+     * Downloads and checks [release]'s APK, moving [state] along; [progress] hears each step of the bar and [stop]
+     * ends it early (Cancel). For the app and the background job alike.
+     */
+    fun download(context: Context, release: UpdateCheck.Release, stop: () -> Boolean, progress: (Long, Long) -> Unit = { _, _ -> }): State? {
+        val apk = release.apk ?: return state.value
+        // A background job that starts after the app was closed begins from idle
+        if (state.value !is State.Downloading) event(UpdateFlow.Event.Start(apk.size))
+        val end = runCatching { fetchAndCheck(context, release.tag, apk, stop, progress) }
+            .getOrElse { UpdateFlow.Event.Rejected(Why.DOWNLOAD) }
+        if (end == UpdateFlow.Event.Cancel) File(context.cacheDir, "updates").deleteRecursively()
+        event(end)
+        return state.value
+    }
+
+    /**
+     * After a download: installs it when Install automatically is on, otherwise (from the background job) tells with
+     * a notification whose button is Install. The first finished download also asks once about installing by itself.
+     */
+    fun finished(context: Context, fromBackground: Boolean, tag: String) {
+        val ready = state.value as? State.Ready ?: return
+        val after = BackgroundDownloads.afterReady(context)
+        if (after.install) AutoInstall.begin(context, ready.file, tag)
+        else if (fromBackground) io.github.thisisartman.collectibles.alerts.DownloadNotifier(context).ready(tag, ready.file)
+    }
+
+    /** Stops the download running (the notification's Cancel). */
+    fun cancel(context: Context) {
+        UpdateDownloadWorker.cancel(context.applicationContext)
+        event(UpdateFlow.Event.Cancel)
+    }
+
+    private fun fetchAndCheck(context: Context, tag: String, apk: UpdateCheck.Apk, stop: () -> Boolean, progress: (Long, Long) -> Unit): UpdateFlow.Event {
         val dir = File(context.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
-        val file = File(dir, "Meguri-${tag.removePrefix("v")}.apk")
+        val file = File(dir, fileName(tag))
         val part = File(dir, file.name + ".part")
         val md = MessageDigest.getInstance("SHA-256")
         val c = (URL(apk.url).openConnection() as HttpURLConnection).apply {
@@ -320,33 +368,64 @@ object UpdateInstall {
             setRequestProperty("User-Agent", "Meguri/${BuildConfig.VERSION_NAME} (Android)")
         }
         try {
-            if (c.responseCode != 200 || c.url.protocol != "https") return State.Failed(Why.DOWNLOAD)
+            if (c.responseCode != 200 || c.url.protocol != "https") return UpdateFlow.Event.Rejected(Why.DOWNLOAD)
             c.inputStream.use { input ->
                 part.outputStream().use { out ->
                     val buf = ByteArray(64 * 1024)
                     var n = 0L
                     var shown = 0L
                     while (true) {
+                        if (stop()) return UpdateFlow.Event.Cancel
                         val r = input.read(buf)
                         if (r < 0) break
                         n += r
                         // Never more than the release says it is
-                        if (n > apk.size) return State.Failed(Why.CHECK)
+                        if (n > apk.size) return UpdateFlow.Event.Rejected(Why.CHECK)
                         out.write(buf, 0, r)
                         md.update(buf, 0, r)
-                        if (n - shown > 256 * 1024) { state.value = State.Downloading(n, apk.size); shown = n }
+                        if (n - shown > 256 * 1024) {
+                            event(UpdateFlow.Event.Progress(n, apk.size)); progress(n, apk.size); shown = n
+                        }
                     }
                 }
             }
         } finally {
             c.disconnect()
         }
-        state.value = State.Checking
-        val sha = md.digest().joinToString("") { "%02x".format(it) }
-        if (!sizeAndHashOk(part.length(), sha, apk)) { part.delete(); return State.Failed(Why.CHECK) }
-        if (!part.renameTo(file)) return State.Failed(Why.DOWNLOAD)
-        if (!sameApp(context, file)) { file.delete(); return State.Failed(Why.NOT_THIS_APP) }
-        return State.Ready(file)
+        event(UpdateFlow.Event.Downloaded)
+        progress(apk.size, apk.size)
+        return check(context, part, file, md.digest().joinToString("") { "%02x".format(it) }, apk)
+    }
+
+    private fun check(context: Context, part: File, file: File, sha: String, apk: UpdateCheck.Apk): UpdateFlow.Event {
+        if (!sizeAndHashOk(part.length(), sha, apk)) { part.delete(); return UpdateFlow.Event.Rejected(Why.CHECK) }
+        if (part != file && !part.renameTo(file)) return UpdateFlow.Event.Rejected(Why.DOWNLOAD)
+        if (!sameApp(context, file)) { file.delete(); return UpdateFlow.Event.Rejected(Why.NOT_THIS_APP) }
+        return UpdateFlow.Event.Checked(file)
+    }
+
+    private fun fileName(tag: String) = "Meguri-${tag.removePrefix("v")}.apk"
+
+    /**
+     * A download finished while Meguri was closed: the checked file is still in the cache, so it is checked again
+     * (size, SHA-256, signature) and offered with Install, with no second download.
+     */
+    fun restore(context: Context) {
+        if (state.value != null) return
+        val release = UpdateCheck.available.value ?: return
+        val apk = release.apk ?: return
+        val file = File(File(context.cacheDir, "updates"), fileName(release.tag))
+        if (!file.isFile || file.length() != apk.size) return
+        val app = context.applicationContext
+        scope.launch {
+            val md = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buf = ByteArray(64 * 1024)
+                while (true) { val r = input.read(buf); if (r < 0) break; md.update(buf, 0, r) }
+            }
+            val end = check(app, file, file, md.digest().joinToString("") { "%02x".format(it) }, apk)
+            if (end is UpdateFlow.Event.Checked) synchronized(lock) { if (state.value == null) state.value = State.Ready(end.file) }
+        }
     }
 
     /** The download is the release's: its size, and its SHA-256 when GitHub gave one. Pure, for tests. */
@@ -373,6 +452,13 @@ object UpdateInstall {
         return sigs.map { s -> MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } }.toSet()
     }
 
+    /** Android's installer on [file], for Install here and in the notification. */
+    fun installerIntent(context: Context, file: File): Intent {
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+        return Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
     /**
      * Opens Android's installer on the checked file; the user confirms there. If Meguri may not install apps yet,
      * opens the setting to allow it instead (Android asks once); then Install is tapped again.
@@ -388,13 +474,7 @@ object UpdateInstall {
             }
             return
         }
-        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", ready.file)
-        runCatching {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }
+        runCatching { context.startActivity(installerIntent(context, ready.file)) }
     }
 
     /** Back to the note after a failure, so Update can be tried again. */

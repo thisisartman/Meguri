@@ -984,6 +984,10 @@ The open section is saveable, so it survives rotation.
     - "Install" opens Android's installer. If Meguri may not install apps yet, it opens that permission page first, and Install must be tapped again.
     - "Release page", after a failure, opens the release page in the browser.
   - Reacts to: the download keeps going across rotation and after leaving Settings. A second "Update" tap is ignored (`UpdateCheck.kt:193`).
+  - With "Background downloads" on (0.8.5): "Update" downloads in a background job with a progress notification ("Cancel" stops it), also with Meguri closed; an update downloaded while Meguri was closed shows "Install" here without downloading again. With "Install automatically" on: "Installing %1$s…" while Android installs it; Android's confirm opens at once while Meguri is on screen.
+- **"Background downloads"** and **"Install automatically"** switches (0.8.5, under "Update channel")
+  - Does: turn each on or off, kept. Neither changes a download already running.
+  - The first time an update download finishes with Install automatically off, a one-time dialog offers that switch: "Done" keeps it as set, "Not now" (or tapping outside) leaves it off; it never shows again.
 - **Section rows** "Appearance", "Alerts", "Notifications", "Data & backup", "Catalogue", "Help and about"
   - Does: open that section. On a tablet sideways, the row is highlighted and the page shows beside the list (`:728-749`).
   - Reacts to: while weekly backup is on and its last run failed, the "Data & backup" subtitle shows the failure in the error colour (`:1297`).

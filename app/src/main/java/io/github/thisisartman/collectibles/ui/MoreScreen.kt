@@ -1555,7 +1555,7 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
     val updates = io.github.thisisartman.collectibles.data.UpdateCheck
-    LaunchedEffect(Unit) { updates.refreshNote(app) }
+    LaunchedEffect(Unit) { updates.refreshNote(app); io.github.thisisartman.collectibles.data.UpdateInstall.restore(app) }
     val checking = updates.checking.value
     var sheet by remember { mutableStateOf<io.github.thisisartman.collectibles.data.UpdateCheck.Release?>(null) }
     val latestText = stringResource(R.string.update_latest)
@@ -1620,6 +1620,10 @@ private fun UpdateRows(snackbar: SnackbarHostState, onHelp: () -> Unit) {
             Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // Background downloads and Install automatically (0.8.5, owner 2027-01-02), the last of the download settings
+    val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
+    ToggleRow(stringResource(R.string.bg_downloads), stringResource(R.string.bg_downloads_sub), downloads.on(context)) { downloads.set(context, it) }
+    ToggleRow(stringResource(R.string.auto_install), stringResource(R.string.auto_install_sub), downloads.autoInstall(context)) { downloads.setAutoInstall(context, it) }
     RowDivider()
     UpdateNote(onHelp = onHelp)
     MoreRow(stringResource(R.string.install_help_title), stringResource(R.string.install_help_sub), opens = true, onClick = onHelp)

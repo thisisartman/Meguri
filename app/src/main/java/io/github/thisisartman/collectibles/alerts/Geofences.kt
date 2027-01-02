@@ -206,5 +206,12 @@ class BootReceiver : BroadcastReceiver() {
         // (after an update it is started again the next time the app is opened)
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) settings.tripUntilMs = 0L
         geofences.refreshInBackground()
+        // Updated (0.8.5, Background downloads): "Installing…" and Install for the version now installed go, with its file
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            androidx.core.app.NotificationManagerCompat.from(context).apply {
+                cancel(DownloadNotifier.UPDATE_PROGRESS_ID); cancel(AlertNotifier.UPDATE_ID)
+            }
+            java.io.File(context.cacheDir, "updates").deleteRecursively()
+        }
     }
 }

@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Background downloads (0.8.5): the update and region downloads keep going with Meguri closed -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Install automatically (0.8.5): Android 12+ installs an update of Meguri with no confirm only with this -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Finding photos again after a restore (PRD FR-9a). Asked for only at that moment. -->
@@ -104,6 +108,21 @@
         <receiver
             android:name=".alerts.GeofenceReceiver"
             android:exported="false" />
+
+        <!-- Background downloads (0.8.5): Download and Cancel in the notifications, and the installer's answer to
+             Install automatically; WorkManager's foreground service runs as data sync -->
+        <receiver
+            android:name=".alerts.DownloadReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".data.InstallResultReceiver"
+            android:exported="false" />
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
 
         <receiver
             android:name=".alerts.BootReceiver"

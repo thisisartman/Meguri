@@ -26,6 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -238,6 +241,7 @@ fun UpdateNote(onHelp: (() -> Unit)? = null) {
                     is io.github.thisisartman.collectibles.data.UpdateInstall.State.Downloading ->
                         stringResource(R.string.update_downloading, if (state.total > 0) (state.done * 100 / state.total).toInt() else 0)
                     io.github.thisisartman.collectibles.data.UpdateInstall.State.Checking -> stringResource(R.string.update_checking)
+                    is io.github.thisisartman.collectibles.data.UpdateInstall.State.Installing -> stringResource(R.string.update_installing, release.tag)
                     is io.github.thisisartman.collectibles.data.UpdateInstall.State.Ready -> stringResource(R.string.update_ready, release.tag)
                     is io.github.thisisartman.collectibles.data.UpdateInstall.State.Failed -> stringResource(
                         when (state.why) {
@@ -306,4 +310,40 @@ fun InstallHelpPage() {
             }
         }
     }
+}
+
+/**
+ * The one-time prompt (0.8.5, owner 2027-01-02): the first time an update download finishes, it asks whether updates
+ * should install by themselves, with the Install automatically switch. Done keeps the switch as set, Not now leaves it
+ * off; either way it never shows again.
+ */
+@Composable
+fun AutoInstallPrompt() {
+    val context = LocalContext.current
+    val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
+    androidx.compose.runtime.LaunchedEffect(Unit) { downloads.loadPrompt(context) }
+    if (!downloads.prompt.value) return
+    var on by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+    val version = io.github.thisisartman.collectibles.data.UpdateCheck.available.value?.tag?.removePrefix("v")
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { downloads.promptDone(context) },
+        title = { Text(stringResource(R.string.auto_prompt_title)) },
+        text = {
+            Column {
+                if (version != null) Text(stringResource(R.string.auto_prompt_text, version))
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp)
+                        .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { on = it }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.auto_install), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { downloads.setAutoInstall(context, on); downloads.promptDone(context) }) { Text(stringResource(R.string.auto_prompt_done)) }
+        },
+        dismissButton = { TextButton(onClick = { downloads.promptDone(context) }) { Text(stringResource(R.string.update_not_now)) } },
+    )
 }
