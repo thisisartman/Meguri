@@ -153,4 +153,12 @@ object CatalogImportPlan {
         }
         return if (only == null) items else items.filterKeys { it in only }
     }
+
+    /**
+     * The rows that would change the kind of something with finds (adding matrix, 2026-12-31: a row reusing the
+     * collected Matsudai stamp's key as a goshuin turned the stamp into a goshuin): such a row is left out and reported,
+     * and the thing keeps its kind and finds. [existing] by catalogue key; [hasFinds] by item id, cover finds included.
+     */
+    fun kindChanges(rows: List<CatalogRow>, existing: Map<String?, Item>, hasFinds: (String) -> Boolean): List<IndexedValue<CatalogRow>> =
+        rows.withIndex().filter { (_, r) -> existing[r.catalogKey]?.let { it.type != r.type && hasFinds(it.id) } == true }
 }

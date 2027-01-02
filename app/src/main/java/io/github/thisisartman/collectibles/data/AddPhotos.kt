@@ -53,7 +53,11 @@ object AddPhotos {
      * as Meguri keeps them for every photo it adds, [SamePhoto]), or, [byLook], a copy that looks the same
      * ([PictureLook]: saved again, sent through a chat app, shrunk).
      */
-    data class Already(val itemId: String, val byLook: Boolean)
+    data class Already(
+        val itemId: String, val byLook: Boolean,
+        /** The day of the find the matched photo is on, when known: an Ekitag screen of another day is another visit ([lookCounts]). */
+        val day: Long? = null,
+    )
 
     /** One photo with what Meguri read and what the person chose. [date] is the day it counts as collected. */
     data class P(
@@ -79,8 +83,15 @@ object AddPhotos {
         val addAnyway: Boolean = false,
         /** The picture's look ([PictureLook]), when read: two copies of one picture in a batch are one picture. */
         val look: Long? = null,
-        /** The item whose photo this one looked like but that names another station ([lookCounts]), for the log. */
+        /** The item whose photo this one looked like but that names another station or day ([lookCounts]), for the log. */
         val lookOff: String? = null,
+        /**
+         * The kind the picture itself looks like ([withLook]): an Ekitag screen, a stamp on paper, a card or a manhole
+         * cover; null when it shows none of them. Kept when the person picks another Type, for [looksOther].
+         */
+        val looks: String? = null,
+        /** The person picked the Type in the photo's sheet: it is kept as picked, never sorted by the picture ([looksOther]). */
+        val kindChosen: Boolean = false,
     ) {
         val chosen: Cand? get() = pick?.let { cands.getOrNull(it) }
         /** Whether the photo shows as Already added and is left out of Add. */
@@ -97,7 +108,7 @@ object AddPhotos {
     }
 
     /** A photo already on an item, as [alreadyIn] compares it: its file's name and size, and its look when known. */
-    data class Stored(val itemId: String, val name: String?, val size: Long?, val look: Long? = null)
+    data class Stored(val itemId: String, val name: String?, val size: Long?, val look: Long? = null, val day: Long? = null)
 
     /**
      * Whether a picked photo is in Meguri already (owner, 2026-12-26): first by its source, the file's [name] and [size]
@@ -108,7 +119,7 @@ object AddPhotos {
         stored.firstOrNull { name != null && size != null && it.name == name && it.size == size }?.let { return Already(it.itemId, byLook = false) }
         if (look == null) return null
         return stored.filter { it.look != null && PictureLook.same(look, it.look) }
-            .minByOrNull { PictureLook.apart(look, it.look!!) }?.let { Already(it.itemId, byLook = true) }
+            .minByOrNull { PictureLook.apart(look, it.look!!) }?.let { Already(it.itemId, byLook = true, day = it.day) }
     }
 
     /**
@@ -126,11 +137,14 @@ object AddPhotos {
     fun nearestLook(look: Long, stored: List<Stored>): Pair<String, Int>? =
         stored.filter { it.look != null }.minByOrNull { PictureLook.apart(look, it.look!!) }?.let { it.itemId to PictureLook.apart(look, it.look!!) }
 
-    /** The stored photos as [alreadyIn] compares them by look: one entry for each of a photo's pictures with a look. */
-    fun storedLooks(photos: List<Photo>, itemOf: Map<String, String>, looks: Map<String, Long?>): List<Stored> =
+    /**
+     * The stored photos as [alreadyIn] compares them by look: one entry for each of a photo's pictures with a look, with
+     * the day of its find ([dayOf], by find id) when known.
+     */
+    fun storedLooks(photos: List<Photo>, itemOf: Map<String, String>, looks: Map<String, Long?>, dayOf: Map<String, Long?> = emptyMap()): List<Stored> =
         photos.flatMap { p ->
             val item = itemOf[p.acquisitionId] ?: return@flatMap emptyList()
-            lookAddresses(p).mapNotNull { a -> looks[a]?.let { Stored(item, null, null, it) } }
+            lookAddresses(p).mapNotNull { a -> looks[a]?.let { Stored(item, null, null, it, dayOf[p.acquisitionId]) } }
         }
 
     data class Group(val key: String, val section: Section, val shots: List<P>)
@@ -389,12 +403,51 @@ object AddPhotos {
      * the log.
      */
     fun lookCounts(p: P, already: Already?, known: List<PhotoSuggest.Known>): Pair<Already?, String?> {
-        if (already == null || !already.byLook || !EkitagScreen.isScreen(p.text)) return already to null
+        if (already == null || !already.byLook) return already to null
         val item = known.firstOrNull { it.id == already.itemId }
-        val name = EkitagScreen.station(p.text)
-        val same = item != null && name != null && StationMatch.foldJa(ReadName.core(item.nameJa)) == StationMatch.foldJa(ReadName.core(name))
-        return if (same) already to null else null to (item?.let { it.nameRomaji ?: it.nameJa } ?: already.itemId)
+        val off = null to (item?.let { it.nameRomaji ?: it.nameJa } ?: already.itemId)
+        // A screen of another day is another visit (Poco, 2027-01-01: Tokamachi's 29 Dec screen was Already added to the
+        // find of 30 Dec): its look only counts on a find of the day it shows
+        if (!sameDayOrUnknown(p.tagDate, already.day)) return off
+        if (EkitagScreen.isScreen(p.text)) {
+            val name = EkitagScreen.station(p.text)
+            val same = item != null && name != null && sameName(item.nameJa, name)
+            return if (same) already to null else off
+        }
+        // Any other photo with a name read off it counts only on the thing of that name (Poco, 2027-01-01: a stamp read as
+        // 八色駅 was Already added to Kawagoe Station by its look); with no name read, by its look as before
+        val named = p.cands.filter { it.why == Why.NAME || it.why == Why.CODE }
+        if (named.isEmpty()) return already to null
+        val same = named.any { it.itemId == already.itemId || (item != null && sameName(item.nameJa, it.nameJa)) }
+        return if (same) already to null else off
     }
+
+    private fun sameName(a: String, b: String): Boolean = StationMatch.foldJa(ReadName.core(a)) == StationMatch.foldJa(ReadName.core(b))
+
+    /** Whether two days are one, or either is unknown. */
+    private fun sameDayOrUnknown(a: Long?, b: Long?): Boolean = a == null || b == null || sameDay(a, b)
+
+    /** Whether two photos of a batch with the same look are one picture: on a screen, only when they show one day. */
+    private fun samePicture(a: P, b: P): Boolean =
+        a.look != null && b.look != null && PictureLook.same(a.look, b.look) && sameDayOrUnknown(a.tagDate, b.tagDate)
+
+    /**
+     * The kind the photo looks like ([P.looks]) when the person picked another Type for it: shown on its row with a tap
+     * to switch ([useLook]); null otherwise (owner, 2027-01-01: the Type picked is kept, nothing changes unless tapped).
+     * A card on a card's Card square is the card.
+     */
+    fun looksOther(p: P): String? {
+        val looks = p.looks ?: return null
+        if (!p.kindChosen) return null
+        val same = p.kind == looks || (looks == PhotoBundle.CARD && p.kind == PhotoKind.STAMP && p.preview != null)
+        return if (same) null else looks
+    }
+
+    /** The photo switched to the kind it looks like ([looksOther]); where it goes then follows that kind ([KindRoute]). */
+    fun useLook(p: P): P = p.looks?.let { p.copy(kind = it, kindChosen = false) } ?: p
+
+    /** Whether "No date on the tag" is the line under Collected: only for a tag, an Ekitag screen or a photo filed as one. */
+    fun saysNoTagDate(p: P, kind: String): Boolean = p.screenshot || kind == PhotoKind.EKITAG
 
     /**
      * What the photo looks like, from its read (round 6 on the phone): one that looks like a manhole cover is a cover
@@ -412,6 +465,13 @@ object AddPhotos {
             else -> p.kind
         },
         preview = preview ?: p.preview,
+        looks = when {
+            p.screenshot -> PhotoKind.EKITAG
+            cover -> PhotoKind.MANHOLE
+            preview != null -> PhotoBundle.CARD
+            stamp -> PhotoKind.STAMP
+            else -> null
+        },
     )
 
     /**
@@ -639,12 +699,11 @@ object AddPhotos {
 
     /** How many different pictures [ps] are: photos with the same look are one; a photo without a look counts alone. */
     private fun pictures(ps: List<P>): Int {
-        val seen = mutableListOf<Long>()
+        val seen = mutableListOf<P>()
         var n = 0
         for (p in ps) {
-            val l = p.look
-            if (l != null && seen.any { PictureLook.same(it, l) }) continue
-            if (l != null) seen += l
+            if (p.look != null && seen.any { samePicture(it, p) }) continue
+            if (p.look != null) seen += p
             n++
         }
         return n
@@ -752,8 +811,11 @@ object AddPhotos {
         data class Kind(val count: Count, val more: Int, val day: Long?) : Line
         /** "To the 22 Dec 2026 find". */
         data class ToFind(val day: Long?) : Line
-        /** "New visit, 23 Dec 2026": something already collected, a find of its own on [day] (past the 30-minute rule). */
-        data class NewVisit(val day: Long?) : Line
+        /**
+         * "New visit, 23 Dec 2026": something already collected, a find of its own on [day] (past the 30-minute rule).
+         * [days]: each new find's day when the row makes more than one ("New visits, 20 and 21 Dec 2026"), else empty.
+         */
+        data class NewVisit(val day: Long?, val days: List<Long> = emptyList()) : Line
         /** "New custom spot". */
         data object Custom : Line
         /** "Read as クロステン十日町": the best guess is not sure. */
@@ -801,7 +863,7 @@ object AddPhotos {
         typeOf: (String) -> ItemType? = { null },
     ): List<Row> {
         val running = mutableMapOf<String, Pair<Acquisition?, List<Photo>>>()
-        val rows = groups(ps).map { g ->
+        val rows = groups(copiesInBatch(ps)).map { g ->
             val first = g.shots.first()
             when (g.section) {
                 Section.CHECK -> Row(g, Outcome.NEEDS_YOU, needsLine(first))
@@ -828,6 +890,8 @@ object AddPhotos {
                     // The day of the first find this row makes
                     var newDay: Long? = null
                     var madeFind = false
+                    // Every find's day this row makes: two screens of 20 and 21 Dec are two visits, and the line names both
+                    val newDays = mutableListOf<Long>()
                     for (s in g.shots) {
                         val timed = timed(s)
                         val joins = latest != null && FindChoice.joins(latest, photos, s.date, timed, b?.type, s.kind)
@@ -835,6 +899,7 @@ object AddPhotos {
                             latest = FindChoice.newFind("plan:${s.uri}", id, s.date, timed, s.date ?: now)
                             photos = emptyList()
                             if (!madeFind) { madeFind = true; newDay = s.date }
+                            s.date?.let { newDays += it }
                         }
                         if (latest.id != old) joinsOld = false
                         photos = photos + Photo(id = "plan:${s.uri}", acquisitionId = latest.id, contentUri = s.uri, role = s.kind, takenAt = s.photo.takenAt, createdAt = now)
@@ -846,13 +911,30 @@ object AddPhotos {
                     val day = g.shots.mapNotNull { it.date }.minOrNull()
                     when {
                         old != null && joinsOld -> Row(g, Outcome.ADDS, Line.ToFind(b?.latest?.acquiredAt), b?.cover)
-                        b?.latest != null -> Row(g, Outcome.ADDS, Line.NewVisit(newDay ?: day), b.cover)
+                        b?.latest != null -> Row(g, Outcome.ADDS, Line.NewVisit(newDay ?: day, newDays.sorted().takeIf { it.size > 1 }.orEmpty()), b.cover)
                         else -> Row(g, Outcome.NEW, Line.Kind(count(first.kind, b?.type ?: typeOf(id)), g.shots.size - 1, day))
                     }
                 }
             }
         }
         return rows.sortedBy { it.outcome.ordinal }
+    }
+
+    /**
+     * Copies of one picture in one batch, picked onto the same thing, are one photo (adding matrix, 2026-12-31: a copy
+     * saved in another folder was added twice): each later copy, by its look ([PictureLook]), shows as Already added on
+     * that thing and is left out of Add, unless added anyway from its sheet.
+     */
+    fun copiesInBatch(ps: List<P>): List<P> {
+        val kept = mutableListOf<P>()
+        return ps.map { p ->
+            val id = p.chosen?.itemId
+            val look = p.look
+            if (p.skipped || p.already != null || id == null || look == null) return@map p
+            // A screen of another day is another visit, however alike the screens look (Poco, 2027-01-01)
+            val first = kept.firstOrNull { k -> k.chosen?.itemId == id && samePicture(k, p) }
+            if (first != null && !p.addAnyway) p.copy(already = Already(id, byLook = true)) else p.also { kept += it }
+        }
     }
 
     /** What a row that needs you says: why the guess is offered, or why there is none. */
@@ -913,7 +995,7 @@ object AddPhotos {
             "Photo $n/$total: $group, $who, $why, $time, ${typeWord(p, type)}".take(LOG_LINE),
             if (text.isEmpty()) "Photo $n/$total read nothing" else "Photo $n/$total read \"$text\"",
             // A look set aside ([lookCounts]): why it is not Already added
-            p.lookOff?.let { "Photo $n/$total looks like a photo on ${it.take(40)}, names another station".take(LOG_LINE) },
+            p.lookOff?.let { "Photo $n/$total looks like a photo on ${it.take(40)}, another station or day".take(LOG_LINE) },
         )
     }
 

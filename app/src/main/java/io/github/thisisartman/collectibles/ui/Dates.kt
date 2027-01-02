@@ -69,6 +69,12 @@ object Dates {
         }.timeInMillis
     }
 
+    /**
+     * The day a date picker opens on: [date]'s local day, else today's (Poco, 2027-01-01: Add photos' picker was given
+     * the time now, read as a UTC day, and opened on 31 Dec at 05:30 on 1 Jan in Japan).
+     */
+    fun pickerStart(date: Long?, nowMs: Long, tz: TimeZone = TimeZone.getDefault()): Long = pickerDay(date ?: nowMs, tz)
+
     /** Whether a day in the date picker is today or before, by the local calendar (no future dates). */
     fun notFuture(utcMs: Long, nowMs: Long, tz: TimeZone = TimeZone.getDefault()): Boolean = utcMs <= pickerDay(nowMs, tz)
 }

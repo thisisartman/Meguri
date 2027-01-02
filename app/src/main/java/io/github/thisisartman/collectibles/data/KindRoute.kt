@@ -35,7 +35,21 @@ object KindRoute {
         }
     }
 
-    private fun operator(i: io.github.thisisartman.collectibles.data.Item) = EkitagScreen.operatorOf(i.type, i.catalogKey, i.lineName)
+    /**
+     * The Ekitag a station's [stamp] shows beside it, of the [tags] at its station: its own company's, chosen as a photo
+     * is routed, and only when that tag picks this stamp back among the station's [stamps] (kind-swap leftover,
+     * 2026-12-31: at a station of several companies every stamp showed the same company's tag, and the other tag had no
+     * square). Null when it has none of its own; that tag then shows on its own.
+     */
+    fun tagOf(
+        stamp: io.github.thisisartman.collectibles.data.Item, stamps: List<io.github.thisisartman.collectibles.data.Item>,
+        tags: List<io.github.thisisartman.collectibles.data.Item>,
+    ): io.github.thisisartman.collectibles.data.Item? {
+        val tag = pick(stamp, tags) ?: return null
+        return tag.takeIf { stamps.size <= 1 || pick(it, stamps)?.id == stamp.id }
+    }
+
+    private fun operator(i:io.github.thisisartman.collectibles.data.Item) = EkitagScreen.operatorOf(i.type, i.catalogKey, i.lineName)
 
     /** A station's main row: its catalogue key names no company (`EKI_STAMP:十日町駅`), and it splits from nothing. */
     private fun main(i: io.github.thisisartman.collectibles.data.Item) = i.parentItemId == null && i.catalogKey?.split(':')?.size == 2

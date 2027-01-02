@@ -172,6 +172,8 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
     BackHandler(enabled = sheet == null && custom == null, onBack = stop)
     val typeOf = { id: String? -> id?.let { byId[it]?.item?.type } }
     val yes = { p: AddPhotos.P -> vm.updateAddPhoto(p.uri) { AddPhotos.answerYes(it, typeOf(it.cands.firstOrNull()?.itemId)) } }
+    // A row's "Looks like …" note tapped: the photo takes the kind it looks like
+    val useLook = { p: AddPhotos.P -> vm.updateAddPhoto(p.uri) { AddPhotos.useLook(it) } }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
@@ -204,17 +206,17 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                     InfoBubble(stringResource(R.string.addp_tip)) { tip = false }
                 }
                 items(needs, key = { "n:" + it.group.key }) { r ->
-                    ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }, onYes = { yes(r.first) },
+                    ReviewRow(r, byId, ja, onUseLook = useLook, onOpen = { sheet = r.first.uri }, onYes = { yes(r.first) },
                         onCustom = { custom = r.first.uri }, onRegion = onCatalogue, regionUpdate = st.regionUpdate)
                 }
             }
             if (fresh.isNotEmpty()) {
                 groupHeader(R.string.addp_g_new, fresh.sumOf { it.photos }, GREEN)
-                items(fresh, key = { "w:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }) }
+                items(fresh, key = { "w:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onUseLook = useLook, onOpen = { sheet = r.first.uri }) }
             }
             if (adds.isNotEmpty()) {
                 groupHeader(R.string.addp_g_adds, adds.sumOf { it.photos }, null)
-                items(adds, key = { "a:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onOpen = { sheet = r.first.uri }) }
+                items(adds, key = { "a:" + it.group.key }) { r -> ReviewRow(r, byId, ja, onUseLook = useLook, onOpen = { sheet = r.first.uri }) }
             }
             // Photos in Meguri already (owner, 2026-12-26): plain rows, left out of Add; a row's sheet offers Add anyway
             if (already.isNotEmpty()) {
@@ -402,6 +404,29 @@ private fun InfoBubble(text: String, onDismiss: () -> Unit) {
 internal fun addpDay(ms: Long, ja: Boolean): String =
     SimpleDateFormat(if (ja) "yyyy年M月d日" else "d MMM yyyy", if (ja) Locale.JAPANESE else Locale.ENGLISH).format(Date(ms))
 
+/**
+ * Several days, each once and in order (Poco check, 2027-01-02): "20 and 21 Dec 2026", 2026年12月20日・21日; days of
+ * one month share it, others keep their own ("31 Dec 2026 and 1 Jan 2027").
+ */
+internal fun addpDays(days: List<Long>, ja: Boolean): String {
+    val loc = if (ja) Locale.JAPANESE else Locale.ENGLISH
+    val byDay = oneEachDay(days)
+    val oneMonth = byDay.map { SimpleDateFormat("yyyyMM", Locale.US).format(Date(it)) }.distinct().size == 1
+    val parts = byDay.mapIndexed { i, ms ->
+        when {
+            !oneMonth -> addpDay(ms, ja)
+            ja -> SimpleDateFormat(if (i == 0) "yyyy年M月d日" else "d日", loc).format(Date(ms))
+            else -> SimpleDateFormat(if (i == byDay.lastIndex) "d MMM yyyy" else "d", loc).format(Date(ms))
+        }
+    }
+    return if (ja || parts.size == 1) parts.joinToString("・") else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+}
+
+/** How many calendar days [days] fall on: two visits on one day stay "New visit, 20 Dec 2026". */
+internal fun addpDayCount(days: List<Long>): Int = oneEachDay(days).size
+
+private fun oneEachDay(days: List<Long>): List<Long> = days.sorted().distinctBy { SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(it)) }
+
 /** "Stamp", "Manhole cover": what a row's photos are, by their type and the item picked ([AddPhotos.count]). */
 @Composable
 private fun kindWord(count: AddPhotos.Count): String = stringResource(
@@ -425,7 +450,9 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
         if (withDay && line.day != null) stringResource(R.string.addp_line_day, what, addpDay(line.day, ja)) else what
     }
     is AddPhotos.Line.ToFind -> line.day?.let { stringResource(R.string.addp_line_to_find, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_to_latest)
-    is AddPhotos.Line.NewVisit -> line.day?.let { stringResource(R.string.addp_line_new_visit, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_new_visit_undated)
+    is AddPhotos.Line.NewVisit -> if (addpDayCount(line.days) > 1) {
+        stringResource(R.string.addp_line_new_visits, addpDays(line.days, ja))
+    } else line.day?.let { stringResource(R.string.addp_line_new_visit, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_new_visit_undated)
     AddPhotos.Line.Custom -> stringResource(R.string.addp_line_custom)
     is AddPhotos.Line.ReadAs -> stringResource(R.string.addp_line_read_as, line.read)
     is AddPhotos.Line.SameVisit -> stringResource(R.string.addp_line_same_visit, nameOf(line.cand, ja).orEmpty())
@@ -497,7 +524,7 @@ private fun Mark(icon: Int, color: Color, shape: androidx.compose.ui.graphics.Sh
 /** A row of the review: picture, name, kind marks and one plain line; rows that need you are answered in place. */
 @Composable
 private fun ReviewRow(
-    r: AddPhotos.Row, byId: Map<String, ItemRow>, ja: Boolean, onOpen: () -> Unit, onYes: (() -> Unit)? = null,
+    r: AddPhotos.Row, byId: Map<String, ItemRow>, ja: Boolean, onUseLook: (AddPhotos.P) -> Unit, onOpen: () -> Unit, onYes: (() -> Unit)? = null,
     onCustom: (() -> Unit)? = null, onRegion: (() -> Unit)? = null, regionUpdate: Map<String, Boolean> = emptyMap(),
 ) {
     val p = r.first
@@ -526,6 +553,13 @@ private fun ReviewRow(
                     Explain(lineText(r.line, ja))
                 }
                 r.cover?.let { CoverStays(it) }
+                // A Type picked by hand that the picture does not look like: kept, with a tap to switch (owner, 2027-01-01)
+                AddPhotos.looksOther(p)?.let { looks ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Explain(stringResource(looksLabel(looks)))
+                        TextButton(onClick = { onUseLook(p) }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(stringResource(R.string.addp_looks_switch)) }
+                    }
+                }
                 if (needs) {
                     // A name read clearly, in a region not on the phone or out of date: that region's download (owner, 2026-12-22)
                     val region = p.region
@@ -556,6 +590,17 @@ private fun ReviewRow(
         }
     }
 }
+
+/** What a picture looks like, for its row's note ([AddPhotos.looksOther]). */
+private fun looksLabel(kind: String): Int = when (kind) {
+    PhotoKind.EKITAG -> R.string.addp_looks_ekitag
+    PhotoKind.MANHOLE -> R.string.addp_looks_cover
+    PhotoBundle.CARD -> R.string.addp_looks_card
+    else -> R.string.addp_looks_stamp
+}
+
+/** The longest name a spot of your own takes, as New collectible. */
+private const val NAME_MAX = 80
 
 /** "Cover photo stays", with the picture it keeps. */
 @Composable
@@ -618,14 +663,9 @@ private fun CollectedRow(date: Long?, ja: Boolean, onOpen: () -> Unit) {
 @Composable
 internal fun DateDialog(date: Long?, onClose: () -> Unit, allowFuture: Boolean = false, title: String? = null, onPick: (Long) -> Unit) {
     // The picker works in UTC days; a day picked is kept at noon here, as a find with a day and no time
-    val utc = date?.let {
-        val c = java.util.Calendar.getInstance().apply { timeInMillis = it }
-        java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
-            clear(); set(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH))
-        }.timeInMillis
-    }
+    // Opens on the photo's day, else today, by the local calendar (Poco, 2027-01-01: it opened on 31 Dec on 1 Jan)
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = utc ?: System.currentTimeMillis(),
+        initialSelectedDateMillis = Dates.pickerStart(date, System.currentTimeMillis()),
         // No days after today for a find; a report's "until" may be any day (allowFuture)
         selectableDates = object : androidx.compose.material3.SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long) = allowFuture || Dates.notFuture(utcTimeMillis, System.currentTimeMillis())
@@ -669,7 +709,7 @@ private fun OnePhotoSheet(
     var kind by remember { mutableStateOf(startKind) }
     var query by remember { mutableStateOf("") }
     // The Type follows the item picked until the person picks a Type (owner, 2026-12-22)
-    var kindChosen by remember { mutableStateOf(false) }
+    var kindChosen by remember { mutableStateOf(p.kindChosen) }
     var lastPick by remember { mutableStateOf(p.pick) }
     androidx.compose.runtime.LaunchedEffect(pick) {
         if (pick == lastPick) return@LaunchedEffect
@@ -687,7 +727,8 @@ private fun OnePhotoSheet(
     var askDiscard by remember { mutableStateOf(false) }
     val changed = date != p.date || pick != p.pick || kind != startKind || cands != p.cands
     val close = { if (changed) askDiscard = true else onClose() }
-    val answered = p.copy(cands = cands, pick = pick, kind = kind, date = date, problem = if (pick?.let { cands.getOrNull(it) } != null) null else p.problem)
+    val answered = p.copy(cands = cands, pick = pick, kind = kind, date = date, problem = if (pick?.let { cands.getOrNull(it) } != null) null else p.problem,
+        kindChosen = kindChosen)
     // What will happen, from the same plan as the review's groups, following the answers
     val will = remember(answered, before, rows) {
         AddPhotos.plan(listOf(answered), before, typeOf = { id -> rows.firstOrNull { it.item.id == id }?.item?.type }).firstOrNull()
@@ -817,12 +858,13 @@ private fun OnePhotoSheet(
                     }
                     Spacer(Modifier.height(12.dp))
                     CollectedRow(date, ja) { dateOpen = true }
-                    Explain(stringResource(when {
-                        date == null -> R.string.addp_no_date
+                    // "No date on the tag" only for a tag: a stamp or a cover has no tag (Poco, 2027-01-01)
+                    when {
+                        date == null -> if (AddPhotos.saysNoTagDate(p, kind)) R.string.addp_no_date else null
                         date == p.tagDate -> R.string.addp_from_tag
                         date == p.photo.takenAt -> R.string.addp_from_photo
                         else -> R.string.addp_by_you
-                    }))
+                    }?.let { Explain(stringResource(it)) }
                     Spacer(Modifier.height(16.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.addp_skip)) }
@@ -856,8 +898,12 @@ private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, on
                 Text(stringResource(R.string.addp_add_custom), style = MaterialTheme.typography.titleLarge)
                 Explain(stringResource(R.string.addp_custom_sub))
                 Spacer(Modifier.height(14.dp))
-                OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.addp_name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    isError = name.isBlank(), supportingText = { if (name.isBlank()) Text(stringResource(R.string.addp_needs_name)) })
+                OutlinedTextField(name, { name = it.take(NAME_MAX) }, label = { Text(stringResource(R.string.addp_name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    isError = name.isBlank(), supportingText = {
+                        // How much of the limit is used, once near it (Poco, 2027-01-01: typing stopped at 80 without a word)
+                        if (name.isBlank()) Text(stringResource(R.string.addp_needs_name))
+                        else if (name.length >= NAME_MAX - 20) Text("${name.length} / $NAME_MAX")
+                    })
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

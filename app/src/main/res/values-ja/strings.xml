@@ -131,6 +131,9 @@
     <string name="more_import">カタログを読み込む（CSV）</string>
     <string name="more_import_done">カタログを読み込みました：新規%1$d件、更新%2$d件、路線%3$d本</string>
     <string name="more_import_same">カタログは最新です：アイテム%1$d件、路線%2$d本</string>
+    <plurals name="more_import_kinds_kept">
+        <item quantity="other">%d行は読み込みませんでした：集めたものの種類が変わるためです。</item>
+    </plurals>
     <string name="more_import_none">このファイルにカタログの行がありません。カタログのCSVですか？</string>
     <string name="more_import_failed">カタログを読み込めませんでした：%1$s</string>
     <string name="more_logs">ログ</string>
@@ -861,6 +864,11 @@
     <string name="addp_from_photo">写真の撮影日。</string>
     <string name="addp_by_you">あなたが設定。</string>
     <string name="addp_no_date">タグに日付がありません。</string>
+    <string name="addp_looks_ekitag">エキタグの画面のようです</string>
+    <string name="addp_looks_stamp">スタンプのようです</string>
+    <string name="addp_looks_card">カードのようです</string>
+    <string name="addp_looks_cover">マンホールのふたのようです</string>
+    <string name="addp_looks_switch">切り替える</string>
     <string name="addp_skip">スキップ</string>
     <string name="addp_done">完了</string>
     <string name="addp_custom_sub">あなたのものとして残ります。今後の更新で追加されたら、リストに移ります。</string>
@@ -887,6 +895,7 @@
     <string name="addp_line_to_latest">最新の記録へ</string>
     <string name="addp_line_new_visit">新しい訪問、%1$s</string>
     <string name="addp_line_new_visit_undated">新しい訪問</string>
+    <string name="addp_line_new_visits">新しい訪問、%1$s</string>
     <string name="addp_line_cover_only">マンホールを撮影、%1$s</string>
     <string name="addp_line_cover_only_undated">マンホールを撮影</string>
     <string name="addp_line_custom">新しいカスタムスポット</string>
