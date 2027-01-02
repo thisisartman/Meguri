@@ -85,6 +85,32 @@ class OpeningHoursTest {
         assertNull(OpeningHours.parse(null, null))
     }
 
+    // Item pages (spec "Open now and call"): 15-100-A001 showed nothing because of 「営業日は施設に確認」
+    private val a001 = "10:00～17:00（水曜、年末年始を除く。営業日は施設に確認）"
+
+    @Test fun checkWithThePlaceIsReadAsMayVary() {
+        assertEquals(Status.ClosedToday, status(a001, time = "2026-12-23T10:00")) // Wednesday
+        assertEquals(Status.OpenUntil(LocalTime.of(17, 0)), status(a001, time = "2026-12-24T10:00"))
+        assertEquals(Status.ClosedToday, status(a001, time = "2026-12-30T10:00")) // 年末年始
+        assertTrue(OpeningHours.parse(a001, null)!!.approximate)
+        // The same thing said of a shop (11-442-B001): open every day, check the days on the shop's page
+        val shop = OpeningHours.parse("10:00～21:00（営業日は店舗のページで確認）", null)!!
+        assertTrue(shop.approximate)
+        assertEquals(Status.OpenUntil(LocalTime.of(21, 0)), OpeningHours.status(shop, at("2026-12-24T12:00")))
+        assertTrue(OpeningHours.parse("9:00～17:00（営業日は要確認）", null)!!.approximate)
+        assertTrue(OpeningHours.parse("9:00～17:00（月曜を除く。施設に確認）", null)!!.approximate)
+    }
+
+    @Test fun theWeekRunsMondayToSundayAroundTheDay() {
+        val week = OpeningHours.weekDays(OpeningHours.parse(a001, null)!!, LocalDate.parse("2026-12-24"))
+        assertEquals((21..27).map { LocalDate.of(2026, 12, it) }, week.map { it.first })
+        assertEquals(listOf(true, true, false, true, true, true, true), week.map { it.second })
+        // Weekday-only times close the weekend with no closed-day words; a holiday Monday moves the closing to Tuesday
+        assertEquals(listOf(true, true, true, true, true, false, false), OpeningHours.weekDays(OpeningHours.parse("平日 9:00～17:00", null)!!, LocalDate.parse("2026-12-22")).map { it.second })
+        val mondays = OpeningHours.parse("9:00～16:30（月曜（祝日なら翌日）、年末年始を除く）", null)!!
+        assertEquals(listOf(true, false, true, true, true, true, true), OpeningHours.weekDays(mondays, LocalDate.parse("2026-10-15")).map { it.second })
+    }
+
     /** How much of the bundled catalogue gets a status; printed so a change in coverage shows in the test log. */
     @Test fun catalogueCoverage() {
         val csv = File("src/main/assets/catalogue/trip-niigata.csv").takeIf { it.exists() } ?: return
@@ -97,5 +123,20 @@ class OpeningHoursTest {
         withText.filter { OpeningHours.parse(it.getOrNull(hi), it.getOrNull(ci)) == null }
             .take(40).forEach { println("  not read: ${it.getOrNull(hi)} | ${it.getOrNull(ci)}") }
         assertTrue(read > 0)
+    }
+
+    /**
+     * Every distinct hours text in the region packs (v2.3.1) and the bundled catalogue, 2026-12-30: how many are read,
+     * and the unread ones written to build/ so a change in coverage can be looked at.
+     */
+    @Test fun regionPackCoverage() {
+        val rows = Csv.parseWithHeader(File("src/test/resources/hours/catalogue_hours_2026-12-30.csv").readText())
+        val (read, unread) = rows.partition { OpeningHours.parse(it["hours_text"], it["closed_days"]) != null }
+        val rowsOf = { l: List<Map<String, String>> -> l.sumOf { it.getValue("rows").toInt() } }
+        println("OpeningHours region packs: ${read.size} of ${rows.size} texts read (${rowsOf(read)} of ${rowsOf(rows)} rows)")
+        File("build/hours-unread.txt").writeText(unread.joinToString("\n") { "${it["rows"]}\t${it["hours_text"]}\t${it["closed_days"]}" })
+        // Exact on purpose: reading more (or fewer) texts is a choice, so this number is changed with it.
+        // 187 before item pages; 15-100-A001 and 11-442-B001 (営業日 … 確認) since.
+        assertEquals(189, read.size)
     }
 }

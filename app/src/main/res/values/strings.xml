@@ -54,6 +54,8 @@
     <string name="open_closed_today">Closed today</string>
     <string name="open_today">Open today</string>
     <string name="open_may_vary">, dates may vary</string>
+    <string name="open_week_open">Open: %1$s</string>
+    <string name="open_week_closed">Closed: %1$s</string>
     <string name="item_office">Shrine or temple office</string>
     <string name="item_office_hours">Office hours</string>
     <string name="item_station">Station</string>

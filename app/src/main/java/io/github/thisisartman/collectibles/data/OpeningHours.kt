@@ -119,6 +119,16 @@ object OpeningHours {
         return Status.ClosedForToday(Span(spans.first().open, spans.last().close))
     }
 
+    /**
+     * Monday to Sunday of the week [weekOf] falls in, each with whether the place is open that day (item pages, the
+     * week row): a closed day, a day kind with no times (Saturday under "平日 9:00~17:00") and a moved holiday closing
+     * all come from [status], so the row never says something the status line wouldn't.
+     */
+    fun weekDays(schedule: Schedule, weekOf: LocalDate): List<Pair<LocalDate, Boolean>> {
+        val monday = weekOf.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        return (0L..6L).map { monday.plusDays(it) }.map { it to (status(schedule, it.atStartOfDay()) != Status.ClosedToday) }
+    }
+
     /** The status of an item's hours and closed-days text at [at], or null when the text can't be read with confidence. */
     fun statusOf(hoursText: String?, closedDays: String?, at: LocalDateTime): Status? =
         parse(hoursText, closedDays)?.let { status(it, at) }
@@ -174,6 +184,9 @@ object OpeningHours {
 
         take("""年中無休""") {}
         take("""悪天候で臨時休館あり|臨時休館日?(?:あり)?|施設点検日|施設の休館日|店舗の休業日|不定休(?:あり)?|メンテナンス休館日(?:\(年\d+日\))?|臨時休業(?:日|あり)?|営業日・?時間は変わることあり|変わることがあります|変わることあり""") { approximate = true }
+        // "Check the open days with the place" (15-100-A001) or on the shop's page (11-442-B001): the days written are
+        // read, with "may vary" (item pages, 2026-12-30)
+        take("""営業日は施設に確認|営業日は店舗のページで確認|営業日は要確認|施設に確認""") { approximate = true }
         take("""土日$HOL\s*を?含む(?:毎日)?""") {}
         // A season with its own hours: "但し冬季(11/1~3/31)は9:00~17:00"
         take("""(?:但し)?(?:冬季|冬期|夏季|夏期)?\(?(\d{1,2})/(\d{1,2})~(\d{1,2})/(\d{1,2})\)?は$T""") { g ->
