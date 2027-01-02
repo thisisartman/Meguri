@@ -93,6 +93,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: a blurry card photo whose cover position is read with its degree, minute or second marks misread is a card, no longer a manhole cover. A cover photo with no card in it stays a cover
 - Add photos: a card picked by part of its code shows what was read, its town and the part of the code, in its sheet, and the sheet no longer says "No name found" beside a match
 - Add photos: a find removed from its page after Add is no longer listed under Added when you go back
+- Sharing more photos while an Add photos list was open left the old list behind the new one, and Done then showed an empty page. A new share now replaces the open list.
+- A double tap on Done, or a second Back while a page was closing, could close the screen under it too and leave an empty page that Back could not leave. Back from Add photos, a place page or New item now closes only that screen, and never the last one.
 
 ### Changed
 - Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected
