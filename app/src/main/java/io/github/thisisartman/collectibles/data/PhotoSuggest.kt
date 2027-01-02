@@ -14,10 +14,13 @@ import java.text.Normalizer
  *  1. [Rule.CARD] A manhole card code (13-100-Y001) of a card on this phone: that card, the photo in its Card slot,
  *     with the cover position printed on it. A look-alike card letter (L read as I) only when one card fits.
  *  2. [Rule.GOSHUIN] 奉拝 with a date: a goshuin on the phone whose name is in the text.
- *  3. [Rule.EKITAG] A screenshot with a station name on it: that station's Ekitag.
+ *  3. [Rule.EKITAG] The Ekitag app's "stamp acquired" screen ([EkitagScreen]): the Ekitag of the station named on it,
+ *     by name only, exactly (one of several companies' only when the stamp names it), else its one station stamp
+ *     (where it becomes an Ekitag of your own at that station, [KindRoute]),
+ *     else nothing. Any other screenshot with a station name on it: that station's Ekitag.
  *  4. [Rule.OTHER_STAMP] 乗船記念, 搭乗記念 or 入館記念: a ferry or museum stamp on the phone whose name is in the text,
  *     even with a station's stamp on the same page.
- *  5. [Rule.STATION] A name ending in 駅: that station's stamp. First a station named exactly that (with the line
+ *  5. [Rule.STATION] A name ending in 駅 on a photo that is not a screenshot: that station's stamp. First a station named exactly that (with the line
  *     in the text deciding between two of one name: 浅草駅 of the 浅草線); then the notebook's station matcher
  *     ([StationMatch]), never taking a longer name that only starts with the one read (浅草 is not 浅草橋, as 駅
  *     follows straight after); then the last letters before 駅, for a line name misread in front of it; last, one
@@ -32,9 +35,15 @@ object PhotoSuggest {
     data class Known(
         val id: String, val type: ItemType, val nameJa: String, val nameRomaji: String? = null, val code: String? = null,
         val prefecture: String? = null,
+        /** A station's or Ekitag's railway company ([EkitagScreen.operatorOf]): what tells one company's Ekitag from another's. */
+        val operator: String? = null,
     )
 
-    fun known(items: List<Item>): List<Known> = items.map { Known(it.id, it.type, it.nameJa, it.nameRomaji, it.code, it.prefecture) }
+    fun known(items: List<Item>): List<Known> = items.map {
+        val station = it.type == ItemType.EKITAG || it.type == ItemType.EKI_STAMP
+        Known(it.id, it.type, it.nameJa, it.nameRomaji, it.code, it.prefecture,
+            if (station) EkitagScreen.operatorOf(it.type, it.catalogKey, it.lineName) else null)
+    }
 
     /** How many photos coming in at once get read: 1, so a single shared photo is read too (owner question open; 2 turns it off). */
     const val READ_FROM = 1
@@ -50,16 +59,18 @@ object PhotoSuggest {
 
     /** One photo as read: its text, and whether it is a screenshot. */
     /** [cover]: it looks like a manhole cover; [preview]: a picture of the card in it, cut and upright (round 6 on the phone). */
-    data class Read(val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null, val stamp: Boolean = false)
-
-    private val EKITAG_SCREEN = Regex("スタンプ獲得|スタンプを獲得")
+    data class Read(
+        val text: String, val screenshot: Boolean, val cover: Boolean = false, val preview: String? = null, val stamp: Boolean = false,
+        /** A manhole card, by its cut or what it prints ([isCard]), whatever its frame colour (Poco check of 0.8.5). */
+        val card: Boolean = false,
+    )
 
     /**
      * Whether the text is the Ekitag app's own screen ("スタンプ獲得" over the station's name): an Ekitag screenshot even
      * when the file does not look like a screenshot (owner, 2026-12-22: the まつだい駅 Ekitag was filed as a second
      * station stamp, its file having lost the screenshot's name on the way).
      */
-    fun looksLikeEkitag(text: String): Boolean = EKITAG_SCREEN.containsMatchIn(fold(text).replace("\n", ""))
+    fun looksLikeEkitag(text: String): Boolean = EkitagScreen.isScreen(text)
 
     private val DATE = Regex("令和|平成|[0-9０-９一二三四五六七八九十元]+\\s*[年月日]")
     private val SHRINE = Regex("神社|寺|宮")
@@ -101,12 +112,25 @@ object PhotoSuggest {
         // Words only a goshuin, a ferry or a museum stamp says decide what it is: with nothing of that name here it stays
         // unsorted, never the station stamp also on the page
         if ("奉拝" in t && DATE.containsMatchIn(t)) return named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)
+        // The Ekitag app's screen: its station by name only, exactly, never a close or near one (owner, 2026-12-31:
+        // Higashi-Hanno's screen went to Minami-Senju); one company's Ekitag of several only when the stamp names it
+        if (EkitagScreen.isScreen(text)) {
+            val name = EkitagScreen.station(text) ?: return null
+            return when (val a = EkitagScreen.answer(name, text, known)) {
+                is EkitagScreen.Answer.One -> Suggestion(Rule.EKITAG, ItemType.EKITAG, Target.Existing(a.k.id), PhotoKind.EKITAG)
+                is EkitagScreen.Answer.NoTag ->
+                    a.stations.singleOrNull()?.let { Suggestion(Rule.EKITAG, ItemType.EKI_STAMP, Target.Existing(it.id), PhotoKind.EKITAG) }
+                else -> null
+            }
+        }
         if (screenshot) station(t, ItemType.EKITAG, Rule.EKITAG, PhotoKind.EKITAG, known, region)?.let { return it }
         if (STRONG_OTHER.containsMatchIn(t)) return named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)
         // A roadside station's stamp names it, 道の駅 and all (owner, 2026-12-22: 道の駅まつだいふるさと会館 read as nothing);
         // its 駅 is not a station's
         if ("道の駅" in t) roadside(t, known)?.let { return it }
-        station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
+        // A screenshot is an Ekitag's, never the station's stamp (owner, 2026-12-31: a station with an Ekitag per company,
+        // the screenshot naming none, fell through to here and its Ekitag was recorded as the stamp)
+        if (!screenshot) station(t, ItemType.EKI_STAMP, Rule.STATION, PhotoKind.STAMP, known, region)?.let { return it }
         if (SHRINE.containsMatchIn(t)) named(Rule.GOSHUIN, ItemType.GOSHUIN, t, known)?.let { return it }
         if (OTHER.containsMatchIn(t)) named(Rule.OTHER_STAMP, ItemType.MUSEUM_STAMP, t, known)?.let { return it }
         return null
@@ -120,9 +144,40 @@ object PhotoSuggest {
         // with many photos and no one checking each, that gave the wrong card (the owner's photos, 2026-11-28)
         val hit = codes.firstNotNullOfOrNull { cards[it] }
             ?: codes.firstNotNullOfOrNull { c -> CardCode.lookalikes(c, cards.keys).singleOrNull()?.let { cards[it] } }
+            // Part of the code with the town printed on the card, when only one card fits (Poco check of 0.8.5)
+            ?: (if (codes.isEmpty()) cardsByParts(text, known).singleOrNull() else null)
             ?: return null
         return Suggestion(Rule.CARD, ItemType.MANHOLE_CARD, Target.Existing(hit.id), PhotoBundle.CARD, CoverCoords.parse(text))
     }
+
+    /**
+     * The cards on the phone that part of a code read fits ([CardCode.parts]: 298-A001, 39-?98-A001), narrowed by the
+     * town printed on the card (高知県 見本市) and its prefecture (Poco check of 0.8.5: a code read as its last two parts
+     * found nothing). A card part alone, with no town, prefecture or town's digits read, is too little: none.
+     */
+    fun cardsByParts(text: String, known: List<Known>): List<Known> {
+        val parts = CardCode.parts(text)
+        if (parts.isEmpty()) return emptyList()
+        var fit = known.filter { k -> k.type == ItemType.MANHOLE_CARD && k.code != null && parts.any { CardCode.fits(k.code, it) } }
+        if (fit.isEmpty()) return emptyList()
+        val digits = parts.any { p -> listOfNotNull(p.prefecture, p.town).any { d -> d.any { it.isDigit() } } }
+        val flat = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[\\s\\u3000]+"), "")
+        val prefs = Prefectures.JIS.withIndex().filter { (_, n) -> n in flat }.map { "%02d".format(it.index + 1) }.toSet()
+        val town = ReadName.cityOnCover(text, fit)
+        if (!digits && town == null && prefs.isEmpty()) return emptyList()
+        if (town != null) fit = town.second
+        if (prefs.isNotEmpty()) fit.filter { it.code!!.take(2) in prefs }.takeIf { it.isNotEmpty() }?.let { fit = it }
+        return fit
+    }
+
+    /** Whether a photo shows a manhole card: one was cut from it, or its text is a card's ([CardCode.looksLikeCard]). */
+    fun isCard(cut: Boolean, text: String): Boolean = cut || CardCode.looksLikeCard(text)
+
+    /**
+     * Whether a photo shows a manhole cover: a round cover found in it, and no card, by its frame or what it prints
+     * (Poco check of 0.8.5: red and yellow cards, their round cover picture found first, were filed as covers).
+     */
+    fun isCover(circle: Boolean, cut: Boolean, text: String): Boolean = circle && !isCard(cut, text)
 
     private class Cand(val k: Known, val core: String, val note: String?)
 

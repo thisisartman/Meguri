@@ -79,7 +79,7 @@ fun catalogueMessage(context: Context, r: Result<ImportResult>): String = r.map 
         it.added + it.updated + it.unchanged == 0 -> context.getString(R.string.more_import_none)
         it.added + it.updated == 0 -> context.getString(R.string.more_import_same, it.unchanged, it.lines)
         else -> context.getString(R.string.more_import_done, it.added, it.updated, it.lines)
-    }
+    } + if (it.kindsKept > 0) " " + context.resources.getQuantityString(R.plurals.more_import_kinds_kept, it.kindsKept, it.kindsKept) else ""
 }.getOrElse { context.getString(R.string.more_import_failed, it.message ?: "") }
 
 private fun report(context: Context, r: Result<ImportResult>) {

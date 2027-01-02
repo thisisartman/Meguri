@@ -22,7 +22,7 @@
     <string name="install_help_3">3. If Play Protect says \"App scan recommended\", tap \"More details\", then \"Install without scanning\" (or \"Install anyway\"). You can also let it scan the app first.</string>
     <string name="install_help_4">4. When it says \"App updated\", tap \"Open\". If nothing happens, open Meguri again and tap \"Update\" once more.</string>
     <string name="install_help_safe">Meguri only installs a file whose signature matches the app you already have, and checks that it is the file on the release page before it opens the installer.</string>
-    <string name="privacy_updates">Check for updates (on unless you turn it off): once a day, the latest version number. When you tap Update, that version\'s app file</string>
+    <string name="privacy_updates">Check for updates (on unless you turn it off): once a day, the latest version number and the list of region downloads. When you tap Update, that version\'s app file</string>
     <!-- Check for updates in Help and About (owner, 2026-12-05) -->
     <string name="update_version">Version %1$s</string>
     <string name="update_checking_now">Checking for updates…</string>

@@ -98,10 +98,12 @@ fun stationSquares(
     val photos = mutableListOf<StationTile>()
     things.forEach { t ->
         val ps = photosOf(t).filter { it.role != place }
-        val first = ps.firstOrNull()
+        // Not collected, its photos are no picture of it: a card with only its cover photographed stays empty and
+        // unticked, the cover under Your photos (owner, 2026-12-31; [io.github.thisisartman.collectibles.data.CoverFind])
+        val first = ps.firstOrNull()?.takeIf { t.collected }
         squares += if (first == null) StationTile(t.item.id, t, name(t), detail(t), null, t.lastAt, t.collected, needsLine = needsLine(t))
         else StationTile(first.id, t, name(t), detail(t), first.contentUri, first.takenAt ?: t.lastAt, true, needsLine = needsLine(t), boosted = boosted(t, first))
-        ps.drop(1).forEach { ph ->
+        (if (first == null) ps else ps.drop(1)).forEach { ph ->
             photos += StationTile(ph.id, t, photoLabel(ph) ?: name(t), null, ph.contentUri, ph.takenAt ?: t.lastAt, true, photoOnly = true, boosted = boosted(t, ph))
         }
     }

@@ -335,14 +335,14 @@ fun NearbyScreen(
     val dataRun by more.jobs.running.collectAsStateWithLifecycle()
     val restoringText = dataRun?.takeIf { it.job == io.github.thisisartman.collectibles.data.DataJob.RESTORE }
         ?.let { DataJobText.progressText(ctxOnb.resources, it) }
-    // The picker and closing sheet carry on after the catalogue has loaded (#81 O3). The loading step stays too: the
-    // first pack fills the catalogue long before the last one is in (#134)
+    // The loading step carries on after the catalogue has loaded: the first pack fills the catalogue long before the
+    // last one is in (#134)
     val loadingRegions = onboarding.step == OnboardingStep.LOADING
-    val inOnboarding = noCatalogue || onboarding.afterLoad || loadingRegions
+    val inOnboarding = noCatalogue || loadingRegions
     // Onboarding: the sheet sits at its content's height (measured), up to the step's cap, and snaps there
     val onbMax = onboardingPeek(onboarding)
     var onbContentPx by remember(onboarding.step) { mutableIntStateOf(0) }
-    val onbPeek = if (onbContentPx > 0 && onboarding.step != OnboardingStep.HAVE) with(density) { (handlePx + onbContentPx).toDp() } + 16.dp else onbMax
+    val onbPeek = if (onbContentPx > 0) with(density) { (handlePx + onbContentPx).toDp() } + 16.dp else onbMax
     // The resting height eases to its new size, so the sheet no longer jumps when the Stamps / Cards tabs come and
     // go with Places and Collectibles (#225)
     // Phones (#287): pulled below its resting height the sheet stows to its handle, a little over the handle's height.
@@ -373,8 +373,6 @@ fun NearbyScreen(
     val sheet = rememberBottomSheetScaffoldState(
         bottomSheetState = androidx.compose.material3.rememberStandardBottomSheetState(skipHiddenState = false, confirmValueChange = confirmSheet),
     )
-    // The picker (#81 O3) opens expanded; pulled down, the map shows what it lists and frames it (idle while covered)
-    val picking = onboarding.step == OnboardingStep.HAVE
     val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
     // Stowed from full height, the sheet would settle back to full: lower it to its new resting place, the handle
     LaunchedEffect(phoneStowed) { if (phoneStowed && wide == null) runCatching { sheet.bottomSheetState.partialExpand() } }
@@ -448,12 +446,9 @@ fun NearbyScreen(
             // After "Add manually", Back returns to "How do you want to bring it in?"
             OnboardingStep.PERMISSIONS, OnboardingStep.REGIONS ->
                 onboarding.step = if (onboarding.already) OnboardingStep.ALREADY else OnboardingStep.START
-            // "N added to My book": Back does what its Done does (review B3, 2026-11-29)
-            OnboardingStep.FINISHED -> { onboarding.step = OnboardingStep.START; onboarding.already = false }
-            else -> {} // picker, loading, finish: stay
+            else -> {} // asking, loading: stay
         }
     }
-    LaunchedEffect(picking) { if (picking) { if (wide != null) wideStop = SheetStop.FULL else runCatching { sheet.bottomSheetState.expand() } } }
     // Upright on a tablet, searching raises the sheet to full height (above the keyboard), and leaving an empty search
     // puts it back where it was (owner, 2026-12-01: the search field was hidden behind the keyboard)
     var raisedFrom by remember { mutableStateOf<SheetStop?>(null) }
@@ -499,7 +494,7 @@ fun NearbyScreen(
         }
     }
     // When the onboarding ends the sheet settles to its resting height, so the map shows (owner's S23 run, 2026-11-10:
-    // it stayed fully up from the picker)
+    // it stayed fully up)
     var wasOnboarding by remember { mutableStateOf(inOnboarding) }
     LaunchedEffect(inOnboarding) {
         if (wasOnboarding && !inOnboarding) {
@@ -509,7 +504,6 @@ fun NearbyScreen(
         }
         wasOnboarding = inOnboarding
     }
-    val sheetDown = sheet.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.PartiallyExpanded
     // While Trip mode runs with a planned route (owner, 2026-12-09): the route, and what is within the trip's radius of
     // where you get on and off; things between stations are left out. "Show everything" in the sheet brings back the rest
     val alertsVm: AlertsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
@@ -522,14 +516,10 @@ fun NearbyScreen(
         val ids = tripPlan?.atStopIds.orEmpty()
         rows.filter { it.item.id in ids && !it.noneHere }.mapNotNull { it.toPin() }
     }
-    val route = if (onTrip && !picking) tripRoute else emptyList()
+    val route = if (onTrip) tripRoute else emptyList()
     // The map frames the trip's stops when the trip view comes up (Poco, 2026-12-09: it stayed where it was)
     LaunchedEffect(onTrip, tripAll, tripPins.size) { if (onTrip && !tripAll && tripPins.isNotEmpty()) fitTick++ }
-    val pins = if (picking) remember(onboarding.pickerShown) { onboarding.pickerShown.mapNotNull { it.toPin() } }
-        else if (onTrip && !tripAll && !searching) tripPins else pinsNearby
-    LaunchedEffect(picking, sheetDown, onboarding.pickerShown) {
-        if (picking && sheetDown) fitTick++
-    }
+    val pins = if (onTrip && !tripAll && !searching) tripPins else pinsNearby
     // Phones only: on a tablet the search bar is in the sheet, which stays
     LaunchedEffect(dropdownShown) { if (dropdownShown && wide == null) runCatching { sheet.bottomSheetState.partialExpand() } }
     // The help bubble (#192): once after this update, when the list is there and the onboarding is done; then on ?
@@ -553,32 +543,6 @@ fun NearbyScreen(
     // The list, the same in the phone's bottom sheet and in the tablet's sheet beside the islands (#151)
     val sheetBody: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().heightIn(min = if (inOnboarding) 0.dp else 300.dp)) {
-            if (onboarding.step == OnboardingStep.HAVE) {
-                val ctxPick = androidx.compose.ui.platform.LocalContext.current
-                OnboardingPicker(
-                    onboarding, rows, { vm.distanceTo(it) },
-                    // Where you are, to about 1 km: Nearest sorts again when it moves that far (a first rough fix
-                    // sorted Tokamachi first and never updated, owner's S23 run 2026-11-10)
-                    origin = here.fix?.let { Math.round(it.lat * 100) to Math.round(it.lng * 100) },
-                    onDone = { ids ->
-                        if (ids.isEmpty()) { onboarding.step = OnboardingStep.START; onboarding.already = false }
-                        // Collected today, the day they were added (#194)
-                        else vm.markOn(ids.toSet(), System.currentTimeMillis()) { made ->
-                            tick(); toastAdded(ctxPick, made.size)
-                            onboarding.step = OnboardingStep.FINISHED
-                        }
-                    },
-                    modifier = Modifier.height(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f).padding(horizontal = 16.dp),
-                )
-                return@Column
-            }
-            if (onboarding.step == OnboardingStep.FINISHED) {
-                val leave = { onboarding.step = OnboardingStep.START; onboarding.already = false }
-                Box(Modifier.onSizeChanged { onbContentPx = it.height }) {
-                    OnboardingFinished(onboarding.added.size, onProfile = { leave(); nav.openProfile() }, onDone = leave)
-                }
-                return@Column
-            }
             if (noCatalogue || loadingRegions) {
                 // #81: the onboarding replaces the welcome card (#58), in this sheet, over the map of Japan
                 val partialText = stringResource(R.string.onb_load_partial)
@@ -588,11 +552,13 @@ fun NearbyScreen(
                     loadCounts = { more.regionCounts() },
                     onLoad = { regions, withMap -> more.loadRegions(regions, withMap) },
                     mapBytes = { regions -> more.mapBytes(regions) },
-                    // Already have some: on to the picker of what you have (#81 O3). A load that did not finish
-                    // says so and points to Regions, which shows what is missing (#134)
+                    // Already have some: on to Bulk add, the same screen as + › Add › Bulk add (0.8.5, owner
+                    // 2026-12-30; it was the picker of places, #81 O3). A load that did not finish says so and points
+                    // to Regions, which shows what is missing (#134)
                     onFinished = { already, loaded ->
                         if (!loaded) more.work.say(partialText)
-                        onboarding.step = if (already) OnboardingStep.HAVE else OnboardingStep.START
+                        onboarding.step = OnboardingStep.START
+                        if (already) { onboarding.already = false; nav.navigate(WideRoutes.BULK_ADD) }
                     },
                     onRestore = restoreBackup,
                     restoring = restoringText,
@@ -712,8 +678,8 @@ fun NearbyScreen(
             val folded = NearbyPrefs.folded(ctx)
             // A section opened with its more tile stays open while Nearby is up
             var openSections by rememberSaveable { mutableStateOf(listOf<String>()) }
-            val searchStations = remember(shown) { shown.filter { it.item.type == ItemType.EKI_STAMP }.map { stationKey(it) }.toSet() }
-            val searchTiles = remember(shown, searchStations) { shown.filter { it.item.type != ItemType.EKITAG || stationKey(it) !in searchStations } }
+            val searchTags = remember(shown, rows) { val m = ekitagByStamp(rows); shown.mapNotNull { m[it.item.id]?.item?.id }.toSet() }
+            val searchTiles = remember(shown, searchTags) { shown.filter { it.item.id !in searchTags } }
             // While searching, the tabs give way to the number found, on the row with sort and ? (above).
             // Stamps and Cards are tabs with centred titles over pages you can swipe between (#225); they slide in
             // and out with Collectibles, and the sheet's height eases with them
@@ -777,7 +743,7 @@ fun NearbyScreen(
             val budgetPx = with(density) { (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.5f).roundToPx() }
             // A station's stamp and its Ekitag are one tile (owner, 2026-11-09); an Ekitag shows on its own
             // only when its station isn't in the list (the Ekitag filter, or no stamp for it)
-            val ekitags = remember(rows) { ekitagByStation(rows) }
+            val ekitags = remember(rows) { ekitagByStamp(rows) }
             // A quick Collect from a held tile (#227): the usual find and "Collected · Undo"
             val quickCollect = rememberQuickCollect(vm)
             val firstRow = Modifier.onSizeChanged { rowPx = it.height + with(density) { 4.dp.roundToPx() } }
@@ -796,8 +762,8 @@ fun NearbyScreen(
                             if (byName) l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { it.item.displayName(ja).lowercase() })
                             else l.sortedWith(compareBy<ItemRow> { it.noneHere }.thenBy { sortDist(it) ?: Double.MAX_VALUE }.thenBy { it.item.displayName(ja) })
                         }
-                        val stationIds = remember(list) { list.filter { it.item.type == ItemType.EKI_STAMP }.map { stationKey(it) }.toSet() }
-                        val tiles = remember(list, stationIds) { list.filter { it.item.type != ItemType.EKITAG || stationKey(it) !in stationIds } }
+                        val pairedTags = remember(list, ekitags) { list.mapNotNull { ekitags[it.item.id]?.item?.id }.toSet() }
+                        val tiles = remember(list, pairedTags) { list.filter { it.item.id !in pairedTags } }
                         if (tiles.isEmpty() && loadedRows != null) EmptyNote()
                         // A new search starts at the top, as on Places (trial 0.8.2, S23: "Urawa" opened part-way down,
                         // Urawa Station out of sight, when the list had been scrolled before)
@@ -809,7 +775,7 @@ fun NearbyScreen(
                                         r, tile, r.item.tileLabel(ja),
                                         if (r.noneHere) stringResource(noneHereLabel(r.item.type)) else if (lookKey != null) null else distanceText(distTo(r)),
                                         onOpen = { tick(); if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id) },
-                                        ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
+                                        ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[r.item.id] else null,
                                         onCollect = quickCollect,
                                     )
                                 }
@@ -861,7 +827,7 @@ fun NearbyScreen(
                                     tick(); Places.FindFocus.ask(r.item.id, anchorToo = true)
                                     if (wide != null) openHere(r.item.id, r.item.id) else nav.openItem(r.item.id)
                                 },
-                                ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[stationKey(r)] else null,
+                                ekitag = if (r.item.type == ItemType.EKI_STAMP) ekitags[r.item.id] else null,
                                 onCollect = quickCollect,
                             )
                         }
@@ -898,8 +864,6 @@ fun NearbyScreen(
             pins, here.fix?.let { it.lat to it.lng }, Modifier.fillMaxSize(),
             onPinTap = { tick(); picked = it }, onMapTap = {
                 picked = null; focus.clearFocus(); listOpen = false
-                // A tap on the map closes "N added to My book" (it stayed up while the owner used the map, 2026-11-10)
-                if (onboarding.step == OnboardingStep.FINISHED) { onboarding.step = OnboardingStep.START; onboarding.already = false }
             },
             anchor = pickedRow?.item?.lat?.let { lat -> pickedRow.item.lng?.let { lat to it } }, onAnchorScreen = { pinAt = it },
             recenter = recenter,
@@ -1167,7 +1131,6 @@ fun NearbyScreen(
                     "nearby", pins, here.fix?.let { it.lat to it.lng },
                     onPinTap = { tick(); picked = it }, onMapTap = {
                         picked = null; focus.clearFocus(); listOpen = false
-                        if (onboarding.step == OnboardingStep.FINISHED) { onboarding.step = OnboardingStep.START; onboarding.already = false }
                     },
                     anchor = pickedRow?.item?.lat?.let { lat -> pickedRow.item.lng?.let { lat to it } }, onAnchorScreen = { pinAt = it },
                     recenter = recenter, fitTick = fitTick,
@@ -1219,6 +1182,8 @@ fun NearbyScreen(
                                 // A collectible tile or search result opens that collectible's own page; a Places tile the place's
                                 ItemPageScreen(
                                     vm, shown.first, itemPage = shown.second != null, openArg = null, onBack = { leavePlace() }, inSheet = true,
+                                    // A pin card over the map closes before the tab goes back to Info (WideLayout.backStep)
+                                    backToInfo = picked == null,
                                     onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
                                 )
                             }
@@ -1512,9 +1477,24 @@ fun SummaryCard(s: CollectionSummary, title: String, next: Ranked? = null, onCli
 /** Where a station item stands; a station's stamp and its Ekitag share it. */
 internal fun stationKey(r: ItemRow): String? = r.item.lat?.let { la -> r.item.lng?.let { lo -> "%.4f,%.4f".format(java.util.Locale.US, la, lo) } }
 
-/** Each station's Ekitag, by the station's spot. */
-internal fun ekitagByStation(rows: List<ItemRow>): Map<String?, ItemRow> =
-    rows.filter { it.item.type == ItemType.EKITAG && stationKey(it) != null }.associateBy { stationKey(it) }
+/**
+ * Each station stamp's Ekitag, by the stamp's id: at a station of several companies, each company's stamp with its own
+ * company's tag ([io.github.thisisartman.collectibles.data.KindRoute.tagOf]); a tag that is no stamp's shows on its own.
+ */
+internal fun ekitagByStamp(rows: List<ItemRow>): Map<String, ItemRow> {
+    val out = HashMap<String, ItemRow>()
+    rows.filter { (it.item.type == ItemType.EKI_STAMP || it.item.type == ItemType.EKITAG) && stationKey(it) != null }
+        .groupBy { stationKey(it) }.values.forEach { here ->
+            val stamps = here.filter { it.item.type == ItemType.EKI_STAMP }
+            val tags = here.filter { it.item.type == ItemType.EKITAG }
+            if (stamps.isEmpty() || tags.isEmpty()) return@forEach
+            for (s in stamps) {
+                val tag = io.github.thisisartman.collectibles.data.KindRoute.tagOf(s.item, stamps.map { it.item }, tags.map { it.item }) ?: continue
+                tags.firstOrNull { it.item.id == tag.id }?.let { out[s.item.id] = it }
+            }
+        }
+    return out
+}
 
 /**
  * The station page an item belongs on: a station stamp with its Ekitag, or an Ekitag with its station stamp, by the
@@ -1523,10 +1503,12 @@ internal fun ekitagByStation(rows: List<ItemRow>): Map<String?, ItemRow> =
  */
 internal fun stationPair(rows: List<ItemRow>, id: String): Pair<ItemRow, ItemRow?>? {
     val r = rows.firstOrNull { it.item.id == id } ?: return null
-    val key = stationKey(r) ?: return null
+    if (stationKey(r) == null) return null
     return when (r.item.type) {
-        ItemType.EKI_STAMP -> r to ekitagByStation(rows)[key]
-        ItemType.EKITAG -> rows.firstOrNull { it.item.type == ItemType.EKI_STAMP && stationKey(it) == key }?.let { it to r }
+        ItemType.EKI_STAMP -> r to ekitagByStamp(rows)[r.item.id]
+        // Its own company's stamp at a station of several (KindRoute.tagOf); a tag that is no stamp's keeps its own page
+        ItemType.EKITAG -> ekitagByStamp(rows).entries.firstOrNull { it.value.item.id == r.item.id }?.key
+            ?.let { id -> rows.firstOrNull { it.item.id == id } }?.let { it to r }
         else -> null
     }
 }

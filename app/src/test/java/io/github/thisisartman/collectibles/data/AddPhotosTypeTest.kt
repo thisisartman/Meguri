@@ -19,9 +19,9 @@ class AddPhotosTypeTest {
         assertEquals(PhotoKind.PLACE, AddPhotos.kindFor(ItemType.PLACE, PhotoKind.OTHER, chosen = false, screenshot = false))
         // An Ekitag screenshot put on the station's stamp stays an Ekitag
         assertEquals(PhotoKind.EKITAG, AddPhotos.kindFor(ItemType.EKI_STAMP, PhotoKind.EKITAG, chosen = false, screenshot = true))
-        // A cover photo offered a card stays a cover; a kind the item has no square for gives way
+        // A cover photo offered a card stays a cover; on anything else it is a photo, never its stamp (owner, 2026-12-31)
         assertEquals(PhotoKind.MANHOLE, AddPhotos.kindFor(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, chosen = false, screenshot = false))
-        assertEquals(PhotoKind.STAMP, AddPhotos.kindFor(ItemType.EKI_STAMP, PhotoKind.MANHOLE, chosen = false, screenshot = false))
+        assertEquals(PhotoKind.OTHER, AddPhotos.kindFor(ItemType.EKI_STAMP, PhotoKind.MANHOLE, chosen = false, screenshot = false))
         // A type the person picked is kept
         assertEquals(PhotoKind.OTHER, AddPhotos.kindFor(ItemType.ROADSIDE_STATION, PhotoKind.OTHER, chosen = true, screenshot = false))
     }
