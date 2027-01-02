@@ -1430,36 +1430,72 @@
    "name_ja": "山陰本線",
    "colour": "",
    "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1839695 山陰本線 (track)"
+   ]
   },
   "JR_NARA": {
    "name_ja": "奈良線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#BA7C31",
+   "source": "osm",
+   "osm": [
+    "route_master/11370565 JR奈良線 [#BA7C31]",
+    "route/11370090 JR奈良線 普通 (京都 => 奈良) [#BA7C31]",
+    "route/11370478 JR奈良線 普通 (奈良 => 京都) [#BA7C31]",
+    "route/11492909 JR奈良線 普通 (城陽 => 京都) [#BA7C31]",
+    "route/1952693 JR奈良線 みやこ路快速 (京都 => 奈良) [#BA7C31]",
+    "route/11487815 JR奈良線 みやこ路快速 (奈良 => 京都) [#BA7C31]",
+    "route/11508666 JR奈良線 区間快速 (京都 => 奈良) [#BA7C31]",
+    "route/11487817 JR奈良線 区間快速 (奈良 => 京都) [#BA7C31]",
+    "route/11487816 JR奈良線 快速 (奈良 => 京都) [#BA7C31]",
+    "route/11508665 JR奈良線 快速 (京都 => 奈良) [#BA7C31]",
+    "route/11508667 JR奈良線 普通 (京都 => 城陽) [#BA7C31]",
+    "route/11487820 奈良線 (track)",
+    "route/11508668 JR奈良線 普通 (京都 => 宇治) [#BA7C31]",
+    "route/11492910 JR奈良線 普通 (宇治 => 京都) [#BA7C31]"
+   ]
   },
   "JR_BIWAKO": {
    "name_ja": "琵琶湖線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#007AC2",
+   "source": "osm",
+   "osm": [
+    "route_master/11789437 JR琵琶湖線 [#007AC2]",
+    "route/11789436 JR琵琶湖線 [#007AC2]",
+    "route/11789435 JR琵琶湖線 [#007AC2]",
+    "route/5331507 JR琵琶湖線 (track)"
+   ]
   },
   "JR_KYOTO": {
    "name_ja": "JR京都線",
    "colour": "",
    "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "why_empty": "OSM gives more than one colour: #0072BA, #007AC2",
+   "osm": [
+    "route_master/11808756 JR京都線 (京都 <=> 大阪) [#007AC2]",
+    "route/11808754 JR東海道本線普通 [#007AC2]",
+    "route/11830271 JR東海道本線快速 [#007AC2]",
+    "route/11808753 JR東海道本線普通 [#007AC2]",
+    "route/11830285 JR東海道本線快速 [#007AC2]",
+    "route/18814789 JR宝塚線・JR京都線 普通 (宝塚 => 高槻) [#0072ba]",
+    "route/18799642 JR宝塚線・JR京都線 普通 (新三田 => 高槻) [#0072ba]",
+    "route/5329254 JR京都線 (track)"
+   ]
   },
   "JR_KATAMACHI": {
    "name_ja": "片町線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#EE3689",
+   "source": "osm",
+   "osm": [
+    "route_master/11816219 JR片町線 [#EE3689]",
+    "route/11815533 JR片町線 普通 (京橋 => 木津) [#EE3689]",
+    "route/11815532 JR片町線 普通 (木津 => 京橋) [#EE3689]",
+    "route/16755888 JR片町線 区間快速 (京橋 => 木津) [#EE3689]",
+    "route/16755886 JR片町線 区間快速 (木津 => 京橋) [#EE3689]",
+    "route/16755887 JR片町線 快速 (京橋 => 木津) [#EE3689]",
+    "route/16755885 JR片町線 快速 (木津 => 京橋) [#EE3689]"
+   ]
   },
   "JR_YAMATOJI": {
    "name_ja": "大和路線",
@@ -1470,10 +1506,13 @@
   },
   "JR_MAIZURU": {
    "name_ja": "舞鶴線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#FF8E1F",
+   "source": "osm",
+   "osm": [
+    "route_master/19082927 JR舞鶴線",
+    "route/1941061 JR舞鶴線 (綾部 => 東舞鶴) [#ff8e1f]",
+    "route/9176224 JR舞鶴線 (東舞鶴 => 綾部) [#ff8e1f]"
+   ]
   },
   "KEIHAN_MAIN": {
    "name_ja": "京阪本線・鴨東線",
@@ -1486,64 +1525,99 @@
    "name_ja": "JR神戸線",
    "colour": "",
    "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "why_empty": "OSM gives more than one colour: #0072BC, #007AC2",
+   "osm": [
+    "route_master/11808755 JR神戸線 [#007AC2]",
+    "route/11808752 JR神戸線 普通 (加古川 => 大阪) [#007AC2]",
+    "route/11808751 JR神戸線 普通 (大阪 => 加古川) [#007AC2]",
+    "route/15640457 JR神戸線 快速 (姫路 => 大阪) [#0072bc]",
+    "route/15640456 JR神戸線 快速 (大阪 => 姫路) [#0072bc]",
+    "route/15640455 JR神戸線 新快速 (大阪 => 姫路) [#0072bc]",
+    "route/15640454 JR神戸線 新快速 (姫路 => 大阪) [#0072bc]",
+    "route/16784420 JR神戸線 普通 (西明石 => 大阪) [#007AC2]",
+    "route/16784421 JR神戸線 普通 (大阪 => 西明石) [#007AC2]"
+   ]
   },
   "JR_OSAKA_LOOP": {
    "name_ja": "大阪環状線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#E80000",
+   "source": "osm",
+   "osm": [
+    "route_master/10073686 JR大阪環状線 [#E80000]",
+    "route/10073683 JR大阪環状線 (内回り) [#E80000]",
+    "route/10073682 JR大阪環状線 (外回り) [#E80000]",
+    "route/1864758 JR大阪環状線 (track) [#E80000]"
+   ]
   },
   "JR_HANWA": {
    "name_ja": "阪和線",
    "colour": "",
    "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1868625 JR阪和線 (track)"
+   ]
   },
   "JR_HANWA_HAGOROMO": {
    "name_ja": "阪和線（羽衣線）",
    "colour": "",
    "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1868625 JR阪和線 (track)"
+   ]
   },
   "JR_TOZAI": {
    "name_ja": "JR東西線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#FF1493",
+   "source": "osm",
+   "osm": [
+    "route_master/11809905 JR東西線 [#FF1493]",
+    "route/11816511 JR東西線 (京橋 => 尼崎) [#FF1493]",
+    "route/11809904 JR東西線 (尼崎 => 京橋) (track) [#FF1493]",
+    "route/11809903 JR東西線 (track) [#FF1493]"
+   ]
   },
   "JR_OSAKA_HIGASHI": {
    "name_ja": "おおさか東線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#447694",
+   "source": "osm",
+   "osm": [
+    "route_master/11818368 JRおおさか東線 [#447694]",
+    "route/11818367 JRおおさか東線 (久宝寺 => 大阪) [#447694]",
+    "route/3344075 JRおおさか東線 (大阪 => 久宝寺) [#447694]",
+    "route/15486950 おおさか東線 (track)"
+   ]
   },
   "JR_SAKURAJIMA": {
    "name_ja": "桜島線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#233F97",
+   "source": "osm",
+   "osm": [
+    "route_master/11684926 JR桜島線 [#233F97]",
+    "route/11683620 JR桜島線",
+    "route/6088924 JR桜島線"
+   ]
   },
   "JR_KANSAI_AIRPORT": {
    "name_ja": "関西空港線",
-   "colour": "",
-   "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "colour": "#007AC2",
+   "source": "osm",
+   "osm": [
+    "route_master/11680791 JR関西空港線 [#007AC2]",
+    "route/11232176 JR関西空港線 シャトル (日根野 => 関西空港) [#007AC2]",
+    "route/11232175 JR関西空港線 シャトル (関西空港 => 日根野) [#007AC2]",
+    "route/1868626 JR関西空港線 (track)"
+   ]
   },
   "JR_SANYO_SHINKANSEN": {
    "name_ja": "山陽新幹線",
    "colour": "",
    "source": "",
-   "why_empty": "no OSM line of this name",
-   "osm": []
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1837932 山陽新幹線 (track)"
+   ]
   },
   "KANTO_JOSO": {
    "name_ja": "関東鉄道常総線",
