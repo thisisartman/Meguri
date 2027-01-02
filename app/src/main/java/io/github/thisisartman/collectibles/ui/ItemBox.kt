@@ -14,7 +14,8 @@ enum class TagIcon { LINE, NOTE }
  */
 sealed interface BoxLine {
     data class Collected(val day: Long) : BoxLine
-    data class Tag(val text: String, val icon: TagIcon) : BoxLine
+    /** [more]: lines left out after the first 4 of a station's or stamp's lines, shown as "+N more" (owner, 2027-01-02). */
+    data class Tag(val text: String, val icon: TagIcon, val more: Int = 0) : BoxLine
     data class Location(val city: String?, val prefecture: String?) : BoxLine
     data class Price(val yen: Int) : BoxLine
     /** A manhole card's series as a badge, with its code, on the tag line (owner, 2026-12-30). */
@@ -47,11 +48,14 @@ fun boxLines(p: PageOf, finds: List<FindWithPhotos>, hereLines: List<Line>, line
         finds.filter { it.find.itemId in ids }.mapNotNull { it.find.acquiredAt }.minOrNull()
             ?: things.filter { it.collected }.mapNotNull { it.firstAt ?: it.lastAt }.minOrNull()
     } else null
+    // At most 4 lines by name, as the Info tab folds them (Ueno has 10), the rest counted
+    fun linesTag(ls: List<Line>): BoxLine.Tag? = ls.takeIf { it.isNotEmpty() }?.let {
+        val f = foldLines(it.map { l -> LineLabel(l, l.colour) }, open = false)
+        BoxLine.Tag(f.shown.joinToString(joiner) { l -> lineName(l.line) }, TagIcon.LINE, f.more)
+    }
     val tag: BoxLine? = when {
-        p is PageOf.APlace && p.place.kind == PlaceKind.STATION ->
-            hereLines.takeIf { it.isNotEmpty() }?.let { BoxLine.Tag(it.joinToString(joiner, transform = ::lineName), TagIcon.LINE) }
-        main.type == ItemType.EKI_STAMP ->
-            linesOf[main.id].orEmpty().takeIf { it.isNotEmpty() }?.let { BoxLine.Tag(it.joinToString(joiner, transform = ::lineName), TagIcon.LINE) }
+        p is PageOf.APlace && p.place.kind == PlaceKind.STATION -> linesTag(hereLines)
+        main.type == ItemType.EKI_STAMP -> linesTag(linesOf[main.id].orEmpty())
         main.type == ItemType.EKITAG ->
             main.lineName?.let { n -> BoxLine.Tag(hereLines.firstOrNull { it.nameJa == n || it.nameRomaji == n }?.let(::lineName) ?: n, TagIcon.LINE) }
         main.type == ItemType.MANHOLE_CARD && !main.series.isNullOrBlank() -> BoxLine.Series(main.series.trim(), main.code)

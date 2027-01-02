@@ -11,6 +11,9 @@
     <string name="info_in_other_language_en">In English</string>
     <string name="info_collected_of">Collected</string>
     <string name="line_open">Open %1$s</string>
+    <!-- A station with more than 4 lines: the rest fold behind this button (owner, 2027-01-02) -->
+    <string name="lines_more">+%1$d more</string>
+    <string name="lines_show_less">Show less</string>
 
     <!-- Way there -->
     <string name="way_last_confirmed">Last confirmed</string>

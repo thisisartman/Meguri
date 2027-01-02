@@ -385,6 +385,8 @@ fun ItemPageScreen(
     val scroll = rememberScrollState()
     var tabsAt by remember { mutableIntStateOf(0) }
     val collected = pageCollected(page)
+    // A custom spot's merge: asked on the page, and after Skip still in the ⋮ menu (owner, 2027-01-02)
+    val pageMerge = rememberPageMerge(vm, place?.things.orEmpty().map { it.item })
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             windowInsets = if (inSheet) WindowInsets(0, 0, 0, 0) else TopAppBarDefaults.windowInsets,
@@ -396,6 +398,7 @@ fun ItemPageScreen(
                     Icon(Icons.Outlined.Map, contentDescription = stringResource(R.string.page_show_on_map))
                 }
                 PageMenu(
+                    extra = { close -> PageMergeMenuItem(pageMerge, ja, close) },
                     onEdit = { suggest = null; editing = true },
                     onReport = { kind -> reporting = main.item to kind },
                     removeLabel = if (canRemove) (if (own) R.string.item_remove else R.string.item_remove_collection) else null,
@@ -427,6 +430,9 @@ fun ItemPageScreen(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 )
             }
+            // A custom spot whose place a region download or update brought: Merge or Skip (owner, 2027-01-02).
+            // Merged, the page follows its finds to the catalogue's item
+            PageMergeCard(pageMerge, vm, ja, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { target -> known = known + target }
             val pageTabs = tabs(page)
             PrimaryTabRow(
                 selectedTabIndex = pageTabs.indexOf(tab).coerceAtLeast(0),
@@ -654,7 +660,7 @@ private fun CollectButton(onTap: () -> Unit, onHold: () -> Unit, holdLabel: Stri
 
 /** The top bar's ⋮: Edit, the three catalogue reports, and Remove where the page allows it. */
 @Composable
-private fun PageMenu(onEdit: () -> Unit, onReport: (ReportKind) -> Unit, removeLabel: Int?, onRemove: () -> Unit) {
+private fun PageMenu(extra: @Composable (close: () -> Unit) -> Unit = {}, onEdit: () -> Unit, onReport: (ReportKind) -> Unit, removeLabel: Int?, onRemove: () -> Unit) {
     var more by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options)) }
@@ -669,6 +675,7 @@ private fun PageMenu(onEdit: () -> Unit, onReport: (ReportKind) -> Unit, removeL
             ).forEach { (kind, label) -> DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { more = false; onReport(kind) }) }
             // Remove (owner, 2026-11-09): a thing you added goes entirely; a catalogue thing leaves your collection
             removeLabel?.let { l -> DropdownMenuItem(text = { Text(stringResource(l)) }, onClick = { more = false; onRemove() }) }
+            extra { more = false }
         }
     }
 }
@@ -765,7 +772,10 @@ private fun ItemBox(name: String, lines: List<BoxLine>, marks: List<TypeMark>, o
                 lines.forEach { l ->
                     when (l) {
                         is BoxLine.Collected -> BoxRow(Icons.Outlined.CheckCircle, dateText(l.day), c.primary)
-                        is BoxLine.Tag -> BoxRow(if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info, l.text)
+                        is BoxLine.Tag -> BoxRow(
+                            if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info,
+                            if (l.more > 0) l.text + sep() + stringResource(R.string.lines_more, l.more) else l.text,
+                        )
                         is BoxLine.Location -> BoxRow(
                             Icons.Outlined.LocationOn,
                             if (ja) listOfNotNull(l.prefecture, l.city).joinToString("") else l.prefecture?.let { prefectureName(it, false) }.orEmpty(),
