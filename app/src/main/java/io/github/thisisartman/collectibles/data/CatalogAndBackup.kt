@@ -549,7 +549,8 @@ class CatalogAndBackup @Inject constructor(
     }
 }
 
-/** Built by tools/trip-catalog/make_catalog.py; copy the new CSV here when it changes. */
+/** The catalogue that ships in the app. It started as tools/trip-catalog/make_catalog.py's output and has been
+ * edited in place since, so it holds far more than that script writes: never copy the script's CSV over it. */
 const val BUNDLED_CATALOGUE = "catalogue/trip-niigata.csv"
 private const val KEY_BUNDLED_SHA = "bundled_sha"
 private const val KEY_REGIONS = "regions"
