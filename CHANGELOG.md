@@ -24,6 +24,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 
 ### Fixed
 - Hours that say to check the open days with the place or the shop's page (「営業日は施設に確認」), such as Niigata City's card at 15-100-A001, showed no "Open now" or "Closed today". They now do, with "dates may vary"; hours Meguri can't read still show as written, with Call
+- A report's email subject names a station once: "浦佐駅", not "浦佐駅 浦佐駅" when its place has the same name; the town stands in when known
 
 ## [0.8.4] - 2026-12-27
 
