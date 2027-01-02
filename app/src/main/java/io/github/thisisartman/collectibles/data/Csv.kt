@@ -80,6 +80,17 @@ data class CatalogRow(
      * carry it. Such a row is the catalogue's whole say on its source and notes, so a reload clears what an older pack left.
      */
     val availability: String? = null,
+    /**
+     * Optional columns of schema v12 (item pages): `building_spot` (where in the building), `handout_status`
+     * (`suspended` or `ended`) with `handout_since` (an ISO day), `official_text` (the hand-out text as published),
+     * `price_yen` (the listed price), and `line_colour` (`#RRGGBB`, the row's line). Older files have none of them.
+     */
+    val buildingSpot: String? = null,
+    val handoutStatus: String? = null,
+    val handoutSince: String? = null,
+    val officialText: String? = null,
+    val priceYen: Int? = null,
+    val lineColour: Long? = null,
 ) {
     companion object {
         /** Reads one CSV map; returns null with a reason when the row cannot be used. */
@@ -107,8 +118,22 @@ data class CatalogRow(
                 v("line_id"), v("line_name_ja"), v("line_name_romaji"), v("line_seq")?.toInt(),
                 coverLat = if (cover) coverLat else null, coverLng = if (cover) coverLng else null,
                 availability = v("availability"),
+                buildingSpot = v("building_spot"),
+                // Only what Meguri knows how to show: the two statuses, a real day, a whole number of yen
+                handoutStatus = v("handout_status")?.lowercase()?.takeIf { it in HANDOUT_STATUSES },
+                handoutSince = v("handout_since")?.takeIf { runCatching { java.time.LocalDate.parse(it) }.isSuccess },
+                officialText = v("official_text"),
+                priceYen = v("price_yen")?.toIntOrNull()?.takeIf { it >= 0 },
+                lineColour = lineColour(v("line_colour")),
             )
         }
+
+        val HANDOUT_STATUSES = setOf("suspended", "ended")
+
+        /** A line colour as the packs write it, `#RRGGBB` (the `#` optional), as opaque ARGB; null for anything else. */
+        fun lineColour(s: String?): Long? =
+            s?.trim()?.removePrefix("#")?.takeIf { it.length == 6 && it.all { c -> c.isDigit() || c.lowercaseChar() in 'a'..'f' } }
+                ?.toLong(16)?.or(0xFF000000L)
     }
 
     /** The item to store, keeping an existing item's id, creation time and anything the CSV leaves empty. */
@@ -150,5 +175,13 @@ data class CatalogRow(
         // The pair together: the catalogue's when it has one, else the one you already had (from a scan, say)
         coverLat = if (coverLat != null) coverLat else existing?.coverLat,
         coverLng = if (coverLat != null) coverLng else existing?.coverLng,
+        // The catalogue's when it gives one, else yours or the one already there (item pages, v12)
+        buildingSpot = buildingSpot ?: existing?.buildingSpot,
+        priceYen = priceYen ?: existing?.priceYen,
+        // A pack without sources (it has `availability`) is the whole say on the status and its text, as on notes:
+        // a status the pack no longer gives is cleared
+        handoutStatus = if (availability != null) handoutStatus else handoutStatus ?: existing?.handoutStatus,
+        handoutSince = if (availability != null) handoutSince else handoutSince ?: existing?.handoutSince,
+        officialText = if (availability != null) officialText else officialText ?: existing?.officialText,
     )
 }

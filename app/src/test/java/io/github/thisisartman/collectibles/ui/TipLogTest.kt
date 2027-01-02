@@ -27,9 +27,9 @@ class TipLogTest {
     }
 
     @Test fun `closing one tip leaves another that is up`() {
-        val log = TipLog().open(TipId.TRIP).close(TipId.CHECK)
+        val log = TipLog().open(TipId.TRIP).close(TipId.BACKUP)
         assertEquals(TipId.TRIP, log.showing)
-        assertEquals(setOf(TipId.CHECK), log.seen)
+        assertEquals(setOf(TipId.BACKUP), log.seen)
     }
 
     @Test fun `Nearby's help takes the one place without being marked seen, and gives it back`() {

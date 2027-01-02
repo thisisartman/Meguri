@@ -63,8 +63,8 @@ val CUSTOM_ICONS = listOf("collect", "card", "stamp", "museum", "dam", "station"
 enum class Category { CARD, STAMP, OTHER }
 
 fun ItemType.category(): Category = when (this) {
-    ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> Category.CARD
-    ItemType.EKI_STAMP, ItemType.GOSHUIN, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.EKITAG -> Category.STAMP
+    ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> Category.CARD
+    ItemType.EKI_STAMP, ItemType.GOSHUIN, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.EKITAG, ItemType.FERRY_STAMP -> Category.STAMP
     ItemType.CUSTOM, ItemType.PLACE -> Category.OTHER
 }
 

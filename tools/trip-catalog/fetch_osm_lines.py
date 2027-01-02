@@ -7,6 +7,12 @@ relations with a member stop or station inside it, members in relation order) an
 those relations, inside the prefecture or not, so a line's order can be counted from its first station). One request
 at a time; on a busy server (429/502/503/504) it waits and tries again, as the Overpass usage policy asks. An
 existing output is not fetched again.
+
+    python tools/trip-catalog/fetch_osm_lines.py --colours JP-13 <out.json>
+
+saves, instead, the tags of every rail route relation (train, subway, tram, monorail, light rail, funicular, and the
+railway relations of the track, as OSM maps many JR, Shinkansen and private lines) with a member inside the prefecture, and the route_master relations above them with their member lists. Their `colour` tags
+are what `line_colours.py` writes into the catalogue.
 """
 import json
 import sys
@@ -32,6 +38,14 @@ node(r.r);
 out body;
 """
 
+COLOUR_QUERY = """[out:json][timeout:300];
+area["ISO3166-2"="{code}"]->.a;
+rel(area.a)[type=route][route~"^(train|subway|tram|monorail|light_rail|funicular|railway)$"]->.r;
+.r out tags;
+rel(br.r)[type=route_master]->.m;
+.m out body;
+"""
+
 
 def fetch(query):
     data = urllib.parse.urlencode({"data": query}).encode()
@@ -47,6 +61,27 @@ def fetch(query):
             print(f"HTTP {e.code}, waiting {wait} s")
             time.sleep(wait)
             wait *= 2
+
+
+def colours(code, out):
+    out = Path(out)
+    if out.exists():
+        print("cached:", out)
+        return
+    els = fetch(COLOUR_QUERY.replace("{code}", code))["elements"]
+    rels = [e for e in els if e["type"] == "relation"]
+    snap = {
+        "about": f"OpenStreetMap (ODbL) via Overpass, read {time.strftime('%Y-%m-%d')}: rail route relations with a member "
+                 f"inside {code} (tags only) and their route_master relations (tags and route members).",
+        "query": COLOUR_QUERY.replace("{code}", code),
+        "routes": [{"id": e["id"], "tags": e.get("tags", {})} for e in rels if e.get("tags", {}).get("type") == "route"],
+        "masters": [{"id": e["id"], "tags": e.get("tags", {}),
+                     "routes": [m["ref"] for m in e.get("members", []) if m["type"] == "relation"]}
+                    for e in rels if e.get("tags", {}).get("type") == "route_master"],
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(snap, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    print(f"{len(snap['routes'])} routes, {len(snap['masters'])} route masters -> {out}")
 
 
 def main(code, out):
@@ -76,6 +111,9 @@ def main(code, out):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--colours":
+        colours(sys.argv[2], sys.argv[3])
+        sys.exit()
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     main(sys.argv[1], sys.argv[2])
