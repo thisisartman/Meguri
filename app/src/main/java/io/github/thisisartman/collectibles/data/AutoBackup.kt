@@ -139,6 +139,8 @@ class AutoBackup @Inject constructor(
         releaseAll(except = null)
         prefs.edit().remove(KEY_FOLDER).remove(KEY_FILE).putBoolean(KEY_SERVER, false).remove(KEY_FAILED).remove(KEY_PROBLEM).apply()
         work.cancelUniqueWork(WORK_WEEKLY)
+        // Off, so its failure notice no longer applies (Poco check, 2027-01-02)
+        BackupReminder.weeklyOff(context)
     }
 
     /** [force]: you tapped Back up now after being told the last one was kept (A2), so it is replaced this time. */

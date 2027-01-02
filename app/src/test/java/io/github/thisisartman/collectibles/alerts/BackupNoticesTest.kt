@@ -1,12 +1,16 @@
 package io.github.thisisartman.collectibles.alerts
 
+import androidx.core.app.NotificationManagerCompat
 import io.github.thisisartman.collectibles.R
+import io.github.thisisartman.collectibles.data.AutoBackup
 import io.github.thisisartman.collectibles.data.AutoBackup.Outcome
 import io.github.thisisartman.collectibles.ui.MoreStart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** #363 (owner, 2026-12-31): a notice when the weekly backup fails, and a reminder after 14 days without a backup. */
 class BackupNoticesTest {
@@ -90,4 +94,28 @@ class BackupNoticesTest {
     }
 
     @Test fun `a tap on a backup notice opens Data and backup`() = assertEquals(MoreStart.DATA, BackupNotices.TAP_PAGE)
+
+    // Poco check, 2027-01-02: the failure notice sat silent, collapsed to one line, among the quiet job cards
+    @Test fun `the failure notice sounds once, on a channel of its own`() {
+        assertNotEquals(AlertNotifier.CH_DATA, BackupNotices.FAILED_CHANNEL)
+        assertEquals(NotificationManagerCompat.IMPORTANCE_DEFAULT, BackupNotices.FAILED_IMPORTANCE)
+    }
+
+    @Test fun `a lost folder says so in one sentence`() {
+        assertEquals(R.string.backup_failed_notice, BackupNotices.noticeText(null, AutoBackup.Where.FOLDER))
+        assertEquals(R.string.backup_failed_notice, BackupNotices.noticeText("folder", AutoBackup.Where.FOLDER))
+        // The server's own lines stay as the Weekly backup row says them
+        assertEquals(R.string.auto_failed_login, BackupNotices.noticeText("login", AutoBackup.Where.SERVER))
+        assertEquals(R.string.more_auto_sub_failed, BackupNotices.noticeText(null, AutoBackup.Where.FILE))
+    }
+
+    private fun string(path: String, name: String): String? =
+        Regex("""<string name="$name">(.*?)</string>""").find(File(path).readText())?.groupValues?.get(1)
+
+    @Test fun `the failure notice is one sentence in English and Japanese`() {
+        assertEquals("Weekly backup failed: choose a new folder.", string("src/main/res/values/strings_notify.xml", "backup_failed_notice"))
+        val ja = string("src/main/res/values-ja/strings_notify.xml", "backup_failed_notice")!!
+        assertEquals(1, ja.count { it == '。' })
+        assertTrue(ja.endsWith("。"))
+    }
 }

@@ -48,7 +48,7 @@ class BackupReminder @Inject constructor(
         }
         if (outcome != AutoBackup.Outcome.Failed && outcome != AutoBackup.Outcome.LostAccess) return
         if (!BackupNotices.notifyFailure(outcome, attempt, prefs.getBoolean(KEY_FAILURE_TOLD, false))) return
-        if (notifier.notifyBackupFailed(BackupNotices.problemText(auto.lastProblem))) {
+        if (notifier.notifyBackupFailed(BackupNotices.noticeText(auto.lastProblem, auto.where))) {
             log.i("BackupNotice", "Told the weekly backup failed: $outcome")
             prefs.edit().putBoolean(KEY_FAILURE_TOLD, true).apply()
         }
@@ -87,6 +87,15 @@ class BackupReminder @Inject constructor(
          */
         fun backedUp(context: Context, at: Long) {
             prefs(context).edit().putLong(KEY_LAST_OK, at).apply()
+        }
+
+        /**
+         * The weekly backup turned off (Poco check, 2027-01-02): its failure notice goes, and a failure after it is
+         * turned on again is told again.
+         */
+        fun weeklyOff(context: Context) {
+            prefs(context).edit().putBoolean(KEY_FAILURE_TOLD, false).apply()
+            androidx.core.app.NotificationManagerCompat.from(context).cancel(AlertNotifier.BACKUP_FAILED_ID)
         }
     }
 }

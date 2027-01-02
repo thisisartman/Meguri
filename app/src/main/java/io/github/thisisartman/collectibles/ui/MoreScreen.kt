@@ -1061,20 +1061,26 @@ fun MoreScreen(
                     if (on) askWhere = true else { vm.auto.disable(); autoTick++ }
                 }
                 if (autoOn) {
-                    val whereName = remember(autoTick) {
-                        when (vm.auto.where) {
-                            AutoBackup.Where.FOLDER -> vm.auto.folder?.let { androidx.documentfile.provider.DocumentFile.fromTreeUri(context, it)?.name }
-                            AutoBackup.Where.FILE -> vm.auto.file?.let { androidx.documentfile.provider.DocumentFile.fromSingleUri(context, it)?.name }
-                            AutoBackup.Where.SERVER -> vm.auto.server.address?.let { android.net.Uri.parse(it).host }
+                    // A folder deleted since it was chosen has no name any more: "Folder not found"
+                    val whereText = remember(autoTick) {
+                        val chosen = when (vm.auto.where) {
+                            AutoBackup.Where.FOLDER -> vm.auto.folder
+                            AutoBackup.Where.FILE -> vm.auto.file
+                            AutoBackup.Where.SERVER -> vm.auto.server.address
                             null -> null
                         }
+                        val name = runCatching {
+                            when (vm.auto.where) {
+                                AutoBackup.Where.FOLDER -> vm.auto.folder?.let { androidx.documentfile.provider.DocumentFile.fromTreeUri(context, it)?.name }
+                                AutoBackup.Where.FILE -> vm.auto.file?.let { androidx.documentfile.provider.DocumentFile.fromSingleUri(context, it)?.name }
+                                AutoBackup.Where.SERVER -> vm.auto.server.address?.let { android.net.Uri.parse(it).host }
+                                null -> null
+                            }
+                        }.getOrNull()
+                        BackupLocation.of(vm.auto.where, chosen != null, name)
                     }
-                    val whereLabel = when (autoWhere) {
-                        AutoBackup.Where.FILE -> R.string.where_file
-                        AutoBackup.Where.SERVER -> R.string.where_server
-                        else -> R.string.where_folder
-                    }
-                    MoreRow(stringResource(R.string.where_row), stringResource(whereLabel) + ", " + (whereName ?: "?")) {
+                    val whereValue = stringResource(whereText.res) + (whereText.name?.let { ", $it" } ?: "")
+                    MoreRow(stringResource(R.string.where_row), whereValue) {
                         askWhere = true
                     }
                     var photos by remember { mutableStateOf(vm.auto.includePhotos) }
