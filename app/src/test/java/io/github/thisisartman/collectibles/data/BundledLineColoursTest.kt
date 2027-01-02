@@ -54,6 +54,7 @@ class BundledLineColoursTest {
     @Test fun everyRowOfALineCarriesOneValueAndOnlyLineRowsHaveOne() {
         rows.filter { it.lineId != null }.groupBy { it.lineId }.forEach { (id, l) -> assertEquals(id, 1, l.map { it.lineColour }.toSet().size) }
         rows.filter { it.lineId == null }.forEach { assertNull(it.catalogKey, it.lineColour) }
-        assertEquals(99, rows.mapNotNull { r -> r.lineId?.takeIf { r.lineColour != null } }.toSet().size)
+        // 99, plus seven Gunma lines (2027-01-02): Ryomo, Shin'etsu to Yokokawa, Agatsuma, Tobu Koizumi and its Ota branch, Kiryu, Sano
+        assertEquals(106, rows.mapNotNull { r -> r.lineId?.takeIf { r.lineColour != null } }.toSet().size)
     }
 }

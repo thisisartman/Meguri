@@ -1,0 +1,145 @@
+{
+ "about": "Input of build_gunma_lines.py: every railway line with a station in Gunma. Keys as in tokyo-line-defs.json: 'wiki' is the ja.wikipedia article, 'table' its 駅一覧 subsection ('then': the tables that follow), 'op' the operator as tagged in OSM, 'from'/'to' cut the table to the line's own ends, 'drop' leaves out stations the line's trains do not stop at. Lines already in the catalogue (Takasaki, Hachiko, Hokuriku Shinkansen, the Isesaki Line as TOBU_SKYTREE, Tobu Nikko) are built over their whole length, so each station already on them must keep its line_seq; only the Gunma stations are new.",
+ "romaji": {"佐野のわたし駅": "Sano-no-Watashi Station"},
+ "osm_names": {},
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_TAKASAKI",
+   "line_name_ja": "高崎線",
+   "line_name_romaji": "Takasaki Line",
+   "op": "東日本旅客鉄道",
+   "wiki": "高崎線",
+   "table": "駅一覧",
+   "drop": ["日暮里駅", "北藤岡駅"],
+   "why": "Tokyo to Takasaki as the catalogue already counts it (Tokyo 1, Jimbohara 22): without Nippori, which Takasaki Line trains pass, and Kita-Fujioka, a Hachiko Line station on the same track."
+  },
+  {
+   "line_id": "JR_HACHIKO",
+   "line_name_ja": "八高線",
+   "line_name_romaji": "Hachiko Line",
+   "op": "東日本旅客鉄道",
+   "wiki": "八高線",
+   "table": "八王子駅 - 高麗川駅間",
+   "then": "高麗川駅 - 高崎駅間",
+   "to": "倉賀野駅",
+   "why": "Hachioji to Kuragano, the line's own end; its trains run on to Takasaki over the Takasaki Line."
+  },
+  {
+   "line_id": "JR_HOKURIKU_SHINKANSEN",
+   "line_name_ja": "北陸新幹線",
+   "line_name_romaji": "Hokuriku Shinkansen",
+   "op": "東日本旅客鉄道",
+   "wiki": "北陸新幹線",
+   "table": "開業区間",
+   "why": "Counted from Tokyo, as in the Niigata and Tokyo passes."
+  },
+  {
+   "line_id": "TOBU_SKYTREE",
+   "line_name_ja": "東武スカイツリーライン",
+   "line_name_romaji": "Tobu Skytree Line",
+   "op": "東武鉄道",
+   "wiki": "東武伊勢崎線",
+   "table": "浅草駅・押上駅 - 東武動物公園駅間（東武スカイツリーライン）",
+   "then": ["東武動物公園駅 - 館林駅間", "館林駅 - 伊勢崎駅間"],
+   "drop": ["押上駅"],
+   "why": "The Tokyo pass's line (Asakusa to Hanyu, the last Saitama station while Gunma had no pack) on to Isesaki, under the same id and name so its stations keep their line. The five Tochigi stations (Agata to Yashu-Yamabe) have no rows; line_seq counts them."
+  },
+  {
+   "line_id": "TOBU_NIKKO",
+   "line_name_ja": "東武日光線",
+   "line_name_romaji": "Tobu Nikko Line",
+   "op": "東武鉄道",
+   "wiki": "東武日光線",
+   "table": "駅一覧",
+   "why": "As in the Saitama pass; Itakura-Toyodaimae is the one Gunma station, the rest is in Tochigi."
+  },
+  {
+   "line_id": "TOBU_KOIZUMI",
+   "line_name_ja": "東武小泉線",
+   "line_name_romaji": "Tobu Koizumi Line",
+   "op": "東武鉄道",
+   "wiki": "東武小泉線",
+   "table": "館林 - 西小泉間"
+  },
+  {
+   "line_id": "TOBU_KOIZUMI_OTA",
+   "line_name_ja": "東武小泉線（太田）",
+   "line_name_romaji": "Tobu Koizumi Line (Ota)",
+   "op": "東武鉄道",
+   "order": ["東小泉駅", "竜舞駅", "太田駅"],
+   "why": "The branch from Higashi-Koizumi to Ota, a line of its own as the Oshiage branch is. ja.wikipedia 東武小泉線 (駅一覧, 東小泉 - 太田間); the table's Ota row is not linked in the form the reader reads, so the order is written out."
+  },
+  {
+   "line_id": "TOBU_KIRYU",
+   "line_name_ja": "東武桐生線",
+   "line_name_romaji": "Tobu Kiryu Line",
+   "op": "東武鉄道",
+   "wiki": "東武桐生線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOBU_SANO",
+   "line_name_ja": "東武佐野線",
+   "line_name_romaji": "Tobu Sano Line",
+   "op": "東武鉄道",
+   "wiki": "東武佐野線",
+   "table": "駅一覧",
+   "why": "Tatebayashi and Watarase are in Gunma; Tajima onwards is in Tochigi."
+  },
+  {
+   "line_id": "JR_RYOMO",
+   "line_name_ja": "両毛線",
+   "line_name_romaji": "Ryomo Line",
+   "op": "東日本旅客鉄道",
+   "wiki": "両毛線",
+   "table": "駅一覧",
+   "to": "新前橋駅",
+   "why": "Oyama to Shin-Maebashi, the line's own ends; the table goes on to Takasaki over the Joetsu Line. Oyama to Komata is in Tochigi."
+  },
+  {
+   "line_id": "JR_SHINETSU_YOKOKAWA",
+   "line_name_ja": "信越本線（横川）",
+   "line_name_romaji": "Shin'etsu Line (Yokokawa)",
+   "op": "東日本旅客鉄道",
+   "wiki": "信越本線",
+   "table": "高崎駅 - 横川駅間",
+   "why": "Takasaki to Yokokawa, a line of its own: the Shin'etsu Line has been cut at Yokokawa since 1997, and JR_SHINETSU is the Niigata section. Toyooka-Daruma (豊岡だるま) is in the table as a station planned for 2027; it has no OSM node and no row, and its number stays free."
+  },
+  {
+   "line_id": "JR_AGATSUMA",
+   "line_name_ja": "吾妻線",
+   "line_name_romaji": "Agatsuma Line",
+   "op": "東日本旅客鉄道",
+   "wiki": "吾妻線",
+   "table": "駅一覧",
+   "from": "渋川駅",
+   "why": "Shibukawa to Omae, the line's own ends; the table starts at Shin-Maebashi, where its trains start."
+  },
+  {
+   "line_id": "JOMO_LINE",
+   "line_name_ja": "上毛電気鉄道上毛線",
+   "line_name_romaji": "Jomo Electric Railway Jomo Line",
+   "op": "上毛電気鉄道",
+   "wiki": "上毛電気鉄道上毛線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JOSHIN_LINE",
+   "line_name_ja": "上信電鉄上信線",
+   "line_name_romaji": "Joshin Electric Railway Joshin Line",
+   "op": "上信電鉄",
+   "wiki": "上信電鉄上信線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "WATARASE_KEIKOKU",
+   "line_name_ja": "わたらせ渓谷線",
+   "line_name_romaji": "Watarase Keikoku Line",
+   "op": "わたらせ渓谷鐵道",
+   "wiki": "わたらせ渓谷鐵道わたらせ渓谷線",
+   "table": "駅一覧",
+   "why": "Kiryu to Sori are in Gunma; Haramuko onwards is in Tochigi."
+  }
+ ]
+}

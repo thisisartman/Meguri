@@ -24,7 +24,8 @@ class BundledRailTest {
         // plus 122 Niigata stations on the rest of its lines (2026-12-22)
         // plus 586 on every line with stations in Tokyo, with their Saitama stations (2026-12-22)
         // plus 74 on the Saitama lines the Tokyo pass did not reach (2026-12-22)
-        assertEquals(1093, keys.size)
+        // plus 117 on every line with stations in Gunma (2027-01-02)
+        assertEquals(1210, keys.size)
     }
 
     @Test fun chichibuRailwayRunsHanyuToMitsumineguchi() {
