@@ -144,7 +144,7 @@ There are no controls.
 
 **How you get there.** It runs inside the Nearby sheet, over the map of Japan, while no catalogue is loaded (no item whose origin is not `USER`) (`ui/NearbyScreen.kt:169`, `ui/NearbyScreen.kt:241-257`). The search bar is hidden while it runs (`ui/NearbyScreen.kt:426`). The map stays on all of Japan, and the prefectures you choose are shaded in gold (`ui/NearbyScreen.kt:408-410`).
 
-The sheet sits at the height of its content, capped per step (60% of the screen for the first step, 75% for permissions, 40% while asking or loading, 60% for regions, 45% for the picker when pulled down, 50% for the closing sheet) (`ui/Onboarding.kt:80-92`).
+The sheet sits at the height of its content, capped per step (60% of the screen for the first step, 75% for permissions, 40% while asking or loading, 60% for regions) (`ui/Onboarding.kt`, `onboardingPeek`).
 
 **Step 1, start** (Welcome screen, two choices since 0.8.3; `ui/Onboarding.kt:137-151`).
 - Title "Welcome to Meguri".
@@ -1659,7 +1659,6 @@ Geofences and Travelling Alerts both go through the same rules, so they never di
 ### 3.21 Parts of the code the screens never reach
 
 These are in the code but no control leads to them, or they cannot do what their text says:
-- The onboarding's own picker, "What do you already have?", and its closing sheet (`ui/OnboardingPicker.kt`, steps `HAVE` and `FINISHED` in `ui/Onboarding.kt`). Since 0.8.5 "Add manually" opens Bulk add instead.
 - The map sections "Map", "Stamps on the map", "Cards on the map" and the MINE map ("Categories"); only "My Map" is opened (`ui/App.kt:67`, `ui/ProfileScreen.kt:87-89`, `ui/BookKinds.kt:211`).
 - The welcome card and its buttons "Load the Niigata catalogue" and "Load a CSV file" (`ui/WelcomeCard.kt`), replaced by the onboarding.
 - The Nearby card tile with "Collect" and "Photo" buttons (`ui/NearbyScreen.kt:671-690`), the item page's `NameBlock` (`ui/ItemScreen.kt:217-220`) and the alert distance menu with "Default (%1$s)" (`ui/AlertsSection.kt:317-345`).

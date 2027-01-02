@@ -335,14 +335,14 @@ fun NearbyScreen(
     val dataRun by more.jobs.running.collectAsStateWithLifecycle()
     val restoringText = dataRun?.takeIf { it.job == io.github.thisisartman.collectibles.data.DataJob.RESTORE }
         ?.let { DataJobText.progressText(ctxOnb.resources, it) }
-    // The picker and closing sheet carry on after the catalogue has loaded (#81 O3). The loading step stays too: the
-    // first pack fills the catalogue long before the last one is in (#134)
+    // The loading step carries on after the catalogue has loaded: the first pack fills the catalogue long before the
+    // last one is in (#134)
     val loadingRegions = onboarding.step == OnboardingStep.LOADING
-    val inOnboarding = noCatalogue || onboarding.afterLoad || loadingRegions
+    val inOnboarding = noCatalogue || loadingRegions
     // Onboarding: the sheet sits at its content's height (measured), up to the step's cap, and snaps there
     val onbMax = onboardingPeek(onboarding)
     var onbContentPx by remember(onboarding.step) { mutableIntStateOf(0) }
-    val onbPeek = if (onbContentPx > 0 && onboarding.step != OnboardingStep.HAVE) with(density) { (handlePx + onbContentPx).toDp() } + 16.dp else onbMax
+    val onbPeek = if (onbContentPx > 0) with(density) { (handlePx + onbContentPx).toDp() } + 16.dp else onbMax
     // The resting height eases to its new size, so the sheet no longer jumps when the Stamps / Cards tabs come and
     // go with Places and Collectibles (#225)
     // Phones (#287): pulled below its resting height the sheet stows to its handle, a little over the handle's height.
@@ -373,8 +373,6 @@ fun NearbyScreen(
     val sheet = rememberBottomSheetScaffoldState(
         bottomSheetState = androidx.compose.material3.rememberStandardBottomSheetState(skipHiddenState = false, confirmValueChange = confirmSheet),
     )
-    // The picker (#81 O3) opens expanded; pulled down, the map shows what it lists and frames it (idle while covered)
-    val picking = onboarding.step == OnboardingStep.HAVE
     val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
     // Stowed from full height, the sheet would settle back to full: lower it to its new resting place, the handle
     LaunchedEffect(phoneStowed) { if (phoneStowed && wide == null) runCatching { sheet.bottomSheetState.partialExpand() } }
@@ -448,12 +446,9 @@ fun NearbyScreen(
             // After "Add manually", Back returns to "How do you want to bring it in?"
             OnboardingStep.PERMISSIONS, OnboardingStep.REGIONS ->
                 onboarding.step = if (onboarding.already) OnboardingStep.ALREADY else OnboardingStep.START
-            // "N added to My book": Back does what its Done does (review B3, 2026-11-29)
-            OnboardingStep.FINISHED -> { onboarding.step = OnboardingStep.START; onboarding.already = false }
-            else -> {} // picker, loading, finish: stay
+            else -> {} // asking, loading: stay
         }
     }
-    LaunchedEffect(picking) { if (picking) { if (wide != null) wideStop = SheetStop.FULL else runCatching { sheet.bottomSheetState.expand() } } }
     // Upright on a tablet, searching raises the sheet to full height (above the keyboard), and leaving an empty search
     // puts it back where it was (owner, 2026-12-01: the search field was hidden behind the keyboard)
     var raisedFrom by remember { mutableStateOf<SheetStop?>(null) }
@@ -499,7 +494,7 @@ fun NearbyScreen(
         }
     }
     // When the onboarding ends the sheet settles to its resting height, so the map shows (owner's S23 run, 2026-11-10:
-    // it stayed fully up from the picker)
+    // it stayed fully up)
     var wasOnboarding by remember { mutableStateOf(inOnboarding) }
     LaunchedEffect(inOnboarding) {
         if (wasOnboarding && !inOnboarding) {
@@ -509,7 +504,6 @@ fun NearbyScreen(
         }
         wasOnboarding = inOnboarding
     }
-    val sheetDown = sheet.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.PartiallyExpanded
     // While Trip mode runs with a planned route (owner, 2026-12-09): the route, and what is within the trip's radius of
     // where you get on and off; things between stations are left out. "Show everything" in the sheet brings back the rest
     val alertsVm: AlertsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
@@ -522,14 +516,10 @@ fun NearbyScreen(
         val ids = tripPlan?.atStopIds.orEmpty()
         rows.filter { it.item.id in ids && !it.noneHere }.mapNotNull { it.toPin() }
     }
-    val route = if (onTrip && !picking) tripRoute else emptyList()
+    val route = if (onTrip) tripRoute else emptyList()
     // The map frames the trip's stops when the trip view comes up (Poco, 2026-12-09: it stayed where it was)
     LaunchedEffect(onTrip, tripAll, tripPins.size) { if (onTrip && !tripAll && tripPins.isNotEmpty()) fitTick++ }
-    val pins = if (picking) remember(onboarding.pickerShown) { onboarding.pickerShown.mapNotNull { it.toPin() } }
-        else if (onTrip && !tripAll && !searching) tripPins else pinsNearby
-    LaunchedEffect(picking, sheetDown, onboarding.pickerShown) {
-        if (picking && sheetDown) fitTick++
-    }
+    val pins = if (onTrip && !tripAll && !searching) tripPins else pinsNearby
     // Phones only: on a tablet the search bar is in the sheet, which stays
     LaunchedEffect(dropdownShown) { if (dropdownShown && wide == null) runCatching { sheet.bottomSheetState.partialExpand() } }
     // The help bubble (#192): once after this update, when the list is there and the onboarding is done; then on ?
@@ -553,32 +543,6 @@ fun NearbyScreen(
     // The list, the same in the phone's bottom sheet and in the tablet's sheet beside the islands (#151)
     val sheetBody: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().heightIn(min = if (inOnboarding) 0.dp else 300.dp)) {
-            if (onboarding.step == OnboardingStep.HAVE) {
-                val ctxPick = androidx.compose.ui.platform.LocalContext.current
-                OnboardingPicker(
-                    onboarding, rows, { vm.distanceTo(it) },
-                    // Where you are, to about 1 km: Nearest sorts again when it moves that far (a first rough fix
-                    // sorted Tokamachi first and never updated, owner's S23 run 2026-11-10)
-                    origin = here.fix?.let { Math.round(it.lat * 100) to Math.round(it.lng * 100) },
-                    onDone = { ids ->
-                        if (ids.isEmpty()) { onboarding.step = OnboardingStep.START; onboarding.already = false }
-                        // Collected today, the day they were added (#194)
-                        else vm.markOn(ids.toSet(), System.currentTimeMillis()) { made ->
-                            tick(); toastAdded(ctxPick, made.size)
-                            onboarding.step = OnboardingStep.FINISHED
-                        }
-                    },
-                    modifier = Modifier.height(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f).padding(horizontal = 16.dp),
-                )
-                return@Column
-            }
-            if (onboarding.step == OnboardingStep.FINISHED) {
-                val leave = { onboarding.step = OnboardingStep.START; onboarding.already = false }
-                Box(Modifier.onSizeChanged { onbContentPx = it.height }) {
-                    OnboardingFinished(onboarding.added.size, onProfile = { leave(); nav.openProfile() }, onDone = leave)
-                }
-                return@Column
-            }
             if (noCatalogue || loadingRegions) {
                 // #81: the onboarding replaces the welcome card (#58), in this sheet, over the map of Japan
                 val partialText = stringResource(R.string.onb_load_partial)
@@ -900,8 +864,6 @@ fun NearbyScreen(
             pins, here.fix?.let { it.lat to it.lng }, Modifier.fillMaxSize(),
             onPinTap = { tick(); picked = it }, onMapTap = {
                 picked = null; focus.clearFocus(); listOpen = false
-                // A tap on the map closes "N added to My book" (it stayed up while the owner used the map, 2026-11-10)
-                if (onboarding.step == OnboardingStep.FINISHED) { onboarding.step = OnboardingStep.START; onboarding.already = false }
             },
             anchor = pickedRow?.item?.lat?.let { lat -> pickedRow.item.lng?.let { lat to it } }, onAnchorScreen = { pinAt = it },
             recenter = recenter,
@@ -1169,7 +1131,6 @@ fun NearbyScreen(
                     "nearby", pins, here.fix?.let { it.lat to it.lng },
                     onPinTap = { tick(); picked = it }, onMapTap = {
                         picked = null; focus.clearFocus(); listOpen = false
-                        if (onboarding.step == OnboardingStep.FINISHED) { onboarding.step = OnboardingStep.START; onboarding.already = false }
                     },
                     anchor = pickedRow?.item?.lat?.let { lat -> pickedRow.item.lng?.let { lat to it } }, onAnchorScreen = { pinAt = it },
                     recenter = recenter, fitTick = fitTick,
