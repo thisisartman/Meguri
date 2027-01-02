@@ -94,6 +94,16 @@ class CatalogueReportTest {
         assertTrue("Place: 長岡市" in lines)
     }
 
+    // Poco check, 2027-01-02: Urasa Station's report subject read "浦佐駅 浦佐駅"
+    @Test fun aPlaceNamedLikeTheItemIsNotRepeated() {
+        val urasa = stamp.copy(nameJa = "浦佐駅", placeName = "浦佐駅", municipality = null)
+        val alone = CatalogueReport.subject(report(issue = ReportIssue.OTHER, item = urasa))
+        assertTrue(alone, alone.endsWith("Availability: 浦佐駅, something else"))
+        // The town stands in for a place named like the item
+        val town = CatalogueReport.subject(report(issue = ReportIssue.OTHER, item = urasa.copy(municipality = "南魚沼市")))
+        assertTrue(town, town.endsWith("Availability: 浦佐駅 南魚沼市, something else"))
+    }
+
     @Test fun aSpotWithNothingKnownHasNoStraySpaces() {
         assertEquals("[Meguri feedback] Availability: My spot, something else", CatalogueReport.subject(report(issue = ReportIssue.OTHER, item = spot)))
         assertEquals("[Meguri feedback] Add: My spot, new place", CatalogueReport.subject(report(issue = ReportIssue.NEW_PLACE, item = spot)))
