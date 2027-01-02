@@ -907,6 +907,9 @@
     <string name="addp_line_unclear">読み取りが不鮮明</string>
     <string name="addp_line_unknown">何か分かりません</string>
     <string name="addp_line_not_in_catalogue">まだカタログにありません</string>
+    <string name="addp_line_card_of">%1$sのカード</string>
+    <string name="addp_line_card_not_in_meguri">%1$sのカード。%1$sはまだMeguriにありません</string>
+    <string name="addp_line_card_not_in_catalogue">この番号のカードは地域のリストにありません</string>
     <string name="addp_line_which_company">どの鉄道会社のエキタグ？</string>
     <string name="addp_line_no_ekitag">この駅のエキタグはまだカタログにありません</string>
     <string name="addp_cand_name_company">名前が一致、%1$s</string>

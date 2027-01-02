@@ -89,6 +89,10 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: the Collected date picker opens on the photo's day, or today. Before, in the early morning in Japan it opened on the day before
 - Add photos: "No date on the tag" shows only for an Ekitag; a stamp or a cover photo with no date has no line under Collected
 - Add photos: the name of a spot of your own shows how many of its 80 letters are used once you are close to the limit
+- Add photos: manhole cards with red or yellow frames are read as cards, no longer as manhole covers. A card is known by its white border and its printed code or cover position, whatever its frame colour, and a card whose whole code is read is never filed as a cover. When only part of the code is read, such as 298-A001, the town printed on the card picks the card, or its cards are offered. A card of a region not on the phone says what was read instead of "No name read": "02-398-B002" with "Aomori card" and the region's Download button, or "Aomori card. Aomori isn't in Meguri yet" when there is no region to download
+- Add photos: a blurry card photo whose cover position is read with its degree, minute or second marks misread is a card, no longer a manhole cover. A cover photo with no card in it stays a cover
+- Add photos: a card picked by part of its code shows what was read, its town and the part of the code, in its sheet, and the sheet no longer says "No name found" beside a match
+- Add photos: a find removed from its page after Add is no longer listed under Added when you go back
 
 ### Changed
 - Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected

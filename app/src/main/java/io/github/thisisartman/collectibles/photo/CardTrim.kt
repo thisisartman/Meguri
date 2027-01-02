@@ -133,7 +133,7 @@ object CardTrim {
             val p = argb[i]; val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
             val mn = min(r, min(g, b)); val mx = max(r, max(g, b))
             white[i] = mn > 135 && mx - mn < 50
-            cool[i] = !white[i] && b >= r - 8 && mx > 60
+            cool[i] = !white[i] && (b >= r - 8 || warmFrame(r, g, b)) && mx > 60
             lum[i] = (r + g + b) / 3
         }
         val cx = w / 2f; val cy = h / 2f
@@ -221,7 +221,7 @@ object CardTrim {
             val p = argb[i]; val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
             val lo = min(r, min(g, b)); val hi = max(r, max(g, b))
             mn[i] = lo; spread[i] = hi - lo; lum[i] = (r + g + b) / 3
-            cool[i] = !(lo > 135 && hi - lo < 50) && b >= r - 8 && hi > 60
+            cool[i] = !(lo > 135 && hi - lo < 50) && (b >= r - 8 || warmFrame(r, g, b)) && hi > 60
         }
         val looks = listOf(
             BooleanArray(n) { !(mn[it] > 135 && spread[it] < 50) },
@@ -286,7 +286,7 @@ object CardTrim {
             val p = argb[i]; val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
             val mn = min(r, min(g, b)); val mx = max(r, max(g, b))
             white[i] = mn > 135 && mx - mn < 50
-            cool[i] = !white[i] && b >= r - 8 && mx > 60
+            cool[i] = !white[i] && (b >= r - 8 || warmFrame(r, g, b)) && mx > 60
             lum[i] = (r + g + b) / 3
         }
         val notWhite = BooleanArray(n) { !white[it] }
@@ -371,11 +371,21 @@ object CardTrim {
     /** Focal lengths tried for [cardAspect], as a share of the picture's diagonal: wide (23 mm), 2x, 3x, and far away. */
     private val LENSES = floatArrayOf(0.53f, 0.8f, 1.2f, 1000f)
 
-    /** A card's frame or banner blue, from steel blue to a navy in shade (27,33,57); not a bluish grey. */
+    /**
+     * A card's frame or banner ink: blue, from steel blue to a navy in shade (27,33,57), not a bluish grey; or the red
+     * and yellow of other regions' cards ([warmFrame]).
+     */
     private fun deepBlue(p: Int): Boolean {
         val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF
-        return b - r >= 25 && 2 * b >= 3 * r && b >= g - 10
+        return (b - r >= 25 && 2 * b >= 3 * r && b >= g - 10) || warmFrame(r, g, b)
     }
+
+    /**
+     * A red or yellow card frame (Poco check of 0.8.5: red frames, about (190,30,45), and yellow ones, about
+     * (235,175,25), were never found): a strong warm colour, red well over blue. Not a wooden desk, skin or a
+     * beige box, whose red is only a little over their blue.
+     */
+    internal fun warmFrame(r: Int, g: Int, b: Int): Boolean = r >= 120 && r - b >= 110 && r >= g - 10
 
     /**
      * Share of deep blue points in a strip just inside each side of frame [q] (top, right, bottom, left), laid out on

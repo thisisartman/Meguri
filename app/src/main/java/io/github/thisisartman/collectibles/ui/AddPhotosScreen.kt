@@ -316,6 +316,8 @@ private fun AddedList(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit
     val ja = isJapanese()
     val rowsNow by vm.rows.collectAsStateWithLifecycle()
     val byId = remember(rowsNow) { rowsNow.associateBy { it.item.id } }
+    // A find removed from its page after Add leaves the list (Poco retest of 0.8.5: Back still listed it)
+    androidx.compose.runtime.LaunchedEffect(rowsNow) { vm.dropGoneAdded() }
     BackHandler(onBack = onClose)
     val added = st.added.orEmpty()
     val fresh = added.filter { it.row.outcome == AddPhotos.Outcome.NEW }
@@ -464,6 +466,9 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
     AddPhotos.Line.WhichCompany -> stringResource(R.string.addp_line_which_company)
     AddPhotos.Line.NoEkitag -> stringResource(R.string.addp_line_no_ekitag)
     AddPhotos.Line.NotInCatalogue -> stringResource(R.string.addp_line_not_in_catalogue)
+    is AddPhotos.Line.CardOfRegion -> stringResource(R.string.addp_line_card_of, prefectureName(line.prefecture, ja))
+    is AddPhotos.Line.CardNotInMeguri -> prefectureName(line.prefecture, ja).let { stringResource(R.string.addp_line_card_not_in_meguri, it) }
+    AddPhotos.Line.CardNotInCatalogue -> stringResource(R.string.addp_line_card_not_in_catalogue)
     AddPhotos.Line.Already -> stringResource(R.string.addp_g_already)
     is AddPhotos.Line.CoverOnly -> line.day?.takeIf { withDay }?.let { stringResource(R.string.addp_line_cover_only, addpDay(it, ja)) }
         ?: stringResource(R.string.addp_line_cover_only_undated)
@@ -562,8 +567,9 @@ private fun ReviewRow(
                 }
                 if (needs) {
                     // A name read clearly, in a region not on the phone or out of date: that region's download (owner, 2026-12-22)
+                    // (a card's code read too, unless Meguri has no download for its region: Poco check of 0.8.5)
                     val region = p.region
-                    if (p.problem == AddPhotos.Problem.NOT_ON_PHONE && region != null && onRegion != null) {
+                    if (AddPhotos.offersRegion(p) && region != null && onRegion != null) {
                         TextButton(onClick = onRegion, contentPadding = PaddingValues(horizontal = 0.dp)) {
                             Text(stringResource(if (regionUpdate[region] == true) R.string.addp_region_update else R.string.addp_region_download, prefectureName(region, ja)))
                         }
@@ -748,9 +754,14 @@ private fun OnePhotoSheet(
                     Thumb(p, 112)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(p.read ?: p.stampRead ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
-                            color = if ((p.read ?: p.stampRead) == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                        // What was read, as the row says it; No name found only with nothing picked (Poco retest of 0.8.5:
+                        // No name found beside Card number matches)
+                        val readHere = AddPhotos.sheetRead(answered)
+                        if (readHere != null || AddPhotos.saysNoNameFound(answered)) {
+                            Text(stringResource(R.string.addp_read_from), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(readHere ?: stringResource(R.string.addp_no_name_found), style = MaterialTheme.typography.titleLarge,
+                                color = if (readHere == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                        }
                         // The same day the row shows: the tag's date, else the photo's own (trial 0.8.2)
                         Text(p.date?.let { addpDay(it, ja) } ?: stringResource(R.string.addp_date_none), style = MaterialTheme.typography.titleMedium,
                             color = if (p.date == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
@@ -796,7 +807,8 @@ private fun OnePhotoSheet(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.addp_what), style = MaterialTheme.typography.titleSmall)
-                    if (cands.isEmpty()) Explain(stringResource(R.string.addp_none))
+                    // A card's code read that no card on the phone has: whose card it is, as its row says (Poco check of 0.8.5)
+                    if (cands.isEmpty()) Explain(if (p.cardRead != null) lineText(AddPhotos.needsLine(p), ja) else stringResource(R.string.addp_none))
                     cands.forEachIndexed { i, m ->
                         Row(Modifier.fillMaxWidth().clickable { pick = i }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(pick == i, { pick = i })

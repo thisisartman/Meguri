@@ -832,8 +832,8 @@ class MainViewModel @Inject constructor(
                     ?: io.github.thisisartman.collectibles.data.SharedPhoto(uri.toString())
                 val r = reads.getOrNull(i)
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
-                    stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
-                    .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
+                    stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null || r?.card == true)
+                    .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true, card = r?.card == true) }
             }.let { ps ->
                 val inMeguri = already.await()
                 // An Ekitag screen found by its look only counts on an item of the station it names (owner, 2026-12-31)
@@ -868,6 +868,22 @@ class MainViewModel @Inject constructor(
                 val index = packs.cachedIndex()
                 val installed = packs.installed.value
                 val local = items.mapNotNull { it.prefecture }.toSet()
+                // A card's code read (Poco check of 0.8.5): its region's download when Meguri has one and it isn't on the
+                // phone or is out of date; "isn't in Meguri yet" only when the server's list is known and lacks it
+                shots = shots.map { s ->
+                    val read = s.cardRead ?: return@map s
+                    // A town alone read off a card ("試作村"): its prefecture by the town's name, when only one has it
+                    val pref = s.region ?: towns.filter { it.first == read }.map { it.second }.distinct().singleOrNull() ?: return@map s
+                    val p = if (s.region == null) s.copy(region = pref) else s
+                    val ofPref = index?.of(pref).orEmpty()
+                    when {
+                        index != null && ofPref.isEmpty() -> if (pref in local) p.copy(region = null) else p.copy(regionPublished = false)
+                        index == null -> if (pref in local) p.copy(region = null) else p
+                        CatalogueRegions.baseState(ofPref, installed, pref in local) in setOf(RegionState.NOT_DOWNLOADED, RegionState.UPDATE_AVAILABLE, RegionState.PARTIAL) ->
+                            p.copy(regionPublished = true)
+                        else -> p.copy(region = null)
+                    }
+                }
                 regionUpdate = shots.mapNotNull { it.region }.distinct().associateWith { pref ->
                     index != null && CatalogueRegions.baseState(index.of(pref), installed, pref in local) == RegionState.UPDATE_AVAILABLE
                 }
@@ -957,16 +973,32 @@ class MainViewModel @Inject constructor(
             // Each on the thing its kind is ([CollectionRepository.routedItem]): an Ekitag picked for a station's stamp on
             // the station's Ekitag (owner, 2026-12-31), and the row opens that thing
             var opens: String? = null
+            val finds = LinkedHashSet<String>()
+            var rowPhotos = 0
             for (s in row.group.shots) {
                 val target = repo.routedItem(itemId, s.kind)
                 if (opens == null) opens = target
                 // A Type picked by hand is kept as picked (owner, 2027-01-01)
-                if (repo.addOldPhoto(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s), asked = s.kindChosen)) photos++
+                repo.addOldPhotoFind(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s), asked = s.kindChosen)
+                    ?.let { finds += it; rowPhotos++ }
             }
-            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId)
+            photos += rowPhotos
+            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId, finds, rowPhotos)
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = _addPhotos.value?.addedAs(added, photos)
+    }
+
+    /**
+     * The list after Add without the rows whose finds are gone (Poco retest of 0.8.5: a find removed from its page was
+     * still listed on Back), checked each time the collection changes while the list shows.
+     */
+    fun dropGoneAdded() {
+        val finds = _addPhotos.value?.added?.flatMap { it.finds }?.takeIf { it.isNotEmpty() } ?: return
+        viewModelScope.launch {
+            val gone = repo.goneFinds(finds)
+            if (gone.isNotEmpty()) _addPhotos.value = _addPhotos.value?.withoutGone(gone)
+        }
     }
 
     /** Adds each group's photos to the item chosen for it. Returns photos copied and items they went to. */
