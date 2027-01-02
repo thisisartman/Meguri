@@ -276,6 +276,19 @@ fun ItemPageScreen(
     fun lineLabel(l: Line) = lineName(l, ja)
     val linesById = remember(hereLines, stations, ids) { linesByItem(ids, hereLines, stations) }
     fun tagLine(name: String?) = tagLineName(name, hereLines, ja)
+    // What is at each line here (owner, 2027-01-02): a stamp and an Ekitag mark per line; a line with neither waits in
+    // the menu's Hidden lines, and a hold on a line sets it. Only on a station's own page
+    val lineMarks by vm.lineMarks.collectAsStateWithLifecycle()
+    val stationKey = remember(place.things, page) {
+        if (atStation && page is PageOf.APlace) io.github.thisisartman.collectibles.data.LineAvailability.stationKey(place.things.map { it.item }) else null
+    }
+    val lineHere = remember(hereLines, place.things, stations, lineMarks, stationKey) {
+        if (stationKey == null) emptyMap() else io.github.thisisartman.collectibles.data.LineAvailability.of(hereLines, place.things, stations, lineMarks)
+    }
+    val shownLines = remember(hereLines, lineHere) { io.github.thisisartman.collectibles.data.LineAvailability.visible(hereLines, lineHere) }
+    val hiddenLines = remember(hereLines, lineHere) { io.github.thisisartman.collectibles.data.LineAvailability.hidden(hereLines, lineHere) }
+    var showHidden by rememberSaveable(place.id) { mutableStateOf(false) }
+    var markLine by rememberSaveable(place.id) { mutableStateOf<String?>(null) }
 
     // The top picture: a place's own picture, or the collectible's photo, else a manhole card's catalogue picture
     val cards by io.github.thisisartman.collectibles.photo.CardPictures.have.collectAsStateWithLifecycle()
@@ -319,6 +332,17 @@ fun ItemPageScreen(
             onDismiss = { addingPhoto = null },
         )
     }
+    if (showHidden && hiddenLines.isNotEmpty()) HiddenLinesSheet(
+        hiddenLines.map { LineLabel(it, it.colour) }, ja, onOpenLine?.let { o -> { l: Line -> showHidden = false; o(l.id) } },
+        onMark = { l -> markLine = l.id }, onDismiss = { showHidden = false },
+    )
+    val marking = markLine?.let { id -> hereLines.firstOrNull { it.id == id } }
+    if (marking != null && stationKey != null) LineMarkSheet(
+        LineLabel(marking, marking.colour), Places.name(place, ja), lineHere[marking.id] ?: io.github.thisisartman.collectibles.data.LineHere(false, false), ja,
+        onSet = { stamp, ekitag -> confirm(); vm.setLineMark(stationKey, marking.id, stamp, ekitag) },
+        onOpen = onOpenLine?.let { o -> { markLine = null; showHidden = false; o(marking.id) } },
+        onDismiss = { markLine = null },
+    )
     // Add a photo: an Ekitag is a screenshot, so straight to the photo picker
     fun addPhoto(t: ItemRow) { if (t.item.type == ItemType.EKITAG) choose(t) else addingPhoto = t }
 
@@ -338,7 +362,10 @@ fun ItemPageScreen(
             ?: page.row.item.cardTitle(ja).first
     }
     val allFinds = remember(findsById) { findsById.values.flatten() }
-    val boxLines = remember(page, allFinds, hereLines, linesById, ja) { boxLines(page, allFinds, hereLines, linesById, ja) }
+    // A station's box names the lines its page lists, so its "+N more" counts those only
+    val boxLines = remember(page, allFinds, hereLines, shownLines, linesById, ja) {
+        boxLines(page, allFinds, if (page is PageOf.APlace) shownLines else hereLines, linesById, ja)
+    }
     val marks = remember(page) { typeMarks(page) }
 
     // Tips on the first place page: what the squares and Collect do, and Cover directions where there is a card (#224)
@@ -398,7 +425,14 @@ fun ItemPageScreen(
                     Icon(Icons.Outlined.Map, contentDescription = stringResource(R.string.page_show_on_map))
                 }
                 PageMenu(
-                    extra = { close -> PageMergeMenuItem(pageMerge, ja, close) },
+                    extra = { close ->
+                        PageMergeMenuItem(pageMerge, ja, close)
+                        // Lines with nothing to collect here (owner, 2027-01-02); none hidden, no item
+                        if (hiddenLines.isNotEmpty()) DropdownMenuItem(
+                            text = { Text(stringResource(R.string.lines_hidden_menu, hiddenLines.size)) },
+                            onClick = { close(); showHidden = true },
+                        )
+                    },
                     onEdit = { suggest = null; editing = true },
                     onReport = { kind -> reporting = main.item to kind },
                     removeLabel = if (canRemove) (if (own) R.string.item_remove else R.string.item_remove_collection) else null,
@@ -480,7 +514,9 @@ fun ItemPageScreen(
                     } else PlaceInfo(
                         place, page, main, vm, ja,
                         counted = pageThings(page),
-                        lines = hereLines.map { LineLabel(it, it.colour) },
+                        lines = shownLines.map { LineLabel(it, it.colour) },
+                        lineMarks = lineHere.takeIf { stationKey != null },
+                        onMarkLine = if (stationKey != null) { l: Line -> markLine = l.id } else null,
                         meters = here.fix?.let { Places.nearestM(place, it.lat, it.lng) },
                         finds = findsById[main.item.id].orEmpty(),
                         onOpenLine = onOpenLine,
@@ -772,10 +808,12 @@ private fun ItemBox(name: String, lines: List<BoxLine>, marks: List<TypeMark>, o
                 lines.forEach { l ->
                     when (l) {
                         is BoxLine.Collected -> BoxRow(Icons.Outlined.CheckCircle, dateText(l.day), c.primary)
-                        is BoxLine.Tag -> BoxRow(
-                            if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info,
-                            if (l.more > 0) l.text + sep() + stringResource(R.string.lines_more, l.more) else l.text,
-                        )
+                        is BoxLine.Tag -> {
+                            val moreText = stringResource(R.string.lines_more, l.more)
+                            val (names, count) = l.parts { moreText }
+                            BoxRow(if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info, names)
+                            count?.let { BoxMore(it) }
+                        }
                         is BoxLine.Location -> BoxRow(
                             Icons.Outlined.LocationOn,
                             if (ja) listOfNotNull(l.prefecture, l.city).joinToString("") else l.prefecture?.let { prefectureName(it, false) }.orEmpty(),
@@ -809,6 +847,12 @@ private fun BoxRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: 
         Spacer(Modifier.width(6.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** The lines left out, under the names ("+6 more", ほか6路線): never cut; at a large text size it wraps instead. */
+@Composable
+private fun BoxMore(text: String) {
+    Text(text, Modifier.padding(start = 22.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** A type mark: a rounded square for the place's kind, a circle for a kind of collectible, with its counts. */
@@ -864,13 +908,14 @@ private fun pageOpen(page: PageOf, onPhone: Boolean): OpenBlock? {
 private fun PlaceInfo(
     place: Place, page: PageOf, main: ItemRow, vm: MainViewModel, ja: Boolean, counted: List<ItemRow>, lines: List<LineLabel>, meters: Double?,
     finds: List<FindWithPhotos>, onOpenLine: ((String) -> Unit)?, onEdit: () -> Unit,
+    lineMarks: Map<String, io.github.thisisartman.collectibles.data.LineHere>? = null, onMarkLine: ((Line) -> Unit)? = null,
 ) {
     val item = main.item
     val group = groupOf(item)
     val onPhone = onPhoneOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         if (lines.isNotEmpty()) InfoSection(stringResource(R.string.info_lines), Modifier.padding(bottom = 8.dp)) {
-            LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } })
+            LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } }, marks = lineMarks, onMark = onMarkLine)
         }
         Places.name(place, !ja).takeIf { it != Places.name(place, ja) }?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

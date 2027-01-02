@@ -46,7 +46,7 @@ internal object RestoreGuard {
         before.items.toSet() != now.items.toSet() || before.finds.toSet() != now.finds.toSet() ||
             before.photos.map { it.id }.toSet() != now.photos.map { it.id }.toSet() ||
             before.collectionTypes.toSet() != now.collectionTypes.toSet() ||
-            before.details.toSet() != now.details.toSet()
+            before.details.toSet() != now.details.toSet() || before.lineMarks.toSet() != now.lineMarks.toSet()
 }
 
 /** A checked backup, ready to restore. [dir] holds its extracted database until [BackupRestore.discard]. */
@@ -82,6 +82,8 @@ class AllRows(
     val collectionTypes: List<CollectionType> = emptyList(),
     // Schema v12 (item pages): card details; empty from an older backup
     val details: List<ItemDetail> = emptyList(),
+    // Schema v12 (0.8.5): your line marks; empty from an older backup
+    val lineMarks: List<LineMark> = emptyList(),
 )
 
 /**
@@ -237,12 +239,14 @@ class BackupRestore @Inject constructor(
 
     private suspend fun readBackup(info: BackupInfo): AllRows {
         val file = File(info.dir, CollectiblesDb.NAME)
+        // A backup from a 0.8.5 test build's 12 without line marks restores too
+        runCatching { CollectiblesDb.repairOld12(file) }
         val source = Room.databaseBuilder(context, CollectiblesDb::class.java, file.absolutePath)
             .addMigrations(*CollectiblesDb.MIGRATIONS)
             .build()
         try {
             val d = source.dao()
-            val rows = AllRows(d.allItems(), d.allFinds(), d.allPhotos(), d.allLines(), d.allLineStations(), d.allCollectionTypes(), d.allDetails())
+            val rows = AllRows(d.allItems(), d.allFinds(), d.allPhotos(), d.allLines(), d.allLineStations(), d.allCollectionTypes(), d.allDetails(), d.allLineMarks())
             if (rows.items.size != info.items || rows.finds.size != info.finds || rows.photos.size != info.photos) {
                 throw BackupError.Damaged("row counts changed while reading")
             }
@@ -269,6 +273,7 @@ class BackupRestore @Inject constructor(
             dao.deleteAllLineStations()
             dao.deleteAllLines()
             dao.deleteAllDetails()
+            dao.deleteAllLineMarks()
             dao.deleteAllItems()
             dao.deleteAllCollectionTypes()
             dao.insertCollectionTypes(rows.collectionTypes)
@@ -278,6 +283,7 @@ class BackupRestore @Inject constructor(
             dao.insertFinds(rows.finds)
             dao.insertPhotos(rows.photos)
             dao.insertDetails(rows.details)
+            dao.insertLineMarks(rows.lineMarks)
             check(dao.itemCount() == rows.items.size && dao.findTotal() == rows.finds.size && dao.photoTotal() == rows.photos.size) {
                 "Row counts differ after copying"
             }
@@ -286,7 +292,7 @@ class BackupRestore @Inject constructor(
     }
 
     private suspend fun phoneRows() =
-        AllRows(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails())
+        AllRows(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails(), dao.allLineMarks())
 
     /**
      * Add from a backup (#209): reads a checked backup and works out what it adds and where it differs from this phone.
@@ -350,6 +356,7 @@ class BackupRestore @Inject constructor(
             if (removedSet.isNotEmpty()) dao.clearMissingCovers()
             dao.insertLines(ops.newLines)
             dao.insertLineStations(ops.newLineStations)
+            dao.insertLineMarks(ops.newLineMarks)
             dao.insertFinds(ops.newFinds)
             check(dao.updateFinds(ops.findUpdates) == ops.findUpdates.size) { "A find to fill in is gone" }
             dao.insertPhotos(ops.newPhotos)
