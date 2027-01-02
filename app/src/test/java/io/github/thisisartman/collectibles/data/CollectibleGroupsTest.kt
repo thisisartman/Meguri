@@ -50,12 +50,12 @@ class CollectibleGroupsTest {
         listOf(ItemType.EKI_STAMP, ItemType.GOSHUIN, ItemType.MANHOLE_CARD, ItemType.PLACE, ItemType.CUSTOM).forEach {
             assertTrue(it.name, !CollectibleGroups.onPhone(it, null))
         }
-        // Your own: one saved in Digital, one from before groups with the Ekitag icon, one in Stamps with the Ekitag icon
+        // Your own: one saved in Digital, and one from before groups with the Ekitag icon (both sat in Digital)
         assertTrue(CollectibleGroups.onPhone(cat("a", "collect", group = "digital")))
         assertTrue(CollectibleGroups.onPhone(cat("b", "ekitag")))
-        assertTrue(CollectibleGroups.onPhone(cat("c", "ekitag", group = "stamps")))
         assertTrue(CollectibleGroups.onPhone(ItemType.CUSTOM, cat("a", "collect", group = "digital")))
-        // Paper ones are not
+        // Paper ones are not, also one made in Stamps with the Ekitag icon: it kept its Open block and Ask at before
+        assertTrue(!CollectibleGroups.onPhone(cat("c", "ekitag", group = "stamps")))
         assertTrue(!CollectibleGroups.onPhone(cat("d", "stamp", group = "stamps")))
         assertTrue(!CollectibleGroups.onPhone(cat("e", "ekitag", group = "cards")))
         assertTrue(!CollectibleGroups.onPhone(cat("f", "collect")))

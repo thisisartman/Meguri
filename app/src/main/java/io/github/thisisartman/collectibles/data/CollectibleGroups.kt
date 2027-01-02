@@ -49,8 +49,8 @@ object CollectibleGroups {
 
     /**
      * Collected on the phone, not on paper (an Ekitag): no opening hours, no sentence for the staff, and a phone mark
-     * beside its name in Stamps. One of your own is when it was saved in the Digital group, or has the Ekitag icon in
-     * Stamps (also from before groups, when the icon decided).
+     * beside its name in Stamps. One of your own is when it sat in the Digital group: saved there, or made before groups
+     * with the Ekitag icon (the icon decided then). One made in Stamps with the Ekitag icon stays a paper stamp, as before.
      */
     fun onPhone(type: ItemType, custom: CollectionType?): Boolean = when (type) {
         ItemType.EKITAG -> true
@@ -59,7 +59,7 @@ object CollectibleGroups {
     }
 
     fun onPhone(c: CollectionType): Boolean =
-        c.groupKey == CollectibleGroup.LEGACY_DIGITAL || (c.icon == "ekitag" && of(c) == CollectibleGroup.STAMPS)
+        c.groupKey == CollectibleGroup.LEGACY_DIGITAL || (c.groupKey == null && c.icon == "ekitag")
 
     /** The group of an item: a built-in type's own, else its category's ([custom], null when not known). */
     fun ofItem(type: ItemType, custom: CollectionType?): CollectibleGroup? = of(type) ?: custom?.let { of(it) }
