@@ -49,6 +49,9 @@ def main(path, data_name="tokyo-new-lines.json", only_pref=None):
             if same is not None:
                 row.update({k: same[k] for k in COPY})
                 row["catalog_key"] = s["key"]
+                if "availability" in cols:
+                    # the regional catalogue's rows from the packs carry it, with no note to derive it from
+                    row["availability"] = same["availability"]
             else:
                 note = f"{s['note']} {data['notes']}" if s.get("note") else data["notes"]
                 row.update(type="EKI_STAMP", catalog_key=s["key"], name_ja=s["name_ja"], name_romaji=s["name_romaji"],
