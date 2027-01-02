@@ -126,6 +126,27 @@ class OpeningHoursTest {
     }
 
     /**
+     * What a reading does, in words a diff can compare: may vary, the open days of three weeks (Sports Day, Labour
+     * Thanksgiving, the year end) and the status at 12:30 and 18:30 on a Wednesday and a Saturday.
+     */
+    private fun behaviour(s: OpeningHours.Schedule): String {
+        val say = { st: Status ->
+            when (st) {
+                is Status.OpenUntil -> "until ${st.close}"
+                is Status.OpensAt -> "at ${st.open}"
+                is Status.ClosedForToday -> "done"
+                Status.ClosedToday -> "closed"
+                Status.OpenToday -> "open"
+            }
+        }
+        val weeks = listOf("2026-10-12", "2026-11-23", "2026-12-28", "2027-01-04").joinToString(" ") { d ->
+            OpeningHours.weekDays(s, LocalDate.parse(d)).joinToString("") { if (it.second) "o" else "-" }
+        }
+        val times = listOf("2026-11-18T12:30", "2026-11-18T18:30", "2026-11-21T12:30", "2026-11-21T18:30").joinToString(" ") { say(OpeningHours.status(s, at(it))) }
+        return "${if (s.approximate) "vary" else "sure"} $weeks | $times"
+    }
+
+    /**
      * Every distinct hours text in the region packs (v2.3.1) and the bundled catalogue, 2026-12-30: how many are read,
      * and the unread ones written to build/ so a change in coverage can be looked at.
      */
@@ -135,8 +156,12 @@ class OpeningHoursTest {
         val rowsOf = { l: List<Map<String, String>> -> l.sumOf { it.getValue("rows").toInt() } }
         println("OpeningHours region packs: ${read.size} of ${rows.size} texts read (${rowsOf(read)} of ${rowsOf(rows)} rows)")
         File("build/hours-unread.txt").writeText(unread.joinToString("\n") { "${it["rows"]}\t${it["hours_text"]}\t${it["closed_days"]}" })
+        File("build/hours-read.txt").writeText(read.joinToString("\n") { "${it["hours_text"]}\t${it["closed_days"]}\t${behaviour(OpeningHours.parse(it["hours_text"], it["closed_days"])!!)}" })
         // Exact on purpose: reading more (or fewer) texts is a choice, so this number is changed with it.
-        // 187 before item pages; 15-100-A001 and 11-442-B001 (営業日 … 確認) since.
-        assertEquals(189, read.size)
+        // 187 before item pages; 15-100-A001 and 11-442-B001 (営業日 … 確認) since. 329 (625 of 772 rows) since
+        // 2026-12-31: ただし exceptions, dotted day lists, nth weekdays and holiday wordings, labelled day kinds, breaks;
+        // two texts with a break read as open hours before are read with the break now. The texts that must stay
+        // unread are in OpeningHoursShapesTest.trapsStayUnread.
+        assertEquals(329, read.size)
     }
 }

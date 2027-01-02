@@ -60,6 +60,8 @@ val SOURCES = listOf(
     Credit("国土交通省 (MLIT): roadside stations", R.string.credit_mlit_michi, "PDL 1.0", "https://www.mlit.go.jp/road/Michi-no-Eki/list.html", "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0"),
     // A few dam positions came from Wikidata (loadgeo.py: wikidata_st_dams.json, wikidata_gongendo.json)
     Credit("Wikidata", R.string.credit_wikidata, "CC0 1.0", "https://www.wikidata.org", CC0),
+    // Railway line colours missing from OpenStreetMap (tools: line_colours.py, data/line-colours.json)
+    Credit("Wikipedia (日本語)", R.string.credit_wikipedia, "CC BY-SA 4.0", "https://ja.wikipedia.org", "https://creativecommons.org/licenses/by-sa/4.0/"),
     Credit("国土地理院 (GSI)", R.string.credit_gsi, "Terms", "https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html", "https://www.gsi.go.jp/LAW/2930-index.html"),
 )
 

@@ -44,6 +44,16 @@ DROP_SENTENCES = [
 ]
 NOT_CONFIRMED = "Paper stamp not confirmed at this station."
 
+# Optional columns of schema v12 (item pages). A pack whose rows all leave one empty is written without it, so a
+# catalogue that gains a column only changes the packs that use it (the app reads columns by name; older files have none)
+OPTIONAL_COLUMNS = ["building_spot", "handout_status", "handout_since", "official_text", "price_yen", "line_colour"]
+
+
+def pack_columns(header, group):
+    """The indexes of [header] a pack of [group] carries: all but the optional columns no row of it fills."""
+    return [i for i, name in enumerate(header)
+            if name not in OPTIONAL_COLUMNS or any(row[i].strip() for row in group)]
+
 
 def clean_notes(text):
     for pat in DROP_SENTENCES:
@@ -118,8 +128,9 @@ def main(argv):
         name = f"{code}-{slug}.csv.gz"
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
-        w.writerow(header)
-        w.writerows(group)
+        keep = pack_columns(header, group)
+        w.writerow([header[i] for i in keep])
+        w.writerows([row[i] for i in keep] for row in group)
         # mtime=0 so the same rows always give the same file and checksum
         with open(os.path.join(out, name), "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
             gz.write(buf.getvalue().encode("utf-8"))

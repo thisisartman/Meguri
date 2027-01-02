@@ -42,6 +42,15 @@ class OpenBlockTest {
         assertEquals(listOf(false, true, false, false, false, false, false), w.map { it.today })
     }
 
+    @Test fun theExceptionStaysAsWrittenUnderTheStatus() {
+        val h = "9：00～17：00 ただし、毎週月曜日（祝日を除く）、年末年始、臨時休館日はお休みです"
+        val b = OpenBlock.of(item(h), tue)!!
+        assertEquals(Status.OpenUntil(LocalTime.of(17, 0)), b.status)
+        assertTrue(b.approximate) // 臨時休館日: "dates may vary"
+        assertEquals(h, b.rawText)
+        assertEquals(listOf(false, true, true, true, true, true, true), b.week!!.map { it.open })
+    }
+
     @Test fun unreadHoursShowAsWrittenWithCallAndNoWeek() {
         val b = OpenBlock.of(item("要予約、詳しくはお問い合わせください", phone = "025-378-4101"), tue)!!
         assertNull(b.status); assertNull(b.week); assertFalse(b.approximate)
@@ -83,6 +92,10 @@ class OpenBlockTest {
             Triple("10:00～17:30（水曜、木曜、祝日、年末年始を除く。臨時休業あり）", "2026-11-25", listOf(false, true, false, false, true, true, true)),
             Triple("10:00～21:00（営業日は店舗のページで確認）", "2026-12-22", all),
             Triple("平日・土 9:00～21:00／日祝 9:00～18:00（第2木曜、月末、12/29～1/3は休館）", "2026-11-12", listOf(true, true, true, false, true, true, true)),
+            // Read since 2026-12-31: the 2nd and 4th Monday, the exception after ただし, a weekend list with dots
+            Triple("9:00～17:00（第2・第4月曜（祝日なら翌日）、12/29～1/3を除く）", "2026-12-14", listOf(false, true, true, true, true, true, true)),
+            Triple("9：00～17：00 ただし、年末年始はお休みです", "2026-12-30", listOf(true, false, false, false, false, false, false)),
+            Triple("8:30～17:00（土・日・祝日を含む）", "2026-12-22", all),
         ).forEach { (hours, day, open) ->
             val b = OpenBlock.of(item(hours), at(day + "T12:00"))
             assertNotNull(hours, b?.status)
@@ -95,9 +108,6 @@ class OpenBlockTest {
     @Test fun unreadShapesKeepTheTextAndCall() {
         listOf(
             "①10:00～19:30 定休日　火曜日; ②（平日）9:00～16:00 （土・日・祝）9:00～17:00", // two counters
-            "9:00～17:00（第2・第4月曜（祝日なら翌日）、12/29～1/3を除く）",
-            "9：00～17：00 ただし、年末年始はお休みです",
-            "8:30～17:00（土・日・祝日を含む）",
             "平日 9:00～17:00／土日祝・年末年始 10:00～15:00（土日祝・年末年始は予約が必要）",
             "9:00～17:00（土曜、日曜以外の祝日を除く）",
             "9:00～16:00（最終入場時間まで。季節で変わる）",
