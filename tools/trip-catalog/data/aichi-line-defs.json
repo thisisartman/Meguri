@@ -1,0 +1,336 @@
+{
+ "about": "Input of build_aichi_lines.py: every railway line with a station in Aichi (no pack had Aichi stations before). Keys as in tokyo-line-defs.json. Lines running on into Gifu, Mie, Shizuoka or Nagano are numbered over their whole length; only the Aichi stations get rows, so a later pack for those prefectures adds rows without renumbering. Not included: the Meitetsu Kakamigahara Line (no Aichi station), the Yutorito Line guideway bus.",
+ "romaji": {
+  "吉良吉田駅": "Kira-Yoshida Station",
+  "西尾口駅": "Nishioguchi Station"
+ },
+ "osm_names": {},
+ "extra_nodes": [
+  {
+   "id": 9215518774,
+   "lat": 35.0911964,
+   "lon": 136.9021293,
+   "tags": {
+    "name": "名電築港",
+    "name:en": "Meiden-Chiko"
+   },
+   "pref": "愛知県",
+   "why": "A passenger station (ja.wikipedia 名電築港駅) whose OSM node is tagged railway=yard, so the station snapshot misses it. Node read 2027-01-02."
+  }
+ ],
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道新幹線",
+   "table": "駅一覧",
+   "why": "The Tokyo pass's line over its whole length; its Tokyo stations keep their numbers."
+  },
+  {
+   "line_id": "JR_TOKAIDO_CENTRAL",
+   "line_name_ja": "東海道本線",
+   "line_name_romaji": "Tokaido Main Line",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道線 (静岡地区)",
+   "table": "駅一覧",
+   "from": "熱海駅",
+   "then": [
+    [
+     "東海道線 (名古屋地区)",
+     "駅一覧"
+    ]
+   ],
+   "why": "JR Central's Tokaido Line from Atami to Maibara, numbered over its whole length so Shizuoka can join; JR East's section is JR_TOKAIDO (東海道線) in Tokyo.",
+   "rows_from": "二川駅",
+   "rows_to": "木曽川駅"
+  },
+  {
+   "line_id": "JR_CHUO_CENTRAL",
+   "line_name_ja": "中央本線",
+   "line_name_romaji": "Chuo Main Line",
+   "op": "東海旅客鉄道",
+   "wiki": "中央線 (名古屋地区)",
+   "table": "駅一覧",
+   "why": "JR Central's Nagoya to Nakatsugawa section, as its article lists it; Tokyo's Chuo lines are JR East's.",
+   "rows_to": "定光寺駅"
+  },
+  {
+   "line_id": "JR_KANSAI",
+   "line_name_ja": "関西本線",
+   "line_name_romaji": "Kansai Main Line",
+   "op": "東海旅客鉄道",
+   "wiki": "関西線 (名古屋地区)",
+   "table": "駅一覧",
+   "why": "JR Central's Nagoya to Kameyama section.",
+   "rows_to": "弥富駅"
+  },
+  {
+   "line_id": "JR_TAKETOYO",
+   "line_name_ja": "武豊線",
+   "line_name_romaji": "Taketoyo Line",
+   "op": "東海旅客鉄道",
+   "wiki": "武豊線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_IIDA",
+   "line_name_ja": "飯田線",
+   "line_name_romaji": "Iida Line",
+   "op": "東海旅客鉄道",
+   "wiki": "飯田線",
+   "table": "駅一覧",
+   "rows_to": "東栄駅"
+  },
+  {
+   "line_id": "MEITETSU_NAGOYA",
+   "line_name_ja": "名鉄名古屋本線",
+   "line_name_romaji": "Meitetsu Nagoya Main Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄名古屋本線",
+   "table": "駅一覧",
+   "rows_to": "黒田駅",
+   "why": "Kuroda is the last Aichi station; Kisogawa-Zutsumi (木曽川堤) is in Gifu (ja.wikipedia), though its OSM node lies in the Aichi area."
+  },
+  {
+   "line_id": "MEITETSU_TOYOKAWA",
+   "line_name_ja": "名鉄豊川線",
+   "line_name_romaji": "Meitetsu Toyokawa Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄豊川線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_NISHIO",
+   "line_name_ja": "名鉄西尾線",
+   "line_name_romaji": "Meitetsu Nishio Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄西尾線",
+   "table": "営業中の区間"
+  },
+  {
+   "line_id": "MEITETSU_GAMAGORI",
+   "line_name_ja": "名鉄蒲郡線",
+   "line_name_romaji": "Meitetsu Gamagori Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄蒲郡線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_MIKAWA",
+   "line_name_ja": "名鉄三河線",
+   "line_name_romaji": "Meitetsu Mikawa Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄三河線",
+   "table": "猿投駅 - 知立駅間（山線）",
+   "then": "知立駅 - 碧南駅間（海線）",
+   "why": "Sanage to Chiryu, then Chiryu to Hekinan, as the line's own numbering runs."
+  },
+  {
+   "line_id": "MEITETSU_TOYOTA",
+   "line_name_ja": "名鉄豊田線",
+   "line_name_romaji": "Meitetsu Toyota Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄豊田線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_TOKONAME",
+   "line_name_ja": "名鉄常滑線",
+   "line_name_romaji": "Meitetsu Tokoname Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄常滑線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_AIRPORT",
+   "line_name_ja": "名鉄空港線",
+   "line_name_romaji": "Meitetsu Airport Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄空港線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_CHIKKO",
+   "line_name_ja": "名鉄築港線",
+   "line_name_romaji": "Meitetsu Chikko Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄築港線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_KOWA",
+   "line_name_ja": "名鉄河和線",
+   "line_name_romaji": "Meitetsu Kowa Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄河和線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_CHITA_SHINSEN",
+   "line_name_ja": "名鉄知多新線",
+   "line_name_romaji": "Meitetsu Chita New Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄知多新線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_SETO",
+   "line_name_ja": "名鉄瀬戸線",
+   "line_name_romaji": "Meitetsu Seto Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄瀬戸線",
+   "table": "営業区間"
+  },
+  {
+   "line_id": "MEITETSU_TSUSHIMA",
+   "line_name_ja": "名鉄津島線",
+   "line_name_romaji": "Meitetsu Tsushima Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄津島線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_BISAI",
+   "line_name_ja": "名鉄尾西線",
+   "line_name_romaji": "Meitetsu Bisai Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄尾西線",
+   "table": "営業中の区間"
+  },
+  {
+   "line_id": "MEITETSU_INUYAMA",
+   "line_name_ja": "名鉄犬山線",
+   "line_name_romaji": "Meitetsu Inuyama Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄犬山線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_HIROMI",
+   "line_name_ja": "名鉄広見線",
+   "line_name_romaji": "Meitetsu Hiromi Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄広見線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "MEITETSU_KOMAKI",
+   "line_name_ja": "名鉄小牧線",
+   "line_name_romaji": "Meitetsu Komaki Line",
+   "op": "名古屋鉄道",
+   "wiki": "名鉄小牧線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NAGOYA_HIGASHIYAMA",
+   "line_name_ja": "名古屋市営地下鉄東山線",
+   "line_name_romaji": "Nagoya Subway Higashiyama Line",
+   "op": "名古屋市交通局",
+   "wiki": "名古屋市営地下鉄東山線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NAGOYA_MEIJO",
+   "line_name_ja": "名古屋市営地下鉄名城線",
+   "line_name_romaji": "Nagoya Subway Meijo Line",
+   "op": "名古屋市交通局",
+   "wiki": "名古屋市営地下鉄名城線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NAGOYA_MEIKO",
+   "line_name_ja": "名古屋市営地下鉄名港線",
+   "line_name_romaji": "Nagoya Subway Meiko Line",
+   "op": "名古屋市交通局",
+   "wiki": "名古屋市営地下鉄名港線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NAGOYA_TSURUMAI",
+   "line_name_ja": "名古屋市営地下鉄鶴舞線",
+   "line_name_romaji": "Nagoya Subway Tsurumai Line",
+   "op": "名古屋市交通局",
+   "wiki": "名古屋市営地下鉄鶴舞線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NAGOYA_SAKURADORI",
+   "line_name_ja": "名古屋市営地下鉄桜通線",
+   "line_name_romaji": "Nagoya Subway Sakura-dori Line",
+   "op": "名古屋市交通局",
+   "wiki": "名古屋市営地下鉄桜通線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "NAGOYA_KAMIIIDA",
+   "line_name_ja": "名古屋市営地下鉄上飯田線",
+   "line_name_romaji": "Nagoya Subway Kamiiida Line",
+   "op": "名古屋市交通局",
+   "wiki": "名古屋市営地下鉄上飯田線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KINTETSU_NAGOYA",
+   "line_name_ja": "近鉄名古屋線",
+   "line_name_romaji": "Kintetsu Nagoya Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄名古屋線",
+   "table": "駅一覧",
+   "rows_from": "近鉄弥富駅"
+  },
+  {
+   "line_id": "AONAMI",
+   "line_name_ja": "あおなみ線",
+   "line_name_romaji": "Aonami Line",
+   "op": "名古屋臨海高速鉄道",
+   "wiki": "名古屋臨海高速鉄道西名古屋港線",
+   "table": "駅一覧",
+   "drop": [
+    "名古屋貨物ターミナル駅"
+   ],
+   "why": "The freight terminal in the table has no passenger trains."
+  },
+  {
+   "line_id": "LINIMO",
+   "line_name_ja": "リニモ",
+   "line_name_romaji": "Linimo",
+   "op": "愛知高速交通",
+   "wiki": "愛知高速交通東部丘陵線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JOHOKU",
+   "line_name_ja": "城北線",
+   "line_name_romaji": "Johoku Line",
+   "op": "東海交通事業",
+   "wiki": "東海交通事業城北線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "AICHI_LOOP",
+   "line_name_ja": "愛知環状鉄道線",
+   "line_name_romaji": "Aichi Loop Line",
+   "op": "愛知環状鉄道",
+   "wiki": "愛知環状鉄道線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOYOTETSU_ATSUMI",
+   "line_name_ja": "豊橋鉄道渥美線",
+   "line_name_romaji": "Toyohashi Railway Atsumi Line",
+   "op": "豊橋鉄道",
+   "wiki": "豊橋鉄道渥美線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TOYOTETSU_AZUMADA",
+   "line_name_ja": "豊橋鉄道東田本線",
+   "line_name_romaji": "Toyohashi Railway Azumada Main Line",
+   "op": "豊橋鉄道",
+   "wiki": "豊橋鉄道東田本線",
+   "table": "営業区間"
+  }
+ ]
+}

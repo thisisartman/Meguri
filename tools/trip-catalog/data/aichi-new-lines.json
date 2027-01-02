@@ -1,0 +1,6312 @@
+{
+ "about": "Built by build_aichi_lines.py from data/aichi-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-aichi-stations-2027-01-02.json and osm-tokyo-stations-2026-12-22.json and osm-saitama-stations-2026-12-22.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "order_from": {
+    "article": "東海道新幹線",
+    "revid": 112038663,
+    "timestamp": "2026-12-05T23:26:58Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:東京駅",
+     "name_ja": "東京駅",
+     "name_romaji": "Tokyo Station",
+     "lat": "35.681255",
+     "lng": "139.766706",
+     "prefecture": "東京都",
+     "municipality": "千代田区",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:品川駅",
+     "name_ja": "品川駅",
+     "name_romaji": "Shinagawa Station",
+     "lat": "35.628669",
+     "lng": "139.739167",
+     "prefecture": "東京都",
+     "municipality": "港区",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊橋駅",
+     "name_ja": "豊橋駅",
+     "name_romaji": "Toyohashi Station",
+     "lat": "34.763055",
+     "lng": "137.382176",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河安城駅",
+     "name_ja": "三河安城駅",
+     "name_romaji": "Mikawa-Anjo Station",
+     "lat": "34.968668",
+     "lng": "137.060749",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 13,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_TOKAIDO_CENTRAL",
+   "line_name_ja": "東海道本線",
+   "line_name_romaji": "Tokaido Main Line",
+   "order_from": {
+    "article": "東海道線 (静岡地区)",
+    "revid": 112153275,
+    "timestamp": "2026-12-14T21:31:11Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:二川駅",
+     "name_ja": "二川駅",
+     "name_romaji": "Futagawa Station",
+     "lat": "34.725834",
+     "lng": "137.438926",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 42,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊橋駅",
+     "name_ja": "豊橋駅",
+     "name_romaji": "Toyohashi Station",
+     "lat": "34.763055",
+     "lng": "137.382176",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 43,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西小坂井駅",
+     "name_ja": "西小坂井駅",
+     "name_romaji": "Nishi-Kozakai Station",
+     "lat": "34.796866",
+     "lng": "137.353008",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 44,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:愛知御津駅",
+     "name_ja": "愛知御津駅",
+     "name_romaji": "Aichi-Mito Station",
+     "lat": "34.812710",
+     "lng": "137.316327",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 45,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河大塚駅",
+     "name_ja": "三河大塚駅",
+     "name_romaji": "Mikawa-Otsuka Station",
+     "lat": "34.815701",
+     "lng": "137.282852",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 46,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河三谷駅",
+     "name_ja": "三河三谷駅",
+     "name_romaji": "Mikawa-Miya Station",
+     "lat": "34.818306",
+     "lng": "137.249286",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 47,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蒲郡駅",
+     "name_ja": "蒲郡駅",
+     "name_romaji": "Gamagori Station",
+     "lat": "34.822999",
+     "lng": "137.226039",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 48,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河塩津駅",
+     "name_ja": "三河塩津駅",
+     "name_romaji": "Mikawa-Shiotsu Station",
+     "lat": "34.825723",
+     "lng": "137.202136",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 49,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三ケ根駅",
+     "name_ja": "三ケ根駅",
+     "name_romaji": "Sangane Station",
+     "lat": "34.835690",
+     "lng": "137.177236",
+     "prefecture": "愛知県",
+     "municipality": "幸田町",
+     "seq": 50,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:幸田駅",
+     "name_ja": "幸田駅",
+     "name_romaji": "Koda Station",
+     "lat": "34.860046",
+     "lng": "137.164333",
+     "prefecture": "愛知県",
+     "municipality": "幸田町",
+     "seq": 51,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:相見駅",
+     "name_ja": "相見駅",
+     "name_romaji": "Aimi Station",
+     "lat": "34.887572",
+     "lng": "137.160254",
+     "prefecture": "愛知県",
+     "municipality": "幸田町",
+     "seq": 52,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岡崎駅",
+     "name_ja": "岡崎駅",
+     "name_romaji": "Okazaki Station",
+     "lat": "34.925583",
+     "lng": "137.157307",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 53,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西岡崎駅",
+     "name_ja": "西岡崎駅",
+     "name_romaji": "Nishi-Okazaki Station",
+     "lat": "34.946691",
+     "lng": "137.122658",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 54,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:安城駅",
+     "name_ja": "安城駅",
+     "name_romaji": "Anjo Station",
+     "lat": "34.960197",
+     "lng": "137.087192",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 55,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河安城駅",
+     "name_ja": "三河安城駅",
+     "name_romaji": "Mikawa-Anjo Station",
+     "lat": "34.968668",
+     "lng": "137.060749",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 56,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東刈谷駅",
+     "name_ja": "東刈谷駅",
+     "name_romaji": "Higashi-Kariya Station",
+     "lat": "34.977378",
+     "lng": "137.043584",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 57,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野田新町駅",
+     "name_ja": "野田新町駅",
+     "name_romaji": "Noda-Shinmachi Station",
+     "lat": "34.983470",
+     "lng": "137.028200",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 58,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:刈谷駅",
+     "name_ja": "刈谷駅",
+     "name_romaji": "Kariya Station",
+     "lat": "34.990820",
+     "lng": "137.008720",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 59,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:逢妻駅",
+     "name_ja": "逢妻駅",
+     "name_romaji": "Aizuma Station",
+     "lat": "34.998413",
+     "lng": "136.989872",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 60,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大府駅",
+     "name_ja": "大府駅",
+     "name_romaji": "Obu Station",
+     "lat": "35.008769",
+     "lng": "136.961760",
+     "prefecture": "愛知県",
+     "municipality": "大府市",
+     "seq": 61,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:共和駅",
+     "name_ja": "共和駅",
+     "name_romaji": "Kyowa Station",
+     "lat": "35.035237",
+     "lng": "136.954547",
+     "prefecture": "愛知県",
+     "municipality": "大府市",
+     "seq": 62,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南大高駅",
+     "name_ja": "南大高駅",
+     "name_romaji": "Minami-Odaka Station",
+     "lat": "35.055302",
+     "lng": "136.948297",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 63,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大高駅",
+     "name_ja": "大高駅",
+     "name_romaji": "Odaka Station",
+     "lat": "35.069224",
+     "lng": "136.940248",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 64,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:笠寺駅",
+     "name_ja": "笠寺駅",
+     "name_romaji": "Kasadera Station",
+     "lat": "35.095579",
+     "lng": "136.926256",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 65,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:熱田駅",
+     "name_ja": "熱田駅",
+     "name_romaji": "Atsuta Station",
+     "lat": "35.129886",
+     "lng": "136.910455",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 66,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:金山駅",
+     "name_ja": "金山駅",
+     "name_romaji": "Kanayama Station",
+     "lat": "35.142812",
+     "lng": "136.900724",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 67,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾頭橋駅",
+     "name_ja": "尾頭橋駅",
+     "name_romaji": "Otobashi Station",
+     "lat": "35.146876",
+     "lng": "136.891170",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 68,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 69,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:枇杷島駅",
+     "name_ja": "枇杷島駅",
+     "name_romaji": "Biwajima Station",
+     "lat": "35.199397",
+     "lng": "136.861324",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 70,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:清洲駅",
+     "name_ja": "清洲駅",
+     "name_romaji": "Kiyosu Station",
+     "lat": "35.224784",
+     "lng": "136.834916",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 71,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:稲沢駅",
+     "name_ja": "稲沢駅",
+     "name_romaji": "Inazawa Station",
+     "lat": "35.252485",
+     "lng": "136.821274",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 72,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾張一宮駅",
+     "name_ja": "尾張一宮駅",
+     "name_romaji": "Owari-Ichinomiya Station",
+     "lat": "35.302348",
+     "lng": "136.797353",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 73,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:木曽川駅",
+     "name_ja": "木曽川駅",
+     "name_romaji": "Kisogawa Station",
+     "lat": "35.348997",
+     "lng": "136.780993",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 74,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_CHUO_CENTRAL",
+   "line_name_ja": "中央本線",
+   "line_name_romaji": "Chuo Main Line",
+   "order_from": {
+    "article": "中央線 (名古屋地区)",
+    "revid": 111959136,
+    "timestamp": "2026-11-29T21:38:20Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:金山駅",
+     "name_ja": "金山駅",
+     "name_romaji": "Kanayama Station",
+     "lat": "35.142812",
+     "lng": "136.900724",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鶴舞駅",
+     "name_ja": "鶴舞駅",
+     "name_romaji": "Tsurumai Station",
+     "lat": "35.156192",
+     "lng": "136.915338",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:千種駅",
+     "name_ja": "千種駅",
+     "name_romaji": "Chikusa Station",
+     "lat": "35.170650",
+     "lng": "136.929897",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大曽根駅",
+     "name_ja": "大曽根駅",
+     "name_romaji": "Ozone Station",
+     "lat": "35.189610",
+     "lng": "136.937158",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新守山駅",
+     "name_ja": "新守山駅",
+     "name_romaji": "Shin-Moriyama Station",
+     "lat": "35.207194",
+     "lng": "136.950852",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:勝川駅",
+     "name_ja": "勝川駅",
+     "name_romaji": "Kachigawa Station",
+     "lat": "35.227597",
+     "lng": "136.952055",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:春日井駅",
+     "name_ja": "春日井駅",
+     "name_romaji": "Kasugai Station",
+     "lat": "35.243224",
+     "lng": "136.985229",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神領駅",
+     "name_ja": "神領駅",
+     "name_romaji": "Jinryo Station",
+     "lat": "35.256390",
+     "lng": "137.010149",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高蔵寺駅",
+     "name_ja": "高蔵寺駅",
+     "name_romaji": "Kozoji Station",
+     "lat": "35.264305",
+     "lng": "137.043595",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:定光寺駅",
+     "name_ja": "定光寺駅",
+     "name_romaji": "Jyokouji Station",
+     "lat": "35.278412",
+     "lng": "137.081143",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 11,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KANSAI",
+   "line_name_ja": "関西本線",
+   "line_name_romaji": "Kansai Main Line",
+   "order_from": {
+    "article": "関西線 (名古屋地区)",
+    "revid": 109992002,
+    "timestamp": "2026-06-19T21:00:07Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八田駅",
+     "name_ja": "八田駅",
+     "name_romaji": "Hatta Station",
+     "lat": "35.148615",
+     "lng": "136.853227",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:春田駅",
+     "name_ja": "春田駅",
+     "name_romaji": "Haruta Station",
+     "lat": "35.143147",
+     "lng": "136.813663",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蟹江駅",
+     "name_ja": "蟹江駅",
+     "name_romaji": "Kanie Station",
+     "lat": "35.142020",
+     "lng": "136.793710",
+     "prefecture": "愛知県",
+     "municipality": "蟹江町",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:永和駅",
+     "name_ja": "永和駅",
+     "name_romaji": "Eiwa Station",
+     "lat": "35.132866",
+     "lng": "136.764296",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:弥富駅",
+     "name_ja": "弥富駅",
+     "name_romaji": "Yatomi Station",
+     "lat": "35.114185",
+     "lng": "136.725774",
+     "prefecture": "愛知県",
+     "municipality": "弥富市",
+     "seq": 6,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_TAKETOYO",
+   "line_name_ja": "武豊線",
+   "line_name_romaji": "Taketoyo Line",
+   "order_from": {
+    "article": "武豊線",
+    "revid": 111984827,
+    "timestamp": "2026-12-01T20:23:35Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大府駅",
+     "name_ja": "大府駅",
+     "name_romaji": "Obu Station",
+     "lat": "35.008769",
+     "lng": "136.961760",
+     "prefecture": "愛知県",
+     "municipality": "大府市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾張森岡駅",
+     "name_ja": "尾張森岡駅",
+     "name_romaji": "Owari-Morioka Station",
+     "lat": "34.994191",
+     "lng": "136.970139",
+     "prefecture": "愛知県",
+     "municipality": "東浦町",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:緒川駅",
+     "name_ja": "緒川駅",
+     "name_romaji": "Ogawa Station",
+     "lat": "34.981817",
+     "lng": "136.971896",
+     "prefecture": "愛知県",
+     "municipality": "東浦町",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:石浜駅",
+     "name_ja": "石浜駅",
+     "name_romaji": "Ishihama Station",
+     "lat": "34.968166",
+     "lng": "136.972851",
+     "prefecture": "愛知県",
+     "municipality": "東浦町",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東浦駅",
+     "name_ja": "東浦駅",
+     "name_romaji": "Higashiura Station",
+     "lat": "34.949266",
+     "lng": "136.970455",
+     "prefecture": "愛知県",
+     "municipality": "東浦町",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:亀崎駅",
+     "name_ja": "亀崎駅",
+     "name_romaji": "Kamezaki Station",
+     "lat": "34.919040",
+     "lng": "136.960989",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:乙川駅",
+     "name_ja": "乙川駅",
+     "name_romaji": "Okkawa Station",
+     "lat": "34.903358",
+     "lng": "136.941217",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:半田駅",
+     "name_ja": "半田駅",
+     "name_romaji": "Handa Station",
+     "lat": "34.894020",
+     "lng": "136.930453",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東成岩駅",
+     "name_ja": "東成岩駅",
+     "name_romaji": "Higashi-Narawa Station",
+     "lat": "34.873921",
+     "lng": "136.923190",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:武豊駅",
+     "name_ja": "武豊駅",
+     "name_romaji": "Taketoyo Station",
+     "lat": "34.853452",
+     "lng": "136.921211",
+     "prefecture": "愛知県",
+     "municipality": "武豊町",
+     "seq": 10,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_IIDA",
+   "line_name_ja": "飯田線",
+   "line_name_romaji": "Iida Line",
+   "order_from": {
+    "article": "飯田線",
+    "revid": 111913462,
+    "timestamp": "2026-11-26T14:23:39Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:豊橋駅",
+     "name_ja": "豊橋駅",
+     "name_romaji": "Toyohashi Station",
+     "lat": "34.763055",
+     "lng": "137.382176",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:船町駅",
+     "name_ja": "船町駅",
+     "name_romaji": "Funamachi Station",
+     "lat": "34.775208",
+     "lng": "137.374269",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:下地駅",
+     "name_ja": "下地駅",
+     "name_romaji": "Shimoji Station",
+     "lat": "34.780829",
+     "lng": "137.370596",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小坂井駅",
+     "name_ja": "小坂井駅",
+     "name_romaji": "Kozakai Station",
+     "lat": "34.797723",
+     "lng": "137.363245",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:牛久保駅",
+     "name_ja": "牛久保駅",
+     "name_romaji": "Ushikubo Station",
+     "lat": "34.808849",
+     "lng": "137.382144",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊川駅",
+     "name_ja": "豊川駅",
+     "name_romaji": "Toyokawa Station",
+     "lat": "34.822760",
+     "lng": "137.396853",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河一宮駅",
+     "name_ja": "三河一宮駅",
+     "name_romaji": "Mikawa-Ichinomiya Station",
+     "lat": "34.848009",
+     "lng": "137.414591",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長山駅",
+     "name_ja": "長山駅",
+     "name_romaji": "Nagayama Station",
+     "lat": "34.864421",
+     "lng": "137.431349",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:江島駅",
+     "name_ja": "江島駅",
+     "name_romaji": "Ejima Station",
+     "lat": "34.867991",
+     "lng": "137.441727",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東上駅",
+     "name_ja": "東上駅",
+     "name_romaji": "Tojo Station",
+     "lat": "34.876276",
+     "lng": "137.455136",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野田城駅",
+     "name_ja": "野田城駅",
+     "name_romaji": "Nodajo Station",
+     "lat": "34.889527",
+     "lng": "137.478109",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新城駅",
+     "name_ja": "新城駅",
+     "name_romaji": "Shinshiro Station",
+     "lat": "34.901134",
+     "lng": "137.493097",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東新町駅",
+     "name_ja": "東新町駅",
+     "name_romaji": "Higashi-Shimmachi Station",
+     "lat": "34.906025",
+     "lng": "137.502818",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:茶臼山駅",
+     "name_ja": "茶臼山駅",
+     "name_romaji": "Chausuyama Station",
+     "lat": "34.910239",
+     "lng": "137.514220",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河東郷駅",
+     "name_ja": "三河東郷駅",
+     "name_romaji": "Mikawa-Togo Station",
+     "lat": "34.912187",
+     "lng": "137.527248",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大海駅",
+     "name_ja": "大海駅",
+     "name_romaji": "Omi Station",
+     "lat": "34.930181",
+     "lng": "137.548491",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鳥居駅",
+     "name_ja": "鳥居駅",
+     "name_romaji": "Torii Station",
+     "lat": "34.920548",
+     "lng": "137.551830",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長篠城駅",
+     "name_ja": "長篠城駅",
+     "name_romaji": "Nagashinojo Station",
+     "lat": "34.926122",
+     "lng": "137.565176",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本長篠駅",
+     "name_ja": "本長篠駅",
+     "name_romaji": "Hon-Nagashino Station",
+     "lat": "34.932563",
+     "lng": "137.576189",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河大野駅",
+     "name_ja": "三河大野駅",
+     "name_romaji": "Mikawa-Ono Station",
+     "lat": "34.951448",
+     "lng": "137.602854",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:湯谷温泉駅",
+     "name_ja": "湯谷温泉駅",
+     "name_romaji": "Yuyaonsen Station",
+     "lat": "34.970455",
+     "lng": "137.613007",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河槙原駅",
+     "name_ja": "三河槙原駅",
+     "name_romaji": "Mikawa-Makihara Station",
+     "lat": "34.988584",
+     "lng": "137.620769",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柿平駅",
+     "name_ja": "柿平駅",
+     "name_romaji": "Kakidaira Station",
+     "lat": "34.990433",
+     "lng": "137.643794",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 23,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河川合駅",
+     "name_ja": "三河川合駅",
+     "name_romaji": "Mikawa-Kawai Station",
+     "lat": "35.001712",
+     "lng": "137.664008",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 24,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:池場駅",
+     "name_ja": "池場駅",
+     "name_romaji": "Ikeba Station",
+     "lat": "35.024242",
+     "lng": "137.703875",
+     "prefecture": "愛知県",
+     "municipality": "新城市",
+     "seq": 25,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東栄駅",
+     "name_ja": "東栄駅",
+     "name_romaji": "Toei Station",
+     "lat": "35.029169",
+     "lng": "137.713752",
+     "prefecture": "愛知県",
+     "municipality": "東栄町",
+     "seq": 26,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_NAGOYA",
+   "line_name_ja": "名鉄名古屋本線",
+   "line_name_romaji": "Meitetsu Nagoya Main Line",
+   "order_from": {
+    "article": "名鉄名古屋本線",
+    "revid": 112218054,
+    "timestamp": "2026-12-19T23:02:09Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:豊橋駅",
+     "name_ja": "豊橋駅",
+     "name_romaji": "Toyohashi Station",
+     "lat": "34.763055",
+     "lng": "137.382176",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伊奈駅",
+     "name_ja": "伊奈駅",
+     "name_romaji": "Ina Station",
+     "lat": "34.802456",
+     "lng": "137.355045",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小田渕駅",
+     "name_ja": "小田渕駅",
+     "name_romaji": "Odabuchi Station",
+     "lat": "34.814577",
+     "lng": "137.345721",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:国府駅",
+     "name_ja": "国府駅",
+     "name_romaji": "Ko Station",
+     "lat": "34.837628",
+     "lng": "137.328094",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:御油駅",
+     "name_ja": "御油駅",
+     "name_romaji": "Goyu Station",
+     "lat": "34.845717",
+     "lng": "137.321805",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名電赤坂駅",
+     "name_ja": "名電赤坂駅",
+     "name_romaji": "Meiden Akasaka Station",
+     "lat": "34.859142",
+     "lng": "137.311303",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名電長沢駅",
+     "name_ja": "名電長沢駅",
+     "name_romaji": "Meiden Nagasawa Station",
+     "lat": "34.871637",
+     "lng": "137.288215",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本宿駅 (名鉄名古屋本線)",
+     "name_ja": "本宿駅",
+     "name_romaji": "Motojuku Station",
+     "lat": "34.893144",
+     "lng": "137.259816",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名電山中駅",
+     "name_ja": "名電山中駅",
+     "name_romaji": "Meiden Yamanaka Station",
+     "lat": "34.899577",
+     "lng": "137.242702",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:藤川駅",
+     "name_ja": "藤川駅",
+     "name_romaji": "Fujikawa Station",
+     "lat": "34.913316",
+     "lng": "137.218510",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:美合駅",
+     "name_ja": "美合駅",
+     "name_romaji": "Miai Station",
+     "lat": "34.923759",
+     "lng": "137.196366",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:男川駅",
+     "name_ja": "男川駅",
+     "name_romaji": "Otogawa Station",
+     "lat": "34.937540",
+     "lng": "137.183247",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東岡崎駅",
+     "name_ja": "東岡崎駅",
+     "name_romaji": "Higashi-Okazaki Station",
+     "lat": "34.951908",
+     "lng": "137.167451",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岡崎公園前駅",
+     "name_ja": "岡崎公園前駅",
+     "name_romaji": "Okazakikoen-Mae Station",
+     "lat": "34.955136",
+     "lng": "137.152884",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:矢作橋駅",
+     "name_ja": "矢作橋駅",
+     "name_romaji": "Yahagibashi Station",
+     "lat": "34.961241",
+     "lng": "137.139586",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:宇頭駅",
+     "name_ja": "宇頭駅",
+     "name_romaji": "Uto Station",
+     "lat": "34.971086",
+     "lng": "137.118635",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新安城駅",
+     "name_ja": "新安城駅",
+     "name_romaji": "Shin-Anjo Station",
+     "lat": "34.987088",
+     "lng": "137.085280",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:牛田駅 (名鉄名古屋本線)",
+     "name_ja": "牛田駅",
+     "name_romaji": "Ushida Station",
+     "lat": "34.999010",
+     "lng": "137.061432",
+     "prefecture": "愛知県",
+     "municipality": "知立市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:知立駅",
+     "name_ja": "知立駅",
+     "name_romaji": "Chiryuu Station",
+     "lat": "35.005811",
+     "lng": "137.039873",
+     "prefecture": "愛知県",
+     "municipality": "知立市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:一ツ木駅",
+     "name_ja": "一ツ木駅",
+     "name_romaji": "Hitotsugi Station",
+     "lat": "35.013829",
+     "lng": "137.025203",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:富士松駅",
+     "name_ja": "富士松駅",
+     "name_romaji": "Fujimatsu Station",
+     "lat": "35.029452",
+     "lng": "137.016639",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊明駅",
+     "name_ja": "豊明駅",
+     "name_romaji": "Toyoake Station",
+     "lat": "35.040864",
+     "lng": "137.008458",
+     "prefecture": "愛知県",
+     "municipality": "豊明市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:前後駅",
+     "name_ja": "前後駅",
+     "name_romaji": "Zengo Station",
+     "lat": "35.052239",
+     "lng": "136.995636",
+     "prefecture": "愛知県",
+     "municipality": "豊明市",
+     "seq": 23,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中京競馬場前駅",
+     "name_ja": "中京競馬場前駅",
+     "name_romaji": "Chukyo-Keibajo-Mae Station",
+     "lat": "35.061395",
+     "lng": "136.981354",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 24,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:有松駅",
+     "name_ja": "有松駅",
+     "name_romaji": "Arimatsu Station",
+     "lat": "35.067310",
+     "lng": "136.971676",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 25,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:左京山駅",
+     "name_ja": "左京山駅",
+     "name_romaji": "Sakyoyama Station",
+     "lat": "35.070692",
+     "lng": "136.959916",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 26,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鳴海駅",
+     "name_ja": "鳴海駅",
+     "name_romaji": "Narumi Station",
+     "lat": "35.078467",
+     "lng": "136.950827",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 27,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本星崎駅",
+     "name_ja": "本星崎駅",
+     "name_romaji": "Moto-Hoshizaki Station",
+     "lat": "35.087162",
+     "lng": "136.937564",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 28,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本笠寺駅",
+     "name_ja": "本笠寺駅",
+     "name_romaji": "Moto-Kasadera Station",
+     "lat": "35.099171",
+     "lng": "136.933378",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 29,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桜駅",
+     "name_ja": "桜駅",
+     "name_romaji": "Sakura Station",
+     "lat": "35.106262",
+     "lng": "136.934647",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 30,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:呼続駅",
+     "name_ja": "呼続駅",
+     "name_romaji": "Yobitsugi Station",
+     "lat": "35.114573",
+     "lng": "136.930523",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 31,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:堀田駅",
+     "name_ja": "堀田駅",
+     "name_romaji": "Horita Station",
+     "lat": "35.120216",
+     "lng": "136.919854",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 32,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神宮前駅",
+     "name_ja": "神宮前駅",
+     "name_romaji": "Jingu-Mae Station",
+     "lat": "35.125585",
+     "lng": "136.912484",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 33,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:金山駅",
+     "name_ja": "金山駅",
+     "name_romaji": "Kanayama Station",
+     "lat": "35.142812",
+     "lng": "136.900724",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 34,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山王駅",
+     "name_ja": "山王駅",
+     "name_romaji": "Sanno Station",
+     "lat": "35.151388",
+     "lng": "136.888714",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 35,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名鉄名古屋駅",
+     "name_ja": "名鉄名古屋駅",
+     "name_romaji": "Meitetsu Nagoya Station",
+     "lat": "35.169420",
+     "lng": "136.883937",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 36,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:栄生駅",
+     "name_ja": "栄生駅",
+     "name_romaji": "Sako Station",
+     "lat": "35.183420",
+     "lng": "136.873506",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 37,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東枇杷島駅",
+     "name_ja": "東枇杷島駅",
+     "name_romaji": "Higashi-Biwajima Station",
+     "lat": "35.189630",
+     "lng": "136.870261",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 38,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西枇杷島駅",
+     "name_ja": "西枇杷島駅",
+     "name_romaji": "Nishi-Biwajima Station",
+     "lat": "35.195107",
+     "lng": "136.865179",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 39,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:二ツ杁駅",
+     "name_ja": "二ツ杁駅",
+     "name_romaji": "Futatsuiri Station",
+     "lat": "35.194747",
+     "lng": "136.859349",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 40,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新川橋駅",
+     "name_ja": "新川橋駅",
+     "name_romaji": "Shinkawa-Bashi Station",
+     "lat": "35.195664",
+     "lng": "136.851967",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 41,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:須ヶ口駅",
+     "name_ja": "須ヶ口駅",
+     "name_romaji": "Sukaguchi Station",
+     "lat": "35.198799",
+     "lng": "136.846089",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 42,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:丸ノ内駅",
+     "name_ja": "丸ノ内駅",
+     "name_romaji": "Marunouchi Station",
+     "lat": "35.204875",
+     "lng": "136.841882",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 43,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新清洲駅",
+     "name_ja": "新清洲駅",
+     "name_romaji": "Shin-Kiyosu Station",
+     "lat": "35.211338",
+     "lng": "136.835441",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 44,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大里駅",
+     "name_ja": "大里駅",
+     "name_romaji": "Osato Station",
+     "lat": "35.226371",
+     "lng": "136.818419",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 45,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:奥田駅",
+     "name_ja": "奥田駅",
+     "name_romaji": "Okuda Station",
+     "lat": "35.235734",
+     "lng": "136.810803",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 46,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:国府宮駅",
+     "name_ja": "国府宮駅",
+     "name_romaji": "Konomiya Station",
+     "lat": "35.254120",
+     "lng": "136.802972",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 47,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:島氏永駅",
+     "name_ja": "島氏永駅",
+     "name_romaji": "Shima-Ujinaga Station",
+     "lat": "35.271255",
+     "lng": "136.800863",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 48,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:妙興寺駅",
+     "name_ja": "妙興寺駅",
+     "name_romaji": "Myokoji Station",
+     "lat": "35.287839",
+     "lng": "136.798360",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 49,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名鉄一宮駅",
+     "name_ja": "名鉄一宮駅",
+     "name_romaji": "Meitetsu-Ichinomiya Station",
+     "lat": "35.302246",
+     "lng": "136.796866",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 50,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今伊勢駅",
+     "name_ja": "今伊勢駅",
+     "name_romaji": "Imaise Station",
+     "lat": "35.318166",
+     "lng": "136.789373",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 51,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:石刀駅",
+     "name_ja": "石刀駅",
+     "name_romaji": "Iwato Station",
+     "lat": "35.326301",
+     "lng": "136.785431",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 52,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新木曽川駅",
+     "name_ja": "新木曽川駅",
+     "name_romaji": "Shin-Kisogawa Station",
+     "lat": "35.342183",
+     "lng": "136.779365",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 53,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:黒田駅",
+     "name_ja": "黒田駅",
+     "name_romaji": "Kuroda Station",
+     "lat": "35.350270",
+     "lng": "136.777441",
+     "prefecture": "愛知県",
+     "municipality": "",
+     "seq": 54
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_TOYOKAWA",
+   "line_name_ja": "名鉄豊川線",
+   "line_name_romaji": "Meitetsu Toyokawa Line",
+   "order_from": {
+    "article": "名鉄豊川線",
+    "revid": 112143686,
+    "timestamp": "2026-12-14T03:04:17Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:国府駅",
+     "name_ja": "国府駅",
+     "name_romaji": "Ko Station",
+     "lat": "34.837628",
+     "lng": "137.328094",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八幡駅",
+     "name_ja": "八幡駅",
+     "name_romaji": "Yawata Station",
+     "lat": "34.829104",
+     "lng": "137.352283",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:諏訪町駅",
+     "name_ja": "諏訪町駅",
+     "name_romaji": "Suwacho Station",
+     "lat": "34.823723",
+     "lng": "137.369922",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:稲荷口駅",
+     "name_ja": "稲荷口駅",
+     "name_romaji": "Inariguchi Station",
+     "lat": "34.818553",
+     "lng": "137.387120",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊川稲荷駅",
+     "name_ja": "豊川稲荷駅",
+     "name_romaji": "Toyokawa-Inari Station",
+     "lat": "34.822461",
+     "lng": "137.396481",
+     "prefecture": "愛知県",
+     "municipality": "豊川市",
+     "seq": 5,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_NISHIO",
+   "line_name_ja": "名鉄西尾線",
+   "line_name_romaji": "Meitetsu Nishio Line",
+   "order_from": {
+    "article": "名鉄西尾線",
+    "revid": 110631706,
+    "timestamp": "2026-08-13T12:30:16Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新安城駅",
+     "name_ja": "新安城駅",
+     "name_romaji": "Shin-Anjo Station",
+     "lat": "34.987088",
+     "lng": "137.085280",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北安城駅",
+     "name_ja": "北安城駅",
+     "name_romaji": "Kita Anjo Station",
+     "lat": "34.964771",
+     "lng": "137.092057",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南安城駅",
+     "name_ja": "南安城駅",
+     "name_romaji": "Minami Anjo Station",
+     "lat": "34.952092",
+     "lng": "137.092539",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:碧海古井駅",
+     "name_ja": "碧海古井駅",
+     "name_romaji": "Hekikai Furui Station",
+     "lat": "34.937025",
+     "lng": "137.090756",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:堀内公園駅",
+     "name_ja": "堀内公園駅",
+     "name_romaji": "Horiuchikoen Station",
+     "lat": "34.927450",
+     "lng": "137.089634",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桜井駅",
+     "name_ja": "桜井駅",
+     "name_romaji": "Sakurai Station",
+     "lat": "34.918034",
+     "lng": "137.088267",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南桜井駅 (名鉄西尾線)",
+     "name_ja": "南桜井駅",
+     "name_romaji": "Minamisakurai Station",
+     "lat": "34.906199",
+     "lng": "137.077107",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:米津駅",
+     "name_ja": "米津駅",
+     "name_romaji": "Yonezu Station",
+     "lat": "34.892935",
+     "lng": "137.061038",
+     "prefecture": "愛知県",
+     "municipality": "安城市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桜町前駅",
+     "name_ja": "桜町前駅",
+     "name_romaji": "Sakuramachi-Mae Station",
+     "lat": "34.880164",
+     "lng": "137.062430",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西尾口駅",
+     "name_ja": "西尾口駅",
+     "name_romaji": "Nishioguchi Station",
+     "lat": "34.870564",
+     "lng": "137.062530",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西尾駅",
+     "name_ja": "西尾駅",
+     "name_romaji": "Nishio Station",
+     "lat": "34.863873",
+     "lng": "137.057754",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:福地駅",
+     "name_ja": "福地駅",
+     "name_romaji": "Fukuichi Station",
+     "lat": "34.844321",
+     "lng": "137.048563",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上横須賀駅",
+     "name_ja": "上横須賀駅",
+     "name_romaji": "Kamiyokosuka Station",
+     "lat": "34.830189",
+     "lng": "137.072133",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:吉良吉田駅",
+     "name_ja": "吉良吉田駅",
+     "name_romaji": "Kira-Yoshida Station",
+     "lat": "34.794039",
+     "lng": "137.070972",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 14,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_GAMAGORI",
+   "line_name_ja": "名鉄蒲郡線",
+   "line_name_romaji": "Meitetsu Gamagori Line",
+   "order_from": {
+    "article": "名鉄蒲郡線",
+    "revid": 111904769,
+    "timestamp": "2026-11-25T20:47:58Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:吉良吉田駅",
+     "name_ja": "吉良吉田駅",
+     "name_romaji": "Kira-Yoshida Station",
+     "lat": "34.794039",
+     "lng": "137.070972",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河鳥羽駅",
+     "name_ja": "三河鳥羽駅",
+     "name_romaji": "Mikawa Toba Station",
+     "lat": "34.793347",
+     "lng": "137.105182",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西幡豆駅",
+     "name_ja": "西幡豆駅",
+     "name_romaji": "Nishi Hazu Station",
+     "lat": "34.792537",
+     "lng": "137.121215",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東幡豆駅",
+     "name_ja": "東幡豆駅",
+     "name_romaji": "Higashi Hazu Station",
+     "lat": "34.789584",
+     "lng": "137.145665",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:こどもの国駅",
+     "name_ja": "こどもの国駅",
+     "name_romaji": "Kodomonokuni Station",
+     "lat": "34.788801",
+     "lng": "137.162257",
+     "prefecture": "愛知県",
+     "municipality": "西尾市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西浦駅",
+     "name_ja": "西浦駅",
+     "name_romaji": "Nishiura Station",
+     "lat": "34.789838",
+     "lng": "137.178627",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:形原駅",
+     "name_ja": "形原駅",
+     "name_romaji": "Katahara Station",
+     "lat": "34.798691",
+     "lng": "137.184560",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河鹿島駅",
+     "name_ja": "三河鹿島駅",
+     "name_romaji": "Mikawa Kashima Station",
+     "lat": "34.813321",
+     "lng": "137.189646",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蒲郡競艇場前駅",
+     "name_ja": "蒲郡競艇場前駅",
+     "name_romaji": "Gamagori-Kyoteijo-Mae Station",
+     "lat": "34.825607",
+     "lng": "137.202216",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蒲郡駅",
+     "name_ja": "蒲郡駅",
+     "name_romaji": "Gamagori Station",
+     "lat": "34.822999",
+     "lng": "137.226039",
+     "prefecture": "愛知県",
+     "municipality": "蒲郡市",
+     "seq": 10,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_MIKAWA",
+   "line_name_ja": "名鉄三河線",
+   "line_name_romaji": "Meitetsu Mikawa Line",
+   "order_from": {
+    "article": "名鉄三河線",
+    "revid": 112105587,
+    "timestamp": "2026-12-11T05:46:23Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:猿投駅",
+     "name_ja": "猿投駅",
+     "name_romaji": "Sanage Station",
+     "lat": "35.122282",
+     "lng": "137.178764",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:平戸橋駅",
+     "name_ja": "平戸橋駅",
+     "name_romaji": "Hirato-Bashi Station",
+     "lat": "35.114728",
+     "lng": "137.184649",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:越戸駅",
+     "name_ja": "越戸駅",
+     "name_romaji": "Koshido Station",
+     "lat": "35.107613",
+     "lng": "137.179788",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:梅坪駅",
+     "name_ja": "梅坪駅",
+     "name_romaji": "Umetsubo Station",
+     "lat": "35.099970",
+     "lng": "137.162414",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊田市駅",
+     "name_ja": "豊田市駅",
+     "name_romaji": "Toyotashi Station",
+     "lat": "35.087237",
+     "lng": "137.156218",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上挙母駅",
+     "name_ja": "上挙母駅",
+     "name_romaji": "Uwa Goromo Station",
+     "lat": "35.071832",
+     "lng": "137.154519",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:土橋駅",
+     "name_ja": "土橋駅",
+     "name_romaji": "Tsuchihashi Station",
+     "lat": "35.058213",
+     "lng": "137.129760",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:竹村駅",
+     "name_ja": "竹村駅",
+     "name_romaji": "Takemura Station",
+     "lat": "35.040155",
+     "lng": "137.114946",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:若林駅 (名鉄三河線)",
+     "name_ja": "若林駅",
+     "name_romaji": "Wakabayashi Station",
+     "lat": "35.026521",
+     "lng": "137.096226",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河八橋駅",
+     "name_ja": "三河八橋駅",
+     "name_romaji": "Mikawa Yatsuhashi Station",
+     "lat": "35.010981",
+     "lng": "137.077348",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河知立駅",
+     "name_ja": "三河知立駅",
+     "name_romaji": "Mikawa Chiryu Station",
+     "lat": "35.005657",
+     "lng": "137.054901",
+     "prefecture": "愛知県",
+     "municipality": "知立市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:知立駅",
+     "name_ja": "知立駅",
+     "name_romaji": "Chiryuu Station",
+     "lat": "35.005811",
+     "lng": "137.039873",
+     "prefecture": "愛知県",
+     "municipality": "知立市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:重原駅",
+     "name_ja": "重原駅",
+     "name_romaji": "Shigehara Station",
+     "lat": "34.995078",
+     "lng": "137.024133",
+     "prefecture": "愛知県",
+     "municipality": "知立市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:刈谷駅",
+     "name_ja": "刈谷駅",
+     "name_romaji": "Kariya Station",
+     "lat": "34.990820",
+     "lng": "137.008720",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:刈谷市駅",
+     "name_ja": "刈谷市駅",
+     "name_romaji": "Kariyashi Station",
+     "lat": "34.984704",
+     "lng": "136.993775",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小垣江駅",
+     "name_ja": "小垣江駅",
+     "name_romaji": "Ogakie Station",
+     "lat": "34.963751",
+     "lng": "136.995379",
+     "prefecture": "愛知県",
+     "municipality": "刈谷市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:吉浜駅",
+     "name_ja": "吉浜駅",
+     "name_romaji": "Yoshihama Station",
+     "lat": "34.946399",
+     "lng": "136.989057",
+     "prefecture": "愛知県",
+     "municipality": "高浜市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河高浜駅",
+     "name_ja": "三河高浜駅",
+     "name_romaji": "Mikawa Takahama Station",
+     "lat": "34.930563",
+     "lng": "136.990048",
+     "prefecture": "愛知県",
+     "municipality": "高浜市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高浜港駅",
+     "name_ja": "高浜港駅",
+     "name_romaji": "Takahama-Minato Station",
+     "lat": "34.921223",
+     "lng": "136.989205",
+     "prefecture": "愛知県",
+     "municipality": "高浜市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北新川駅",
+     "name_ja": "北新川駅",
+     "name_romaji": "Kita Shinkawa Station",
+     "lat": "34.906062",
+     "lng": "136.992428",
+     "prefecture": "愛知県",
+     "municipality": "碧南市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新川町駅",
+     "name_ja": "新川町駅",
+     "name_romaji": "Shinkawa-Machi Station",
+     "lat": "34.896590",
+     "lng": "136.990304",
+     "prefecture": "愛知県",
+     "municipality": "碧南市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:碧南中央駅",
+     "name_ja": "碧南中央駅",
+     "name_romaji": "Hekinan-Chuo Station",
+     "lat": "34.887265",
+     "lng": "136.989511",
+     "prefecture": "愛知県",
+     "municipality": "碧南市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:碧南駅",
+     "name_ja": "碧南駅",
+     "name_romaji": "Hekinan Station",
+     "lat": "34.873824",
+     "lng": "136.985569",
+     "prefecture": "愛知県",
+     "municipality": "碧南市",
+     "seq": 23,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_TOYOTA",
+   "line_name_ja": "名鉄豊田線",
+   "line_name_romaji": "Meitetsu Toyota Line",
+   "order_from": {
+    "article": "名鉄豊田線",
+    "revid": 112072071,
+    "timestamp": "2026-12-08T12:17:45Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:赤池駅",
+     "name_ja": "赤池駅",
+     "name_romaji": "Akaike Station",
+     "lat": "35.121064",
+     "lng": "137.018640",
+     "prefecture": "愛知県",
+     "municipality": "日進市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日進駅 (名鉄豊田線)",
+     "name_ja": "日進駅",
+     "name_romaji": "Nisshin Station",
+     "lat": "35.118451",
+     "lng": "137.048842",
+     "prefecture": "愛知県",
+     "municipality": "日進市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:米野木駅",
+     "name_ja": "米野木駅",
+     "name_romaji": "Komenoki Station",
+     "lat": "35.123911",
+     "lng": "137.066958",
+     "prefecture": "愛知県",
+     "municipality": "日進市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:黒笹駅",
+     "name_ja": "黒笹駅",
+     "name_romaji": "Kurozasa Station",
+     "lat": "35.127648",
+     "lng": "137.091444",
+     "prefecture": "愛知県",
+     "municipality": "みよし市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三好ヶ丘駅",
+     "name_ja": "三好ヶ丘駅",
+     "name_romaji": "Miyoshigaoka Station",
+     "lat": "35.126978",
+     "lng": "137.111106",
+     "prefecture": "愛知県",
+     "municipality": "みよし市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:浄水駅",
+     "name_ja": "浄水駅",
+     "name_romaji": "Josui Station",
+     "lat": "35.121365",
+     "lng": "137.137303",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上豊田駅",
+     "name_ja": "上豊田駅",
+     "name_romaji": "Kami Toyota Station",
+     "lat": "35.116584",
+     "lng": "137.154651",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:梅坪駅",
+     "name_ja": "梅坪駅",
+     "name_romaji": "Umetsubo Station",
+     "lat": "35.099970",
+     "lng": "137.162414",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 8,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_TOKONAME",
+   "line_name_ja": "名鉄常滑線",
+   "line_name_romaji": "Meitetsu Tokoname Line",
+   "order_from": {
+    "article": "名鉄常滑線",
+    "revid": 112163633,
+    "timestamp": "2026-12-15T15:22:21Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:神宮前駅",
+     "name_ja": "神宮前駅",
+     "name_romaji": "Jingu-Mae Station",
+     "lat": "35.125585",
+     "lng": "136.912484",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊田本町駅",
+     "name_ja": "豊田本町駅",
+     "name_romaji": "Toyoda Honmachi Station",
+     "lat": "35.113278",
+     "lng": "136.910680",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:道徳駅",
+     "name_ja": "道徳駅",
+     "name_romaji": "Dotoku Station",
+     "lat": "35.105611",
+     "lng": "136.909404",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大江駅",
+     "name_ja": "大江駅",
+     "name_romaji": "Oe Station",
+     "lat": "35.093359",
+     "lng": "136.912885",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大同町駅",
+     "name_ja": "大同町駅",
+     "name_romaji": "Daidocho Station",
+     "lat": "35.080047",
+     "lng": "136.909329",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柴田駅",
+     "name_ja": "柴田駅",
+     "name_romaji": "Shibata Station",
+     "lat": "35.072404",
+     "lng": "136.909076",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名和駅",
+     "name_ja": "名和駅",
+     "name_romaji": "Nawa Station",
+     "lat": "35.060741",
+     "lng": "136.911818",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:聚楽園駅",
+     "name_ja": "聚楽園駅",
+     "name_romaji": "Shurakuen Station",
+     "lat": "35.042690",
+     "lng": "136.903017",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新日鉄前駅",
+     "name_ja": "新日鉄前駅",
+     "name_romaji": "Shin Nittetsu Mae Station",
+     "lat": "35.034910",
+     "lng": "136.899339",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:太田川駅",
+     "name_ja": "太田川駅",
+     "name_romaji": "Otagawa Station",
+     "lat": "35.020484",
+     "lng": "136.892722",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾張横須賀駅",
+     "name_ja": "尾張横須賀駅",
+     "name_romaji": "Owari Yokosuka Station",
+     "lat": "35.010278",
+     "lng": "136.885818",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:寺本駅",
+     "name_ja": "寺本駅",
+     "name_romaji": "Teramoto Station",
+     "lat": "35.000035",
+     "lng": "136.875099",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:朝倉駅",
+     "name_ja": "朝倉駅",
+     "name_romaji": "Asakura Station",
+     "lat": "34.993552",
+     "lng": "136.863117",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:古見駅",
+     "name_ja": "古見駅",
+     "name_romaji": "Komi Station",
+     "lat": "34.987974",
+     "lng": "136.856878",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長浦駅",
+     "name_ja": "長浦駅",
+     "name_romaji": "Nagaura Station",
+     "lat": "34.978330",
+     "lng": "136.847705",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日長駅",
+     "name_ja": "日長駅",
+     "name_romaji": "Hinaga Station",
+     "lat": "34.961669",
+     "lng": "136.832167",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新舞子駅",
+     "name_ja": "新舞子駅",
+     "name_romaji": "Shin Maiko Station",
+     "lat": "34.949485",
+     "lng": "136.828671",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大野町駅",
+     "name_ja": "大野町駅",
+     "name_romaji": "Onomachi Station",
+     "lat": "34.935267",
+     "lng": "136.827418",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西ノ口駅",
+     "name_ja": "西ノ口駅",
+     "name_romaji": "Nishinokuchi Station",
+     "lat": "34.924447",
+     "lng": "136.826861",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蒲池駅",
+     "name_ja": "蒲池駅",
+     "name_romaji": "Kabaike Station",
+     "lat": "34.915581",
+     "lng": "136.825655",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:榎戸駅",
+     "name_ja": "榎戸駅",
+     "name_romaji": "Enokido Station",
+     "lat": "34.904947",
+     "lng": "136.828188",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:多屋駅",
+     "name_ja": "多屋駅",
+     "name_romaji": "Taya Station",
+     "lat": "34.896304",
+     "lng": "136.831124",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:常滑駅",
+     "name_ja": "常滑駅",
+     "name_romaji": "Tokoname Station",
+     "lat": "34.890604",
+     "lng": "136.835454",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 23,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_AIRPORT",
+   "line_name_ja": "名鉄空港線",
+   "line_name_romaji": "Meitetsu Airport Line",
+   "order_from": {
+    "article": "名鉄空港線",
+    "revid": 109551051,
+    "timestamp": "2026-05-17T20:07:04Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:常滑駅",
+     "name_ja": "常滑駅",
+     "name_romaji": "Tokoname Station",
+     "lat": "34.890604",
+     "lng": "136.835454",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:りんくう常滑駅",
+     "name_ja": "りんくう常滑駅",
+     "name_romaji": "Rinku Tokoname Station",
+     "lat": "34.879635",
+     "lng": "136.828171",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中部国際空港駅",
+     "name_ja": "中部国際空港駅",
+     "name_romaji": "Central Japan International Airport Station",
+     "lat": "34.859940",
+     "lng": "136.816175",
+     "prefecture": "愛知県",
+     "municipality": "常滑市",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_CHIKKO",
+   "line_name_ja": "名鉄築港線",
+   "line_name_romaji": "Meitetsu Chikko Line",
+   "order_from": {
+    "article": "名鉄築港線",
+    "revid": 111520040,
+    "timestamp": "2026-10-25T19:49:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大江駅",
+     "name_ja": "大江駅",
+     "name_romaji": "Oe Station",
+     "lat": "35.093359",
+     "lng": "136.912885",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名電築港駅",
+     "name_ja": "名電築港駅",
+     "name_romaji": "Meiden-Chiko Station",
+     "lat": "35.091196",
+     "lng": "136.902129",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東名古屋港駅",
+     "name_ja": "東名古屋港駅",
+     "name_romaji": "Higashi Nagoyako Station",
+     "lat": "35.089108",
+     "lng": "136.898755",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_KOWA",
+   "line_name_ja": "名鉄河和線",
+   "line_name_romaji": "Meitetsu Kowa Line",
+   "order_from": {
+    "article": "名鉄河和線",
+    "revid": 112112181,
+    "timestamp": "2026-12-11T15:56:15Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:太田川駅",
+     "name_ja": "太田川駅",
+     "name_romaji": "Otagawa Station",
+     "lat": "35.020484",
+     "lng": "136.892722",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高横須賀駅",
+     "name_ja": "高横須賀駅",
+     "name_romaji": "Takayokosuka Station",
+     "lat": "35.009471",
+     "lng": "136.893737",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:加木屋中ノ池駅",
+     "name_ja": "加木屋中ノ池駅",
+     "name_romaji": "Kagiya-Nakanoike Station",
+     "lat": "35.000415",
+     "lng": "136.901761",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南加木屋駅",
+     "name_ja": "南加木屋駅",
+     "name_romaji": "Minami Kagiya Station",
+     "lat": "34.988727",
+     "lng": "136.906909",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八幡新田駅",
+     "name_ja": "八幡新田駅",
+     "name_romaji": "Yawata-Shinden Station",
+     "lat": "34.973336",
+     "lng": "136.912870",
+     "prefecture": "愛知県",
+     "municipality": "東海市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:巽ヶ丘駅",
+     "name_ja": "巽ヶ丘駅",
+     "name_romaji": "Tatsumigaoka Station",
+     "lat": "34.962470",
+     "lng": "136.915581",
+     "prefecture": "愛知県",
+     "municipality": "知多市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:白沢駅",
+     "name_ja": "白沢駅",
+     "name_romaji": "Shirasawa Station",
+     "lat": "34.954700",
+     "lng": "136.915274",
+     "prefecture": "愛知県",
+     "municipality": "阿久比町",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:坂部駅",
+     "name_ja": "坂部駅",
+     "name_romaji": "Sakabe Station",
+     "lat": "34.940488",
+     "lng": "136.916742",
+     "prefecture": "愛知県",
+     "municipality": "阿久比町",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:阿久比駅",
+     "name_ja": "阿久比駅",
+     "name_romaji": "Agui Station",
+     "lat": "34.931154",
+     "lng": "136.918467",
+     "prefecture": "愛知県",
+     "municipality": "阿久比町",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:植大駅",
+     "name_ja": "植大駅",
+     "name_romaji": "Uedai Station",
+     "lat": "34.917427",
+     "lng": "136.923348",
+     "prefecture": "愛知県",
+     "municipality": "阿久比町",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:半田口駅",
+     "name_ja": "半田口駅",
+     "name_romaji": "Handaguchi Station",
+     "lat": "34.908910",
+     "lng": "136.925440",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:住吉町駅",
+     "name_ja": "住吉町駅",
+     "name_romaji": "Sumiyoshicho Station",
+     "lat": "34.901893",
+     "lng": "136.925694",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:知多半田駅",
+     "name_ja": "知多半田駅",
+     "name_romaji": "Chita-Handa Station",
+     "lat": "34.894152",
+     "lng": "136.925868",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:成岩駅",
+     "name_ja": "成岩駅",
+     "name_romaji": "Narawa Station",
+     "lat": "34.885899",
+     "lng": "136.921636",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:青山駅 (名鉄河和線)",
+     "name_ja": "青山駅",
+     "name_romaji": "Aoyama Station",
+     "lat": "34.878666",
+     "lng": "136.917245",
+     "prefecture": "愛知県",
+     "municipality": "半田市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上ゲ駅",
+     "name_ja": "上ゲ駅",
+     "name_romaji": "Age Station",
+     "lat": "34.858683",
+     "lng": "136.916455",
+     "prefecture": "愛知県",
+     "municipality": "武豊町",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:知多武豊駅",
+     "name_ja": "知多武豊駅",
+     "name_romaji": "Chita Taketoyo Station",
+     "lat": "34.850736",
+     "lng": "136.916556",
+     "prefecture": "愛知県",
+     "municipality": "武豊町",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:富貴駅",
+     "name_ja": "富貴駅",
+     "name_romaji": "Fuki Station",
+     "lat": "34.828639",
+     "lng": "136.917032",
+     "prefecture": "愛知県",
+     "municipality": "武豊町",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:河和口駅",
+     "name_ja": "河和口駅",
+     "name_romaji": "Kowaguchi Station",
+     "lat": "34.797621",
+     "lng": "136.918740",
+     "prefecture": "愛知県",
+     "municipality": "美浜町",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:河和駅",
+     "name_ja": "河和駅",
+     "name_romaji": "Kowa Station",
+     "lat": "34.778052",
+     "lng": "136.912105",
+     "prefecture": "愛知県",
+     "municipality": "美浜町",
+     "seq": 20,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_CHITA_SHINSEN",
+   "line_name_ja": "名鉄知多新線",
+   "line_name_romaji": "Meitetsu Chita New Line",
+   "order_from": {
+    "article": "名鉄知多新線",
+    "revid": 112297840,
+    "timestamp": "2026-12-26T11:41:34Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:富貴駅",
+     "name_ja": "富貴駅",
+     "name_romaji": "Fuki Station",
+     "lat": "34.828639",
+     "lng": "136.917032",
+     "prefecture": "愛知県",
+     "municipality": "武豊町",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上野間駅",
+     "name_ja": "上野間駅",
+     "name_romaji": "Kami Noma Station",
+     "lat": "34.807496",
+     "lng": "136.867084",
+     "prefecture": "愛知県",
+     "municipality": "美浜町",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:美浜緑苑駅",
+     "name_ja": "美浜緑苑駅",
+     "name_romaji": "Mihama-Ryokuen Station",
+     "lat": "34.800292",
+     "lng": "136.863075",
+     "prefecture": "愛知県",
+     "municipality": "美浜町",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:知多奥田駅",
+     "name_ja": "知多奥田駅",
+     "name_romaji": "Chita Okuda Station",
+     "lat": "34.787225",
+     "lng": "136.864505",
+     "prefecture": "愛知県",
+     "municipality": "美浜町",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野間駅",
+     "name_ja": "野間駅",
+     "name_romaji": "Noma Station",
+     "lat": "34.772334",
+     "lng": "136.860714",
+     "prefecture": "愛知県",
+     "municipality": "美浜町",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:内海駅",
+     "name_ja": "内海駅",
+     "name_romaji": "Utsumi Station",
+     "lat": "34.744709",
+     "lng": "136.875559",
+     "prefecture": "愛知県",
+     "municipality": "南知多町",
+     "seq": 6,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_SETO",
+   "line_name_ja": "名鉄瀬戸線",
+   "line_name_romaji": "Meitetsu Seto Line",
+   "order_from": {
+    "article": "名鉄瀬戸線",
+    "revid": 112175483,
+    "timestamp": "2026-12-16T14:18:40Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:栄町駅",
+     "name_ja": "栄町駅",
+     "name_romaji": "Sakaemachi Station",
+     "lat": "35.170626",
+     "lng": "136.908826",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東大手駅",
+     "name_ja": "東大手駅",
+     "name_romaji": "Higashiote Station",
+     "lat": "35.183506",
+     "lng": "136.908468",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:清水駅",
+     "name_ja": "清水駅",
+     "name_romaji": "Shimizu Station",
+     "lat": "35.187173",
+     "lng": "136.913736",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尼ヶ坂駅",
+     "name_ja": "尼ヶ坂駅",
+     "name_romaji": "Amagasaka Station",
+     "lat": "35.187935",
+     "lng": "136.919190",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:森下駅 (名鉄瀬戸線)",
+     "name_ja": "森下駅",
+     "name_romaji": "Morishita Station",
+     "lat": "35.188335",
+     "lng": "136.929301",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大曽根駅",
+     "name_ja": "大曽根駅",
+     "name_romaji": "Ozone Station",
+     "lat": "35.189610",
+     "lng": "136.937158",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:矢田駅",
+     "name_ja": "矢田駅",
+     "name_romaji": "Yada Station",
+     "lat": "35.193792",
+     "lng": "136.947591",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:守山自衛隊前駅",
+     "name_ja": "守山自衛隊前駅",
+     "name_romaji": "Moriyama-Jieitai-Mae Station",
+     "lat": "35.196269",
+     "lng": "136.957664",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瓢箪山駅",
+     "name_ja": "瓢箪山駅",
+     "name_romaji": "Hyotan-Yama Station",
+     "lat": "35.197266",
+     "lng": "136.964754",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小幡駅",
+     "name_ja": "小幡駅",
+     "name_romaji": "Obata Station",
+     "lat": "35.200117",
+     "lng": "136.975415",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:喜多山駅",
+     "name_ja": "喜多山駅",
+     "name_romaji": "Kitayama Station",
+     "lat": "35.205356",
+     "lng": "136.988640",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大森・金城学院前駅",
+     "name_ja": "大森・金城学院前駅",
+     "name_romaji": "Omori-Kinjogakuin-Mae Station",
+     "lat": "35.206976",
+     "lng": "136.996507",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:印場駅",
+     "name_ja": "印場駅",
+     "name_romaji": "Inba Station",
+     "lat": "35.211108",
+     "lng": "137.011272",
+     "prefecture": "愛知県",
+     "municipality": "尾張旭市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:旭前駅",
+     "name_ja": "旭前駅",
+     "name_romaji": "Asahi-Mae Station",
+     "lat": "35.214348",
+     "lng": "137.019992",
+     "prefecture": "愛知県",
+     "municipality": "尾張旭市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾張旭駅",
+     "name_ja": "尾張旭駅",
+     "name_romaji": "Owari Asahi Station",
+     "lat": "35.216823",
+     "lng": "137.036195",
+     "prefecture": "愛知県",
+     "municipality": "尾張旭市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三郷駅 (名鉄瀬戸線)",
+     "name_ja": "三郷駅",
+     "name_romaji": "Sango Station",
+     "lat": "35.216347",
+     "lng": "137.052532",
+     "prefecture": "愛知県",
+     "municipality": "尾張旭市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:水野駅",
+     "name_ja": "水野駅",
+     "name_romaji": "Mizuno Station",
+     "lat": "35.224351",
+     "lng": "137.069712",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新瀬戸駅",
+     "name_ja": "新瀬戸駅",
+     "name_romaji": "Shin-Seto Station",
+     "lat": "35.225625",
+     "lng": "137.077638",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瀬戸市役所前駅",
+     "name_ja": "瀬戸市役所前駅",
+     "name_romaji": "Seto-Shiyakusho-Mae Station",
+     "lat": "35.225062",
+     "lng": "137.084491",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾張瀬戸駅",
+     "name_ja": "尾張瀬戸駅",
+     "name_romaji": "Owari Seto Station",
+     "lat": "35.224926",
+     "lng": "137.096869",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 20,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_TSUSHIMA",
+   "line_name_ja": "名鉄津島線",
+   "line_name_romaji": "Meitetsu Tsushima Line",
+   "order_from": {
+    "article": "名鉄津島線",
+    "revid": 110064748,
+    "timestamp": "2026-06-26T15:10:45Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:須ヶ口駅",
+     "name_ja": "須ヶ口駅",
+     "name_romaji": "Sukaguchi Station",
+     "lat": "35.198799",
+     "lng": "136.846089",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:甚目寺駅",
+     "name_ja": "甚目寺駅",
+     "name_romaji": "Jimokuji Station",
+     "lat": "35.196028",
+     "lng": "136.825702",
+     "prefecture": "愛知県",
+     "municipality": "あま市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:七宝駅",
+     "name_ja": "七宝駅",
+     "name_romaji": "Shippo Station",
+     "lat": "35.195848",
+     "lng": "136.806559",
+     "prefecture": "愛知県",
+     "municipality": "あま市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:木田駅",
+     "name_ja": "木田駅",
+     "name_romaji": "Kida Station",
+     "lat": "35.195321",
+     "lng": "136.787705",
+     "prefecture": "愛知県",
+     "municipality": "あま市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:青塚駅",
+     "name_ja": "青塚駅",
+     "name_romaji": "Aotsuka Station",
+     "lat": "35.198684",
+     "lng": "136.767490",
+     "prefecture": "愛知県",
+     "municipality": "津島市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:勝幡駅",
+     "name_ja": "勝幡駅",
+     "name_romaji": "Shobata Station",
+     "lat": "35.195135",
+     "lng": "136.750015",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:藤浪駅",
+     "name_ja": "藤浪駅",
+     "name_romaji": "Fujinami Station",
+     "lat": "35.188852",
+     "lng": "136.738936",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:津島駅",
+     "name_ja": "津島駅",
+     "name_romaji": "Tsushima Station",
+     "lat": "35.178225",
+     "lng": "136.731084",
+     "prefecture": "愛知県",
+     "municipality": "津島市",
+     "seq": 8,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_BISAI",
+   "line_name_ja": "名鉄尾西線",
+   "line_name_romaji": "Meitetsu Bisai Line",
+   "order_from": {
+    "article": "名鉄尾西線",
+    "revid": 112364077,
+    "timestamp": "2026-12-31T20:07:54Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:弥富駅",
+     "name_ja": "弥富駅",
+     "name_romaji": "Yatomi Station",
+     "lat": "35.114185",
+     "lng": "136.725774",
+     "prefecture": "愛知県",
+     "municipality": "弥富市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:五ノ三駅",
+     "name_ja": "五ノ三駅",
+     "name_romaji": "Gonosan Station",
+     "lat": "35.129801",
+     "lng": "136.711451",
+     "prefecture": "愛知県",
+     "municipality": "弥富市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:佐屋駅",
+     "name_ja": "佐屋駅",
+     "name_romaji": "Saya Station",
+     "lat": "35.147294",
+     "lng": "136.716447",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日比野駅",
+     "name_ja": "日比野駅",
+     "name_romaji": "Hibino Station",
+     "lat": "35.163758",
+     "lng": "136.728629",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:津島駅",
+     "name_ja": "津島駅",
+     "name_romaji": "Tsushima Station",
+     "lat": "35.178225",
+     "lng": "136.731084",
+     "prefecture": "愛知県",
+     "municipality": "津島市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:町方駅",
+     "name_ja": "町方駅",
+     "name_romaji": "Machikata Station",
+     "lat": "35.189695",
+     "lng": "136.727207",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:六輪駅",
+     "name_ja": "六輪駅",
+     "name_romaji": "Rokuwa Station",
+     "lat": "35.202225",
+     "lng": "136.729116",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:渕高駅",
+     "name_ja": "渕高駅",
+     "name_romaji": "Fuchidaka Station",
+     "lat": "35.213905",
+     "lng": "136.727341",
+     "prefecture": "愛知県",
+     "municipality": "愛西市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:丸渕駅",
+     "name_ja": "丸渕駅",
+     "name_romaji": "Marubuchi Station",
+     "lat": "35.222490",
+     "lng": "136.728949",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上丸渕駅",
+     "name_ja": "上丸渕駅",
+     "name_romaji": "Kami-Marubuchi Station",
+     "lat": "35.234201",
+     "lng": "136.732667",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:森上駅",
+     "name_ja": "森上駅",
+     "name_romaji": "Morikami Station",
+     "lat": "35.247220",
+     "lng": "136.736860",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山崎駅 (名鉄尾西線)",
+     "name_ja": "山崎駅",
+     "name_romaji": "Yamazaki Station",
+     "lat": "35.256083",
+     "lng": "136.739280",
+     "prefecture": "愛知県",
+     "municipality": "稲沢市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:玉野駅",
+     "name_ja": "玉野駅",
+     "name_romaji": "Tamano Station",
+     "lat": "35.265961",
+     "lng": "136.747554",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:萩原駅",
+     "name_ja": "萩原駅",
+     "name_romaji": "Hagiwara Station",
+     "lat": "35.276916",
+     "lng": "136.757503",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:二子駅",
+     "name_ja": "二子駅",
+     "name_romaji": "Futago Station",
+     "lat": "35.283800",
+     "lng": "136.765756",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:苅安賀駅",
+     "name_ja": "苅安賀駅",
+     "name_romaji": "Kariyasuka Station",
+     "lat": "35.287106",
+     "lng": "136.777967",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:観音寺駅",
+     "name_ja": "観音寺駅",
+     "name_romaji": "Kannonji Station",
+     "lat": "35.289853",
+     "lng": "136.786508",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名鉄一宮駅",
+     "name_ja": "名鉄一宮駅",
+     "name_romaji": "Meitetsu-Ichinomiya Station",
+     "lat": "35.302246",
+     "lng": "136.796866",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西一宮駅",
+     "name_ja": "西一宮駅",
+     "name_romaji": "Nishi-Ichinomiya Station",
+     "lat": "35.307479",
+     "lng": "136.792117",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:開明駅",
+     "name_ja": "開明駅",
+     "name_romaji": "Kaimei Station",
+     "lat": "35.319430",
+     "lng": "136.773815",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:奥町駅",
+     "name_ja": "奥町駅",
+     "name_romaji": "Okucho Station",
+     "lat": "35.324577",
+     "lng": "136.760800",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:玉ノ井駅",
+     "name_ja": "玉ノ井駅",
+     "name_romaji": "Tamanoi Station",
+     "lat": "35.335063",
+     "lng": "136.758130",
+     "prefecture": "愛知県",
+     "municipality": "一宮市",
+     "seq": 22,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_INUYAMA",
+   "line_name_ja": "名鉄犬山線",
+   "line_name_romaji": "Meitetsu Inuyama Line",
+   "order_from": {
+    "article": "名鉄犬山線",
+    "revid": 112155430,
+    "timestamp": "2026-12-15T03:04:33Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:東枇杷島駅",
+     "name_ja": "東枇杷島駅",
+     "name_romaji": "Higashi-Biwajima Station",
+     "lat": "35.189630",
+     "lng": "136.870261",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:下小田井駅",
+     "name_ja": "下小田井駅",
+     "name_romaji": "Shimo-Otai Station",
+     "lat": "35.202090",
+     "lng": "136.870646",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中小田井駅",
+     "name_ja": "中小田井駅",
+     "name_romaji": "Naka-Otai Station",
+     "lat": "35.214806",
+     "lng": "136.876850",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上小田井駅",
+     "name_ja": "上小田井駅",
+     "name_romaji": "Kami-Otai Station",
+     "lat": "35.223542",
+     "lng": "136.876892",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西春駅",
+     "name_ja": "西春駅",
+     "name_romaji": "Nishiharu Station",
+     "lat": "35.244675",
+     "lng": "136.871265",
+     "prefecture": "愛知県",
+     "municipality": "北名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:徳重・名古屋芸大駅",
+     "name_ja": "徳重・名古屋芸大駅",
+     "name_romaji": "Tokushige-Nagoya-Geidai Station",
+     "lat": "35.256061",
+     "lng": "136.873395",
+     "prefecture": "愛知県",
+     "municipality": "北名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大山寺駅",
+     "name_ja": "大山寺駅",
+     "name_romaji": "Taisanji Station",
+     "lat": "35.263257",
+     "lng": "136.874748",
+     "prefecture": "愛知県",
+     "municipality": "岩倉市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岩倉駅",
+     "name_ja": "岩倉駅",
+     "name_romaji": "Iwakura Station",
+     "lat": "35.278289",
+     "lng": "136.873423",
+     "prefecture": "愛知県",
+     "municipality": "岩倉市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:石仏駅",
+     "name_ja": "石仏駅",
+     "name_romaji": "Ishibotoke Station",
+     "lat": "35.296274",
+     "lng": "136.871208",
+     "prefecture": "愛知県",
+     "municipality": "岩倉市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:布袋駅",
+     "name_ja": "布袋駅",
+     "name_romaji": "Hotei Station",
+     "lat": "35.317661",
+     "lng": "136.872989",
+     "prefecture": "愛知県",
+     "municipality": "江南市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:江南駅",
+     "name_ja": "江南駅",
+     "name_romaji": "Konan Station",
+     "lat": "35.334953",
+     "lng": "136.872182",
+     "prefecture": "愛知県",
+     "municipality": "江南市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柏森駅",
+     "name_ja": "柏森駅",
+     "name_romaji": "Kashiwamori Station",
+     "lat": "35.344857",
+     "lng": "136.900404",
+     "prefecture": "愛知県",
+     "municipality": "扶桑町",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:扶桑駅",
+     "name_ja": "扶桑駅",
+     "name_romaji": "Fuso Station",
+     "lat": "35.359626",
+     "lng": "136.916017",
+     "prefecture": "愛知県",
+     "municipality": "扶桑町",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:木津用水駅",
+     "name_ja": "木津用水駅",
+     "name_romaji": "Kotsuyosui Station",
+     "lat": "35.366980",
+     "lng": "136.926103",
+     "prefecture": "愛知県",
+     "municipality": "扶桑町",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:犬山口駅",
+     "name_ja": "犬山口駅",
+     "name_romaji": "Inuyamaguchi Station",
+     "lat": "35.374244",
+     "lng": "136.939893",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:犬山駅",
+     "name_ja": "犬山駅",
+     "name_romaji": "Inuyama Station",
+     "lat": "35.380277",
+     "lng": "136.945764",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:犬山遊園駅",
+     "name_ja": "犬山遊園駅",
+     "name_romaji": "Inuyama-Yuen Station",
+     "lat": "35.390760",
+     "lng": "136.946920",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 17,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_HIROMI",
+   "line_name_ja": "名鉄広見線",
+   "line_name_romaji": "Meitetsu Hiromi Line",
+   "order_from": {
+    "article": "名鉄広見線",
+    "revid": 112067340,
+    "timestamp": "2026-12-08T05:02:23Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:犬山駅",
+     "name_ja": "犬山駅",
+     "name_romaji": "Inuyama Station",
+     "lat": "35.380277",
+     "lng": "136.945764",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:富岡前駅",
+     "name_ja": "富岡前駅",
+     "name_romaji": "Tomioka-Mae Station",
+     "lat": "35.379457",
+     "lng": "136.961814",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:善師野駅",
+     "name_ja": "善師野駅",
+     "name_romaji": "Zenjino Station",
+     "lat": "35.389644",
+     "lng": "136.979688",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 3,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "MEITETSU_KOMAKI",
+   "line_name_ja": "名鉄小牧線",
+   "line_name_romaji": "Meitetsu Komaki Line",
+   "order_from": {
+    "article": "名鉄小牧線",
+    "revid": 111621126,
+    "timestamp": "2026-11-03T02:45:03Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:上飯田駅",
+     "name_ja": "上飯田駅",
+     "name_romaji": "Kami-Iida Station",
+     "lat": "35.203613",
+     "lng": "136.929668",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:味鋺駅",
+     "name_ja": "味鋺駅",
+     "name_romaji": "Ajima Station",
+     "lat": "35.222620",
+     "lng": "136.936170",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:味美駅",
+     "name_ja": "味美駅",
+     "name_romaji": "Ajiyoshi Station",
+     "lat": "35.235239",
+     "lng": "136.936992",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:春日井駅 (名鉄小牧線)",
+     "name_ja": "春日井駅",
+     "name_romaji": "Kasugai Station",
+     "lat": "35.250440",
+     "lng": "136.936206",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:牛山駅",
+     "name_ja": "牛山駅",
+     "name_romaji": "Ushiyama Station",
+     "lat": "35.264171",
+     "lng": "136.931311",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:間内駅",
+     "name_ja": "間内駅",
+     "name_romaji": "Manai Station",
+     "lat": "35.271716",
+     "lng": "136.931186",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小牧口駅",
+     "name_ja": "小牧口駅",
+     "name_romaji": "Komakiguchi Station",
+     "lat": "35.281821",
+     "lng": "136.927629",
+     "prefecture": "愛知県",
+     "municipality": "小牧市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小牧駅",
+     "name_ja": "小牧駅",
+     "name_romaji": "Komaki Station",
+     "lat": "35.288930",
+     "lng": "136.927968",
+     "prefecture": "愛知県",
+     "municipality": "小牧市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小牧原駅",
+     "name_ja": "小牧原駅",
+     "name_romaji": "Komakihara Station",
+     "lat": "35.300111",
+     "lng": "136.935864",
+     "prefecture": "愛知県",
+     "municipality": "小牧市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:味岡駅",
+     "name_ja": "味岡駅",
+     "name_romaji": "Ajioka Station",
+     "lat": "35.309275",
+     "lng": "136.940240",
+     "prefecture": "愛知県",
+     "municipality": "小牧市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:田県神社前駅",
+     "name_ja": "田県神社前駅",
+     "name_romaji": "Tagatajinja-Mae Station",
+     "lat": "35.317712",
+     "lng": "136.943924",
+     "prefecture": "愛知県",
+     "municipality": "小牧市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:楽田駅",
+     "name_ja": "楽田駅",
+     "name_romaji": "Gakuden Station",
+     "lat": "35.330857",
+     "lng": "136.950197",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:羽黒駅 (名鉄小牧線)",
+     "name_ja": "羽黒駅",
+     "name_romaji": "Haguro Station",
+     "lat": "35.351098",
+     "lng": "136.952509",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:犬山駅",
+     "name_ja": "犬山駅",
+     "name_romaji": "Inuyama Station",
+     "lat": "35.380277",
+     "lng": "136.945764",
+     "prefecture": "愛知県",
+     "municipality": "犬山市",
+     "seq": 14,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NAGOYA_HIGASHIYAMA",
+   "line_name_ja": "名古屋市営地下鉄東山線",
+   "line_name_romaji": "Nagoya Subway Higashiyama Line",
+   "order_from": {
+    "article": "名古屋市営地下鉄東山線",
+    "revid": 111618075,
+    "timestamp": "2026-11-02T21:39:00Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:高畑駅",
+     "name_ja": "高畑駅",
+     "name_romaji": "Takabata Station",
+     "lat": "35.139055",
+     "lng": "136.853414",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八田駅",
+     "name_ja": "八田駅",
+     "name_romaji": "Hatta Station",
+     "lat": "35.148615",
+     "lng": "136.853227",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:岩塚駅",
+     "name_ja": "岩塚駅",
+     "name_romaji": "Iwatsuka Station",
+     "lat": "35.157841",
+     "lng": "136.854377",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中村公園駅",
+     "name_ja": "中村公園駅",
+     "name_romaji": "Nakamura Koen Station",
+     "lat": "35.167750",
+     "lng": "136.854877",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中村日赤駅",
+     "name_ja": "中村日赤駅",
+     "name_romaji": "Nakamura Nisseki Station",
+     "lat": "35.172778",
+     "lng": "136.862267",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本陣駅",
+     "name_ja": "本陣駅",
+     "name_romaji": "Honjin Station",
+     "lat": "35.177000",
+     "lng": "136.867145",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:亀島駅",
+     "name_ja": "亀島駅",
+     "name_romaji": "Kamejima Station",
+     "lat": "35.177551",
+     "lng": "136.877564",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伏見駅",
+     "name_ja": "伏見駅",
+     "name_romaji": "Fushimi Station",
+     "lat": "35.169232",
+     "lng": "136.897350",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:栄駅",
+     "name_ja": "栄駅",
+     "name_romaji": "Sakae Station",
+     "lat": "35.169964",
+     "lng": "136.908821",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新栄町駅",
+     "name_ja": "新栄町駅",
+     "name_romaji": "Shinsakae-Machi Station",
+     "lat": "35.170752",
+     "lng": "136.920220",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:千種駅",
+     "name_ja": "千種駅",
+     "name_romaji": "Chikusa Station",
+     "lat": "35.170650",
+     "lng": "136.929897",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今池駅",
+     "name_ja": "今池駅",
+     "name_romaji": "Imaike Station",
+     "lat": "35.169810",
+     "lng": "136.938269",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:池下駅",
+     "name_ja": "池下駅",
+     "name_romaji": "Ikeshita Station",
+     "lat": "35.167820",
+     "lng": "136.946026",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:覚王山駅",
+     "name_ja": "覚王山駅",
+     "name_romaji": "Kakuozan Station",
+     "lat": "35.166620",
+     "lng": "136.952922",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本山駅",
+     "name_ja": "本山駅",
+     "name_romaji": "Motoyama Station",
+     "lat": "35.163903",
+     "lng": "136.963748",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東山公園駅",
+     "name_ja": "東山公園駅",
+     "name_romaji": "Higashiyama Koen (Higashiyama Park) Station",
+     "lat": "35.160526",
+     "lng": "136.972932",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:星ヶ丘駅",
+     "name_ja": "星ヶ丘駅",
+     "name_romaji": "Hoshigaoka Station",
+     "lat": "35.162631",
+     "lng": "136.985554",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:一社駅",
+     "name_ja": "一社駅",
+     "name_romaji": "Issha Station",
+     "lat": "35.168290",
+     "lng": "136.995985",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上社駅",
+     "name_ja": "上社駅",
+     "name_romaji": "Kamiyashiro Station",
+     "lat": "35.173514",
+     "lng": "137.006682",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本郷駅",
+     "name_ja": "本郷駅",
+     "name_romaji": "Hongo Station",
+     "lat": "35.175376",
+     "lng": "137.013476",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:藤が丘駅",
+     "name_ja": "藤が丘駅",
+     "name_romaji": "Fujigaoka Station",
+     "lat": "35.182204",
+     "lng": "137.021720",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 22,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NAGOYA_MEIJO",
+   "line_name_ja": "名古屋市営地下鉄名城線",
+   "line_name_romaji": "Nagoya Subway Meijo Line",
+   "order_from": {
+    "article": "名古屋市営地下鉄名城線",
+    "revid": 112363980,
+    "timestamp": "2026-12-31T19:39:17Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:金山駅",
+     "name_ja": "金山駅",
+     "name_romaji": "Kanayama Station",
+     "lat": "35.142812",
+     "lng": "136.900724",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東別院駅",
+     "name_ja": "東別院駅",
+     "name_romaji": "Higashi Betsuin Station",
+     "lat": "35.149857",
+     "lng": "136.904538",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上前津駅",
+     "name_ja": "上前津駅",
+     "name_romaji": "Kamimaezu Station",
+     "lat": "35.157374",
+     "lng": "136.906699",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:矢場町駅",
+     "name_ja": "矢場町駅",
+     "name_romaji": "Yabacho Station",
+     "lat": "35.163088",
+     "lng": "136.908665",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:栄駅",
+     "name_ja": "栄駅",
+     "name_romaji": "Sakae Station",
+     "lat": "35.169964",
+     "lng": "136.908821",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:久屋大通駅",
+     "name_ja": "久屋大通駅",
+     "name_romaji": "Hisaya-Odori Station",
+     "lat": "35.173759",
+     "lng": "136.908151",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋城駅",
+     "name_ja": "名古屋城駅",
+     "name_romaji": "Nagoyajo Station",
+     "lat": "35.181606",
+     "lng": "136.905526",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名城公園駅",
+     "name_ja": "名城公園駅",
+     "name_romaji": "Meijo Koen Station",
+     "lat": "35.190463",
+     "lng": "136.904792",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:黒川駅",
+     "name_ja": "黒川駅",
+     "name_romaji": "Kurokawa Station",
+     "lat": "35.197148",
+     "lng": "136.910597",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:志賀本通駅",
+     "name_ja": "志賀本通駅",
+     "name_romaji": "Shiga-Hondori Station",
+     "lat": "35.196288",
+     "lng": "136.921239",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:平安通駅",
+     "name_ja": "平安通駅",
+     "name_romaji": "Heian-Dori Station",
+     "lat": "35.197226",
+     "lng": "136.929755",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大曽根駅",
+     "name_ja": "大曽根駅",
+     "name_romaji": "Ozone Station",
+     "lat": "35.189610",
+     "lng": "136.937158",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:ナゴヤドーム前矢田駅",
+     "name_ja": "ナゴヤドーム前矢田駅",
+     "name_romaji": "Nagoya Dome-Mae Yada Station",
+     "lat": "35.190945",
+     "lng": "136.943978",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:砂田橋駅",
+     "name_ja": "砂田橋駅",
+     "name_romaji": "Sunadabashi Station",
+     "lat": "35.188768",
+     "lng": "136.954450",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:茶屋ヶ坂駅",
+     "name_ja": "茶屋ヶ坂駅",
+     "name_romaji": "Chayagasaka Station",
+     "lat": "35.184499",
+     "lng": "136.962399",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:自由ヶ丘駅",
+     "name_ja": "自由ヶ丘駅",
+     "name_romaji": "Jiyugaoka Station",
+     "lat": "35.175258",
+     "lng": "136.966734",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:本山駅",
+     "name_ja": "本山駅",
+     "name_romaji": "Motoyama Station",
+     "lat": "35.163903",
+     "lng": "136.963748",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋大学駅",
+     "name_ja": "名古屋大学駅",
+     "name_romaji": "Nagoya Daigaku Station",
+     "lat": "35.154671",
+     "lng": "136.966680",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八事日赤駅",
+     "name_ja": "八事日赤駅",
+     "name_romaji": "Yagoto Nisseki Station",
+     "lat": "35.144997",
+     "lng": "136.964748",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八事駅",
+     "name_ja": "八事駅",
+     "name_romaji": "Yagoto Station",
+     "lat": "35.137048",
+     "lng": "136.963806",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:総合リハビリセンター駅",
+     "name_ja": "総合リハビリセンター駅",
+     "name_romaji": "Sogo Rihabiri Center Station",
+     "lat": "35.130825",
+     "lng": "136.954770",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瑞穂運動場東駅",
+     "name_ja": "瑞穂運動場東駅",
+     "name_romaji": "Mizuho Undojo Higashi Station",
+     "lat": "35.123131",
+     "lng": "136.948671",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新瑞橋駅",
+     "name_ja": "新瑞橋駅",
+     "name_romaji": "Aratama-Bashi Station",
+     "lat": "35.117743",
+     "lng": "136.936602",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 23,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:妙音通駅",
+     "name_ja": "妙音通駅",
+     "name_romaji": "Myoon-Dori Station",
+     "lat": "35.117123",
+     "lng": "136.929578",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 24,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:堀田駅",
+     "name_ja": "堀田駅",
+     "name_romaji": "Horita Station",
+     "lat": "35.120216",
+     "lng": "136.919854",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 25,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:熱田神宮伝馬町駅",
+     "name_ja": "熱田神宮伝馬町駅",
+     "name_romaji": "Atsuta Jingu Temma-Cho Station",
+     "lat": "35.120794",
+     "lng": "136.910428",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 26,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:熱田神宮西駅",
+     "name_ja": "熱田神宮西駅",
+     "name_romaji": "Atsuta Jingu Nishi Station",
+     "lat": "35.127898",
+     "lng": "136.906730",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 27,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西高蔵駅",
+     "name_ja": "西高蔵駅",
+     "name_romaji": "Nishi Takakura Station",
+     "lat": "35.134613",
+     "lng": "136.901999",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 28,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NAGOYA_MEIKO",
+   "line_name_ja": "名古屋市営地下鉄名港線",
+   "line_name_romaji": "Nagoya Subway Meiko Line",
+   "order_from": {
+    "article": "名古屋市営地下鉄名港線",
+    "revid": 110696245,
+    "timestamp": "2026-08-18T20:35:41Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:金山駅",
+     "name_ja": "金山駅",
+     "name_romaji": "Kanayama Station",
+     "lat": "35.142812",
+     "lng": "136.900724",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:日比野駅 (名古屋市営地下鉄名港線)",
+     "name_ja": "日比野駅",
+     "name_romaji": "Hibino Station",
+     "lat": "35.132457",
+     "lng": "136.892894",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:六番町駅",
+     "name_ja": "六番町駅",
+     "name_romaji": "Rokuban-Cho Station",
+     "lat": "35.124074",
+     "lng": "136.888359",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東海通駅",
+     "name_ja": "東海通駅",
+     "name_romaji": "Tokai-Dori Station",
+     "lat": "35.113467",
+     "lng": "136.886004",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:港区役所駅",
+     "name_ja": "港区役所駅",
+     "name_romaji": "Minato Kuyakusho Station",
+     "lat": "35.106519",
+     "lng": "136.884802",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:築地口駅",
+     "name_ja": "築地口駅",
+     "name_romaji": "Tsukiji-Guchi Station",
+     "lat": "35.100001",
+     "lng": "136.883164",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋港駅",
+     "name_ja": "名古屋港駅",
+     "name_romaji": "Nagoyako Station",
+     "lat": "35.093099",
+     "lng": "136.881905",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NAGOYA_TSURUMAI",
+   "line_name_ja": "名古屋市営地下鉄鶴舞線",
+   "line_name_romaji": "Nagoya Subway Tsurumai Line",
+   "order_from": {
+    "article": "名古屋市営地下鉄鶴舞線",
+    "revid": 112356383,
+    "timestamp": "2026-12-31T06:19:43Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:上小田井駅",
+     "name_ja": "上小田井駅",
+     "name_romaji": "Kami-Otai Station",
+     "lat": "35.223542",
+     "lng": "136.876892",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:庄内緑地公園駅",
+     "name_ja": "庄内緑地公園駅",
+     "name_romaji": "Shonai Ryokuchi Koen Station",
+     "lat": "35.214983",
+     "lng": "136.886642",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:庄内通駅",
+     "name_ja": "庄内通駅",
+     "name_romaji": "Shonai-Dori Station",
+     "lat": "35.203830",
+     "lng": "136.891009",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:浄心駅",
+     "name_ja": "浄心駅",
+     "name_romaji": "Joshin Station",
+     "lat": "35.192100",
+     "lng": "136.890796",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:浅間町駅",
+     "name_ja": "浅間町駅",
+     "name_romaji": "Sengen-Cho Station",
+     "lat": "35.183289",
+     "lng": "136.890209",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:丸の内駅",
+     "name_ja": "丸の内駅",
+     "name_romaji": "Marunouchi Station",
+     "lat": "35.174974",
+     "lng": "136.896728",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伏見駅",
+     "name_ja": "伏見駅",
+     "name_romaji": "Fushimi Station",
+     "lat": "35.169232",
+     "lng": "136.897350",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大須観音駅",
+     "name_ja": "大須観音駅",
+     "name_romaji": "Osu Kannon Station",
+     "lat": "35.161401",
+     "lng": "136.898063",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上前津駅",
+     "name_ja": "上前津駅",
+     "name_romaji": "Kamimaezu Station",
+     "lat": "35.157374",
+     "lng": "136.906699",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鶴舞駅",
+     "name_ja": "鶴舞駅",
+     "name_romaji": "Tsurumai Station",
+     "lat": "35.156192",
+     "lng": "136.915338",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:荒畑駅",
+     "name_ja": "荒畑駅",
+     "name_romaji": "Arahata Station",
+     "lat": "35.149597",
+     "lng": "136.925303",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:御器所駅",
+     "name_ja": "御器所駅",
+     "name_romaji": "Gokiso Station",
+     "lat": "35.149521",
+     "lng": "136.933810",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:川名駅",
+     "name_ja": "川名駅",
+     "name_romaji": "Kawana Station",
+     "lat": "35.148710",
+     "lng": "136.948295",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:いりなか駅",
+     "name_ja": "いりなか駅",
+     "name_romaji": "Irinaka Station",
+     "lat": "35.143822",
+     "lng": "136.954607",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八事駅",
+     "name_ja": "八事駅",
+     "name_romaji": "Yagoto Station",
+     "lat": "35.137048",
+     "lng": "136.963806",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:塩釜口駅",
+     "name_ja": "塩釜口駅",
+     "name_romaji": "Shiogama-Guchi Station",
+     "lat": "35.132630",
+     "lng": "136.977432",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:植田駅",
+     "name_ja": "植田駅",
+     "name_romaji": "Ueda Station",
+     "lat": "35.128377",
+     "lng": "136.988925",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:原駅",
+     "name_ja": "原駅",
+     "name_romaji": "Hara Station",
+     "lat": "35.125990",
+     "lng": "136.997124",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:平針駅",
+     "name_ja": "平針駅",
+     "name_romaji": "Hibari Station",
+     "lat": "35.122685",
+     "lng": "137.007213",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:赤池駅",
+     "name_ja": "赤池駅",
+     "name_romaji": "Akaike Station",
+     "lat": "35.121064",
+     "lng": "137.018640",
+     "prefecture": "愛知県",
+     "municipality": "日進市",
+     "seq": 20,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NAGOYA_SAKURADORI",
+   "line_name_ja": "名古屋市営地下鉄桜通線",
+   "line_name_romaji": "Nagoya Subway Sakura-dori Line",
+   "order_from": {
+    "article": "名古屋市営地下鉄桜通線",
+    "revid": 111980611,
+    "timestamp": "2026-12-01T12:09:06Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:太閤通駅",
+     "name_ja": "太閤通駅",
+     "name_romaji": "Taiko-Dori Station",
+     "lat": "35.167621",
+     "lng": "136.873243",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:国際センター駅",
+     "name_ja": "国際センター駅",
+     "name_romaji": "Kokusai Center (International Center) Station",
+     "lat": "35.172142",
+     "lng": "136.889569",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:丸の内駅",
+     "name_ja": "丸の内駅",
+     "name_romaji": "Marunouchi Station",
+     "lat": "35.174974",
+     "lng": "136.896728",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:久屋大通駅",
+     "name_ja": "久屋大通駅",
+     "name_romaji": "Hisaya-Odori Station",
+     "lat": "35.173759",
+     "lng": "136.908151",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高岳駅",
+     "name_ja": "高岳駅",
+     "name_romaji": "Takaoka Station",
+     "lat": "35.174156",
+     "lng": "136.916263",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:車道駅",
+     "name_ja": "車道駅",
+     "name_romaji": "Kurumamichi Station",
+     "lat": "35.173435",
+     "lng": "136.929466",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:今池駅",
+     "name_ja": "今池駅",
+     "name_romaji": "Imaike Station",
+     "lat": "35.169810",
+     "lng": "136.938269",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:吹上駅 (名古屋市営地下鉄桜通線)",
+     "name_ja": "吹上駅",
+     "name_romaji": "Fukiage Station",
+     "lat": "35.158846",
+     "lng": "136.935223",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:御器所駅",
+     "name_ja": "御器所駅",
+     "name_romaji": "Gokiso Station",
+     "lat": "35.149521",
+     "lng": "136.933810",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桜山駅",
+     "name_ja": "桜山駅",
+     "name_romaji": "Sakurayama Station",
+     "lat": "35.140215",
+     "lng": "136.933267",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瑞穂区役所駅",
+     "name_ja": "瑞穂区役所駅",
+     "name_romaji": "Mizuho Kuyakusho Station",
+     "lat": "35.132028",
+     "lng": "136.934441",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瑞穂運動場西駅",
+     "name_ja": "瑞穂運動場西駅",
+     "name_romaji": "Mizuho Undojo Nishi Station",
+     "lat": "35.124996",
+     "lng": "136.935491",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新瑞橋駅",
+     "name_ja": "新瑞橋駅",
+     "name_romaji": "Aratama-Bashi Station",
+     "lat": "35.117743",
+     "lng": "136.936602",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桜本町駅",
+     "name_ja": "桜本町駅",
+     "name_romaji": "Sakura-Hommachi Station",
+     "lat": "35.109217",
+     "lng": "136.936810",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鶴里駅",
+     "name_ja": "鶴里駅",
+     "name_romaji": "Tsurusato Station",
+     "lat": "35.105582",
+     "lng": "136.944389",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野並駅",
+     "name_ja": "野並駅",
+     "name_romaji": "Nonami Station",
+     "lat": "35.102627",
+     "lng": "136.954914",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:鳴子北駅",
+     "name_ja": "鳴子北駅",
+     "name_romaji": "Naruko Kita Station",
+     "lat": "35.102610",
+     "lng": "136.965501",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:相生山駅",
+     "name_ja": "相生山駅",
+     "name_romaji": "Aioiyama Station",
+     "lat": "35.102474",
+     "lng": "136.976938",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神沢駅",
+     "name_ja": "神沢駅",
+     "name_romaji": "Kamisawa Station",
+     "lat": "35.098422",
+     "lng": "136.989629",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:徳重駅",
+     "name_ja": "徳重駅",
+     "name_romaji": "Tokushige Station",
+     "lat": "35.094778",
+     "lng": "136.997747",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 21,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "NAGOYA_KAMIIIDA",
+   "line_name_ja": "名古屋市営地下鉄上飯田線",
+   "line_name_romaji": "Nagoya Subway Kamiiida Line",
+   "order_from": {
+    "article": "名古屋市営地下鉄上飯田線",
+    "revid": 112342130,
+    "timestamp": "2026-12-30T04:14:42Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:上飯田駅",
+     "name_ja": "上飯田駅",
+     "name_romaji": "Kami-Iida Station",
+     "lat": "35.203613",
+     "lng": "136.929668",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:平安通駅",
+     "name_ja": "平安通駅",
+     "name_romaji": "Heian-Dori Station",
+     "lat": "35.197226",
+     "lng": "136.929755",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_NAGOYA",
+   "line_name_ja": "近鉄名古屋線",
+   "line_name_romaji": "Kintetsu Nagoya Line",
+   "order_from": {
+    "article": "近鉄名古屋線",
+    "revid": 111029029,
+    "timestamp": "2026-09-15T14:23:38Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:近鉄弥富駅",
+     "name_ja": "近鉄弥富駅",
+     "name_romaji": "Kintetsu-Yatomi Station",
+     "lat": "35.113656",
+     "lng": "136.727565",
+     "prefecture": "愛知県",
+     "municipality": "弥富市",
+     "seq": 34,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:佐古木駅",
+     "name_ja": "佐古木駅",
+     "name_romaji": "Sakogi Station",
+     "lat": "35.119395",
+     "lng": "136.751869",
+     "prefecture": "愛知県",
+     "municipality": "弥富市",
+     "seq": 35,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:富吉駅",
+     "name_ja": "富吉駅",
+     "name_romaji": "Tomiyoshi Station",
+     "lat": "35.123603",
+     "lng": "136.769205",
+     "prefecture": "愛知県",
+     "municipality": "蟹江町",
+     "seq": 36,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:近鉄蟹江駅",
+     "name_ja": "近鉄蟹江駅",
+     "name_romaji": "Kintetsu-Kanie Station",
+     "lat": "35.129697",
+     "lng": "136.794963",
+     "prefecture": "愛知県",
+     "municipality": "蟹江町",
+     "seq": 37,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:戸田駅 (近鉄名古屋線)",
+     "name_ja": "戸田駅",
+     "name_romaji": "Toda Station",
+     "lat": "35.132734",
+     "lng": "136.807754",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 38,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伏屋駅",
+     "name_ja": "伏屋駅",
+     "name_romaji": "Fushiya Station",
+     "lat": "35.140134",
+     "lng": "136.827665",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 39,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:近鉄八田駅",
+     "name_ja": "近鉄八田駅",
+     "name_romaji": "Kintetsu Hatta Station",
+     "lat": "35.149518",
+     "lng": "136.853933",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 40,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:烏森駅",
+     "name_ja": "烏森駅",
+     "name_romaji": "Kasumori Station",
+     "lat": "35.152985",
+     "lng": "136.863883",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 41,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:黄金駅",
+     "name_ja": "黄金駅",
+     "name_romaji": "Kogane Station",
+     "lat": "35.156201",
+     "lng": "136.870599",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 42,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:米野駅",
+     "name_ja": "米野駅",
+     "name_romaji": "Komeno Station",
+     "lat": "35.161174",
+     "lng": "136.879522",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 43,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:近鉄名古屋駅",
+     "name_ja": "近鉄名古屋駅",
+     "name_romaji": "Kintetsu-Nagoya Station",
+     "lat": "35.169770",
+     "lng": "136.883676",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 44,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "AONAMI",
+   "line_name_ja": "あおなみ線",
+   "line_name_romaji": "Aonami Line",
+   "order_from": {
+    "article": "名古屋臨海高速鉄道あおなみ線",
+    "revid": 110783849,
+    "timestamp": "2026-08-26T08:32:38Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:名古屋駅",
+     "name_ja": "名古屋駅",
+     "name_romaji": "Nagoya Station",
+     "lat": "35.168793",
+     "lng": "136.882394",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:ささしまライブ駅",
+     "name_ja": "ささしまライブ駅",
+     "name_romaji": "Sashima-Raibu Station",
+     "lat": "35.161671",
+     "lng": "136.881521",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小本駅",
+     "name_ja": "小本駅",
+     "name_romaji": "Komoto Station",
+     "lat": "35.149288",
+     "lng": "136.861369",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:荒子駅",
+     "name_ja": "荒子駅",
+     "name_romaji": "Arako Station",
+     "lat": "35.140226",
+     "lng": "136.861480",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南荒子駅",
+     "name_ja": "南荒子駅",
+     "name_romaji": "Minami-Arako Station",
+     "lat": "35.131960",
+     "lng": "136.861637",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中島駅",
+     "name_ja": "中島駅",
+     "name_romaji": "Nakajima Station",
+     "lat": "35.125205",
+     "lng": "136.861429",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:港北駅",
+     "name_ja": "港北駅",
+     "name_romaji": "Kohoku Station",
+     "lat": "35.114625",
+     "lng": "136.862724",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:荒子川公園駅",
+     "name_ja": "荒子川公園駅",
+     "name_romaji": "Arakogawa-Koen Station",
+     "lat": "35.104624",
+     "lng": "136.861210",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:稲永駅",
+     "name_ja": "稲永駅",
+     "name_romaji": "Inaei Station",
+     "lat": "35.091297",
+     "lng": "136.863362",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:野跡駅",
+     "name_ja": "野跡駅",
+     "name_romaji": "Nose Station",
+     "lat": "35.075245",
+     "lng": "136.854121",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:金城ふ頭駅",
+     "name_ja": "金城ふ頭駅",
+     "name_romaji": "Kinjo-Futo Station",
+     "lat": "35.048898",
+     "lng": "136.849133",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 11,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "LINIMO",
+   "line_name_ja": "リニモ",
+   "line_name_romaji": "Linimo",
+   "order_from": {
+    "article": "愛知高速交通東部丘陵線",
+    "revid": 112284810,
+    "timestamp": "2026-12-25T11:38:35Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:藤が丘駅",
+     "name_ja": "藤が丘駅",
+     "name_romaji": "Fujigaoka Station",
+     "lat": "35.182204",
+     "lng": "137.021720",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:はなみずき通駅",
+     "name_ja": "はなみずき通駅",
+     "name_romaji": "Hanamizuki-Dori Station",
+     "lat": "35.177641",
+     "lng": "137.035246",
+     "prefecture": "愛知県",
+     "municipality": "長久手市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:杁ヶ池公園駅",
+     "name_ja": "杁ヶ池公園駅",
+     "name_romaji": "Irigaike-Koen Station",
+     "lat": "35.171826",
+     "lng": "137.037922",
+     "prefecture": "愛知県",
+     "municipality": "長久手市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長久手古戦場駅",
+     "name_ja": "長久手古戦場駅",
+     "name_romaji": "Nagakute Kosenjo Station",
+     "lat": "35.171563",
+     "lng": "137.049753",
+     "prefecture": "愛知県",
+     "municipality": "長久手市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:芸大通駅",
+     "name_ja": "芸大通駅",
+     "name_romaji": "Geidai-Dori Station",
+     "lat": "35.171955",
+     "lng": "137.060948",
+     "prefecture": "愛知県",
+     "municipality": "長久手市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:公園西駅",
+     "name_ja": "公園西駅",
+     "name_romaji": "Koen-Nishi Station",
+     "lat": "35.174380",
+     "lng": "137.076731",
+     "prefecture": "愛知県",
+     "municipality": "長久手市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:愛・地球博記念公園駅",
+     "name_ja": "愛・地球博記念公園駅",
+     "name_romaji": "Aichikyuhaku-Kinen-Koen Station",
+     "lat": "35.177636",
+     "lng": "137.087398",
+     "prefecture": "愛知県",
+     "municipality": "長久手市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:陶磁資料館南駅",
+     "name_ja": "陶磁資料館南駅",
+     "name_romaji": "Toji-Shiryokan-Minami Station",
+     "lat": "35.179304",
+     "lng": "137.097159",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八草駅",
+     "name_ja": "八草駅",
+     "name_romaji": "Yakusa Station",
+     "lat": "35.176663",
+     "lng": "137.106299",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 9,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JOHOKU",
+   "line_name_ja": "城北線",
+   "line_name_romaji": "Johoku Line",
+   "order_from": {
+    "article": "JR東海交通事業城北線",
+    "revid": 111995259,
+    "timestamp": "2026-12-02T14:10:01Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:勝川駅",
+     "name_ja": "勝川駅",
+     "name_romaji": "Kachigawa Station",
+     "lat": "35.227597",
+     "lng": "136.952055",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:味美駅 (城北線)",
+     "name_ja": "味美駅",
+     "name_romaji": "Ajiyoshi Station",
+     "lat": "35.229468",
+     "lng": "136.932314",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:比良駅",
+     "name_ja": "比良駅",
+     "name_romaji": "Hira Station",
+     "lat": "35.228670",
+     "lng": "136.902811",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小田井駅",
+     "name_ja": "小田井駅",
+     "name_romaji": "Otai Station",
+     "lat": "35.221086",
+     "lng": "136.880505",
+     "prefecture": "愛知県",
+     "municipality": "名古屋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:尾張星の宮駅",
+     "name_ja": "尾張星の宮駅",
+     "name_romaji": "Owari-Hoshinomiya Station",
+     "lat": "35.212992",
+     "lng": "136.855004",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:枇杷島駅",
+     "name_ja": "枇杷島駅",
+     "name_romaji": "Biwajima Station",
+     "lat": "35.199397",
+     "lng": "136.861324",
+     "prefecture": "愛知県",
+     "municipality": "清須市",
+     "seq": 6,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "AICHI_LOOP",
+   "line_name_ja": "愛知環状鉄道線",
+   "line_name_romaji": "Aichi Loop Line",
+   "order_from": {
+    "article": "愛知環状鉄道線",
+    "revid": 110635105,
+    "timestamp": "2026-08-13T19:01:59Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:岡崎駅",
+     "name_ja": "岡崎駅",
+     "name_romaji": "Okazaki Station",
+     "lat": "34.925583",
+     "lng": "137.157307",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:六名駅",
+     "name_ja": "六名駅",
+     "name_romaji": "Mutsuna Station",
+     "lat": "34.941207",
+     "lng": "137.152014",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中岡崎駅",
+     "name_ja": "中岡崎駅",
+     "name_romaji": "Naka-Okazaki Station",
+     "lat": "34.955870",
+     "lng": "137.152631",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北岡崎駅",
+     "name_ja": "北岡崎駅",
+     "name_romaji": "Kita-Okazaki Station",
+     "lat": "34.972479",
+     "lng": "137.157792",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大門駅 (愛知環状鉄道線)",
+     "name_ja": "大門駅",
+     "name_romaji": "Daimon Station",
+     "lat": "34.982602",
+     "lng": "137.154952",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:北野桝塚駅",
+     "name_ja": "北野桝塚駅",
+     "name_romaji": "Kitanomasuzuka Station",
+     "lat": "34.996587",
+     "lng": "137.139208",
+     "prefecture": "愛知県",
+     "municipality": "岡崎市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河上郷駅",
+     "name_ja": "三河上郷駅",
+     "name_romaji": "Mikawa-Kamigo Station",
+     "lat": "35.012716",
+     "lng": "137.132788",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:永覚駅",
+     "name_ja": "永覚駅",
+     "name_romaji": "Ekaku Station",
+     "lat": "35.027150",
+     "lng": "137.138838",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:末野原駅",
+     "name_ja": "末野原駅",
+     "name_romaji": "Suenohara Station",
+     "lat": "35.039801",
+     "lng": "137.147132",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河豊田駅",
+     "name_ja": "三河豊田駅",
+     "name_romaji": "Mikawa-Toyota Station",
+     "lat": "35.055778",
+     "lng": "137.150905",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新上挙母駅",
+     "name_ja": "新上挙母駅",
+     "name_romaji": "Shin-Uwagoromo Station",
+     "lat": "35.071360",
+     "lng": "137.151247",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新豊田駅",
+     "name_ja": "新豊田駅",
+     "name_romaji": "Shin-Toyota Station",
+     "lat": "35.087680",
+     "lng": "137.153553",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:愛環梅坪駅",
+     "name_ja": "愛環梅坪駅",
+     "name_romaji": "Aikan-Umetsubo Station",
+     "lat": "35.105185",
+     "lng": "137.160916",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:四郷駅",
+     "name_ja": "四郷駅",
+     "name_romaji": "Shigo Station",
+     "lat": "35.122177",
+     "lng": "137.162611",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:貝津駅",
+     "name_ja": "貝津駅",
+     "name_romaji": "Kaizu Station",
+     "lat": "35.133049",
+     "lng": "137.148265",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:保見駅",
+     "name_ja": "保見駅",
+     "name_romaji": "Homi Station",
+     "lat": "35.136644",
+     "lng": "137.134455",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:篠原駅",
+     "name_ja": "篠原駅",
+     "name_romaji": "Sasabara Station",
+     "lat": "35.154801",
+     "lng": "137.120713",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 17,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八草駅",
+     "name_ja": "八草駅",
+     "name_romaji": "Yakusa Station",
+     "lat": "35.176663",
+     "lng": "137.106299",
+     "prefecture": "愛知県",
+     "municipality": "豊田市",
+     "seq": 18,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山口駅",
+     "name_ja": "山口駅",
+     "name_romaji": "Yamaguchi Station",
+     "lat": "35.197765",
+     "lng": "137.101936",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 19,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瀬戸口駅",
+     "name_ja": "瀬戸口駅",
+     "name_romaji": "Setoguchi Station",
+     "lat": "35.206412",
+     "lng": "137.082197",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 20,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:瀬戸市駅",
+     "name_ja": "瀬戸市駅",
+     "name_romaji": "Setoshi Station",
+     "lat": "35.225999",
+     "lng": "137.078443",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 21,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:中水野駅",
+     "name_ja": "中水野駅",
+     "name_romaji": "Nakamizuno Station",
+     "lat": "35.250357",
+     "lng": "137.072017",
+     "prefecture": "愛知県",
+     "municipality": "瀬戸市",
+     "seq": 22,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高蔵寺駅",
+     "name_ja": "高蔵寺駅",
+     "name_romaji": "Kozoji Station",
+     "lat": "35.264305",
+     "lng": "137.043595",
+     "prefecture": "愛知県",
+     "municipality": "春日井市",
+     "seq": 23,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "TOYOTETSU_ATSUMI",
+   "line_name_ja": "豊橋鉄道渥美線",
+   "line_name_romaji": "Toyohashi Railway Atsumi Line",
+   "order_from": {
+    "article": "豊橋鉄道渥美線",
+    "revid": 111990804,
+    "timestamp": "2026-12-02T08:09:40Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:新豊橋駅",
+     "name_ja": "新豊橋駅",
+     "name_romaji": "Shin-Toyohashi Station",
+     "lat": "34.762101",
+     "lng": "137.382996",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:柳生橋駅",
+     "name_ja": "柳生橋駅",
+     "name_romaji": "Yagyu-Bashi Station",
+     "lat": "34.754669",
+     "lng": "137.388568",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:小池駅",
+     "name_ja": "小池駅",
+     "name_romaji": "Koike Station",
+     "lat": "34.748903",
+     "lng": "137.388047",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:愛知大学前駅",
+     "name_ja": "愛知大学前駅",
+     "name_romaji": "Aichidaigakumae Station",
+     "lat": "34.741785",
+     "lng": "137.385666",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:南栄駅",
+     "name_ja": "南栄駅",
+     "name_romaji": "Minami-Sakae Station",
+     "lat": "34.735812",
+     "lng": "137.385543",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高師駅",
+     "name_ja": "高師駅",
+     "name_romaji": "Takashi Station",
+     "lat": "34.727106",
+     "lng": "137.381612",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:芦原駅",
+     "name_ja": "芦原駅",
+     "name_romaji": "Ashihara Station",
+     "lat": "34.718311",
+     "lng": "137.380038",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:植田駅 (豊橋鉄道渥美線)",
+     "name_ja": "植田駅",
+     "name_romaji": "Ueta Station",
+     "lat": "34.711041",
+     "lng": "137.373194",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:向ヶ丘駅",
+     "name_ja": "向ヶ丘駅",
+     "name_romaji": "Mukougaoka Station",
+     "lat": "34.705938",
+     "lng": "137.367389",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大清水駅",
+     "name_ja": "大清水駅",
+     "name_romaji": "Oshimizu Station",
+     "lat": "34.696027",
+     "lng": "137.359032",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:老津駅",
+     "name_ja": "老津駅",
+     "name_romaji": "Oitsu Station",
+     "lat": "34.692279",
+     "lng": "137.334736",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:杉山駅",
+     "name_ja": "杉山駅",
+     "name_romaji": "Sugiyama Station",
+     "lat": "34.680550",
+     "lng": "137.320796",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:やぐま台駅",
+     "name_ja": "やぐま台駅",
+     "name_romaji": "Yagumadai Station",
+     "lat": "34.673825",
+     "lng": "137.309550",
+     "prefecture": "愛知県",
+     "municipality": "田原市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊島駅",
+     "name_ja": "豊島駅",
+     "name_romaji": "Toshima Station",
+     "lat": "34.667619",
+     "lng": "137.294009",
+     "prefecture": "愛知県",
+     "municipality": "田原市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神戸駅 (豊橋鉄道渥美線)",
+     "name_ja": "神戸駅",
+     "name_romaji": "Kambe Station",
+     "lat": "34.668210",
+     "lng": "137.278067",
+     "prefecture": "愛知県",
+     "municipality": "田原市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三河田原駅",
+     "name_ja": "三河田原駅",
+     "name_romaji": "Mikawa Tahara Station",
+     "lat": "34.666858",
+     "lng": "137.269036",
+     "prefecture": "愛知県",
+     "municipality": "田原市",
+     "seq": 16,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "TOYOTETSU_AZUMADA",
+   "line_name_ja": "豊橋鉄道東田本線",
+   "line_name_romaji": "Toyohashi Railway Azumada Main Line",
+   "order_from": {
+    "article": "豊橋鉄道東田本線",
+    "revid": 111757424,
+    "timestamp": "2026-11-13T20:22:24Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:駅前停留場",
+     "name_ja": "駅前停留場",
+     "name_romaji": "Eki-Mae Stop",
+     "lat": "34.763977",
+     "lng": "137.383015",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:駅前大通停留場",
+     "name_ja": "駅前大通停留場",
+     "name_romaji": "Ekimaeodori Stop",
+     "lat": "34.763162",
+     "lng": "137.385844",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:新川停留場",
+     "name_ja": "新川停留場",
+     "name_romaji": "Shinkawa Stop",
+     "lat": "34.762866",
+     "lng": "137.389625",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:札木停留場",
+     "name_ja": "札木停留場",
+     "name_romaji": "Fudagi Stop",
+     "lat": "34.765845",
+     "lng": "137.390275",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:市役所前停留場",
+     "name_ja": "市役所前停留場",
+     "name_romaji": "Shiyakusho-Mae Stop",
+     "lat": "34.767274",
+     "lng": "137.392813",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:豊橋公園前停留場",
+     "name_ja": "豊橋公園前停留場",
+     "name_romaji": "Toyohashikoen-Mae Stop",
+     "lat": "34.766868",
+     "lng": "137.394858",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東八町停留場",
+     "name_ja": "東八町停留場",
+     "name_romaji": "Higashihattyo Stop",
+     "lat": "34.765855",
+     "lng": "137.400481",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:前畑停留場",
+     "name_ja": "前畑停留場",
+     "name_romaji": "Maehata Stop",
+     "lat": "34.765730",
+     "lng": "137.404335",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東田坂上停留場",
+     "name_ja": "東田坂上停留場",
+     "name_romaji": "Azumada-Sakaue Stop",
+     "lat": "34.765730",
+     "lng": "137.408327",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東田停留場",
+     "name_ja": "東田停留場",
+     "name_romaji": "Azumada Stop",
+     "lat": "34.765401",
+     "lng": "137.413051",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:競輪場前停留場",
+     "name_ja": "競輪場前停留場",
+     "name_romaji": "Keirinjo-Mae Stop",
+     "lat": "34.765087",
+     "lng": "137.416954",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:井原停留場",
+     "name_ja": "井原停留場",
+     "name_romaji": "Ihara Stop",
+     "lat": "34.764144",
+     "lng": "137.421882",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:赤岩口停留場",
+     "name_ja": "赤岩口停留場",
+     "name_romaji": "Akaiwaguchi Stop",
+     "lat": "34.763433",
+     "lng": "137.429321",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:運動公園前停留場",
+     "name_ja": "運動公園前停留場",
+     "name_romaji": "Undokoenmae Stop",
+     "lat": "34.758606",
+     "lng": "137.422347",
+     "prefecture": "愛知県",
+     "municipality": "豊橋市",
+     "seq": 14,
+     "existing": true
+    }
+   ]
+  }
+ ]
+}

@@ -200,6 +200,51 @@
    "colour": "",
    "source": "",
    "note": "Only the line article's infobox gives a value, a plain grey (#666666); the colour list names none and OSM has none (read 2027-01-02)"
+  },
+  "JR_TOKAIDO_CENTRAL": {
+   "colour": "#F77321",
+   "source": "wikipedia:東海道線 (名古屋地区)",
+   "note": "路線色 in the infobox of the Nagoya and Shizuoka area articles (orange, line code CA); OSM has JR Central #F47921 and another relation #FFA500 (read 2027-01-02)"
+  },
+  "JR_CHUO_CENTRAL": {
+   "colour": "#3B6C9C",
+   "source": "wikipedia:中央線 (名古屋地区)",
+   "note": "路線色 in the infobox; the text says blue (line code CF); OSM has no colour on the line (read 2027-01-02)"
+  },
+  "JR_KANSAI": {
+   "colour": "#3DBC87",
+   "source": "wikipedia:関西線 (名古屋地区)",
+   "note": "路線色 in the infobox; the text says turquoise blue (line code CJ); OSM has no colour (read 2027-01-02)"
+  },
+  "NAGOYA_HIGASHIYAMA": {
+   "colour": "#FAB123",
+   "source": "wikipedia:名古屋市営地下鉄東山線",
+   "note": "The article gives yellow #FAB123 in the infobox and text; OSM has it and a second yellow #FFB700 (read 2027-01-02)"
+  },
+  "KINTETSU_NAGOYA": {
+   "colour": "#153F97",
+   "source": "wikipedia:近鉄名古屋線",
+   "note": "路線色 in the infobox; OSM route master of the local trains agrees (#153F97), other relations have none (read 2027-01-02)"
+  },
+  "TOYOTETSU_ATSUMI": {
+   "colour": "#008085",
+   "source": "wikipedia:豊橋鉄道渥美線",
+   "note": "路線色 in the infobox; OSM gives only the word green (read 2027-01-02)"
+  },
+  "MEITETSU_CHIKKO": {
+   "colour": "#6C6D70",
+   "source": "wikipedia:名鉄築港線",
+   "note": "路線色 in the infobox (grey, from Meitetsu); OSM gives the word gray (read 2027-01-02)"
+  },
+  "MEITETSU_MIKAWA": {
+   "colour": "",
+   "source": "",
+   "note": "Two colours, one per section (the article: #9AAB43 and #6558A5; OSM #D4D7AB and #654E9E); the line stays neutral (read 2027-01-02)"
+  },
+  "TOYOTETSU_AZUMADA": {
+   "colour": "",
+   "source": "",
+   "note": "Sources disagree: the infobox gives the company colour #008085, OSM three route colours (#000000, #008000, #FF0000); read 2027-01-02"
   }
  }
 }

@@ -186,3 +186,22 @@ python tools/trip-catalog/refine_ibaraki.py tools/packs/catalogue-regions.csv
 - Ibaraki station nodes on no line: Sanuki (佐貫, the Joban Line's Ryugasaki-shi under its old name, a duplicate node) and Kamisu and Onoyahama (Kashima Rinkai's freight-only Rinko Line).
 - Colours: Suigun Line #368C44 from the line article (the colour list has no row and OSM no colour); Kanto Railway #0000FF and the Tsukuba Express #000084 from OSM; Kashima Rinkai (OSM has only the word red), Hitachinaka, Moka and the cable car stay neutral.
 - Ekitag (`add_ibaraki_ekitags.py tools/packs/catalogue-regions.csv`): seven JR East tags from the jeki releases that the published pack lacked: Koga (2024-01-25), Hitachi-Konosu, Yamagatajuku, Inada and Yuki (2025-10-04), Katsuta (2026-02-01) and Kashima Soccer Stadium (2026-08-07). ekitag.net, a fan site, lists about 14 more Ibaraki stations whose official releases are not cached; they are not added. The published rows are not changed, except that their city is filled; the Kanto Railway and Kashima Rinkai tags there (Shimotsuma, Ryugasaki, Oarai, Shin-Hokota) carry no line, so app 0.8.5 shows them as JR East's.
+
+## Every Aichi line (2027-01-02)
+Aichi had Ekitag rows but no station rows. Its stations go to the regional catalogue, with an Aichi OSM snapshot (517 nodes) and `data/aichi-line-defs.json`:
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-23 tools/trip-catalog/sources/osm-aichi-stations-2027-01-02.json
+python tools/trip-catalog/build_aichi_lines.py
+python tools/trip-catalog/refine_aichi.py tools/packs/catalogue-regions.csv
+```
+
+- 36 lines, 532 rows, 472 stations, every row with a city: JR Central's Tokaido Shinkansen (the Tokyo line, numbered as there), Tokaido Main Line (`JR_TOKAIDO_CENTRAL`, numbered from Atami over the Shizuoka and Nagoya area tables, a `then` of another article), Chuo Main Line (Nagoya to Nakatsugawa), Kansai Main Line (Nagoya to Kameyama), Taketoyo and Iida lines; 17 Meitetsu lines (Nagoya Main, Toyokawa, Nishio, Gamagori, Mikawa, Toyota, Tokoname, Airport, Chikko, Kowa, Chita New, Seto, Tsushima, Bisai, Inuyama, Hiromi, Komaki); the six Nagoya subway lines; Kintetsu Nagoya, Aonami, Linimo, Johoku, Aichi Loop, and Toyohashi Railway's Atsumi Line and Azumada tram.
+- Lines running on into Shizuoka, Nagano, Gifu or Mie are numbered over their whole length; `rows_from`/`rows_to` in the defs keep rows to the Aichi stations, so a station of the same name in Aichi (Shizuoka's 清水 and 原 against Nagoya's) never stands in for one outside, and a later pack adds rows without renumbering. Kuroda is the Meitetsu Nagoya Line's last Aichi station: Kisogawa-Zutsumi is in Gifu although its OSM node lies in the Aichi area.
+- Meiden-Chiko (名電築港) is a station whose OSM node is tagged as a yard, so it is in `extra_nodes`.
+- Keys naming their line (the name is taken elsewhere): 戸田駅 (近鉄名古屋線), 山崎駅 (名鉄尾西線), 春日井駅 and 羽黒駅 (名鉄小牧線), 青山駅 (名鉄河和線), 若林駅 (名鉄三河線), 本宿駅 and 牛田駅 (名鉄名古屋本線), 南桜井駅 (名鉄西尾線), 三郷駅 and 森下駅 (名鉄瀬戸線), 日進駅 (名鉄豊田線), 日比野駅 (名古屋市営地下鉄名港線), 吹上駅 (名古屋市営地下鉄桜通線), 植田駅 and 神戸駅 (豊橋鉄道渥美線).
+- Different names within 300 m, not joined (one item is one name): Nagoya, Meitetsu-Nagoya and Kintetsu-Nagoya; Sakae and Sakaemachi; Toyohashi, Shin-Toyohashi and the tram's Ekimae; Owari-Ichinomiya and Meitetsu-Ichinomiya; and 13 more pairs.
+- Aichi station nodes on no line: Meiji-mura's museum trains (市電 京都七條駅, SL名古屋駅, SL 東京駅, 市電 品川燈台駅, 市電 名古屋駅), a children's train, a second Kachigawa node, and Kisogawa-Zutsumi.
+- Colours: 25 lines from OSM (the Meitetsu lines' colours, the subway, Aichi Loop, Linimo, Aonami, Iida, Taketoyo), the Tokaido Shinkansen as in Tokyo; from the line articles' infoboxes: Tokaido #F77321, Chuo #3B6C9C, Kansai #3DBC87, Higashiyama #FAB123 (OSM has two yellows), Kintetsu Nagoya #153F97, Atsumi #008085, Chikko grey #6C6D70 (OSM says gray). Neutral: Meitetsu Mikawa (one colour per section), the Azumada tram (sources disagree), Johoku (none).
+- `line_colours.py` now reads, for each line, only the snapshots of the prefectures it has stations in: the Aichi snapshot's JR Central Tokaido Line would otherwise have made Tokyo's JR East Tokaido Line neutral. No colour already written changed.
+- Ekitag: JR Central has none. The published Aichi rows (Meitetsu, Kintetsu, Aonami, Linimo, Johoku, named with their operator in brackets) are left as they are, with their city filled. The cached releases name no other Aichi station.

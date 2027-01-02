@@ -39,13 +39,9 @@
    "colour": "#00B3E6",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
    "note": "JR East Niigata branch colour for Naoetsu to Niigata (sky blue)",
-   "osm_result": "#9ACD32",
+   "osm_result": "no colour tag in OSM",
    "osm": [
-    "route_master/21453301 信越本線 (高崎 ↔ 横川) [#9acd32]",
-    "route/21453299 信越本線 (高崎 → 横川) [#9acd32]",
-    "route/21453300 信越本線 (横川 → 高崎) [#9acd32]",
-    "route/1876844 信越本線 (track)",
-    "route/21361169 信越本線（横軽線） (track)"
+    "route/1876844 信越本線 (track)"
    ]
   },
   "JR_IIYAMA": {
@@ -127,11 +123,8 @@
    "colour": "#00B3E6",
    "source": "wikipedia:日本の鉄道ラインカラー一覧",
    "note": "Branch of the Joetsu Line, which it takes the colour of",
-   "osm_result": "#00A7E3",
+   "osm_result": "no colour tag in OSM",
    "osm": [
-    "route_master/21018183 上越線 [#00A7E3]",
-    "route/21006366 上越線 [#00A7E3]",
-    "route/21018182 上越線 [#00A7E3]",
     "route/1924544 上越線 (track)"
    ]
   },
@@ -1677,6 +1670,402 @@
    "why_empty": "no colour tag in OSM",
    "osm": [
     "route/14679071 筑波山ケーブルカー (track)"
+   ]
+  },
+  "JR_TOKAIDO_CENTRAL": {
+   "name_ja": "東海道本線",
+   "colour": "#F77321",
+   "source": "wikipedia:東海道線 (名古屋地区)",
+   "note": "路線色 in the infobox of the Nagoya and Shizuoka area articles (orange, line code CA); OSM has JR Central #F47921 and another relation #FFA500 (read 2027-01-02)",
+   "osm_result": "OSM gives more than one colour: #F47921, #FFA500",
+   "osm": [
+    "route_master/11680904 JR東海道本線 [#FFA500]",
+    "route/11680902 JR東海道本線 [#FFA500]",
+    "route/11680903 JR東海道本線 [#FFA500]",
+    "route_master/12015533 JR東海道本線 [#F47921]",
+    "route/12015475 JR東海道本線 [#F47921]",
+    "route/12015474 JR東海道本線 [#F47921]",
+    "route_master/12015534 JR東海道本線 [#F47921]",
+    "route/12015471 JR東海道本線 [#F47921]",
+    "route/12015470 JR東海道本線 [#F47921]",
+    "route/1830049 東海道本線 (track)"
+   ]
+  },
+  "JR_CHUO_CENTRAL": {
+   "name_ja": "中央本線",
+   "colour": "#3B6C9C",
+   "source": "wikipedia:中央線 (名古屋地区)",
+   "note": "路線色 in the infobox; the text says blue (line code CF); OSM has no colour on the line (read 2027-01-02)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route_master/8836497 中央本線 (track)",
+    "route/8837285 中央本線（上り） (track)",
+    "route/8886361 中央本線（下り） (track)",
+    "route_master/9554195 JR中央線",
+    "route/9069256 JR中央西線（下り）",
+    "route/9069257 JR中央西線（上り）"
+   ]
+  },
+  "JR_KANSAI": {
+   "name_ja": "関西本線",
+   "colour": "#3DBC87",
+   "source": "wikipedia:関西線 (名古屋地区)",
+   "note": "路線色 in the infobox; the text says turquoise blue (line code CJ); OSM has no colour (read 2027-01-02)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1860848 JR関西本線 (track)"
+   ]
+  },
+  "JR_TAKETOYO": {
+   "name_ja": "武豊線",
+   "colour": "#9D7A63",
+   "source": "osm",
+   "osm": [
+    "route_master/12038061 JR武豊線 [#9D7A63]",
+    "route/12018372 JR武豊線 [#9D7A63]",
+    "route/12038060 JR武豊線 [#9D7A63]",
+    "route/1832487 武豊線 (track)"
+   ]
+  },
+  "JR_IIDA": {
+   "name_ja": "飯田線",
+   "colour": "#6CA2D6",
+   "source": "osm",
+   "osm": [
+    "route_master/12034240 JR飯田線 [#6CA2D6]",
+    "route/12018315 JR飯田線 [#6CA2D6]",
+    "route/12033807 JR飯田線 [#6CA2D6]",
+    "route/1868056 飯田線 (track)"
+   ]
+  },
+  "MEITETSU_NAGOYA": {
+   "name_ja": "名鉄名古屋本線",
+   "colour": "#D12027",
+   "source": "osm",
+   "osm": [
+    "route_master/11851821 名古屋鉄道名古屋本線 [#D12027]",
+    "route/11851628 名古屋鉄道名古屋本線 (豊橋=>名鉄岐阜) [#D12027]",
+    "route/11851820 名古屋鉄道名古屋本線 (名鉄岐阜=>豊橋) [#D12027]",
+    "route/1864490 名鉄名古屋本線 (track)"
+   ]
+  },
+  "MEITETSU_TOYOKAWA": {
+   "name_ja": "名鉄豊川線",
+   "colour": "#D12027",
+   "source": "osm",
+   "osm": [
+    "route_master/11872864 名古屋鉄道豊川線 [#D12027]",
+    "route/11865450 名古屋鉄道豊川線 [#D12027]",
+    "route/11872762 名古屋鉄道豊川線 [#D12027]",
+    "route/1864504 名古屋鉄道豊川線 (track)"
+   ]
+  },
+  "MEITETSU_NISHIO": {
+   "name_ja": "名鉄西尾線",
+   "colour": "#654E9E",
+   "source": "osm",
+   "osm": [
+    "route_master/11856965 名古屋鉄道西尾線 [#654E9E]",
+    "route/11856123 名古屋鉄道西尾線 [#654E9E]",
+    "route/11856964 名古屋鉄道西尾線 [#654E9E]",
+    "route/1864503 名古屋鉄道西尾線 (track)"
+   ]
+  },
+  "MEITETSU_GAMAGORI": {
+   "name_ja": "名鉄蒲郡線",
+   "colour": "#654E9E",
+   "source": "osm",
+   "osm": [
+    "route_master/11862641 名古屋鉄道蒲郡線 [#654E9E]",
+    "route/11862640 名古屋鉄道蒲郡線 [#654E9E]",
+    "route/11862177 名古屋鉄道蒲郡線 [#654E9E]",
+    "route/1832484 名鉄蒲郡線 (track)"
+   ]
+  },
+  "MEITETSU_MIKAWA": {
+   "name_ja": "名鉄三河線",
+   "colour": "",
+   "source": "",
+   "why_empty": "Two colours, one per section (the article: #9AAB43 and #6558A5; OSM #D4D7AB and #654E9E); the line stays neutral (read 2027-01-02)",
+   "osm_result": "OSM gives more than one colour: #654E9E, #D4D7AB",
+   "osm": [
+    "route_master/11864855 名古屋鉄道三河線 (MY) [#D4D7AB]",
+    "route/11864807 名古屋鉄道三河線 (MY) [#D4D7AB]",
+    "route/11862862 名古屋鉄道三河線 (MY) [#D4D7AB]",
+    "route_master/11872455 名古屋鉄道三河線 (MU) [#654E9E]",
+    "route/11862863 名古屋鉄道三河線 (MU) [#654E9E]",
+    "route/11872450 名古屋鉄道三河線 (MU) [#654E9E]",
+    "route/1864492 名古屋鉄道三河線 (track)"
+   ]
+  },
+  "MEITETSU_TOYOTA": {
+   "name_ja": "名鉄豊田線",
+   "colour": "#D4D7AB",
+   "source": "osm",
+   "osm": [
+    "route_master/11865662 名古屋鉄道豊田線 [#D4D7AB]",
+    "route/11865470 名古屋鉄道豊田線 (赤池=>豊田市) [#D4D7AB]",
+    "route/11865661 名古屋鉄道豊田線 (豊田市=>赤池) [#D4D7AB]",
+    "route/1920727 名古屋鉄道豊田線 (track)"
+   ]
+  },
+  "MEITETSU_TOKONAME": {
+   "name_ja": "名鉄常滑線",
+   "colour": "#2388C8",
+   "source": "osm",
+   "osm": [
+    "route_master/11862707 名古屋鉄道常滑線 [#2388C8]",
+    "route/11862685 名古屋鉄道常滑線 (常滑=>金山) [#2388C8]",
+    "route/11862706 名古屋鉄道常滑線 (金山=>常滑) [#2388C8]",
+    "route/1864497 名古屋鉄道常滑線 (track)"
+   ]
+  },
+  "MEITETSU_AIRPORT": {
+   "name_ja": "名鉄空港線",
+   "colour": "#2388C8",
+   "source": "osm",
+   "osm": [
+    "route_master/11852487 名古屋鉄道空港線 [#2388C8]",
+    "route/11852486 名古屋鉄道空港線 (中部国際空港 => 常滑) [#2388C8]",
+    "route/11852485 名古屋鉄道空港線 (常滑 => 中部国際空港) [#2388C8]",
+    "route/1864501 名古屋鉄道空港線 (track)"
+   ]
+  },
+  "MEITETSU_CHIKKO": {
+   "name_ja": "名鉄築港線",
+   "colour": "#6C6D70",
+   "source": "wikipedia:名鉄築港線",
+   "note": "路線色 in the infobox (grey, from Meitetsu); OSM gives the word gray (read 2027-01-02)",
+   "osm_result": "OSM gives only a colour word: gray",
+   "osm": [
+    "route_master/11852646 名古屋鉄道築港線 [gray]",
+    "route/11852645 名古屋鉄道築港線 [gray]",
+    "route/10420920 名古屋鉄道築港線 [gray]"
+   ]
+  },
+  "MEITETSU_KOWA": {
+   "name_ja": "名鉄河和線",
+   "colour": "#8DD7F7",
+   "source": "osm",
+   "osm": [
+    "route_master/11862796 名古屋鉄道河和線 [#8DD7F7]",
+    "route/11862791 名古屋鉄道河和線 [#8DD7F7]",
+    "route/11862795 名古屋鉄道河和線 [#8DD7F7]",
+    "route/1864498 名古屋鉄道河和線 (track)"
+   ]
+  },
+  "MEITETSU_CHITA_SHINSEN": {
+   "name_ja": "名鉄知多新線",
+   "colour": "#8DD7F7",
+   "source": "osm",
+   "osm": [
+    "route_master/11862833 名古屋鉄道知多新線 [#8DD7F7]",
+    "route/11862832 名古屋鉄道知多新線 [#8DD7F7]",
+    "route/11862819 名古屋鉄道知多新線 [#8DD7F7]",
+    "route/1864500 名古屋鉄道知多新線 (track)"
+   ]
+  },
+  "MEITETSU_SETO": {
+   "name_ja": "名鉄瀬戸線",
+   "colour": "#7D2483",
+   "source": "osm",
+   "osm": [
+    "route_master/11714593 名古屋鉄道瀬戸線 [#7D2483]",
+    "route/11712441 名古屋鉄道瀬戸線",
+    "route/11714581 名古屋鉄道瀬戸線",
+    "route/1905464 名古屋鉄道瀬戸線"
+   ]
+  },
+  "MEITETSU_TSUSHIMA": {
+   "name_ja": "名鉄津島線",
+   "colour": "#F05F2C",
+   "source": "osm",
+   "osm": [
+    "route_master/11875686 名古屋鉄道津島線 [#F05F2C]",
+    "route/11875682 名古屋鉄道津島線 [#F05F2C]",
+    "route/11865619 名古屋鉄道津島線 [#F05F2C]",
+    "route/1864499 名古屋鉄道津島線 (track)"
+   ]
+  },
+  "MEITETSU_BISAI": {
+   "name_ja": "名鉄尾西線",
+   "colour": "#F05F2C",
+   "source": "osm",
+   "osm": [
+    "route_master/11906002 名古屋鉄道尾西線 [#F05F2C]",
+    "route/11865838 名古屋鉄道尾西線 [#F05F2C]",
+    "route/11876826 名古屋鉄道尾西線 [#F05F2C]",
+    "route/1864495 名古屋鉄道尾西線 (track)"
+   ]
+  },
+  "MEITETSU_INUYAMA": {
+   "name_ja": "名鉄犬山線",
+   "colour": "#A2C7A8",
+   "source": "osm",
+   "osm": [
+    "route_master/11865965 名古屋鉄道犬山線 [#A2C7A8]",
+    "route/11725280 名古屋鉄道犬山線 (下小田井=>新鵜沼) [#A2C7A8]",
+    "route/11725278 名古屋鉄道犬山線 (新鵜沼=>下小田井) [#A2C7A8]",
+    "route/1905465 名古屋鉄道犬山線 (track)"
+   ]
+  },
+  "MEITETSU_HIROMI": {
+   "name_ja": "名鉄広見線",
+   "colour": "#A2C7A8",
+   "source": "osm",
+   "osm": [
+    "route_master/11881659 名古屋鉄道広見線 [#A2C7A8]",
+    "route/11865970 名古屋鉄道広見線 [#A2C7A8]",
+    "route/11881651 名古屋鉄道広見線 [#A2C7A8]",
+    "route/1905463 名古屋鉄道広見線 (track)"
+   ]
+  },
+  "MEITETSU_KOMAKI": {
+   "name_ja": "名鉄小牧線",
+   "colour": "#F7BDD7",
+   "source": "osm",
+   "osm": [
+    "route_master/11852432 名古屋鉄道小牧線 [#F7BDD7]",
+    "route/11852431 名古屋鉄道小牧線 (上飯田 => 犬山) [#F7BDD7]",
+    "route/11852430 名古屋鉄道小牧線 (犬山 =>上飯田) [#F7BDD7]",
+    "route/1905462 名古屋鉄道小牧線 (track)"
+   ]
+  },
+  "NAGOYA_HIGASHIYAMA": {
+   "name_ja": "名古屋市営地下鉄東山線",
+   "colour": "#FAB123",
+   "source": "wikipedia:名古屋市営地下鉄東山線",
+   "note": "The article gives yellow #FAB123 in the infobox and text; OSM has it and a second yellow #FFB700 (read 2027-01-02)",
+   "osm_result": "OSM gives more than one colour: #FAB123, #FFB700",
+   "osm": [
+    "route_master/8030765 名古屋市営1号線東山線 [#FFB700]",
+    "route/421984 名古屋市営1号線東山線 [#FAB123]",
+    "route/8030795 名古屋市営1号線東山線 [#FAB123]"
+   ]
+  },
+  "NAGOYA_MEIJO": {
+   "name_ja": "名古屋市営地下鉄名城線",
+   "colour": "#B074D6",
+   "source": "osm",
+   "osm": [
+    "route_master/8031607 名古屋市営名城線 [#B074D6]",
+    "route/1905460 名古屋市営名城線 (右回り) [#B074D6]",
+    "route/8031616 名古屋市営名城線 (左回り) [#B074D6]"
+   ]
+  },
+  "NAGOYA_MEIKO": {
+   "name_ja": "名古屋市営地下鉄名港線",
+   "colour": "#B074D6",
+   "source": "osm",
+   "osm": [
+    "route_master/8030779 名古屋市営名港線 [#B074D6]",
+    "route/7712570 名古屋市営名港線 (金山→名古屋港) [#B074D6]",
+    "route/8030805 名古屋市営名港線 (名古屋港→金山) [#B074D6]"
+   ]
+  },
+  "NAGOYA_TSURUMAI": {
+   "name_ja": "名古屋市営地下鉄鶴舞線",
+   "colour": "#009BBF",
+   "source": "osm",
+   "osm": [
+    "route_master/8030785 名古屋市営3号線鶴舞線 [#009BBF]",
+    "route/1920724 名古屋市営3号線鶴舞線 (上小田井=>赤池) [#009BBF]",
+    "route/8030807 名古屋市営3号線鶴舞線 (赤池=>上小田井) [#009BBF]"
+   ]
+  },
+  "NAGOYA_SAKURADORI": {
+   "name_ja": "名古屋市営地下鉄桜通線",
+   "colour": "#C92F44",
+   "source": "osm",
+   "osm": [
+    "route_master/8030762 名古屋市営6号線桜通線 [#C92F44]",
+    "route/6566407 名古屋市営6号線桜通線 (中村区役所 --> 徳重) [#C92F44]",
+    "route/8030793 名古屋市営6号線桜通線 (徳重 --> 中村区役所) [#C92F44]"
+   ]
+  },
+  "NAGOYA_KAMIIIDA": {
+   "name_ja": "名古屋市営地下鉄上飯田線",
+   "colour": "#EA7AB2",
+   "source": "osm",
+   "osm": [
+    "route_master/7712576 名古屋市営上飯田線 [#ea7ab2]",
+    "route/7712571 名古屋市営上飯田線 [#ea7ab2]",
+    "route/6566412 名古屋市営上飯田線 [#ea7ab2]"
+   ]
+  },
+  "KINTETSU_NAGOYA": {
+   "name_ja": "近鉄名古屋線",
+   "colour": "#153F97",
+   "source": "wikipedia:近鉄名古屋線",
+   "note": "路線色 in the infobox; OSM route master of the local trains agrees (#153F97), other relations have none (read 2027-01-02)",
+   "osm_result": "no colour tag in OSM",
+   "osm": [
+    "route/1868218 近鉄名古屋線 (track)"
+   ]
+  },
+  "AONAMI": {
+   "name_ja": "あおなみ線",
+   "colour": "#00008B",
+   "source": "osm",
+   "osm": [
+    "route/9892401 あおなみ線 [#00008B]",
+    "route/9894246 名古屋臨海高速鉄道 名古屋 => 金城ふ頭 [#00008B]"
+   ]
+  },
+  "LINIMO": {
+   "name_ja": "リニモ",
+   "colour": "#0067C0",
+   "source": "osm",
+   "osm": [
+    "route_master/9638873 愛知高速交通東部丘陵線 [#0067C0]",
+    "route/9171166 愛知高速交通株式会社 Linimo [#0067C0]",
+    "route/9638857 愛知高速交通株式会社 Linimo [#0067C0]"
+   ]
+  },
+  "JOHOKU": {
+   "name_ja": "城北線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "AICHI_LOOP": {
+   "name_ja": "愛知環状鉄道線",
+   "colour": "#0000CD",
+   "source": "osm",
+   "osm": [
+    "route_master/12036394 愛知環状鉄道線 [#0000CD]",
+    "route/12012723 愛知環状鉄道線 [#0000CD]",
+    "route/12012560 愛知環状鉄道線 [#0000CD]",
+    "route/1920729 愛知環状鉄道線 (track)"
+   ]
+  },
+  "TOYOTETSU_ATSUMI": {
+   "name_ja": "豊橋鉄道渥美線",
+   "colour": "#008085",
+   "source": "wikipedia:豊橋鉄道渥美線",
+   "note": "路線色 in the infobox; OSM gives only the word green (read 2027-01-02)",
+   "osm_result": "OSM gives only a colour word: green",
+   "osm": [
+    "route_master/11549072 豊橋鉄道渥美線 [green]",
+    "route/10017318 豊橋鉄道渥美線 [green]",
+    "route/11549071 豊橋鉄道渥美線 [green]"
+   ]
+  },
+  "TOYOTETSU_AZUMADA": {
+   "name_ja": "豊橋鉄道東田本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "Sources disagree: the infobox gives the company colour #008085, OSM three route colours (#000000, #008000, #FF0000); read 2027-01-02",
+   "osm_result": "OSM gives more than one colour: #000000, #008000, #FF0000",
+   "osm": [
+    "route_master/17635385 豊橋鉄道東田本線",
+    "route/10272170 豊橋鉄道東田本線 (駅前 => 赤岩口) [#FF0000]",
+    "route/17635383 豊橋鉄道東田本線 (駅前 => 運動公園前) [#008000]",
+    "route/17635381 豊橋鉄道東田本線 (駅前 => 競輪場前) [#000000]",
+    "route/17635384 豊橋鉄道東田本線 (赤岩口 => 駅前) [#FF0000]",
+    "route/17635382 豊橋鉄道東田本線 (運動公園前 => 駅前) [#008000]",
+    "route/17635380 豊橋鉄道東田本線 (競輪場前 => 駅前) [#000000]"
    ]
   }
  }
