@@ -162,12 +162,10 @@ class CatalogAndBackup @Inject constructor(
                 split.remove.forEach { (line, item) -> dao.deleteLineStation(line, item) }
                 if (split.add.isNotEmpty()) dao.upsertLineStations(split.add)
             }
-            // Ekitag rows with a line, at stations the phone has
-            val tags = Csv.parseWithHeader(bundledText()).filter { m ->
-                m["type"]?.trim() == ItemType.EKITAG.name && !m["line_id"].isNullOrBlank() &&
-                    dao.itemByCatalogKey("${ItemType.EKI_STAMP}:${m["name_ja"]?.trim()}") != null
-            }
-            val imported = if (tags.isEmpty()) null else importRows(tags)
+            // Ekitags by line at stations the phone has (StationOperators.tagPass)
+            val onPhone = dao.allItems().mapNotNull { it.catalogKey }.toSet()
+            val tags = StationOperators.tagPass(Csv.parseWithHeader(bundledText()), onPhone::contains)
+            val imported = if (tags.keys.isEmpty()) null else importRows(tags.rows, only = tags.keys)
             "${split.items.size} operator stamps, ${split.remove.size} lines moved, ${imported?.added ?: 0} Ekitags by line added"
         }
         prefs.edit().putBoolean(StationRepair.OPERATORS, true).apply()
@@ -287,7 +285,8 @@ class CatalogAndBackup @Inject constructor(
         return lock.withLock { importRows(maps, prune) }
     }
 
-    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null): ImportResult {
+    /** [only]: the items it may write, by key ([StationOperators.tagPass]); null: every row's. */
+    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null, only: Set<String>? = null): ImportResult {
         var added = 0
         var updated = 0
         var unchanged = 0
@@ -310,7 +309,7 @@ class CatalogAndBackup @Inject constructor(
             val tLookup = System.currentTimeMillis()
             val existing = keys.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
             stages += "lookup ${System.currentTimeMillis() - tLookup}"
-            val made = CatalogImportPlan.items(parsed, keyed, existing, now) { UUID.randomUUID().toString() }
+            val made = CatalogImportPlan.items(parsed, keyed, existing, now, only) { UUID.randomUUID().toString() }
             val toWrite = mutableListOf<Item>()
             val lines = LinkedHashMap<String, Line>()
             made.values.forEach { item ->

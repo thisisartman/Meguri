@@ -85,6 +85,26 @@ object StationOperators {
         return Split(add, addLs, remove)
     }
 
+    /** The rows the start-up pass imports, and the items it may write (by key). */
+    data class TagPass(val rows: List<Map<String, String>>, val keys: Set<String>)
+
+    /**
+     * The start-up pass over the app's own catalogue ([CatalogAndBackup.ensureStationOperators]): the Ekitags by line
+     * at stations on the phone ([has]: a key on the phone). Each such station's tag rows go in whole, JR East's row
+     * without a line too, so the keys come out as a pack's do. Keyed alone, another railway's row took the station's
+     * own key and wrote its date and line onto JR East's Ekitag (Ueno and Omiya, phone check 2027-01-02). Only tags
+     * by line the phone does not have are written: a pack's rows stay as the pack gave them.
+     */
+    fun tagPass(maps: List<Map<String, String>>, has: (String) -> Boolean): TagPass {
+        val tags = maps.filter { it["type"]?.trim() == ItemType.EKITAG.name }
+        val stations = tags.filter { !it["line_id"].isNullOrBlank() }.mapNotNull { it["name_ja"]?.trim() }
+            .filter { has("${ItemType.EKI_STAMP}:$it") }.toSet()
+        val rows = tags.filter { it["name_ja"]?.trim() in stations }
+        val parsed = rows.mapNotNull { CatalogRow.from(it).getOrNull() }
+        val write = keys(parsed).zip(parsed).filter { (k, r) -> r.lineId != null && !has(k.key) }.map { it.first.key }.toSet()
+        return TagPass(rows, write)
+    }
+
     /** The station's main item: the main stamp, for a stamp or an Ekitag alike. */
     private fun parentKeyOf(r: CatalogRow) = "${ItemType.EKI_STAMP}:${r.nameJa}"
 
@@ -115,7 +135,11 @@ object CatalogImportPlan {
      * edited stays as you made it (owner, 2026-11-08). Another operator's item points to its station's main item, here
      * or in [existing].
      */
-    fun items(rows: List<CatalogRow>, keyed: List<StationOperators.Keyed>, existing: Map<String?, Item>, now: Long, newId: () -> String): Map<String, Item> {
+    fun items(
+        rows: List<CatalogRow>, keyed: List<StationOperators.Keyed>, existing: Map<String?, Item>, now: Long,
+        /** Only these items are written ([StationOperators.TagPass.keys]); null: every one. */
+        only: Set<String>? = null, newId: () -> String,
+    ): Map<String, Item> {
         val items = LinkedHashMap<String, Item>()
         rows.forEachIndexed { i, row ->
             items.getOrPut(keyed[i].key) {
@@ -127,6 +151,6 @@ object CatalogImportPlan {
             val parent = (items[parentKey] ?: existing[parentKey])?.id ?: return@forEach
             items[key]?.let { if (it.parentItemId != parent) items[key] = it.copy(parentItemId = parent) }
         }
-        return items
+        return if (only == null) items else items.filterKeys { it in only }
     }
 }
