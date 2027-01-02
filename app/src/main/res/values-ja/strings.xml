@@ -910,6 +910,7 @@
     <string name="addp_line_to_latest">最新の記録へ</string>
     <string name="addp_line_new_visit">新しい訪問、%1$s</string>
     <string name="addp_line_new_visit_undated">新しい訪問</string>
+    <string name="addp_line_new_visits">新しい訪問、%1$s</string>
     <string name="addp_line_cover_only">マンホールを撮影、%1$s</string>
     <string name="addp_line_cover_only_undated">マンホールを撮影</string>
     <string name="addp_line_custom">新しいカスタムスポット</string>

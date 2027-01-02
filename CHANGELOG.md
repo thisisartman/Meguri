@@ -29,6 +29,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 - Add photos: a photo added while Meguri is closed or stopped no longer leaves the thing collected without its photo. The photo is copied first, and the find and its photo are saved together, so either both are there or nothing is added
 - Add photos: a photo is only marked Already added when it is of the same thing. A stamp read as 八色駅 is no longer Already added to Kawagoe Station because it looks like Kawagoe's stamp, and an Ekitag screen of another day is a new visit, not Already added. Two screens of one station from two days in one batch are both added
+- Add photos: a row that makes visits on two days names both, "New visits, 20 and 21 Dec 2026" (「新しい訪問、2026年12月20日・21日」); before, it named only the first day
 - Add photos: a Type you pick in a photo's sheet is kept, even when the picture looks like another kind. The row then says what it looks like, such as "Looks like an Ekitag screen", with Switch to change to that kind
 - Add photos: the Collected date picker opens on the photo's day, or today. Before, in the early morning in Japan it opened on the day before
 - Add photos: "No date on the tag" shows only for an Ekitag; a stamp or a cover photo with no date has no line under Collected

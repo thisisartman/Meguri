@@ -939,6 +939,7 @@
     <string name="addp_line_to_latest">To your latest find</string>
     <string name="addp_line_new_visit">New visit, %1$s</string>
     <string name="addp_line_new_visit_undated">New visit</string>
+    <string name="addp_line_new_visits">New visits, %1$s</string>
     <string name="addp_line_cover_only">Manhole cover photographed, %1$s</string>
     <string name="addp_line_cover_only_undated">Manhole cover photographed</string>
     <string name="addp_line_custom">New custom spot</string>
