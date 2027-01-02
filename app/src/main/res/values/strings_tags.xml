@@ -15,9 +15,9 @@
     <!-- Category groups and sub-categories (boards 15 A and 17) -->
     <string name="group_stamps">Stamps</string>
     <string name="group_cards">Cards</string>
-    <string name="group_digital">Digital</string>
     <string name="group_own">Your own</string>
     <string name="cat_add">Add category</string>
+    <string name="cat_on_phone">Collected on your phone</string>
     <string name="sub_add">Add sub-category</string>
     <string name="sub_new_title">New sub-category</string>
     <string name="sub_edit_title">Sub-category</string>

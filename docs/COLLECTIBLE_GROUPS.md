@@ -6,7 +6,7 @@ Agreed with the owner on 2026-12-15 from Lunacy boards 13 to 17 (Meguri.free, pa
 
 Stations can have more than one Ekitag (celebration, limited and custom designs), and stamps have the same
 kinds of variants. Collectors want to file these without the app growing a separate category for each one.
-The owner also wants collectibles grouped the way people think of them (stamps, cards, digital), and a
+The owner also wants collectibles grouped the way people think of them (stamps, cards, your own), and a
 station page that leads with the things themselves.
 
 ## Structure
@@ -15,14 +15,17 @@ station page that leads with the things themselves.
 - Each category sits in a group:
   - **Stamps**: Station stamps, Museum stamps, Goshuin, Roadside station stamps.
   - **Cards**: Manhole cards, Dam cards (and your own, such as Ropeway cards).
-  - **Digital**: Ekitag.
-  - Your own categories pick their group when created (Stamps, Cards, Digital, or Your own).
+  - Ekitag is in Stamps, with a small phone mark: Ekitag stamps are digital stamps (owner, 2027-01-02). Until 0.8.5 it
+    had a group of its own, Digital.
+  - Your own categories pick their group when created (Stamps, Cards, or Your own).
 - Any category can have sub-categories. Ekitag starts with "Limited edition" and "Custom design";
   "Regular" means no sub-category. Station stamps and the others start with none; you add your own.
 
 ## Data (schema 10 to 11)
 
-- `collection_type.group_key` TEXT: `stamps`, `cards`, `digital` or null (Your own).
+- `collection_type.group_key` TEXT: `stamps`, `cards` or null (Your own). A category saved in the Digital group keeps
+  `digital`: it is read as Stamps and as collected on the phone (`CollectibleGroups.onPhone`: no Open block, no
+  sentence for the staff, the phone mark). Nothing is rewritten, so backups go both ways.
 - `collection_type.parent_type` TEXT: null for a category; for a sub-category, the built-in ItemType name
   (for example `EKITAG`) or the id of the parent custom category.
 - `item.sub_type_id` TEXT: the sub-category (a `collection_type` id), null for Regular.
@@ -65,7 +68,7 @@ Title "<Station>, <Line>", line and design as chips, the date, the note, then ph
 
 ## Your Categories and My Book (boards 15 A, 17)
 
-Grouped under Stamps, Cards, Digital and Your own, with "Add category" in each group. Sub-categories are
+Grouped under Stamps, Cards and Your own (Digital until 0.8.5), with "Add category" in each group. Sub-categories are
 listed under their category with "Add sub-category". My Book uses the same groups, a total per group and
 progress per category.
 

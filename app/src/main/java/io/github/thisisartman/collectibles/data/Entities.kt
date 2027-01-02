@@ -28,7 +28,7 @@ data class CollectionType(
     val icon: String,
     @ColumnInfo(name = "has_cost") val hasCost: Boolean = true,
     @ColumnInfo(name = "created_at") val createdAt: Long,
-    // Schema v11: the group a category of your own sits in (stamps, cards, digital; null = Your own), and for a
+    // Schema v11: the group a category of your own sits in (stamps, cards; null = Your own; "digital" from before 2027-01-02 reads as stamps), and for a
     // sub-category the category it belongs to: a built-in ItemType name (EKITAG) or a custom category's id
     @ColumnInfo(name = "group_key") val groupKey: String? = null,
     @ColumnInfo(name = "parent_type") val parentType: String? = null,

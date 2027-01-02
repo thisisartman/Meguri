@@ -244,7 +244,7 @@ class MoreViewModel @Inject constructor(
         refresh()
     }
 
-    /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own). */
+    /** A category of your own in [groupKey] (stamps, cards; null = Your own). */
     fun addCategory(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null) = saveCategory(
         CollectionType(
             id = java.util.UUID.randomUUID().toString(), name = name, color = color, icon = icon, hasCost = hasCost,
@@ -819,8 +819,8 @@ fun MoreScreen(
                 SectionLine(titles.getValue(S_HELP), stringResource(R.string.settings_sub_help), R.drawable.ic_settings_help, last = true, selected = highlight == S_HELP) { section = S_HELP }
             }
             S_COLLECTIONS -> {
-                // Grouped (owner, 2026-12-15, boards 15 A and 17): Stamps, Cards, Digital and Your own, each category with
-                // its sub-categories listed under it. Built-in categories are listed too, so their sub-categories have a home
+                // Grouped (owner, 2026-12-15, boards 15 A and 17): Stamps (with Ekitag since 2027-01-02), Cards and Your
+                // own, each category with its sub-categories listed under it. Built-in categories are listed too, so their sub-categories have a home
                 val all by vm.customTypes.collectAsState()
                 val counts by vm.customCounts.collectAsState()
                 val cats = all.filter { it.parentType == null }
@@ -832,7 +832,7 @@ fun MoreScreen(
                 // Folded (owner, 2026-12-15): a category's sub-categories and Add sub-category show when it is opened
                 var unfolded by rememberSaveable { mutableStateOf(emptyList<String>()) }
                 @Composable
-                fun CategoryRow(key: String, icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?) {
+                fun CategoryRow(key: String, icon: Int, tint: androidx.compose.ui.graphics.Color?, name: String, n: Int, onTap: (() -> Unit)?, onPhone: Boolean = false) {
                     val isOpen = key in unfolded
                     fun fold() { unfolded = if (isOpen) unfolded - key else unfolded + key }
                     Row(
@@ -845,7 +845,10 @@ fun MoreScreen(
                             tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         androidx.compose.foundation.layout.Spacer(Modifier.width(16.dp))
-                        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        androidx.compose.foundation.layout.Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+                            if (onPhone) OnPhoneMark(Modifier.padding(start = 6.dp))
+                        }
                         Text("$n", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         androidx.compose.material3.IconButton(onClick = { fold() }) {
                             androidx.compose.material3.Icon(
@@ -877,11 +880,13 @@ fun MoreScreen(
                         modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
                     )
                     BookKinds.ORDER.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { type ->
-                        CategoryRow(type.name, typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null)
+                        CategoryRow(type.name, typeIcon(type), null, stringResource(type.pluralLabel()), counts[type.name] ?: 0, null,
+                            onPhone = io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone(type, null))
                         SubRows(type.name)
                     }
                     cats.filter { io.github.thisisartman.collectibles.data.CollectibleGroups.of(it) == g }.forEach { t ->
-                        CategoryRow(t.id, customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0) { editing = t }
+                        CategoryRow(t.id, customIconRes(t.icon), androidx.compose.ui.graphics.Color(t.color), t.name, counts[t.id] ?: 0, { editing = t },
+                            onPhone = io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone(t))
                         SubRows(t.id)
                     }
                     TextButton(onClick = { addingIn = g }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
@@ -1020,7 +1025,7 @@ fun MoreScreen(
                 SectionTitle(stringResource(R.string.data_section))
                 MoreRow(
                     stringResource(R.string.cat_yours),
-                    (listOf(R.string.group_stamps, R.string.group_cards, R.string.group_digital).map { stringResource(it) } + customNames).joinToString(", "),
+                    (listOf(R.string.group_stamps, R.string.group_cards).map { stringResource(it) } + customNames).joinToString(", "),
                 ) { section = S_COLLECTIONS }
                 val photoSummary by vm.photos.collectAsState()
                 LaunchedEffect(Unit) { vm.watchPhotos(context) }
@@ -1722,7 +1727,6 @@ private fun JobRow(
 fun groupLabel(g: io.github.thisisartman.collectibles.data.CollectibleGroup): Int = when (g) {
     io.github.thisisartman.collectibles.data.CollectibleGroup.STAMPS -> R.string.group_stamps
     io.github.thisisartman.collectibles.data.CollectibleGroup.CARDS -> R.string.group_cards
-    io.github.thisisartman.collectibles.data.CollectibleGroup.DIGITAL -> R.string.group_digital
     io.github.thisisartman.collectibles.data.CollectibleGroup.OWN -> R.string.group_own
 }
 
