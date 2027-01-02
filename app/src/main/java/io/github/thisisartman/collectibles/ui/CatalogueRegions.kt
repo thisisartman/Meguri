@@ -24,6 +24,10 @@ enum class RegionState {
     ON_PHONE,
     WAITING,
     DOWNLOADING,
+    /** Wait for Wi-Fi was chosen at the mobile data question (0.8.5). */
+    WAITING_WIFI,
+    /** Its last download failed: Retry on the row (0.8.5). */
+    FAILED,
 }
 
 /**
@@ -85,9 +89,11 @@ internal object CatalogueRegions {
     fun shortVersion(version: String): String = if (version.count { it == '.' } == 2 && version.endsWith(".0")) version.removeSuffix(".0") else version
 
     /** The row's state: Downloading or Waiting while the queue holds it, else [base]. */
-    fun state(prefecture: String, base: RegionState, queue: RegionQueue): RegionState = when {
+    fun state(prefecture: String, base: RegionState, queue: RegionQueue, wifi: Set<String> = emptySet(), failed: String? = null): RegionState = when {
         queue.running?.prefecture == prefecture -> RegionState.DOWNLOADING
         queue.waiting.any { it.prefecture == prefecture } -> RegionState.WAITING
+        prefecture in wifi -> RegionState.WAITING_WIFI
+        prefecture == failed -> RegionState.FAILED
         else -> base
     }
 

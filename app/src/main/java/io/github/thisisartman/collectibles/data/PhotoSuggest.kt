@@ -11,7 +11,7 @@ import java.text.Normalizer
  * Pure, for tests.
  *
  * The rules, first that applies wins:
- *  1. [Rule.CARD] A manhole card code (13-100-Y001) of a card on this phone: that card, the photo in its Card slot,
+ *  1. [Rule.CARD] A manhole card code (15-202-A001) of a card on this phone: that card, the photo in its Card slot,
  *     with the cover position printed on it. A look-alike card letter (L read as I) only when one card fits.
  *  2. [Rule.GOSHUIN] 奉拝 with a date: a goshuin on the phone whose name is in the text.
  *  3. [Rule.EKITAG] The Ekitag app's "stamp acquired" screen ([EkitagScreen]): the Ekitag of the station named on it,

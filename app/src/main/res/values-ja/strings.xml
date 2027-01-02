@@ -334,10 +334,10 @@
     <string name="trip_report_share_csv">CSVを共有</string>
     <string name="trip_report_more">ほか%1$d件</string>
     <string name="trip_report_caught_up">まとめて記録: %1$d件</string>
-    <string name="repair_link_title">「%1$s」を%2$sとつなぎますか？</string>
+    <string name="repair_link_title">「%1$s」を%2$sとまとめますか？</string>
     <string name="repair_link_text">記録と写真はカタログの駅に移ります。</string>
-    <string name="repair_link_yes">つなぐ</string>
-    <string name="repair_link_no">別のままにする</string>
+    <string name="repair_link_yes">まとめる</string>
+    <string name="repair_link_no">スキップ</string>
     <string name="repair_lines_title">それぞれどの路線？</string>
     <string name="repair_lines_text">これらの写真は1件の記録として保存されていました。写真ごとに路線を選ぶと、それぞれ撮影時刻の記録になります。</string>
     <string name="repair_lines_leave">このままにする</string>
@@ -871,7 +871,16 @@
     <string name="addp_looks_switch">切り替える</string>
     <string name="addp_skip">スキップ</string>
     <string name="addp_done">完了</string>
-    <string name="addp_custom_sub">あなたのものとして残ります。今後の更新で追加されたら、リストに移ります。</string>
+    <string name="addp_custom_sub">あなたのものとして残ります。今後の更新で追加されたら、まとめる前に確認します。</string>
+    <!-- Custom spots (owner, 2027-01-02): a typed name with no match, and the merge a region update offers -->
+    <string name="addp_no_match_typed">「%1$s」は見つかりません</string>
+    <string name="custom_merge_q_region">%1$sは、カスタムスポット「%2$s」と同じ場所ですか？</string>
+    <string name="custom_merge_q_item">%1$sと同じ場所ですか？</string>
+    <string name="custom_merge_text">記録・写真・メモはそちらに移ります。</string>
+    <string name="custom_merge_yes">まとめる</string>
+    <string name="custom_merge_no">スキップ</string>
+    <string name="custom_merge_menu">%1$sとまとめる</string>
+    <string name="custom_merge_done">%1$sにまとめました</string>
     <string name="addp_name">名前</string>
     <string name="addp_needs_name">名前が必要です</string>
     <string name="addp_place_kind">どんな場所？</string>

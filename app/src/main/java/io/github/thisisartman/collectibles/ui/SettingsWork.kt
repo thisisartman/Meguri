@@ -21,7 +21,9 @@ import javax.inject.Singleton
  * results come back as messages that the app frame shows in its snackbar, wherever the person is by then.
  */
 @Singleton
-class SettingsWork @Inject constructor() {
+class SettingsWork @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _messages = Channel<String>(Channel.BUFFERED)
 
@@ -56,6 +58,8 @@ class SettingsWork @Inject constructor() {
         if (_cardProgress.value != null) return
         _cardProgress.value = 0 to 0
         _cardRegion.value = region
+        // Background downloads (0.8.5): kept going with Meguri closed
+        if (io.github.thisisartman.collectibles.data.BackgroundDownloads.on(context)) io.github.thisisartman.collectibles.data.DownloadsWorker.enqueue(context)
         launch {
             try {
                 onDone(download { d, t -> _cardProgress.value = d to t })

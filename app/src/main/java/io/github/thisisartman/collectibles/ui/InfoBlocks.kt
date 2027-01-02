@@ -42,11 +42,11 @@ import java.time.LocalDateTime
  */
 
 /**
- * The page's Open block (Task 5.1): the main thing's hours and number, or null. A digital collectible (an Ekitag, or a
- * category of your own in the Digital group, [group]) is collected on the phone, so it has none (spec, "Families").
+ * The page's Open block (Task 5.1): the main thing's hours and number, or null. A collectible collected on the phone
+ * (an Ekitag, or one of your own, [onPhone]; [CollectibleGroups.onPhone]) has none (spec, "Families").
  */
-fun OpenBlock.Companion.forPage(p: PageOf, at: LocalDateTime, group: CollectibleGroup? = CollectibleGroups.of(mainRow(p).item.type)): OpenBlock? {
-    if (group == CollectibleGroup.DIGITAL) return null
+fun OpenBlock.Companion.forPage(p: PageOf, at: LocalDateTime, onPhone: Boolean = CollectibleGroups.onPhone(mainRow(p).item.type, null)): OpenBlock? {
+    if (onPhone) return null
     return OpenBlock.of(mainRow(p).item, at)
 }
 
