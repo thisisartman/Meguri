@@ -272,6 +272,9 @@ class MainViewModel @Inject constructor(
         lastGotIt = row.item.id to now
         log.d("Photo", "Gallery photo picked for ${row.item.id} (not collected yet), kind $kind")
         viewModelScope.launch {
+            // On the thing the photo's kind is ([routeGallery]): an Ekitag screenshot picked on a station's stamp goes on
+            // the station's Ekitag, a cover of a card makes a cover find (owner, 2026-12-31)
+            if (routeGallery(context, row.item, name, uri, kind)) return@launch
             val id = repo.logFindFromPhoto(row.item.id, uri)
             emit(Logged(id, name, System.currentTimeMillis()))
             repo.attachFromGallery(context, id, uri, kind, review = true)
@@ -471,6 +474,8 @@ class MainViewModel @Inject constructor(
      */
     fun addItemPhoto(context: android.content.Context, itemId: String, name: String, uri: android.net.Uri, kind: String) {
         viewModelScope.launch {
+            val item = repo.itemRowOnce(itemId)?.item
+            if (item != null && routeGallery(context, item, name, uri, kind)) return@launch
             val latest = repo.latestFindId(itemId)
             val taken = repo.readShared(uri).takenAt
             val find = repo.findOf(itemId, taken, timed = taken != null, kind = kind)
@@ -485,9 +490,52 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val latest = repo.latestFindId(itemId)
             val find = repo.findOf(itemId, System.currentTimeMillis(), timed = true, kind = kind)
-            if (find != latest) emit(Logged(find, name, System.currentTimeMillis()))
+            // A cover find collects nothing, so no "Collected" for it ([io.github.thisisartman.collectibles.data.CoverFind])
+            val row = repo.itemRowOnce(itemId)
+            val cover = row != null && io.github.thisisartman.collectibles.data.CoverFind.starts(row.item.type, kind, row.collected)
+            if (find != latest && !cover) emit(Logged(find, name, System.currentTimeMillis()))
             nextPhotoKind(find, kind)
             onReady(find, find != latest)
+        }
+    }
+
+    /**
+     * A gallery photo picked for [item] that belongs on another thing, or on no find that collects (owner, 2026-12-31:
+     * stamps and Ekitags, covers and cards were swapped): a screenshot picked on a station's stamp is an Ekitag
+     * ([io.github.thisisartman.collectibles.photo.PhotoSort]) and goes on the station's Ekitag, or a new one of your own
+     * there; a stamp picked for an Ekitag goes on the station's stamp ([io.github.thisisartman.collectibles.data.KindRoute]);
+     * a cover of a card not collected is a cover find, the card still to get
+     * ([io.github.thisisartman.collectibles.data.CoverFind]). True when it was filed here; false to file it as before.
+     */
+    private suspend fun routeGallery(context: android.content.Context, item: io.github.thisisartman.collectibles.data.Item, name: String, uri: android.net.Uri, kind: String): Boolean {
+        val pk = io.github.thisisartman.collectibles.data.PhotoKind
+        val k = if (item.type == ItemType.EKI_STAMP && kind != pk.PLACE && kind != pk.EKITAG && repo.pickedIsScreenshot(uri)) pk.EKITAG else kind
+        val target = repo.routedItem(item.id, k)
+        val taken = repo.readShared(uri).takenAt
+        if (target == item.id && k == kind) {
+            val collected = repo.itemRowOnce(item.id)?.collected == true
+            if (!io.github.thisisartman.collectibles.data.CoverFind.starts(item.type, kind, collected)) return false
+            val find = repo.findOf(item.id, taken, timed = taken != null, kind = kind)
+            log.d("Photo", "Cover photo for card ${item.id}, not collected: cover find $find")
+            repo.attachFromGallery(context, find, uri, kind, review = true)
+            return true
+        }
+        log.d("Photo", "Gallery photo picked for ${item.id} as $kind goes on $target as $k")
+        val label = rows.value.firstOrNull { it.item.id == target }?.item?.let { it.nameRomaji ?: it.nameJa } ?: name
+        val latest = repo.latestFindId(target)
+        val find = if (latest != null) repo.findOf(target, taken, timed = taken != null, kind = k) else repo.logFindFromPhoto(target, uri)
+        if (find != latest) emit(Logged(find, label, System.currentTimeMillis()))
+        repo.attachFromGallery(context, find, uri, k, review = true)
+        return true
+    }
+
+    /** The camera for a cover of a card not collected: a cover find now, the card still to get ([io.github.thisisartman.collectibles.data.CoverFind]). */
+    fun coverCamera(itemId: String, onReady: (findId: String) -> Unit) {
+        viewModelScope.launch {
+            val kind = io.github.thisisartman.collectibles.data.PhotoKind.MANHOLE
+            val find = repo.findOf(itemId, System.currentTimeMillis(), timed = true, kind = kind)
+            nextPhotoKind(find, kind)
+            onReady(find)
         }
     }
 
@@ -887,9 +935,16 @@ class MainViewModel @Inject constructor(
                     .also { id -> first.placeKind?.let { repo.setPlaceKind(id, it) } }
             }
             if (c.itemId == null) custom++ else inList++
-            // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day
-            for (s in row.group.shots) if (repo.addOldPhoto(itemId, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
-            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, itemId)
+            // Dated from when the photo was taken: the find keeps that time (owner, 2026-12-22); a tag's printed date is a day.
+            // Each on the thing its kind is ([CollectionRepository.routedItem]): an Ekitag picked for a station's stamp on
+            // the station's Ekitag (owner, 2026-12-31), and the row opens that thing
+            var opens: String? = null
+            for (s in row.group.shots) {
+                val target = repo.routedItem(itemId, s.kind)
+                if (opens == null) opens = target
+                if (repo.addOldPhoto(target, android.net.Uri.parse(s.uri), s.date, s.kind, tag = "AddPhotos", timed = io.github.thisisartman.collectibles.data.AddPhotos.timed(s))) photos++
+            }
+            added += io.github.thisisartman.collectibles.data.AddPhotos.Added(row, opens ?: itemId)
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = _addPhotos.value?.addedAs(added, photos)

@@ -138,6 +138,8 @@ object AddPhotos {
     private val STATION = Regex("[\\u4E00-\\u9FFF\\u3040-\\u30FF\\u3005ヶヵ]{1,12}駅")
     private val DATE = Regex("(20\\d{2})\\s*[./年-]\\s*(\\d{1,2})\\s*[./月-]\\s*(\\d{1,2})")
     private val STATION_TYPES = setOf(ItemType.EKITAG, ItemType.EKI_STAMP, ItemType.PLACE)
+    /** What a screenshot's station name is matched to ([build]): an Ekitag, or a spot of your own. */
+    private val READ_TYPES = setOf(ItemType.EKITAG, ItemType.PLACE)
 
     /** A screenshot's station name ("新潟駅"), the first one read; spaces inside a line dropped, lines kept apart. */
     fun readName(text: String, screenshot: Boolean): String? =
@@ -231,8 +233,16 @@ object AddPhotos {
         val existing = match?.id
         val core = read?.removeSuffix("駅")
         // The read against every name on the phone: exactly, or a kana slip away (まつたい for まつだい)
-        val byRead = if (read != null && match == null) ReadName.match(read, known) else ReadName.Result(emptyList(), emptyList())
+        // A name read is a screenshot's: matched against Ekitags and your own spots only, never a station's stamp of the
+        // name listed first (owner, 2026-12-31: Ekitags recorded as the station's stamp); the stamp is still offered below
+        val byTag = if (read != null && match == null) ReadName.match(read, known, READ_TYPES) else ReadName.Result(emptyList(), emptyList())
+        // With no Ekitag or spot of the name, the station's stamps are offered, never ticked, as for the Ekitag app's
+        // screen ("No Ekitag here in the catalogue yet"): what is picked becomes the station's Ekitag ([KindRoute])
+        val stampsOnly = read != null && match == null && byTag.exact.isEmpty() && byTag.near.isEmpty()
+        val byRead = if (stampsOnly) ReadName.match(read!!, known) else byTag
         val named = byRead.exact.firstOrNull()
+        // One company's Ekitag of several of the name is never taken in passing: each is offered with its company
+        val companies = byRead.exact.distinctBy { it.id }.size > 1
         val cands = mutableListOf<Cand>()
         // Ticked and its reason from one place (round 10 on the phone: A001 was ticked under Sure matches while its sheet
         // said Close match): a card by its number, a name printed on it, a loose station match only offered
@@ -243,7 +253,8 @@ object AddPhotos {
             else -> Why.CLOSE
         }
         match?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, matchWhy) }
-        named?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
+        if (companies) byRead.exact.distinctBy { it.id }.take(4).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME, part = it.operator) }
+        else named?.let { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         byRead.near.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CLOSE) }
         val top = match ?: named
         val also = if (core == null || core.length < 2) emptyList()
@@ -259,11 +270,13 @@ object AddPhotos {
         val pick = when {
             // A loose station match is offered, not ticked: only the name printed on it is sure
             match != null -> if (sure) 0 else null
-            named != null && !weak && also.isEmpty() -> 0
+            named != null && !weak && also.isEmpty() && !companies && !stampsOnly -> 0
             else -> null
         }
         val problem = when {
             pick != null -> null
+            companies && !stampsOnly -> Problem.WHICH_COMPANY
+            stampsOnly && named != null -> Problem.NO_EKITAG
             match != null || byRead.near.isNotEmpty() || named != null || also.isNotEmpty() -> Problem.UNSURE
             read != null && weak -> Problem.WEAK
             read != null -> Problem.NOT_ON_PHONE
@@ -308,7 +321,8 @@ object AddPhotos {
         }
         // Never the same thing twice (round 7: Tokamachi Station's two operators' stamps both offered, alike)
         val typeOf = known.filter { k -> cands.any { it.itemId == k.id } }.associate { it.id to it.type }
-        val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}" } ?: "own:${c.nameJa}" }
+        // but one company's Ekitag and another's of the same name are two things
+        val unique = cands.distinctBy { c -> c.itemId?.let { id -> "${typeOf[id]}:${PhotoSuggest.fold(c.nameJa)}:${c.part.takeIf { companies }}" } ?: "own:${c.nameJa}" }
         cands.clear(); cands += unique
         val problemNow = if ((fromStamp || city != null) && cands.isNotEmpty()) Problem.UNSURE else problem
         val tag = if (screenshot) tagDate(text) else null
@@ -410,6 +424,9 @@ object AddPhotos {
         // A card on a card is its Card square (its stamp kind); a card has no square on anything else
         current == PhotoBundle.CARD -> if (isCard(type)) PhotoKind.STAMP else if (chosen) current else PhotoKind.OTHER
         chosen -> current
+        // A cover photo on anything but a manhole card is no stamp of it (owner, 2026-12-31: a cover was recorded as a
+        // station's stamp): it stays a photo
+        current == PhotoKind.MANHOLE && type != ItemType.MANHOLE_CARD -> PhotoKind.OTHER
         // A kind the item has a square for stays (a cover photo on its card, an Ekitag screenshot on a station)
         current != PhotoKind.OTHER && current in squares(type) -> current
         screenshot && (type == ItemType.EKI_STAMP || type == ItemType.EKITAG) -> PhotoKind.EKITAG
@@ -486,7 +503,11 @@ object AddPhotos {
      * counts for the 30-minute rule, but the minutes a photo is from a find are told from the find's own time (Poco check
      * of addphotos4: the very picture added was already on the find, so the log said "0 min").
      */
-    data class FindTime(val itemId: String, val at: Long, val own: Boolean = false)
+    data class FindTime(
+        val itemId: String, val at: Long, val own: Boolean = false,
+        /** The find collects its thing ([CoverFind.counts]): only such a find makes a cover sure ([placeByPosition]). */
+        val counts: Boolean = true,
+    )
 
     /**
      * The times of the finds on the phone within [SAME_TIME_MIN] of any of [times] (the batch's photos): each find's own
@@ -497,11 +518,11 @@ object AddPhotos {
         val window = SAME_TIME_MIN * 60_000L
         fun near(t: Long) = times.any { kotlin.math.abs(it - t) <= window }
         val byId = finds.associateBy { it.id }
-        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!, own = true) }
+        val own = finds.filter { it.acquiredAt != null && TripReport.hasTime(it) && near(it.acquiredAt) }.map { FindTime(it.itemId, it.acquiredAt!!, own = true, counts = CoverFind.counts(it)) }
         val shots = photos.mapNotNull { ph ->
             val t = ph.takenAt ?: return@mapNotNull null
             val f = byId[ph.acquisitionId] ?: return@mapNotNull null
-            if (near(t)) FindTime(f.itemId, t) else null
+            if (near(t)) FindTime(f.itemId, t, counts = CoverFind.counts(f)) else null
         }
         return (own + shots).distinct()
     }
@@ -574,7 +595,8 @@ object AddPhotos {
                 // Taken right by a card's cover: a cover photo, filed as the card's cover once picked
                 val cover = coverNearest(own.first, own.second, spots)
                 val shot = if (cover && p.kind == PhotoKind.OTHER) p.copy(kind = PhotoKind.MANHOLE) else p
-                val ranked = rankNear(shot, found, own).ifEmpty { return@map p }
+                // Ranked by what the photo looks like: one only taken by a cover may still be a stamp (owner case, 2026-12-22)
+                val ranked = rankNear(p, found, own, alsoCards = shot !== p).ifEmpty { return@map p }
                 val metres = if (ranked.first().id == found.first().id) m else nearestPoint(own.first, own.second, ranked.first())
                 return@map offer(shot, ranked.map { Cand(it.id, it.nameJa, it.nameRomaji, Why.NEAR) }, Near(ranked.first().id, metres))
             }
@@ -584,7 +606,7 @@ object AddPhotos {
             // can be (a cover or card photo a card's, anything else never a card's), closest first
             val cards = p.kind == PhotoKind.MANHOLE || p.kind == PhotoBundle.CARD
             fun fits(id: String) = byId[id]?.let { it.type in NEAR_TYPES && (if (cards) isCard(it.type) else !isCard(it.type)) } == true
-            val hits = (finds.map { Hit(it.itemId, kotlin.math.abs(it.at - t), find = true, own = it.own) } +
+            val hits = (finds.map { Hit(it.itemId, kotlin.math.abs(it.at - t), find = true, own = it.own, counts = it.counts) } +
                 named.filter { it.uri != p.uri }.map { Hit(it.chosen!!.itemId!!, kotlin.math.abs(it.photo.takenAt!! - t), find = false, own = false) })
                 .filter { it.dt <= window && fits(it.id) }
             val visits = hits.sortedBy { it.dt }.distinctBy { it.id }.map { it.id to minutesFrom(hits.filter { h -> h.id == it.id }) }
@@ -607,7 +629,9 @@ object AddPhotos {
             // A cover taken within the 30-minute rule of a find of one card, and of nothing else of its kind, is that
             // card's, as sure as its number would be (Poco check of addphotos4: the C001 cover 26 minutes after the C001
             // find was asked about)
-            val sure = p.kind == PhotoKind.MANHOLE && visits.size == 1 && hits.any { it.find && it.id == visits[0].first } &&
+            // Only a find of the card itself: a cover photographed for a card not collected ([CoverFind]) is no such find
+            // (owner, 2026-12-31: when a town has several cover designs and Meguri can't tell, it asks)
+            val sure = p.kind == PhotoKind.MANHOLE && visits.size == 1 && hits.any { it.find && it.counts && it.id == visits[0].first } &&
                 offered.cands.firstOrNull()?.itemId == visits[0].first
             if (sure) offered.copy(pick = 0, problem = null) else offered
         }
@@ -627,7 +651,7 @@ object AddPhotos {
     }
 
     /** One time a photo was taken near: of item [id], [dt] ms apart, a find's ([find]) own time ([own]) or a photo's. */
-    private data class Hit(val id: String, val dt: Long, val find: Boolean, val own: Boolean)
+    private data class Hit(val id: String, val dt: Long, val find: Boolean, val own: Boolean, val counts: Boolean = true)
 
     /**
      * The minutes a photo is from an item's times ([hits]): from the find's own time when it has one, else from a photo
@@ -647,10 +671,13 @@ object AddPhotos {
      * then stamps before cards as before; then the nearest to [at], where the photo (or the batch's photo it went with)
      * was taken. Never by how much of a name the text shares (owner, 2026-12-23: by position and time only).
      */
-    fun rankNear(p: P, found: List<Spot>, at: Pair<Double, Double>): List<Spot> {
+    fun rankNear(p: P, found: List<Spot>, at: Pair<Double, Double>, alsoCards: Boolean = false): List<Spot> {
         val cards = p.kind == PhotoBundle.CARD || p.kind == PhotoKind.MANHOLE
         val roadside = ReadName.roadside(p.text)
-        return found.filter { cards || !isCard(it.type) }
+        // A card or cover photo only a card's, as by time ([placeByPosition]): never the station's stamp beside the cover
+        // (owner, 2026-12-31: a cover was recorded as the station's stamp)
+        // ([alsoCards]: a photo only taken by a card's cover, stamps first and the card after them)
+        return found.filter { if (cards) isCard(it.type) else alsoCards || !isCard(it.type) }
             .sortedWith(
                 compareBy<Spot> { if (roadside && it.type != ItemType.ROADSIDE_STATION) 1 else 0 }
                     .thenBy { NEAR_TYPES.indexOf(it.type) }
@@ -713,7 +740,11 @@ object AddPhotos {
      * An item as it is before the batch is added: its kind, its latest find and that find's photos (for the 30-minute
      * rule, [FindChoice.joins]), and the picture it shows, which an added photo never replaces ([AutoCover.sets]).
      */
-    data class Before(val type: ItemType, val latest: Acquisition?, val photos: List<Photo> = emptyList(), val cover: String? = null)
+    data class Before(
+        val type: ItemType, val latest: Acquisition?, val photos: List<Photo> = emptyList(), val cover: String? = null,
+        /** Whether it is collected: a find that counts ([CoverFind.counts]); null to go by [latest]. */
+        val collected: Boolean? = null,
+    )
 
     /** The one plain line under a row's name. */
     sealed interface Line {
@@ -747,6 +778,8 @@ object AddPhotos {
         data object NotInCatalogue : Line
         /** "Already added": the picture is in Meguri already, on the item [P.already] names. */
         data object Already : Line
+        /** "Manhole cover photographed, 22 Dec 2026": covers of a card not collected, which stays to get ([CoverFind]). */
+        data class CoverOnly(val day: Long?) : Line
     }
 
     /** A row of the review: its photos, what happens to them, its line, and the picture that stays when there is one. */
@@ -777,6 +810,18 @@ object AddPhotos {
                 else -> {
                     val id = first.chosen!!.itemId!!
                     val b = before[id]
+                    val type = b?.type ?: typeOf(id)
+                    val rowDay = g.shots.mapNotNull { it.date }.minOrNull()
+                    // Ekitags picked for a station's stamp go on the station's Ekitag, or a new one of your own there
+                    // ([KindRoute]): never photos added to the stamp (owner, 2026-12-31)
+                    if (type == ItemType.EKI_STAMP && g.shots.all { it.kind == PhotoKind.EKITAG }) {
+                        return@map Row(g, Outcome.NEW, Line.Kind(Count.EKITAG, g.shots.size - 1, rowDay))
+                    }
+                    // Covers of a card not collected: a cover find, the card still to get ([CoverFind])
+                    val collected = b?.collected ?: (b?.latest?.let(CoverFind::counts) == true)
+                    if (type == ItemType.MANHOLE_CARD && !collected && g.shots.all { it.kind == PhotoKind.MANHOLE }) {
+                        return@map Row(g, Outcome.ADDS, Line.CoverOnly(rowDay))
+                    }
                     var (latest, photos) = running[id] ?: (b?.latest to b?.photos.orEmpty())
                     val old = latest?.id
                     var joinsOld = true

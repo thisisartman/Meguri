@@ -398,7 +398,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 - **Station squares** (a station page; `StationSquares`/`stationSquares` in `ui/StationTiles.kt`, `Places.stationThings`)
   - Rule (round 9 on the phone: Matsudai Station said "2 of 3" beside five squares, four ticked): only collectibles have squares in the top group, one square each, and the header's "N of M" counts exactly these squares (M squares, N of them ticked).
     - The collectibles: the station's stamps, its Ekitags (those you have or added, one per line where the catalogue has a tag for each line, and one without a line, JR East's, unless one you have or added already has no line), then everything else at the spot (a roadside station, a card handed out there).
-    - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty.
+    - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty. A card with only its cover photographed stays empty and unticked, its cover under "Your photos" (owner, 2026-12-31).
   - Photos that are no collectible of their own sit apart, under "Your photos", in a row of small squares with no check and no day: a second photo of a collectible (a card's "Manhole cover" photo, a second stamp photo) and the station photos, then "+ Station photo". With no station photo yet, an empty dashed "Station photo" square is there instead.
   - A photo square opens its thing's sheet; its menu has "Details" and no "Report availability".
   - Status: As built, to confirm on the phone.
@@ -688,7 +688,7 @@ Controls:
 - **"Or is it …?"** rows (look-alike codes)
   - Does: switches to that card; the card shown before becomes the look-alike (`:373-376`).
 - **Nearest-card rows** (cover photo, up to 3, by distance)
-  - Does: attaches the photo as that card's cover photo and opens the card (`:378-382`).
+  - Does: attaches the photo as that card's cover photo and opens the card (`:378-382`). On a card not collected it is saved as "Manhole cover photographed" and the card stays not collected (owner, 2026-12-31; `CoverFind`).
 - **"Collect with this photo" / "Add this photo"** (matched card)
   - Does: collects with the photo, or adds it to the latest find, then opens the card. It also saves the cover position read from the card (`:387-394`).
   - Haptic: none. **Differs today:** no confirm, unlike the place page's "Collect".
@@ -874,6 +874,7 @@ Photos picked with "From your photos" in New collectible, or shared into Meguri.
   - Does: closes. While reading, or with anything to add, it asks "Stop adding?" first.
 - **Group names** ("Needs you", "New", "Adds photos", "Already added", "Skipped")
   - Does: nothing on tap; each stays pinned at the top while its rows scroll.
+  - A cover photo of a card not collected is under Adds photos, "Manhole cover photographed, 22 Dec 2026": the card stays not collected (owner, 2026-12-31). An Ekitag picked for a station's stamp is a new Ekitag under New, on the station's Ekitag or a new one of your own there, never photos added to the stamp.
   - New holds only things not collected yet and new custom spots. A photo of something already collected is always under Adds photos: "To the 22 Dec 2026 find" within the 30-minute rule, else "New visit, 23 Dec 2026". "Cover photo stays" shows only on Adds photos rows whose item already has a picture.
 - **A row**
   - Does: opens its sheet ("This photo"). There is no tick: every row in New and Adds photos is added.

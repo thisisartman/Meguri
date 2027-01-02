@@ -438,6 +438,8 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
     AddPhotos.Line.NoEkitag -> stringResource(R.string.addp_line_no_ekitag)
     AddPhotos.Line.NotInCatalogue -> stringResource(R.string.addp_line_not_in_catalogue)
     AddPhotos.Line.Already -> stringResource(R.string.addp_g_already)
+    is AddPhotos.Line.CoverOnly -> line.day?.takeIf { withDay }?.let { stringResource(R.string.addp_line_cover_only, addpDay(it, ja)) }
+        ?: stringResource(R.string.addp_line_cover_only_undated)
 }
 
 /** The place's kind as a rounded square, for the place an item of [type] is at; null for a thing with no place. */

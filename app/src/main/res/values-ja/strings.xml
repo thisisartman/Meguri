@@ -265,6 +265,8 @@
     <string name="collection_has_cost">支払った金額を記録する</string>
     <string name="more_my_collections">カテゴリー</string>
     <string name="quantity_times">×%1$d</string>
+    <string name="find_cover_only">マンホールを撮影</string>
+    <string name="find_cover_only_sub">カードを追加するか「集める」を押すまで、カードは未収集のままです。</string>
     <string name="find_edit_title">この記録</string>
     <string name="find_quantity">数</string>
     <string name="find_cost">支払った金額</string>
@@ -885,6 +887,8 @@
     <string name="addp_line_to_latest">最新の記録へ</string>
     <string name="addp_line_new_visit">新しい訪問、%1$s</string>
     <string name="addp_line_new_visit_undated">新しい訪問</string>
+    <string name="addp_line_cover_only">マンホールを撮影、%1$s</string>
+    <string name="addp_line_cover_only_undated">マンホールを撮影</string>
     <string name="addp_line_custom">新しいカスタムスポット</string>
     <string name="addp_line_read_as">「%1$s」と読み取り</string>
     <string name="addp_line_same_visit">%1$sと同じ訪問？</string>
