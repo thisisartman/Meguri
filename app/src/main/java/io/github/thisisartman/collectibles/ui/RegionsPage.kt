@@ -535,16 +535,6 @@ internal fun builtInNote(haveCatalogue: Boolean, builtIn: Boolean, hasMap: Boole
 }
 
 /**
- * The note on a region whose cards and stamps come with the app, until its catalogue is downloaded. It mentions the
- * map only when the region has one to download (review Rg1, #324: Gunma promised a map it had none of).
- */
-internal fun builtInNote(haveCatalogue: Boolean, builtIn: Boolean, hasMap: Boolean): Int? = when {
-    haveCatalogue || !builtIn -> null
-    hasMap -> R.string.regions_builtin
-    else -> R.string.regions_builtin_no_map
-}
-
-/**
  * One part of an expanded region: its name, its state and size, an optional note, and its actions under them. With
  * [toggle] the part is a choice for the region's first download instead (the offline map's tick).
  */
