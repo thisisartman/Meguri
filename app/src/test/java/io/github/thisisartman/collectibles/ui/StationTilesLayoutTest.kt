@@ -31,9 +31,12 @@ class StationTilesLayoutTest {
     }
 
     @Test fun `the station page holds the tiles directly, not in a Box`() {
-        val s = source("PlaceScreen.kt")
+        // Since 0.8.5 the station's squares sit in the item page's middle tab, in a plain Column
+        val s = source("ItemPageScreen.kt")
         assertFalse(s.contains("{ StationTiles("))
-        assertTrue(s.contains("modifier = Modifier.tourTarget(TourStep.PHOTO)"))
+        assertTrue(s.contains("StationTiles(\n"))
+        // The tour's photo step points at the Photos tab, always on screen
+        assertTrue(s.contains("Modifier.tourTarget(TourStep.PHOTO)"))
     }
 
     @Test fun `the dev copy of the release build writes the detailed log`() {

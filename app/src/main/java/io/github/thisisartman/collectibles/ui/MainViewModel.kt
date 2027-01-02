@@ -492,6 +492,10 @@ class MainViewModel @Inject constructor(
     }
 
     fun setPhotoKind(photoId: String, kind: String) { viewModelScope.launch { repo.setPhotoKind(photoId, kind) } }
+    fun setPhotoLabel(photoId: String, role: String, label: String?) { viewModelScope.launch { repo.setPhotoLabel(photoId, role, label) } }
+    /** Labels typed on photos (Task 5.7), offered again at the same kind of place. */
+    val photoLabels: StateFlow<List<io.github.thisisartman.collectibles.data.PhotoLabelRow>> =
+        repo.photoLabels().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun removeItem(itemId: String, alsoItem: Boolean, onDone: () -> Unit = {}) {
         viewModelScope.launch { repo.removeItem(itemId, alsoItem); onDone() }
     }

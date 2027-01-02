@@ -138,10 +138,6 @@ internal fun rememberOnline(): Boolean {
     return online
 }
 
-/** The map for this item's area is not on the phone (outside the offline pack), so it needs internet there. */
-private fun offlineMissing(context: android.content.Context, item: Item): Boolean =
-    item.lat != null && item.lng != null && !OfflineMap.covers(context, item.lat, item.lng)
-
 /**
  * The place and address lines of "Where to get it". A station's place is the station itself, so its Japanese name is
  * left out; a place name the address already starts with is left out too (a Spot picked from OpenStreetMap before
@@ -152,78 +148,12 @@ internal fun placeLines(item: Item): String {
     return listOfNotNull(place, item.address?.takeIf { it.isNotBlank() }).joinToString("\n")
 }
 
-/** Whether "Where to get it" has anything to show; a goshuin added by hand often has nothing yet. */
-internal fun hasFacts(context: android.content.Context, item: Item, collected: Boolean = false): Boolean =
-    listOfNotNull(item.hoursText, item.closedDays, item.placeName?.takeIf { it != item.nameJa }, item.address, item.notes?.takeUnless { collected && isStationTip(it) }, item.placePhone).any { it.isNotBlank() } ||
-        offlineMissing(context, item)
-
-/**
- * "Where to get it" as one grouped block of one-line icon rows (map-app study, 2026-11-07: Organic Maps' rows are
- * about 48 dp), in the thing's card on the place page (#192): hours, place and address, phone (tap to call), notes,
- * and a plain line when the map for this spot is not saved on the phone.
- */
-@Composable
-internal fun Facts(item: Item, modifier: Modifier = Modifier, collected: Boolean = false) {
-    val context = LocalContext.current
-    val placeLabel = placeLabel(item.type)
-    val hoursLabel = when (item.type) {
-        ItemType.GOSHUIN -> R.string.item_office_hours
-        ItemType.EKI_STAMP, ItemType.EKITAG -> R.string.item_stamp_location
-        else -> R.string.item_hours
-    }
-    androidx.compose.material3.Surface(
-        modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(vertical = 4.dp)) {
-            // Hours first: on a trip day the question is whether it is open. The text always shows as written; when it
-            // can be read, the status and the week's open days sit above it (item pages, Task 2.1)
-            val open = openBlock(item)
-            FactRow(painterResource(R.drawable.ic_schedule), stringResource(hoursLabel), listOfNotNull(item.hoursText, item.closedDays).joinToString("\n"), status = openLine(open), week = open?.week)
-            // A station's place is the station itself: repeating its Japanese name adds nothing (and breaks English mode)
-            FactRow(androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.Place), stringResource(placeLabel), placeLines(item))
-            item.placePhone?.takeIf { it.isNotBlank() }?.let { phone ->
-                FactRow(androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.Call), stringResource(R.string.item_call), phone) {
-                    // Opens the dialer with the number filled in; no call permission needed
-                    runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + (open?.phone ?: phone.filter { it.isDigit() || it == '+' })))) }
-                }
-            }
-            item.notes?.takeUnless { collected && isStationTip(it) }?.let { FactRow(androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.Info), "", localNote(it, isJapanese())) }
-            if (offlineMissing(LocalContext.current, item)) {
-                FactRow(androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.Info), "", stringResource(R.string.item_map_not_saved))
-            }
-        }
-    }
-}
-
 /** The name of the place an item is handed out at, the same on its page and in Edit (#144). */
 fun placeLabel(type: ItemType): Int = when (type) {
     ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> R.string.item_handed_out_at
     ItemType.GOSHUIN -> R.string.item_office
     ItemType.EKI_STAMP, ItemType.EKITAG -> R.string.item_station
     ItemType.CUSTOM, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION, ItemType.PLACE, ItemType.FERRY_STAMP -> R.string.item_place
-}
-
-@Composable
-private fun FactRow(icon: androidx.compose.ui.graphics.painter.Painter, label: String, value: String, status: OpenLine? = null, week: List<DayOpen>? = null, onClick: (() -> Unit)? = null) {
-    if (value.isBlank()) return
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .then(if (onClick != null) Modifier.tapShape(RoundedCornerShape(12.dp), onClick = onClick) else Modifier)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, tint = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            if (label.isNotEmpty()) Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            // Open now or closed, read from the hours text (0.5); left out when the text can't be read with confidence
-            status?.let { Text(it.text, style = MaterialTheme.typography.labelLarge, color = if (it.closed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
-            week?.let { WeekRow(it, Modifier.padding(vertical = 4.dp)) }
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-        }
-    }
 }
 
 /** How long after a find its missing position counts as "still being found". */

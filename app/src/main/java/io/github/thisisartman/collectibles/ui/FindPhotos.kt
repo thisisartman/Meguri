@@ -66,6 +66,8 @@ class FindPhotoActions(
     val setCover: (photoId: String?) -> Unit = {},
     // Crop, rotate or straighten a photo (#208); the answer says whether it was saved
     val edit: ((photoId: String, edit: io.github.thisisartman.collectibles.photo.PhotoEdit, done: (Boolean) -> Unit) -> Unit)? = null,
+    // A photo's label (item pages, Task 5.7): its role, and your own label over it (null: the role's own name)
+    val setLabel: ((photoId: String, role: String, label: String?) -> Unit)? = null,
 )
 
 /**
@@ -167,6 +169,8 @@ fun ItemPhotos(
     edge: androidx.compose.ui.unit.Dp = 16.dp,
     // The item's group (its category's for one of your own): a card has a Back square
     group: io.github.thisisartman.collectibles.data.CollectibleGroup? = io.github.thisisartman.collectibles.data.CollectibleGroups.of(type),
+    // Labels typed on photos anywhere (Task 5.7): those at the same kind of place join the Label sheet's choices
+    usedLabels: List<UsedLabel> = emptyList(),
 ) {
     var adding by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Photo?>(null) }
@@ -221,11 +225,11 @@ fun ItemPhotos(
         val (byKind, rest) = groupExtras(type, kinds, extra)
         slots.forEach { (kind, p) ->
             val label = stringResource(kindLabel(type, kind))
-            if (p != null) PhotoSquare(p, if (p.id == coverId) label + " ★" else label, type) { editing = p }
+            if (p != null) PhotoSquare(p, shownLabel(p, label) + if (p.id == coverId) " ★" else "", type, onOpen = { fullscreen = p.contentUri }) { editing = p }
             else EmptySquare(label) { adding = kind }
-            byKind[kind].orEmpty().forEach { e -> PhotoSquare(e, label + if (e.id == coverId) " ★" else "", type) { editing = e } }
+            byKind[kind].orEmpty().forEach { e -> PhotoSquare(e, shownLabel(e, label) + if (e.id == coverId) " ★" else "", type, onOpen = { fullscreen = e.contentUri }) { editing = e } }
         }
-        rest.forEach { p -> PhotoSquare(p, photoLabel(type, p.role) + if (p.id == coverId) " ★" else "", type) { editing = p } }
+        rest.forEach { p -> PhotoSquare(p, shownLabel(p, photoLabel(type, p.role)) + if (p.id == coverId) " ★" else "", type, onOpen = { fullscreen = p.contentUri }) { editing = p } }
         // Once there is an Other photo, the add square says "Another photo" so two squares don't share a name
         EmptySquare(stringResource(if (extra.any { isOther(it.role) }) R.string.photo_another else R.string.photo_kind_other)) { adding = PhotoKind.OTHER }
     }
@@ -248,11 +252,17 @@ fun ItemPhotos(
     editing?.let { e ->
         // As the photo is now: an edit gives it a new address (#208)
         val p = photos.firstOrNull { it.id == e.id } ?: e
-        var kind by remember(p.id) { mutableStateOf(if (p.role in kinds || isOther(p.role)) (if (isOther(p.role)) PhotoKind.OTHER else p.role) else kinds.firstOrNull { sameKind(p.role, it, type) } ?: p.role) }
-        // An Other photo can carry its own name ("Gundam collaboration"; owner, 2026-11-09), kept in photo.role
-        var otherName by remember(p.id) { mutableStateOf(p.role.takeIf { it.startsWith(OTHER_PREFIX) }?.removePrefix(OTHER_PREFIX).orEmpty()) }
+        val card = io.github.thisisartman.collectibles.data.isCardKind(type, group)
+        val choices = remember(type, card, usedLabels, p.id) {
+            // The photo's own role is always a choice, so an older kind (a Place's Goshuin, an Other photo) is kept
+            val base = labelChoices(type, card, usedLabels)
+            val own = currentChoice(p)
+            if (own in base) base else base + own
+        }
+        var picked by remember(p.id) { mutableStateOf(currentChoice(p)) }
+        var typing by remember(p.id) { mutableStateOf("") }
         var confirmRemove by remember(p.id) { mutableStateOf(false) }
-        val newRole = if (kind == PhotoKind.OTHER && otherName.isNotBlank()) OTHER_PREFIX + otherName.trim() else kind
+        val choice = typing.trim().takeIf { it.isNotEmpty() }?.let { LabelChoice.Typed(it) } ?: picked
         if (confirmRemove) AlertDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text(stringResource(R.string.photo_remove_title)) },
@@ -266,7 +276,7 @@ fun ItemPhotos(
         )
         AlertDialog(
             onDismissRequest = { editing = null },
-            title = { Text(photoLabel(type, newRole)) },
+            title = { Text(stringResource(R.string.label_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Card size, whole, with fullscreen a tap away (owner, 2026-11-08)
@@ -277,12 +287,7 @@ fun ItemPhotos(
                         boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(type, p),
                         onFullscreen = { fullscreen = p.contentUri },
                     )
-                    KindChips(type, kind, group) { kind = it }
-                    if (kind == PhotoKind.OTHER) androidx.compose.material3.OutlinedTextField(
-                        value = otherName, onValueChange = { otherName = it.take(40) },
-                        label = { Text(stringResource(R.string.photo_other_name)) }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    LabelChoices(type, choices, picked, typing, onPick = { picked = it; typing = "" }, onType = { typing = it })
                     // The photo shown for this item on tiles, in lists and on its page
                     val isCover = p.id == coverId
                     // With none chosen, the first photo of the main kind is shown (S24 finding 3); say so, and offer to keep it
@@ -304,7 +309,12 @@ fun ItemPhotos(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { if (newRole != p.role) actions.setKind(p.id, newRole); editing = null }) { Text(stringResource(R.string.photo_done)) }
+                TextButton(onClick = {
+                    val (role, label) = applyLabel(p, choice)
+                    val set = actions.setLabel
+                    if (role != p.role || label != p.label) { if (set != null) set(p.id, role, label) else actions.setKind(p.id, role) }
+                    editing = null
+                }) { Text(stringResource(R.string.photo_done)) }
             },
             dismissButton = {
                 // What removing does is a tooltip on the button (long press), not a line in the dialog (owner, 2026-11-09)
@@ -389,20 +399,33 @@ fun PhotoKindMenu(type: ItemType, expanded: Boolean, onDismiss: () -> Unit, onPi
     }
 }
 
+/** The label a photo square shows: your own label when you typed one, else [fallback] (its kind's name). */
+private fun shownLabel(p: Photo, fallback: String): String = p.label?.trim()?.takeIf { it.isNotEmpty() } ?: fallback
+
+/**
+ * A photo square (item pages, Task 5.7; owner round 4): the photo, with what it is in white on a dark gradient strip at
+ * its foot. A tap on the photo opens it full size ([onOpen]); a tap on the strip opens the Label sheet ([onLabel]).
+ */
 @Composable
-private fun PhotoSquare(p: Photo, label: String, type: ItemType, onClick: () -> Unit) {
+private fun PhotoSquare(p: Photo, label: String, type: ItemType, onOpen: () -> Unit, onLabel: () -> Unit) {
     val SLOT = LocalSlot.current
     // Boost image on: a small mark in the corner, read out with the square (owner, 2026-12-18)
     val boosted = io.github.thisisartman.collectibles.photo.BoostMark.on(type, p)
-    Column(
-        Modifier.width(SLOT).tapShape(onClick = onClick).spoken(stringResource(R.string.a11y_photo_kind, label)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(SLOT)) {
+    val shape = RoundedCornerShape(SLOT * 0.16f)
+    Box(Modifier.size(SLOT).clip(shape)) {
+        Box(Modifier.fillMaxSize().tapShape(shape, onClickLabel = stringResource(R.string.item_picture_open), onClick = onOpen).spoken(stringResource(R.string.a11y_photo_kind, label))) {
             PhotoThumb(p.contentUri, SLOT, fallback = { MissingPhoto(SLOT) })
-            if (boosted) BoostBadge(Modifier.align(Alignment.BottomEnd).padding(4.dp), 18.dp)
         }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        if (boosted) BoostBadge(Modifier.align(Alignment.TopEnd).padding(4.dp), 18.dp)
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.75f))))
+                .tapShape(onClickLabel = stringResource(R.string.label_change, label), onClick = onLabel)
+                .padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color.White, maxLines = 2, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -430,33 +453,6 @@ private fun EmptySquare(label: String, onClick: () -> Unit) {
             Icon(painterResource(R.drawable.ic_add_photo), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
         }
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-private fun KindChips(type: ItemType, selected: String, group: io.github.thisisartman.collectibles.data.CollectibleGroup?, onSelect: (String) -> Unit) {
-    // A compact dropdown, not a row of chips (owner, 2026-11-07)
-    var open by remember { mutableStateOf(false) }
-    androidx.compose.material3.ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
-        androidx.compose.material3.OutlinedTextField(
-            value = stringResource(kindLabel(type, selected)),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(R.string.photo_kind_label)) },
-            leadingIcon = { Icon(painterResource(kindIcon(type, selected)), contentDescription = null, modifier = Modifier.size(20.dp)) },
-            trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            (photoKinds(type, group) + PhotoKind.OTHER).forEach { k ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(kindLabel(type, k))) },
-                    leadingIcon = { Icon(painterResource(kindIcon(type, k)), contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    onClick = { onSelect(k); open = false },
-                )
-            }
-        }
     }
 }
 

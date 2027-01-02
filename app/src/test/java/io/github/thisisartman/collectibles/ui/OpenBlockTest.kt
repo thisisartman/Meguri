@@ -109,4 +109,19 @@ class OpenBlockTest {
             assertEquals("0257000000", b.phone)
         }
     }
+
+
+    // Task 5.1: an Ekitag is collected on the phone, so its page has no Open block; a stamp with a number has one
+    @Test fun anEkitagHasNoOpenBlock() {
+        val tag = ItemPageTest.row("tag", ItemType.EKITAG, phone = "025-700-0000")
+        assertNull(OpenBlock.forPage(PageOf.One(tag, null), tue))
+        val stamp = ItemPageTest.row("stamp", ItemType.EKI_STAMP, phone = "025-700-0000")
+        assertNotNull(OpenBlock.forPage(PageOf.One(stamp, null), tue))
+    }
+
+    @Test fun aDigitalCategoryOfYourOwnHasNoOpenBlockEither() {
+        val own = ItemPageTest.row("own", ItemType.CUSTOM, phone = "025-700-0000", customTypeId = "c1")
+        assertNull(OpenBlock.forPage(PageOf.One(own, null), tue, io.github.thisisartman.collectibles.data.CollectibleGroup.DIGITAL))
+        assertNotNull(OpenBlock.forPage(PageOf.One(own, null), tue, io.github.thisisartman.collectibles.data.CollectibleGroup.STAMPS))
+    }
 }

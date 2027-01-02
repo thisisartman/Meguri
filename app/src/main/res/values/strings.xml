@@ -1049,4 +1049,15 @@
     <!-- Add photos (owner, 2026-12-22) -->
     <string name="addp_region_download">Download %1$s</string>
     <string name="addp_region_update">Update %1$s</string>
+    <!-- Item pages: one page for every place and collectible (0.8.5) -->
+    <string name="page_tab_info">Info</string>
+    <string name="page_tab_stamps_ekitags">Stamps and Ekitags</string>
+    <string name="page_title_stamp">%1$s stamp</string>
+    <string name="page_title_ekitag">%1$s Ekitag</string>
+    <string name="page_show_on_map">Show on the map</string>
+    <string name="page_open_info">Open Info</string>
+    <string name="page_report">Report</string>
+    <string name="page_share">Share</string>
+    <string name="page_price">¥%1$s</string>
+    <string name="page_mark_counts">%1$s: %2$d collected, %3$d to collect</string>
 </resources>

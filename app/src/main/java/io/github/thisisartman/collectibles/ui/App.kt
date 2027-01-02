@@ -76,10 +76,13 @@ private const val CHECK = WideRoutes.CHECK
 private const val TRIP_REPORT = WideRoutes.TRIP_REPORT
 
 /**
- * A thing opens the page of the place it is at, with its card open (owner, 2026-11-26: one page per place, no inner
- * pages). The page finds the place from the thing (Places.placeOf), so this needs no rows and works before they load.
+ * A thing opens its own page (item pages, 0.8.5): a collectible at a place holding more than it gets a page of its
+ * own, a place's only thing its place page ([pageOf]). The page finds the place from the thing (Places.placeOf), so
+ * this needs no rows and works before they load.
  */
-fun NavHostController.openItem(id: String) = openPlace(id, open = id)
+fun NavHostController.openItem(id: String) = navigate("item/" + android.net.Uri.encode(id))
+/** The map with this thing's pin picked and in view (the map button on an item page). */
+fun NavHostController.showOnMap(id: String) { MapPick.ask(id); openMap(MapSection.ALL) }
 /** A place (#192), by any thing at it; [open] is the thing whose card shows open. */
 fun NavHostController.openPlace(id: String, open: String? = null) =
     navigate("place/" + android.net.Uri.encode(id) + (open?.let { "?open=" + android.net.Uri.encode(it) } ?: ""))
@@ -453,7 +456,21 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     // of where you collected; a place opened from anywhere but Nearby (My book's map, a tile, an alert)
                     // takes the sheet where Nearby's sits, as a place does in Nearby
                     composable(WideRoutes.PLACE, listOf(navArgument("id") { type = NavType.StringType }, navArgument("open") { type = NavType.StringType; nullable = true; defaultValue = null })) {
-                        Sheet(vm, nav, WideRoutes.PLACE) { PlaceScreen(vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popBackStack() }, inSheet = wide != null) }
+                        Sheet(vm, nav, WideRoutes.PLACE) {
+                            PlaceScreen(
+                                vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popBackStack() }, inSheet = wide != null,
+                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
+                            )
+                        }
+                    }
+                    // One collectible's own page (item pages, 0.8.5): Back returns to where it was opened from
+                    composable(WideRoutes.ITEM, listOf(navArgument("id") { type = NavType.StringType })) {
+                        Sheet(vm, nav, WideRoutes.ITEM) {
+                            ItemPageScreen(
+                                vm, it.arguments?.getString("id").orEmpty(), itemPage = true, openArg = null, onBack = { nav.popBackStack() }, inSheet = wide != null,
+                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
+                            )
+                        }
                     }
                     composable(WideRoutes.LINE, listOf(navArgument("id") { type = NavType.StringType })) {
                         val id = it.arguments?.getString("id").orEmpty().let { s -> if (s == "_other") "" else s }

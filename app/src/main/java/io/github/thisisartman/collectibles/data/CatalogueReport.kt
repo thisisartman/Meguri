@@ -66,12 +66,15 @@ object CatalogueReport {
         item.code?.takeIf { it.isNotBlank() }?.let { append(", ").append(it) }
     }
 
-    /** "Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock"; always one line. */
+    /** The subject tag every feedback mail carries (`Feedback.TAG` is this), so the owner's feedback collector finds reports too. */
+    const val MAIL_TAG = "[Meguri feedback]"
+
+    /** "[Meguri feedback] Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock"; always one line. */
     fun subject(r: Report): String {
         val name = r.item.code.clean() ?: r.item.nameJa.clean() ?: "-"
         // A place named like the item is left out, so a station reads "浦佐駅", not "浦佐駅 浦佐駅" (Poco check, 2027-01-02)
         val place = listOfNotNull(r.item.placeName.clean(), r.item.municipality.clean()).firstOrNull { it != name }
-        return r.kind.mailLabel + ": " + listOfNotNull(name, place).joinToString(" ") + ", " + r.issue.mailText
+        return MAIL_TAG + " " + r.kind.mailLabel + ": " + listOfNotNull(name, place).joinToString(" ") + ", " + r.issue.mailText
     }
 
     fun body(r: Report): String = buildString {

@@ -706,6 +706,15 @@ class CollectionRepository @Inject constructor(
         return n > 0
     }
 
+    fun photoLabels(): Flow<List<PhotoLabelRow>> = dao.observePhotoLabels()
+
+    /** A photo's label (Task 5.7): a default sets the role and clears the label; your own label keeps the role (a Cover stays a Cover). */
+    suspend fun setPhotoLabel(photoId: String, role: String, label: String?) {
+        dao.setPhotoRoleAndLabel(photoId, role, label)
+        log.i("Photo", "Label of $photoId is now $role" + if (label != null) " (own label)" else "")
+        dao.photo(photoId)?.let { autoCover(photoId, it.acquisitionId) }
+    }
+
     suspend fun setPhotoKind(photoId: String, kind: String) {
         dao.setPhotoRole(photoId, kind)
         log.i("Photo", "Kind of $photoId is now $kind")
@@ -1175,7 +1184,7 @@ internal object EditedFields {
         type = edited.type, nameJa = edited.nameJa, nameRomaji = edited.nameRomaji, placeName = edited.placeName,
         address = edited.address, hoursText = edited.hoursText, notes = edited.notes, lat = edited.lat, lng = edited.lng,
         coverLat = edited.coverLat, coverLng = edited.coverLng, placeKind = edited.placeKind,
-        buildingSpot = edited.buildingSpot,
+        buildingSpot = edited.buildingSpot, priceYen = edited.priceYen,
     )
 }
 
