@@ -206,5 +206,19 @@ class BootReceiver : BroadcastReceiver() {
         // (after an update it is started again the next time the app is opened)
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) settings.tripUntilMs = 0L
         geofences.refreshInBackground()
+        // Updated (0.8.5, Background downloads): "Installing…" and Install for the version now installed go, with its file
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            androidx.core.app.NotificationManagerCompat.from(context).apply {
+                cancel(DownloadNotifier.UPDATE_PROGRESS_ID); cancel(AlertNotifier.UPDATE_ID)
+            }
+            java.io.File(context.cacheDir, "updates").deleteRecursively()
+            // Installed by Install automatically with no Install tap: say so, or the app changed silently (round 2)
+            val downloads = io.github.thisisartman.collectibles.data.BackgroundDownloads
+            val version = io.github.thisisartman.collectibles.BuildConfig.VERSION_NAME
+            if (downloads.announceUpdated(downloads.autoInstalled(context), version)) DownloadNotifier(context).updated(version)
+            downloads.setAutoInstalled(context, null)
+            downloads.saveFailed(context, null, null)
+            DownloadNotifier(context).cancelFailed()
+        }
     }
 }
