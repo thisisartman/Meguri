@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 12,
-    "identityHash": "4d907b6ba2aeff1f5f05dbcc25868899",
+    "identityHash": "f3dc64de8051b62113881ee644318d9b",
     "entities": [
       {
         "tableName": "item",
@@ -734,11 +734,52 @@
             ]
           }
         ]
+      },
+      {
+        "tableName": "line_mark",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`station_key` TEXT NOT NULL, `line_id` TEXT NOT NULL, `stamp` INTEGER, `ekitag` INTEGER, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`station_key`, `line_id`))",
+        "fields": [
+          {
+            "fieldPath": "stationKey",
+            "columnName": "station_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lineId",
+            "columnName": "line_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stamp",
+            "columnName": "stamp",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ekitag",
+            "columnName": "ekitag",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "station_key",
+            "line_id"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4d907b6ba2aeff1f5f05dbcc25868899')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f3dc64de8051b62113881ee644318d9b')"
     ]
   }
 }
