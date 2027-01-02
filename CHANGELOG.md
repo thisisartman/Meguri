@@ -24,6 +24,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
 - Region updates found by themselves: once a day, while "Automatically check for updates" is on, Meguri checks the region downloads and, when a region on your phone has a newer one, a notification names it ("Catalogue updates: Saitama, Tokyo"). Tap it for Settings › Catalogue and "Update all". It asks only the site the region downloads come from, never with the switch off, and tells about each update once (#394)
 - Catalogue: a region with an update shows its version and the new one, such as "2.1 → 2.2", once the region downloads carry versions; until then it says "Update available" as before. Major means new kinds of place, minor new places, patch fixes (#394)
+- Ekitag at Higashi-Hanno, Hanno and Kawagoe in Saitama, so they can be collected
+- Ekitag at every Saitama, Tokyo and Gunma station that jeki's announcements name and Meguri has: 218 stations in Saitama, 335 in Tokyo and 8 in Gunma, from JR East, Tokyo Metro, Seibu, Tobu, Keio, Odakyu, Tokyu, Keisei, the Chichibu Railway, the New Shuttle, the Saitama Railway, the Rinkai Line, the Yurikamome and the Tokyo and Tama monorails. Where two operators each have a tag at a station, such as Ikebukuro with four, each is an Ekitag of its own, with its own square on the station page. Niigata gains 24 Echigo Tokimeki and Hokuetsu Express tags
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
@@ -66,6 +68,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
 - Map: things a few metres apart, such as Kawagoe Station's stamp and the manhole card at its tourist office, sit side by side around their spot, and groups open into single pins from one zoom level earlier. At close zoom, tapping a group whose things all share one spot shows them around it, without zooming; a tap on the map or zooming out puts them back in their group
 - Map: the blue dot showing where you are is drawn above every pin and group, so it is never hidden. Its soft halo stays under the pins
+- Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
 
 ### Changed
 - Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected

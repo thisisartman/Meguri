@@ -397,7 +397,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Station squares** (a station page; `StationSquares`/`stationSquares` in `ui/StationTiles.kt`, `Places.stationThings`)
   - Rule (round 9 on the phone: Matsudai Station said "2 of 3" beside five squares, four ticked): only collectibles have squares in the top group, one square each, and the header's "N of M" counts exactly these squares (M squares, N of them ticked).
-    - The collectibles: the station's stamps, one Ekitag (those you have or added, one per line where the catalogue has a tag for each line, else the first still to get), then everything else at the spot (a roadside station, a card handed out there).
+    - The collectibles: the station's stamps, its Ekitags (those you have or added, one per line where the catalogue has a tag for each line, and one without a line, JR East's, unless one you have or added already has no line), then everything else at the spot (a roadside station, a card handed out there).
     - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty.
   - Photos that are no collectible of their own sit apart, under "Your photos", in a row of small squares with no check and no day: a second photo of a collectible (a card's "Manhole cover" photo, a second stamp photo) and the station photos, then "+ Station photo". With no station photo yet, an empty dashed "Station photo" square is there instead.
   - A photo square opens its thing's sheet; its menu has "Details" and no "Report availability".
