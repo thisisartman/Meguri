@@ -1,0 +1,107 @@
+package io.github.thisisartman.collectibles.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.thisisartman.collectibles.R
+import io.github.thisisartman.collectibles.data.Line
+import io.github.thisisartman.collectibles.data.LineStation
+
+/**
+ * A station's lines as labels (item pages, Task 5.5; owner round 4 option A, answers 2026-12-26 and 2026-12-30): each
+ * line through the station in its official colour (from OpenStreetMap through the packs, `Line.colour`), neutral where
+ * none is given, side by side, every one opening its line page. There is no greyed "nothing to collect here" state.
+ */
+data class LineLabel(val line: Line, val colour: Long?) {
+    /** The colour the label is drawn in: the line's own, else neutral. */
+    val drawn: Long get() = colour ?: NEUTRAL_LINE_COLOUR
+}
+
+/** One place for the owner's answers on line labels. */
+object LineLabelChoices {
+    /** Owner, 2026-12-30 (answer 7): lines with nothing to collect are not greyed; every label is drawn and opens. */
+    const val GREY_EMPTY_LINES = false
+}
+
+/** The colour of a line with none given (owner, 2026-12-26: official colours where available, neutral otherwise). */
+const val NEUTRAL_LINE_COLOUR = 0xFF6B7280
+
+/** Every line with a station row for one of [placeIds], in the order [lines] comes (a `Line` has no order of its own). */
+fun hereLines(placeIds: Set<String>, lines: List<Line>, stations: List<LineStation>): List<Line> =
+    lines.filter { l -> stations.any { it.lineId == l.id && it.itemId in placeIds } }
+
+/** The labels of the lines through the place, each in its colour. */
+fun lineLabels(placeIds: Set<String>, lines: List<Line>, stations: List<LineStation>): List<LineLabel> =
+    hereLines(placeIds, lines, stations).map { LineLabel(it, it.colour) }
+
+/** Each thing's own lines among [here], by its id: a station has a stamp per operator, each on its lines. */
+fun linesByItem(ids: Collection<String>, here: List<Line>, stations: List<LineStation>): Map<String, List<Line>> =
+    ids.associateWith { iid -> here.filter { l -> stations.any { it.lineId == l.id && it.itemId == iid } } }
+
+/** A line's name in the app's language. */
+fun lineName(l: Line, ja: Boolean): String = if (ja) l.nameJa else l.nameRomaji ?: l.nameJa
+
+/** An Ekitag's line, kept as text, named as the app names that line when it passes here, else as written. */
+fun tagLineName(name: String?, here: List<Line>, ja: Boolean): String? =
+    name?.let { n -> here.firstOrNull { it.nameJa == n || it.nameRomaji == n }?.let { lineName(it, ja) } ?: n }
+
+/** Black or white text on a line's colour, whichever reads better (relative luminance, WCAG). */
+fun textOnLine(argb: Long): Long {
+    fun ch(shift: Int): Double {
+        val c = ((argb shr shift) and 0xFF) / 255.0
+        return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+    }
+    val l = 0.2126 * ch(16) + 0.7152 * ch(8) + 0.0722 * ch(0)
+    // Contrast with white (1.05 / (l + 0.05)) against contrast with black ((l + 0.05) / 0.05)
+    return if (1.05 / (l + 0.05) >= (l + 0.05) / 0.05) 0xFFFFFFFF else 0xFF000000
+}
+
+/** The row of line labels; a tap opens that line's page. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LineLabelRow(labels: List<LineLabel>, ja: Boolean, onOpen: ((Line) -> Unit)?, modifier: Modifier = Modifier) {
+    if (labels.isEmpty()) return
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        labels.forEach { l ->
+            val bg = Color(l.drawn)
+            val fg = Color(textOnLine(l.drawn))
+            val name = lineName(l.line, ja)
+            val open = stringResource(R.string.line_open, name)
+            Surface(
+                shape = RoundedCornerShape(50), color = bg, contentColor = fg,
+                modifier = Modifier.clip(RoundedCornerShape(50))
+                    .then(if (onOpen != null) Modifier.tapShape(RoundedCornerShape(50), onClickLabel = open) { onOpen(l.line) } else Modifier),
+            ) {
+                Row(Modifier.heightIn(min = 36.dp).padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_type_station), contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (onOpen != null) Icon(Icons.Outlined.ChevronRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+}

@@ -113,6 +113,8 @@ fun typeIcon(type: io.github.thisisartman.collectibles.data.ItemType): Int = whe
     io.github.thisisartman.collectibles.data.ItemType.PLACE -> io.github.thisisartman.collectibles.R.drawable.ic_type_place
     io.github.thisisartman.collectibles.data.ItemType.MUSEUM_STAMP -> io.github.thisisartman.collectibles.R.drawable.ic_type_museum
     io.github.thisisartman.collectibles.data.ItemType.ROADSIDE_STATION -> io.github.thisisartman.collectibles.R.drawable.ic_type_roadside
+    io.github.thisisartman.collectibles.data.ItemType.PLACE_CARD -> io.github.thisisartman.collectibles.R.drawable.ic_type_place_card
+    io.github.thisisartman.collectibles.data.ItemType.FERRY_STAMP -> io.github.thisisartman.collectibles.R.drawable.ic_type_ferry
 }
 
 /** A small type icon in the type's colour, e.g. next to a name. */

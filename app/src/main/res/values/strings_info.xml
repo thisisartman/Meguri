@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item pages, Phase 5: the Info, collectibles and Photos tabs -->
+<resources>
+    <!-- Info blocks -->
+    <string name="info_lines">Lines</string>
+    <string name="info_open">Open</string>
+    <string name="info_way_there">Way there</string>
+    <string name="info_handout_place">Hand-out place</string>
+    <string name="info_ask_at">Ask at</string>
+    <string name="info_in_other_language">In Japanese</string>
+    <string name="info_in_other_language_en">In English</string>
+    <string name="info_collected_of">Collected</string>
+    <string name="line_open">Open %1$s</string>
+
+    <!-- Way there -->
+    <string name="way_last_confirmed">Last confirmed</string>
+    <string name="way_confirmed_card">Card still handed out, %1$s</string>
+    <string name="way_confirmed_stamp">Stamp still there, %1$s</string>
+    <string name="way_confirmed_other">Still there, %1$s</string>
+    <string name="way_your_visit">Your visit, %1$s</string>
+    <string name="way_maps">Maps</string>
+    <string name="way_open_address">Open the address in Google Maps</string>
+
+    <!-- Ask at -->
+    <string name="ask_to_add">(to add)</string>
+    <string name="ask_edit">Edit where to ask</string>
+    <string name="staff_show_staff">Show staff</string>
+    <string name="staff_card_meaning">A manhole card, please</string>
+    <string name="staff_stamp_meaning">Where is the stamp?</string>
+    <string name="staff_goshuin_meaning">A goshuin, please</string>
+    <string name="staff_counter_meaning">Ask at the counter</string>
+    <string name="staff_copy">Copy</string>
+    <string name="staff_show">Show</string>
+    <string name="staff_close">Close</string>
+
+    <!-- Price -->
+    <string name="price_label">Price</string>
+    <string name="price_unknown">Unknown</string>
+    <string name="price_add">Add price</string>
+    <string name="edit_price">Listed price</string>
+
+    <!-- Collectibles tab filters -->
+    <string name="filter_all_shown">All %1$d shown</string>
+    <string name="filter_one">%2$s: %1$d shown</string>
+    <string name="filter_clear">Clear filter</string>
+    <string name="filter_only">Show only %1$s</string>
+
+    <!-- Photo labels -->
+    <string name="label_title">Label</string>
+    <string name="label_add">Add a label</string>
+    <string name="label_change">Change label: %1$s</string>
+</resources>
