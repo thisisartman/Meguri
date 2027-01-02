@@ -856,8 +856,11 @@ object AddPhotos {
         data class Kind(val count: Count, val more: Int, val day: Long?) : Line
         /** "To the 22 Dec 2026 find". */
         data class ToFind(val day: Long?) : Line
-        /** "New visit, 23 Dec 2026": something already collected, a find of its own on [day] (past the 30-minute rule). */
-        data class NewVisit(val day: Long?) : Line
+        /**
+         * "New visit, 23 Dec 2026": something already collected, a find of its own on [day] (past the 30-minute rule).
+         * [days]: each new find's day when the row makes more than one ("New visits, 20 and 21 Dec 2026"), else empty.
+         */
+        data class NewVisit(val day: Long?, val days: List<Long> = emptyList()) : Line
         /** "New custom spot". */
         data object Custom : Line
         /** "Read as クロステン十日町": the best guess is not sure. */
@@ -946,6 +949,8 @@ object AddPhotos {
                     // The day of the first find this row makes
                     var newDay: Long? = null
                     var madeFind = false
+                    // Every find's day this row makes: two screens of 20 and 21 Dec are two visits, and the line names both
+                    val newDays = mutableListOf<Long>()
                     for (s in g.shots) {
                         val timed = timed(s)
                         val joins = latest != null && FindChoice.joins(latest, photos, s.date, timed, b?.type, s.kind)
@@ -953,6 +958,7 @@ object AddPhotos {
                             latest = FindChoice.newFind("plan:${s.uri}", id, s.date, timed, s.date ?: now)
                             photos = emptyList()
                             if (!madeFind) { madeFind = true; newDay = s.date }
+                            s.date?.let { newDays += it }
                         }
                         if (latest.id != old) joinsOld = false
                         photos = photos + Photo(id = "plan:${s.uri}", acquisitionId = latest.id, contentUri = s.uri, role = s.kind, takenAt = s.photo.takenAt, createdAt = now)
@@ -964,7 +970,7 @@ object AddPhotos {
                     val day = g.shots.mapNotNull { it.date }.minOrNull()
                     when {
                         old != null && joinsOld -> Row(g, Outcome.ADDS, Line.ToFind(b?.latest?.acquiredAt), b?.cover)
-                        b?.latest != null -> Row(g, Outcome.ADDS, Line.NewVisit(newDay ?: day), b.cover)
+                        b?.latest != null -> Row(g, Outcome.ADDS, Line.NewVisit(newDay ?: day, newDays.sorted().takeIf { it.size > 1 }.orEmpty()), b.cover)
                         else -> Row(g, Outcome.NEW, Line.Kind(count(first.kind, b?.type ?: typeOf(id)), g.shots.size - 1, day))
                     }
                 }

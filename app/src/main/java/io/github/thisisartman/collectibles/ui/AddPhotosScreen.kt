@@ -406,6 +406,29 @@ private fun InfoBubble(text: String, onDismiss: () -> Unit) {
 internal fun addpDay(ms: Long, ja: Boolean): String =
     SimpleDateFormat(if (ja) "yyyy年M月d日" else "d MMM yyyy", if (ja) Locale.JAPANESE else Locale.ENGLISH).format(Date(ms))
 
+/**
+ * Several days, each once and in order (Poco check, 2027-01-02): "20 and 21 Dec 2026", 2026年12月20日・21日; days of
+ * one month share it, others keep their own ("31 Dec 2026 and 1 Jan 2027").
+ */
+internal fun addpDays(days: List<Long>, ja: Boolean): String {
+    val loc = if (ja) Locale.JAPANESE else Locale.ENGLISH
+    val byDay = oneEachDay(days)
+    val oneMonth = byDay.map { SimpleDateFormat("yyyyMM", Locale.US).format(Date(it)) }.distinct().size == 1
+    val parts = byDay.mapIndexed { i, ms ->
+        when {
+            !oneMonth -> addpDay(ms, ja)
+            ja -> SimpleDateFormat(if (i == 0) "yyyy年M月d日" else "d日", loc).format(Date(ms))
+            else -> SimpleDateFormat(if (i == byDay.lastIndex) "d MMM yyyy" else "d", loc).format(Date(ms))
+        }
+    }
+    return if (ja || parts.size == 1) parts.joinToString("・") else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+}
+
+/** How many calendar days [days] fall on: two visits on one day stay "New visit, 20 Dec 2026". */
+internal fun addpDayCount(days: List<Long>): Int = oneEachDay(days).size
+
+private fun oneEachDay(days: List<Long>): List<Long> = days.sorted().distinctBy { SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(it)) }
+
 /** "Stamp", "Manhole cover": what a row's photos are, by their type and the item picked ([AddPhotos.count]). */
 @Composable
 private fun kindWord(count: AddPhotos.Count): String = stringResource(
@@ -429,7 +452,9 @@ private fun lineText(line: AddPhotos.Line, ja: Boolean, withDay: Boolean = true)
         if (withDay && line.day != null) stringResource(R.string.addp_line_day, what, addpDay(line.day, ja)) else what
     }
     is AddPhotos.Line.ToFind -> line.day?.let { stringResource(R.string.addp_line_to_find, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_to_latest)
-    is AddPhotos.Line.NewVisit -> line.day?.let { stringResource(R.string.addp_line_new_visit, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_new_visit_undated)
+    is AddPhotos.Line.NewVisit -> if (addpDayCount(line.days) > 1) {
+        stringResource(R.string.addp_line_new_visits, addpDays(line.days, ja))
+    } else line.day?.let { stringResource(R.string.addp_line_new_visit, addpDay(it, ja)) } ?: stringResource(R.string.addp_line_new_visit_undated)
     AddPhotos.Line.Custom -> stringResource(R.string.addp_line_custom)
     is AddPhotos.Line.ReadAs -> stringResource(R.string.addp_line_read_as, line.read)
     is AddPhotos.Line.SameVisit -> stringResource(R.string.addp_line_same_visit, nameOf(line.cand, ja).orEmpty())
