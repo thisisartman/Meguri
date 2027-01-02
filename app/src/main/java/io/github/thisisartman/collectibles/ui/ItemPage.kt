@@ -89,6 +89,12 @@ fun collectiblesTabName(p: PageOf.APlace): CollectiblesName {
 fun openingTab(p: PageOf, collected: Boolean): Tab = Tab.INFO
 
 /**
+ * Where Back goes on a page's tab (owner, 2026-12-31): from any tab but Info, to Info; on Info, null, and Back leaves
+ * the page as before. Anything open over the page (a sheet, a dialog, the photo viewer, the tour) closes first.
+ */
+fun tabBack(tab: Tab): Tab? = if (tab == Tab.INFO) null else Tab.INFO
+
+/**
  * The top picture's place (owner, round 1: "anything that goes beyond 50% of the width gets fit into the top as a
  * wide image"). A picture sits beside the box when its shape is no wider than the slot beside it, half the page wide
  * and the box tall, or square; otherwise it goes across the top with the box below. No picture: an empty slot.

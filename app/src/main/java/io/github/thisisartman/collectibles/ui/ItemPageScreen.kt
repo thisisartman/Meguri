@@ -122,11 +122,14 @@ import kotlinx.coroutines.launch
  * [itemPage] is the item route (`item/{id}`, a collectible's own page); otherwise [id] names any thing at a place and
  * the place's page opens, with [openArg] a find row's ask for one of its collectibles ([focusTarget]). [onOpenItem]
  * opens a collectible's own page from the grid; [onShowOnMap] shows a thing on the map; [onOpenLine] a line's page.
+ * [backToInfo] lets Back on a tab other than Info go to Info first ([tabBack]); Nearby's tablet sheet turns it off
+ * while a pin card is open, which Back closes first.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ItemPageScreen(
     vm: MainViewModel, id: String, itemPage: Boolean, openArg: String?, onBack: () -> Unit, inSheet: Boolean = false,
+    backToInfo: Boolean = true,
     onOpenItem: (String) -> Unit = {}, onShowOnMap: ((ItemRow) -> Unit)? = null, onOpenLine: ((String) -> Unit)? = null,
 ) {
     val ja = isJapanese()
@@ -222,6 +225,9 @@ fun ItemPageScreen(
         pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
     var tab by rememberSaveable(page::class.simpleName, id) { mutableStateOf(openingTab(page, pageCollected(page))) }
+    // Back on Photos or the collectibles tab goes to Info first; on Info it leaves the page (owner, 2026-12-31). Composed
+    // here, ahead of the sheets and dialogs below, so anything open over the page still closes first
+    androidx.activity.compose.BackHandler(enabled = backToInfo && tabBack(tab) != null) { tabBack(tab)?.let { tab = it } }
     // A collectible's own page, from a grid or a chip: the place's own page when it would be this same page again
     fun open(t: ItemRow) { if (pageOf(place, t.item.id) is PageOf.One && t.item.id != one?.item?.id) onOpenItem(t.item.id) else tab = Tab.INFO }
     // Collected at once, dated today; from a square or a chip its own page opens to add a photo or change the day
@@ -285,8 +291,9 @@ fun ItemPageScreen(
         confirmButton = {
             TextButton(onClick = {
                 confirmRemove = false
-                // Your own thing removed: its page closes
-                vm.removeItem(main.item.id, alsoItem = own) { if (own) onBack() }
+                // The page closes once removed, back to where it was opened (Poco, 2027-01-01: it stayed open showing
+                // the removed thing as collected)
+                vm.removeItem(main.item.id, alsoItem = own) { onBack() }
             }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.cancel)) } },
