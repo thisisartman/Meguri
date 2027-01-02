@@ -264,7 +264,7 @@ class CollectionRepository @Inject constructor(
 
     suspend fun latestFindId(itemId: String): String? = dao.latestFindId(itemId)
 
-    /** A category of your own in [groupKey] (stamps, cards, digital; null = Your own), or a sub-category of [parentType]. */
+    /** A category of your own in [groupKey] (stamps, cards; null = Your own; "digital" from before 2027-01-02 reads as stamps), or a sub-category of [parentType]. */
     suspend fun addCollectionType(name: String, color: Long, icon: String, hasCost: Boolean, groupKey: String? = null, parentType: String? = null): String {
         val id = newId()
         dao.upsertCollectionType(CollectionType(id = id, name = name.trim(), color = color, icon = icon, hasCost = hasCost, createdAt = now(),

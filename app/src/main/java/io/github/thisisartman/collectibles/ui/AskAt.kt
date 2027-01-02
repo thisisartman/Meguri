@@ -65,10 +65,10 @@ object AskAtChoices {
 /**
  * The sentence for a thing of [type] in [group] (Round 5 notes): a manhole card マンホールカードをください; stamps
  * スタンプはどこですか？; a goshuin 御朱印をお願いします; dam cards, place cards and ferry stamps "Ask at the counter".
- * A category of your own follows its group (stamps as stamps, cards at the counter). An Ekitag (Digital) and a Spot
- * have none.
+ * A category of your own follows its group (stamps as stamps, cards at the counter). An Ekitag and a Spot have none,
+ * nor one of your own collected on the phone ([onPhone], [io.github.thisisartman.collectibles.data.CollectibleGroups.onPhone]).
  */
-fun staffLine(type: ItemType, group: CollectibleGroup?): StaffLine? = when (type) {
+fun staffLine(type: ItemType, group: CollectibleGroup?, onPhone: Boolean = false): StaffLine? = if (onPhone) null else when (type) {
     ItemType.MANHOLE_CARD -> StaffLine("マンホールカードをください", R.string.staff_card_meaning)
     ItemType.GOSHUIN -> StaffLine("御朱印をお願いします", R.string.staff_goshuin_meaning)
     ItemType.DAM_CARD, ItemType.PLACE_CARD, ItemType.FERRY_STAMP -> StaffLine(COUNTER_LINE_JA, R.string.staff_counter_meaning)
@@ -90,7 +90,7 @@ sealed interface AskSpot {
 fun askSpot(item: Item): AskSpot = item.buildingSpot?.trim()?.takeIf { it.isNotEmpty() }?.let { AskSpot.Known(it) } ?: AskSpot.ToAdd
 
 /** Whether the page has an Ask at block: a thing collected in person, with a sentence to show (not an Ekitag or a Spot). */
-fun hasAskAt(item: Item, group: CollectibleGroup?): Boolean = staffLine(item.type, group) != null
+fun hasAskAt(item: Item, group: CollectibleGroup?, onPhone: Boolean = false): Boolean = staffLine(item.type, group, onPhone) != null
 
 /**
  * Ask at (Task 5.3; Round 5): where in the building, with the pencil opening Edit Details; then "Show staff" with the

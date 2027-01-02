@@ -847,12 +847,12 @@ internal fun TypeMarkIcon(m: TypeMark) {
     }
 }
 
-/** The page's Open block now: none for a digital collectible ([OpenBlock.forPage]); worked out again when the minute changes. */
+/** The page's Open block now: none for one collected on the phone ([OpenBlock.forPage]); worked out again when the minute changes. */
 @Composable
-private fun pageOpen(page: PageOf, group: io.github.thisisartman.collectibles.data.CollectibleGroup?): OpenBlock? {
+private fun pageOpen(page: PageOf, onPhone: Boolean): OpenBlock? {
     val item = mainRow(page).item
     val now = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Tokyo"))
-    return remember(item.hoursText, item.closedDays, item.placePhone, group, now.withSecond(0).withNano(0)) { OpenBlock.forPage(page, now, group) }
+    return remember(item.hoursText, item.closedDays, item.placePhone, onPhone, now.withSecond(0).withNano(0)) { OpenBlock.forPage(page, now, onPhone) }
 }
 
 /**
@@ -867,6 +867,7 @@ private fun PlaceInfo(
 ) {
     val item = main.item
     val group = groupOf(item)
+    val onPhone = onPhoneOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         if (lines.isNotEmpty()) InfoSection(stringResource(R.string.info_lines), Modifier.padding(bottom = 8.dp)) {
             LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } })
@@ -884,12 +885,12 @@ private fun PlaceInfo(
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         NotesSection(item, main.collected)
-        OpenSection(pageOpen(page, group), item.placePhone)
+        OpenSection(pageOpen(page, onPhone), item.placePhone)
         WayThereSection(
-            item, lastConfirmed(main, finds, group), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
+            item, lastConfirmed(main, finds, group, onPhone), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
             meters = meters, coverMeters = vm.distanceToCover(item),
         )
-        staffLine(item.type, group)?.let { AskAtSection(item, it, onEdit) }
+        staffLine(item.type, group, onPhone)?.let { AskAtSection(item, it, onEdit) }
     }
 }
 
@@ -910,6 +911,7 @@ private fun OneInfo(
     val item = t.item
     val name = item.displayName(ja)
     val group = groupOf(item)
+    val onPhone = onPhoneOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         ThingNameLines(item, ja)
         // Its lines as labels in their colours (Task 5.5); a line not in the station data, and the design, as chips (board 14)
@@ -948,12 +950,12 @@ private fun OneInfo(
         if (hasPriceRow(item.type)) PriceSection(priceRow(t, finds), onAdd = onEdit)
         NotesSection(item, t.collected)
         val page = PageOf.One(t, null)
-        OpenSection(pageOpen(page, group), item.placePhone)
+        OpenSection(pageOpen(page, onPhone), item.placePhone)
         WayThereSection(
-            item, lastConfirmed(t, finds, group), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
+            item, lastConfirmed(t, finds, group, onPhone), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
             meters = vm.distanceTo(t), coverMeters = vm.distanceToCover(item),
         )
-        staffLine(item.type, group)?.let { AskAtSection(item, it, onEdit) }
+        staffLine(item.type, group, onPhone)?.let { AskAtSection(item, it, onEdit) }
         // Each time you collected it, newest first: tap one for how many and what you paid; Map; remove
         if (finds.isNotEmpty()) {
             Text(

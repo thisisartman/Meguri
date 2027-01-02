@@ -1,18 +1,26 @@
 package io.github.thisisartman.collectibles.data
 
 /**
- * The groups collectibles sit in (owner, 2026-12-15, board 17): Stamps, Cards, Digital, and Your own. Places and
- * Spots hold collectibles and are not in a group. Built-in categories have a fixed group; your own take the one
- * picked when they were made (`collection_type.group_key`), and older ones without it follow their icon.
+ * The groups collectibles sit in (owner, 2026-12-15, board 17): Stamps, Cards and Your own. Places and Spots hold
+ * collectibles and are not in a group. Built-in categories have a fixed group; your own take the one picked when they
+ * were made (`collection_type.group_key`), and older ones without it follow their icon.
+ *
+ * Ekitag is a digital stamp, so it sits in Stamps (owner, 2027-01-02); there was a Digital group before. A category of
+ * your own saved in it keeps [LEGACY_DIGITAL] in the database and in backups, and is read as Stamps and as collected
+ * on the phone ([CollectibleGroups.onPhone]); nothing is rewritten, so an older backup or app still reads it.
  */
 enum class CollectibleGroup(val key: String?) {
-    STAMPS("stamps"), CARDS("cards"), DIGITAL("digital"), OWN(null);
+    STAMPS("stamps"), CARDS("cards"), OWN(null);
 
     companion object {
         /** The order groups are listed in, Your own last. */
-        val ORDER = listOf(STAMPS, CARDS, DIGITAL, OWN)
+        val ORDER = listOf(STAMPS, CARDS, OWN)
 
-        fun ofKey(key: String?): CollectibleGroup = entries.firstOrNull { it.key != null && it.key == key } ?: OWN
+        /** The stored key of the Digital group, folded into Stamps on 2027-01-02. */
+        const val LEGACY_DIGITAL = "digital"
+
+        fun ofKey(key: String?): CollectibleGroup =
+            if (key == LEGACY_DIGITAL) STAMPS else entries.firstOrNull { it.key != null && it.key == key } ?: OWN
     }
 }
 
@@ -26,9 +34,8 @@ fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean =
 object CollectibleGroups {
     /** Null for a Place or Spot, and for CUSTOM: a category of your own carries its group itself. */
     fun of(type: ItemType): CollectibleGroup? = when (type) {
-        ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.GOSHUIN, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP -> CollectibleGroup.STAMPS
+        ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.GOSHUIN, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP, ItemType.EKITAG -> CollectibleGroup.STAMPS
         ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> CollectibleGroup.CARDS
-        ItemType.EKITAG -> CollectibleGroup.DIGITAL
         ItemType.CUSTOM, ItemType.PLACE -> null
     }
 
@@ -36,10 +43,23 @@ object CollectibleGroups {
     fun of(c: CollectionType): CollectibleGroup = when {
         c.groupKey != null -> CollectibleGroup.ofKey(c.groupKey)
         c.icon in setOf("card", "manhole", "dam") -> CollectibleGroup.CARDS
-        c.icon == "ekitag" -> CollectibleGroup.DIGITAL
-        c.icon in setOf("stamp", "museum", "station", "goshuin") -> CollectibleGroup.STAMPS
+        c.icon in setOf("stamp", "museum", "station", "goshuin", "ekitag") -> CollectibleGroup.STAMPS
         else -> CollectibleGroup.OWN
     }
+
+    /**
+     * Collected on the phone, not on paper (an Ekitag): no opening hours, no sentence for the staff, and a phone mark
+     * beside its name in Stamps. One of your own is when it was saved in the Digital group, or has the Ekitag icon in
+     * Stamps (also from before groups, when the icon decided).
+     */
+    fun onPhone(type: ItemType, custom: CollectionType?): Boolean = when (type) {
+        ItemType.EKITAG -> true
+        ItemType.CUSTOM -> custom?.let { onPhone(it) } ?: false
+        else -> false
+    }
+
+    fun onPhone(c: CollectionType): Boolean =
+        c.groupKey == CollectibleGroup.LEGACY_DIGITAL || (c.icon == "ekitag" && of(c) == CollectibleGroup.STAMPS)
 
     /** The group of an item: a built-in type's own, else its category's ([custom], null when not known). */
     fun ofItem(type: ItemType, custom: CollectionType?): CollectibleGroup? = of(type) ?: custom?.let { of(it) }
