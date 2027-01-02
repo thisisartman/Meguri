@@ -1004,7 +1004,12 @@ The open section is saveable, so it survives rotation.
   - With "Background downloads" on (0.8.5): "Update" downloads in a background job with a progress notification ("Cancel" stops it), also with Meguri closed; an update downloaded while Meguri was closed shows "Install" here without downloading again. With "Install automatically" on: "Installing %1$s…" while Android installs it; Android's confirm opens at once while Meguri is on screen.
 - **"Background downloads"** and **"Install automatically"** switches (0.8.5, under "Update channel")
   - Does: turn each on or off, kept. Neither changes a download already running.
-  - The first time an update download finishes with Install automatically off, a one-time dialog offers that switch: "Done" keeps it as set, "Not now" (or tapping outside) leaves it off; it never shows again.
+  - The first time an update download finishes with Install automatically off, a one-time dialog offers that switch: "Install automatically" turns it on, "Not now" (or tapping outside) leaves it off; it never shows again.
+  - Turning Background downloads on asks for notifications (Android 13+); a refusal keeps the switch on and its line reads "Progress shows only in Meguri".
+  - Install automatically needs no confirm on Android 12+ whoever installed Meguri; Android 10 and 11, another update owner, or a second install soon after one show Android's confirm. After an install with no tap, "Meguri updated to X" is posted.
+- **Update and region downloads on mobile data** (0.8.5)
+  - Does: each tap of Update, Download, Download all or Update all on a metered network asks "Download on mobile data?" with the size; "Download" goes ahead, "Wait for Wi-Fi" starts it by itself on Wi-Fi (the note or the row reads "Waiting for Wi-Fi", with Cancel).
+  - Reacts to: Cancel keeps what was downloaded of the update; the next Update or Retry continues from there. A failed download shows "Retry" (the note, the notification, the region's row).
 - **Section rows** "Appearance", "Alerts", "Notifications", "Data & backup", "Catalogue", "Help and about"
   - Does: open that section. On a tablet sideways, the row is highlighted and the page shows beside the list (`:728-749`).
   - Reacts to: while weekly backup is on and its last run failed, the "Data & backup" subtitle shows the failure in the error colour (`:1297`).
