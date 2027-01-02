@@ -53,6 +53,11 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             NotificationChannel(CH_DATA, context.getString(R.string.channel_backups), NotificationManager.IMPORTANCE_LOW)
                 .apply { description = context.getString(R.string.job_channel_sub); setShowBadge(false) },
         )
+        // The weekly backup's failure sounds once (Poco check, 2027-01-02); the Backups switch still governs it
+        m.createNotificationChannel(
+            NotificationChannel(BackupNotices.FAILED_CHANNEL, context.getString(R.string.channel_backup_failed), BackupNotices.FAILED_IMPORTANCE)
+                .apply { description = context.getString(R.string.channel_backup_failed_sub) },
+        )
     }
 
     fun canPost(): Boolean = nm.areNotificationsEnabled() &&
@@ -78,6 +83,8 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             ItemType.PLACE -> R.string.type_place
             ItemType.MUSEUM_STAMP -> R.string.type_museum
             ItemType.ROADSIDE_STATION -> R.string.type_roadside
+            ItemType.PLACE_CARD -> R.string.type_place_card
+            ItemType.FERRY_STAMP -> R.string.type_ferry
         },
     )
 
@@ -115,8 +122,10 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.alert_done), collect)
             .addAction(0, context.getString(R.string.alert_dismiss), dismiss)
+            .stack(NearbyStack.Kind.NEAR, id)
             .build()
         post(id, n)
+        NearbyStack.refresh(context, posted = id)
     }
 
     /**
@@ -143,6 +152,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.photo_hint_attach), attach)
             .addAction(0, context.getString(R.string.photo_hint_pick), pick)
+            .stack(NearbyStack.Kind.PHOTO, id)
             .build()
         post(id, n)
     }
@@ -166,11 +176,27 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setContentIntent(open)
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.undo), undo)
+            .stack(NearbyStack.Kind.LOGGED, id)
             .build()
         post(id, n)
+        NearbyStack.refresh(context, posted = id)
     }
 
-    fun cancel(itemId: String) = nm.cancel(notificationId(itemId))
+    fun cancel(itemId: String) {
+        val id = notificationId(itemId)
+        nm.cancel(id)
+        NearbyStack.refresh(context, removed = listOf(id))
+    }
+
+    /**
+     * Puts a Nearby alert in the stack (#363, option B): the summary counts it, and swiping it away updates the count.
+     * Other kinds stay on their own, each in a group of one, so Android does not bundle them into one card
+     * ([NearbyStack.groupOf], owner 2027-01-01).
+     */
+    private fun NotificationCompat.Builder.stack(kind: NearbyStack.Kind, id: Int): NotificationCompat.Builder {
+        if (NearbyStack.group(kind) == null) return setGroup(NearbyStack.groupOf(kind, id))
+        return setGroup(NearbyStack.groupOf(kind, id)).setDeleteIntent(broadcast(AlertReceiver.ACTION_GONE, id + 7) { putExtra(AlertReceiver.EXTRA_ID, id) })
+    }
 
     /**
      * Two minutes at a station (board 11): "You are at Asakadai Station / Available to collect: Ekitag & Stamp". It takes
@@ -199,8 +225,11 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.alert_done), open)
             .addAction(0, context.getString(R.string.alert_dismiss), dismiss)
+            .stack(NearbyStack.Kind.DWELL, id)
             .build()
         post(id, n)
+        // On its own (owner, 2026-12-31): it takes the station's alert out of the stack
+        NearbyStack.refresh(context, removed = group.map { notificationId(it.id) } + id)
     }
 
     /**
@@ -228,6 +257,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setTimeoutAfter(NUDGE_TIMEOUT_MS)
             .addAction(0, context.getString(R.string.nudge_take), take)
             .addAction(0, context.getString(R.string.nudge_not_now), notNow)
+            .stack(NearbyStack.Kind.NUDGE, NUDGE_ID)
             .build()
         post(NUDGE_ID, built)
     }
@@ -247,14 +277,68 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         val start = PendingIntent.getActivity(context, UPDATE_ID + 100, MainActivity.updateIntent(context, start = true), flags)
         val n = NotificationCompat.Builder(context, CH_UPDATES)
             .setSmallIcon(R.drawable.ic_notification)
+            // No "Tap to update.": the Update button says it (#363)
             .setContentTitle(context.getString(R.string.update_notify_title, tag.removePrefix("v")))
-            .setContentText(context.getString(R.string.update_notify_text))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(open)
             .addAction(0, context.getString(R.string.update_button), start)
             .setAutoCancel(true)
+            .stack(NearbyStack.Kind.UPDATE, UPDATE_ID)
             .build()
         post(UPDATE_ID, n)
+    }
+
+    private fun dataPage(code: Int): PendingIntent = PendingIntent.getActivity(
+        context, code, MainActivity.pageIntent(context, BackupNotices.TAP_PAGE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /**
+     * The weekly backup failed or lost its folder (#363): "Weekly backup" over one sentence ([BackupNotices.noticeText]),
+     * on its own channel so it sounds once. A tap opens Data & backup. False when the phone or the Backups switch keeps
+     * it from showing.
+     */
+    fun notifyBackupFailed(text: Int): Boolean {
+        if (!canPost(NotifyCategory.BACKUPS)) return false
+        val line = context.getString(text)
+        val n = NotificationCompat.Builder(context, BackupNotices.FAILED_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.more_auto))
+            .setContentText(line)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(line))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(dataPage(BACKUP_FAILED_ID))
+            .stack(NearbyStack.Kind.BACKUP, BACKUP_FAILED_ID)
+            .setAutoCancel(true)
+            .build()
+        post(BACKUP_FAILED_ID, n)
+        return true
+    }
+
+    fun cancelBackupFailed() = nm.cancel(BACKUP_FAILED_ID)
+
+    /**
+     * No backup for a while (#363): "No backup for 15 days" ([days]; null: never backed up, "No backup yet"), then
+     * what to do, or with the weekly backup on but failing, its [problem]. A tap opens Data & backup.
+     */
+    fun notifyBackupReminder(days: Int?, problem: Int?): Boolean {
+        if (!canPost(NotifyCategory.BACKUPS)) return false
+        val title = if (days == null) context.getString(R.string.backup_remind_never)
+        else context.resources.getQuantityString(R.plurals.backup_remind_days, days, days)
+        val line = context.getString(problem ?: R.string.backup_remind_text)
+        val n = NotificationCompat.Builder(context, CH_DATA)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(line)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(line))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(dataPage(BACKUP_REMIND_ID))
+            .stack(NearbyStack.Kind.BACKUP, BACKUP_REMIND_ID)
+            .setAutoCancel(true)
+            .build()
+        post(BACKUP_REMIND_ID, n)
+        return true
     }
 
     /** "浦佐 → 新潟 until 23:59" when a route is planned for today. */
@@ -281,6 +365,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(if (road) R.string.trip_stop_here_at else R.string.get_off_title, name))
             .setContentText(context.getString(R.string.get_off_text, distance(meters)))
+            .stack(NearbyStack.Kind.GET_OFF, GET_OFF_ID)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(open)
@@ -301,6 +386,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
             .setSilent(true)
             .setContentIntent(open)
             .addAction(0, context.getString(R.string.trip_stop), stop)
+            .stack(NearbyStack.Kind.TRIP, TRIP_ID)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
@@ -326,7 +412,7 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         const val CH_PHOTOS = "suggestions"
         /** The photo hints' channel before Suggestions (deleted at start). */
         const val OLD_CH_PHOTOS = "photo_hints"
-        /** Back up now, Restore and Add photos from a file while they run (#217). */
+        /** Back up now, Restore, Add from a backup and Add photos from a file (#217); the backup notices (#363). */
         const val CH_DATA = "backup_restore"
         /** A newer release (#228). */
         const val CH_UPDATES = "updates"
@@ -336,6 +422,9 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         const val UPDATE_ID = 8
         /** "Get off at …" on a planned route (ergonomics review, finding 3); below every item's id. */
         const val GET_OFF_ID = 12
+        /** The weekly backup failed, and the reminder (#363); below every item's id, clear of the codes above. */
+        const val BACKUP_FAILED_ID = 13
+        const val BACKUP_REMIND_ID = 14
         /** A suggestion not acted on goes by itself after an hour: you have left the place by then. */
         const val NUDGE_TIMEOUT_MS = 60 * 60_000L
         const val UNDO_WINDOW_MS = 30_000L

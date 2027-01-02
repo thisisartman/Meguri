@@ -27,7 +27,7 @@
     <string name="tile_collect">集めた</string>
     <string name="tile_details">詳細</string>
     <string name="tile_tell_catalogue">カタログに報告</string>
-    <string name="tile_report_text">「ここにはなし」はこのスマホに記録します。「カタログに報告」はGitHubで報告を開きます。</string>
+    <string name="tile_report_text">「ここにはなし」はこのスマホに記録します。「カタログに報告」は短いフォームを開き、カタログ宛てのメールにします。</string>
     <!-- Owner round 2026-12-15: add sheet, instant Ekitag, line on the tag's page, folded categories -->
     <string name="tile_add_photo">写真を追加</string>
     <string name="tile_which_line">どの路線？</string>

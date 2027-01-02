@@ -163,6 +163,7 @@ object Places {
         // A dam or roadside station from the catalogue stays one when a Spot is added there (trial 0.8.2, F25: a
         // Spot's kind relabelled the whole Dam place)
         if (types.any { it == ItemType.DAM_CARD || it == ItemType.ROADSIDE_STATION }) return kindOf(types.filter { it != ItemType.PLACE })
+        // A place card or a ferry stamp alone is a place of kind OTHER (kindOf's else) until a place kind is asked for
         rows.firstNotNullOfOrNull { it.item.spotKind() }?.let { return it }
         return kindOf(types)
     }

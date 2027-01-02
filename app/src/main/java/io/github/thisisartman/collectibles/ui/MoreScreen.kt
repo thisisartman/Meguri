@@ -747,12 +747,8 @@ fun MoreScreen(
     val autoProblem = remember(autoTick) { vm.auto.lastProblem }
     val autoSub = when {
         !autoOn -> stringResource(R.string.more_auto_sub_off)
-        autoFailed && autoProblem == "fewer" -> stringResource(R.string.auto_kept_fewer)
-        autoFailed && autoProblem == "login" -> stringResource(R.string.auto_failed_login)
-        autoFailed && autoProblem == "certificate" -> stringResource(R.string.auto_failed_certificate)
-        autoFailed && autoProblem == "offline" -> stringResource(R.string.auto_failed_offline)
-        autoFailed && autoProblem == "space" -> stringResource(R.string.auto_failed_space)
-        autoFailed -> stringResource(R.string.more_auto_sub_failed)
+        // The same words as the failure notice (#363)
+        autoFailed -> stringResource(io.github.thisisartman.collectibles.alerts.BackupNotices.problemText(autoProblem))
         else -> autoLast?.let { stringResource(R.string.more_auto_sub_last, dateTimeText(it)) }
             ?: stringResource(R.string.more_auto_sub_on)
     }
@@ -1063,20 +1059,26 @@ fun MoreScreen(
                     if (on) askWhere = true else { vm.auto.disable(); autoTick++ }
                 }
                 if (autoOn) {
-                    val whereName = remember(autoTick) {
-                        when (vm.auto.where) {
-                            AutoBackup.Where.FOLDER -> vm.auto.folder?.let { androidx.documentfile.provider.DocumentFile.fromTreeUri(context, it)?.name }
-                            AutoBackup.Where.FILE -> vm.auto.file?.let { androidx.documentfile.provider.DocumentFile.fromSingleUri(context, it)?.name }
-                            AutoBackup.Where.SERVER -> vm.auto.server.address?.let { android.net.Uri.parse(it).host }
+                    // A folder deleted since it was chosen has no name any more: "Folder not found"
+                    val whereText = remember(autoTick) {
+                        val chosen = when (vm.auto.where) {
+                            AutoBackup.Where.FOLDER -> vm.auto.folder
+                            AutoBackup.Where.FILE -> vm.auto.file
+                            AutoBackup.Where.SERVER -> vm.auto.server.address
                             null -> null
                         }
+                        val name = runCatching {
+                            when (vm.auto.where) {
+                                AutoBackup.Where.FOLDER -> vm.auto.folder?.let { androidx.documentfile.provider.DocumentFile.fromTreeUri(context, it)?.name }
+                                AutoBackup.Where.FILE -> vm.auto.file?.let { androidx.documentfile.provider.DocumentFile.fromSingleUri(context, it)?.name }
+                                AutoBackup.Where.SERVER -> vm.auto.server.address?.let { android.net.Uri.parse(it).host }
+                                null -> null
+                            }
+                        }.getOrNull()
+                        BackupLocation.of(vm.auto.where, chosen != null, name)
                     }
-                    val whereLabel = when (autoWhere) {
-                        AutoBackup.Where.FILE -> R.string.where_file
-                        AutoBackup.Where.SERVER -> R.string.where_server
-                        else -> R.string.where_folder
-                    }
-                    MoreRow(stringResource(R.string.where_row), stringResource(whereLabel) + ", " + (whereName ?: "?")) {
+                    val whereValue = stringResource(whereText.res) + (whereText.name?.let { ", $it" } ?: "")
+                    MoreRow(stringResource(R.string.where_row), whereValue) {
                         askWhere = true
                     }
                     var photos by remember { mutableStateOf(vm.auto.includePhotos) }
@@ -1326,7 +1328,7 @@ private fun Note(text: String) = Text(
 private const val S_COLLECTIONS = "collections"
 private const val S_ALERTS = "alerts"
 private const val S_NOTIFY = "notifications"
-private const val S_DATA = "data"
+private const val S_DATA = MoreStart.DATA
 private const val S_LOOK = "look"
 private const val S_CATALOGUE = MoreStart.CATALOGUE
 private const val S_HELP = "help"

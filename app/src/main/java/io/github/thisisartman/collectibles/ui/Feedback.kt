@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import io.github.thisisartman.collectibles.BuildConfig
 import io.github.thisisartman.collectibles.R
+import io.github.thisisartman.collectibles.data.CatalogueReport
 import java.io.File
 
 /**
@@ -55,7 +56,7 @@ object Feedback {
     /** Where feedback goes: the owner's address, the one their GitHub uses (owner, 2026-11-15). */
     const val TO = "omniversal07@gmail.com"
     /** Every feedback mail's subject starts with this, so the pull script finds them. */
-    const val TAG = "[Meguri feedback]"
+    const val TAG = CatalogueReport.MAIL_TAG
 
     fun subject(text: String): String =
         TAG + " " + text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(60).orEmpty().ifEmpty { "(no text)" }
@@ -80,21 +81,40 @@ object Feedback {
         if (withLog) logFiles.filter { it.exists() && it.length() > 0 }.forEach { f ->
             runCatching { File(dir, f.name).also { f.copyTo(it, overwrite = true); files += it } }
         }
-        val uris = ArrayList(files.map { FileProvider.getUriForFile(context, context.packageName + ".files", it) })
-        fun mail(pkg: String) = Intent(if (uris.isEmpty()) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
-            setPackage(pkg)
-            type = if (uris.isEmpty()) "message/rfc822" else "*/*"
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))
-            putExtra(Intent.EXTRA_SUBJECT, subject(text))
-            putExtra(Intent.EXTRA_TEXT, body(text))
-            if (uris.isNotEmpty()) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        val uris = files.map { FileProvider.getUriForFile(context, context.packageName + ".files", it) }
+        return sendMail(context, subject(text), body(text), uris)
+    }
+
+    /**
+     * Opens the phone's own mail app with a message to [TO] ready to send; Meguri sends nothing itself. Shared by Send
+     * feedback and the reports on an item's page. False when no mail app is set up. With no attachments it is a plain
+     * "mailto:" message (subject and body in the link and in the extras, as mail apps read one or the other); with
+     * attachments, a send to each mail app, as feedback did before.
+     */
+    fun sendMail(context: Context, subject: String, body: String, attachments: List<Uri> = emptyList()): Boolean {
         // Mail apps only (those that open "mailto:"): any-file sharing offered Drive, Maps, even Meguri itself, and a
         // mailto selector on a multi-file send is refused (emulator, 2026-11-15). One mail app opens straight away.
         val apps = context.packageManager.queryIntentActivities(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), 0)
             .map { it.activityInfo.packageName }.distinct()
         if (apps.isEmpty()) return false
+        if (attachments.isEmpty()) {
+            val mailto = Intent(Intent.ACTION_SENDTO, Uri.parse(CatalogueReport.mailto(TO, subject, body))).apply {
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, body)
+            }
+            return runCatching { context.startActivity(mailto); true }.getOrDefault(false)
+        }
+        val uris = ArrayList(attachments)
+        fun mail(pkg: String) = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            setPackage(pkg)
+            type = "*/*"
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(TO))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
         val intents = apps.map(::mail)
         val start = if (intents.size == 1) intents[0] else Intent.createChooser(intents[0], context.getString(R.string.feedback_title))
             .putExtra(Intent.EXTRA_INITIAL_INTENTS, intents.drop(1).toTypedArray())

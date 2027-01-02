@@ -13,7 +13,6 @@ Meguri only connects to the internet when you use a feature that needs it, and o
 | [OpenFreeMap](https://openfreemap.org/privacy/) | Showing map tiles outside the offline maps you've downloaded | The area of the map you're looking at |
 | [Nominatim (OpenStreetMap)](https://osmfoundation.org/wiki/Privacy_Policy) | Searching for a place when you add or edit a collectible, or when you paste a Google Maps link | The name you searched for, and the area around you (about 50 km) so nearby places come first |
 | [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) | Opening Regions or downloading one | The list of regions and the files you choose, from [meguri-data](https://github.com/thisisartman/meguri-data) |
-| [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) | Reporting from a collectible's page (availability, a correction, something new) | Opens the form in your browser with that collectible filled in. Nothing is sent until you submit it there |
 | [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) | Once a day, only when "Check for updates" is on (Settings › Help and about; on for new installs since 0.7.2, and you can turn it off) | A request for the latest version number from [Meguri's releases](https://github.com/thisisartman/Meguri/releases). Only when you tap Update: the download of that release's APK, which Android's installer then asks you to confirm |
 | [Eki kara Manhole](https://ekikaramanhole.whitebeach.org/) | Downloading card pictures | The codes of the cards |
 | [Google Maps](https://policies.google.com/privacy) | Getting directions, or pasting a Google Maps link into Trip | The place you open (a pasted link is opened once to see where it leads) |
@@ -26,6 +25,10 @@ As with any website, these services can see your IP address when Meguri connects
 ## Sending feedback
 
 "Send feedback" (Settings › Help and about) opens your own mail app with a message ready to send to the developer. You can see everything before it goes: your note, any screenshots you picked, the app version, your Android version and phone model, and the app's log. If you'd rather not send the log, untick "Include the app log". Nothing is sent until you press Send in your mail app.
+
+## Reporting from a collectible's page
+
+"Report availability", "Suggest a correction" and "Add something here" open a short form in Meguri, then your own mail app with an email ready to send to the developer. It holds what you picked, your note, the collectible's name, code, place and address (for "Add something here", its map position too), the app version and the date. Your own position is never in it. Nothing is sent until you press Send in your mail app.
 
 ## Permissions
 
