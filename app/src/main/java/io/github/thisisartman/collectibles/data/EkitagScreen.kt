@@ -118,6 +118,19 @@ object EkitagScreen {
         return if (type == ItemType.EKITAG && line == null) StationOperators.JR else null
     }
 
+    /**
+     * The line an Ekitag's [lineName] names: null for none, a blank one, or JR East's name. Region Pack v2.4 gives JR
+     * East's line-less Ekitag rows line_name JR東日本 / JR East with an empty line_id (27 stations, second Poco pass
+     * 2027-01-02); such a tag is the line-less one, asked "Which line?" once collected. Only JR East has line-less rows:
+     * another company's name is a real line's (ゆりかもめ, ニューシャトル).
+     */
+    fun ownLine(lineName: String?): String? {
+        val n = lineName?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val flat = Normalizer.normalize(n, Normalizer.Form.NFKC)
+        val jr = OPERATORS.first { it.code == StationOperators.JR }
+        return n.takeUnless { flat == jr.ja || flat.equals(jr.en, ignoreCase = true) }
+    }
+
     /** Whether the screen's [text] names the company [code] ("JR東日本" in the stamp). */
     fun names(text: String, code: String?): Boolean {
         val o = operator(code) ?: return false
