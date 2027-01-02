@@ -17,10 +17,10 @@ from pathlib import Path
 
 WHERE = "Where the tag is and when it can be read: the 'i' mark in the Ekitag app."
 FUKUI = "jeki release 2024-09-17"
-IZUKYU_ALL = "Izukyu, all 15 stations; Ekitag news 2024-03-27"
+IZUKYU_ALL = "Izukyu, all 15 stations; Ekitag news 2024-03-27, list in jeki release 2024-07"
 # prefecture: [(station, the operator's line at the station or "" for JR East, first day, operator and source)]. A
 # private railway's tag carries its line, as the Gunma rows, so the app gives it the operator's own item (福井駅 has
-# Echizen Railway's and Hapi-Line's tags, 伊東駅 JR East's and Izukyu's).
+# Echizen Railway's and Hapi-Line's tags). Izukyu's 15 are 南伊東 to 伊豆急下田; 伊東駅 has JR East's tag only.
 NEW = {
     "福井県": [(s, "FUKUTETSU", "2024-10-01", f"Fukui Railway; {FUKUI}") for s in (
         "たけふ新駅", "北府駅", "西山公園駅", "神明駅", "足羽山公園口駅", "福井城址大名町駅")]
@@ -36,7 +36,6 @@ NEW = {
         + [(s, "IZUKYU", "2024-03-27", IZUKYU_ALL) for s in (
             "南伊東駅", "川奈駅", "富戸駅", "城ヶ崎海岸駅", "伊豆大川駅", "伊豆北川駅", "片瀬白田駅", "今井浜海岸駅", "稲梓駅",
             "蓮台寺駅")]
-        + [("伊東駅", "IZUKYU", "2024-03-27", IZUKYU_ALL)]
         + [(s, "TENHAMA", "2023-09-21", "Tenryu Hamanako Railway; Ekitag debut leaflet 2023-09-21") for s in (
             "掛川駅", "桜木駅", "遠州森駅", "天竜二俣駅", "金指駅", "気賀駅", "三ヶ日駅", "知波田駅", "新所原駅")]
         + [(s, "SHIZUTETSU", "2026-03-20", "Shizuoka Railway; jeki release 2026-03-17") for s in (
