@@ -63,8 +63,9 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val stampFound = deep && card == null && !manyInks(bmp) && runCatching { StampCrop.plan(bmp) != null }.getOrDefault(false)
         // A cover only with no card in it, by its frame or by what the card prints (Poco check of 0.8.5: red and yellow
         // framed cards, their code or position read, were filed as covers)
+        // and only by a rim that runs round its circle (second Poco pass: green leaves under a Goshuin were a cover)
         val cover = deep && card == null && !stampFound && !PhotoSuggest.isCard(false, plain) && runCatching {
-            !CardTrim.looksLikeCard(bmp) && CoverCrop.find(bmp) != null
+            !CardTrim.looksLikeCard(bmp) && CoverCrop.looksLikeCover(bmp)
         }.getOrDefault(false)
         val s = min(1f, CLEAN_SIDE.toFloat() / max(bmp.width, bmp.height))
         val small = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt().coerceAtLeast(1), (bmp.height * s).toInt().coerceAtLeast(1), true) else bmp

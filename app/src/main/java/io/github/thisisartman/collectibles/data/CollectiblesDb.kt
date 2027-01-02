@@ -17,7 +17,7 @@ import javax.inject.Singleton
  * fallback, because this database holds real finds (BUILD_PLAN ground rules).
  */
 @Database(
-    entities = [Item::class, Acquisition::class, Photo::class, Line::class, LineStation::class, CollectionType::class, ItemDetail::class],
+    entities = [Item::class, Acquisition::class, Photo::class, Line::class, LineStation::class, CollectionType::class, ItemDetail::class, LineMark::class],
     version = CollectiblesDb.VERSION,
     exportSchema = true,
 )
@@ -137,6 +137,8 @@ abstract class CollectiblesDb : RoomDatabase() {
          * its day, the official hand-out text, the listed price; on photo, a label you typed; on line, its colour; and
          * the card details table. Every column added is nullable with no default, so every older row reads as before.
          * The table and its index are exactly as Room writes them (12.json), or an older backup would not open.
+         * Line marks (2027-01-02, still 0.8.5 and 12 unreleased): the line_mark table, your stamp and Ekitag per
+         * station and line ([LineMark]); a test build's 12 from before gets it through [old12Repair].
          */
         val SQL_11_12 = listOf(
             "ALTER TABLE `item` ADD COLUMN `building_spot` TEXT",
@@ -150,7 +152,32 @@ abstract class CollectiblesDb : RoomDatabase() {
                 "`value` TEXT NOT NULL, `source` TEXT NOT NULL, `side` TEXT, `seq` INTEGER NOT NULL, `read_at` INTEGER, `sure` INTEGER, " +
                 "PRIMARY KEY(`id`), FOREIGN KEY(`item_id`) REFERENCES `item`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
             "CREATE INDEX IF NOT EXISTS `index_item_detail_item_id` ON `item_detail` (`item_id`)",
+            LINE_MARK_SQL,
         )
+        const val LINE_MARK_SQL = "CREATE TABLE IF NOT EXISTS `line_mark` (`station_key` TEXT NOT NULL, `line_id` TEXT NOT NULL, " +
+            "`stamp` INTEGER, `ekitag` INTEGER, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`station_key`, `line_id`))"
+
+        /**
+         * A database at 12 from a 0.8.5 test build made before line marks joined 12 (2027-01-02): it lacks line_mark, and
+         * Room would refuse it (its identity differs) and the app would not start, nor a backup from it restore. The SQL
+         * that fixes it, run before Room opens it: the table, then Room's identity table goes, so Room checks every
+         * table against the schema and writes its identity afresh. Empty for any other database. Pure, for tests.
+         */
+        fun old12Repair(userVersion: Int, tables: Set<String>): List<String> =
+            if (userVersion != 12 || "line_mark" in tables) emptyList() else listOf(LINE_MARK_SQL, "DROP TABLE IF EXISTS room_master_table")
+
+        /** [old12Repair] on the database file at [path], when there is one. */
+        fun repairOld12(path: java.io.File) {
+            if (!path.isFile) return
+            android.database.sqlite.SQLiteDatabase.openDatabase(path.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use { d ->
+                val version = d.version
+                val tables = d.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
+                    buildSet { while (c.moveToNext()) add(c.getString(0)) }
+                }
+                old12Repair(version, tables).forEach { d.execSQL(it) }
+            }
+        }
+
         val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 SQL_11_12.forEach { db.execSQL(it) }
@@ -167,8 +194,11 @@ abstract class CollectiblesDb : RoomDatabase() {
 object DbModule {
     @Provides
     @Singleton
-    fun db(@ApplicationContext context: Context): CollectiblesDb =
-        Room.databaseBuilder(context, CollectiblesDb::class.java, CollectiblesDb.NAME).addMigrations(*CollectiblesDb.MIGRATIONS).build()
+    fun db(@ApplicationContext context: Context): CollectiblesDb {
+        // A 0.8.5 test build's 12 without line marks opens instead of stopping the app
+        runCatching { CollectiblesDb.repairOld12(context.getDatabasePath(CollectiblesDb.NAME)) }
+        return Room.databaseBuilder(context, CollectiblesDb::class.java, CollectiblesDb.NAME).addMigrations(*CollectiblesDb.MIGRATIONS).build()
+    }
 
     @Provides
     fun dao(db: CollectiblesDb): CollectionDao = db.dao()
