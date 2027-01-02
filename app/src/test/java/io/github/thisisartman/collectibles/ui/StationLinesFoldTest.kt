@@ -77,6 +77,15 @@ class StationLinesFoldTest {
         )
     }
 
+    @Test fun aStampsBoxLineNamesFourAndCountsTheRest() {
+        val stamp = ItemPageTest.row("ueno-jr", io.github.thisisartman.collectibles.data.ItemType.EKI_STAMP, nameJa = "上野駅")
+        val jr = ueno.filter { it.line.id.startsWith("JR_") }.map { it.line }
+        val page = pageOf(Place(listOf(stamp)), "ueno-jr")
+        val tag = boxLines(page, emptyList(), jr, mapOf("ueno-jr" to jr), ja = false).single { it is BoxLine.Tag } as BoxLine.Tag
+        assertEquals("Joetsu Shinkansen, Keihin-Tohoku Line, Utsunomiya Line, Yamanote Line", tag.text)
+        assertEquals(4, tag.more)
+    }
+
     @Test fun withoutJrTheOperatorWithMostLinesComesFirst() {
         val five = listOf(
             label("TOBU_SKYTREE", "東武スカイツリーライン", "Tobu Skytree Line", 0xFF0F6CC3),

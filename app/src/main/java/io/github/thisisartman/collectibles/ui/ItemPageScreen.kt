@@ -750,7 +750,10 @@ private fun ItemBox(name: String, lines: List<BoxLine>, marks: List<TypeMark>, o
                 lines.forEach { l ->
                     when (l) {
                         is BoxLine.Collected -> BoxRow(Icons.Outlined.CheckCircle, dateText(l.day), c.primary)
-                        is BoxLine.Tag -> BoxRow(if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info, l.text)
+                        is BoxLine.Tag -> BoxRow(
+                            if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info,
+                            if (l.more > 0) l.text + sep() + stringResource(R.string.lines_more, l.more) else l.text,
+                        )
                         is BoxLine.Location -> BoxRow(
                             Icons.Outlined.LocationOn,
                             if (ja) listOfNotNull(l.prefecture, l.city).joinToString("") else l.prefecture?.let { prefectureName(it, false) }.orEmpty(),
