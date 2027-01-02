@@ -38,6 +38,35 @@ object WhatsNew {
     /** Notes for this version; empty means nothing to show. */
     val current: List<Section> = listOf(
         Section(
+            "New in 0.8.5", "0.8.5の新機能",
+            listOf(
+                "Item pages: one page for every place and collectible, with Info, its collectibles and Photos" to "アイテムのページ：場所と集めるものごとに1ページ。「情報」・集めるもの・「写真」のタブ",
+                "Report: a short form, and your mail app opens with the report ready to send" to "報告：短いフォームに答えると、メールアプリに送るだけの報告ができます",
+                "Bulk add: tick what you collected from the whole catalogue and add it at once" to "まとめて追加：カタログ全体から集めたものにチェックして、一度に追加",
+                "My Book: My Map and Timeline squares under the totals" to "コレクション：合計の下にマイマップとタイムライン",
+                "Map: tiles like My Book, and the blue dot always on top" to "地図：コレクションと同じタイル。現在地の青い点はいつもいちばん上に",
+                "Line labels in their official colours" to "路線名を公式の色で表示",
+                "Ekitags at every Saitama, Tokyo and Gunma station that has one" to "埼玉・東京・群馬のエキタグのある駅すべてにエキタグ",
+                "Notifications: a failed weekly backup, and 14 days with no backup" to "通知：毎週のバックアップの失敗と、14日間バックアップがないとき",
+                "Region updates: checked once a day, with a notification" to "地域の更新：1日1回確認して通知します",
+            ),
+        ),
+        Section(
+            "Fixed in 0.8.5", "0.8.5の修正",
+            listOf(
+                "Add photos: station stamps and Ekitags are no longer swapped" to "写真の追加：駅スタンプとエキタグが入れ替わらなくなりました",
+                "Add photos: cards with red or yellow frames are read as cards, not covers" to "写真の追加：赤や黄色の枠のカードも、マンホールではなくカードとして読みます",
+                "A manhole cover photo no longer collects its card" to "マンホールの写真だけでは、カードを集めたことになりません",
+                "Back goes one step back, and a page never closes Meguri" to "戻るは1つ前へ。ページからMeguriが閉じることはありません",
+                "Done in Add photos goes back to where you were, never to an empty page" to "写真の追加の「完了」で元の画面に戻ります。空の画面にはなりません",
+                "Open now reads many more opening hours" to "「営業中」がもっと多くの営業時間を読めるようになりました",
+            ),
+        ),
+    )
+
+    /** 0.8.4's notes as it shipped, for the version chips and Changelog. */
+    private val v084: List<Section> = listOf(
+        Section(
             "New in 0.8.4", "0.8.4の新機能",
             listOf(
                 "Add photos: photos grouped by what will happen, one plain line each, and the list stays after Add" to "写真の追加：これからどうなるかでまとめ、1行で説明。追加後も一覧が残ります",
@@ -189,7 +218,7 @@ object WhatsNew {
 
     /** Release dates from GitHub; 0.4.0 and older were put on GitHub later, so their dates there are not theirs. */
     private val DATES = mapOf(
-        "0.8.3" to "2026-12-13", "0.8.2" to "2026-12-08", "0.8.1" to "2026-12-04", "0.8.0" to "2026-12-02",
+        "0.8.4" to "2026-12-27", "0.8.3" to "2026-12-13", "0.8.2" to "2026-12-08", "0.8.1" to "2026-12-04", "0.8.0" to "2026-12-02",
         "0.7.4" to "2026-11-29", "0.7.3" to "2026-11-29", "0.7.2" to "2026-11-29", "0.7.1" to "2026-11-28",
         "0.7.0" to "2026-11-26", "0.6.0" to "2026-11-19", "0.5.0" to "2026-11-19",
     )
@@ -203,6 +232,7 @@ object WhatsNew {
      */
     val releases: List<Release> = listOf(
         Release(BuildConfig.VERSION_NAME.substringBefore('-'), current),
+        Release("0.8.4", v084),
         Release("0.8.3", v083),
         Release("0.8.2", v082),
         Release("0.8.1", v081),

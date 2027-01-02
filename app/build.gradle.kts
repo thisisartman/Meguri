@@ -19,7 +19,7 @@ val signingProps: Properties? = providers.gradleProperty("COLLECTIBLES_SIGNING")
     ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 // Owner, 2026-11-09: the stable release after the beta.9 testing
-val appVersionName = "0.8.4"
+val appVersionName = "0.8.5"
 // The release's stage, shown as a banner along the bottom of the icon (owner, 2026-12-02): "alpha" (green) or
 // "beta" (black); "" for a stable release, which keeps the plain icon. Dev builds always show DEV (blue).
 val appStage = "alpha"
@@ -36,7 +36,7 @@ android {
         applicationId = "io.github.thisisartman.collectibles"
         minSdk = 29
         targetSdk = 37
-        versionCode = 24
+        versionCode = 25
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appLabel"] = "Meguri"
