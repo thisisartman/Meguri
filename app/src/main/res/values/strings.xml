@@ -914,7 +914,15 @@
     <string name="addp_looks_switch">Switch</string>
     <string name="addp_skip">Skip</string>
     <string name="addp_done">Done</string>
-    <string name="addp_custom_sub">It stays yours. If a later update adds it, it moves into the list.</string>
+    <string name="addp_custom_sub">It stays yours. If a later update adds it, Meguri asks before merging.</string>
+    <!-- Custom spots (owner, 2027-01-02): a typed name with no match, and the merge a region update offers -->
+    <string name="addp_no_match_typed">No match for “%1$s”</string>
+    <string name="custom_merge_q_region">%1$s looks like your custom spot %2$s. Same place?</string>
+    <string name="custom_merge_q_item">This looks like %1$s. Same place?</string>
+    <string name="custom_merge_text">Its finds, photos and notes move there.</string>
+    <string name="custom_merge_yes">Merge</string>
+    <string name="custom_merge_no">Not the same</string>
+    <string name="custom_merge_done">Merged into %1$s</string>
     <string name="addp_name">Name</string>
     <string name="addp_needs_name">Needs a name</string>
     <string name="addp_place_kind">What is this place?</string>

@@ -356,6 +356,21 @@ fun PlaceScreen(vm: MainViewModel, id: String, openArg: String?, onBack: () -> U
                     meters = vm.distanceTo(place.anchor),
                 )
             }
+            // A custom spot whose place a region download or update brought: Merge or Not the same (owner, 2027-01-02).
+            // Merged, the page follows its finds to the catalogue's item
+            val offers by vm.customOffers.collectAsStateWithLifecycle()
+            place.things.firstNotNullOfOrNull { t -> offers.firstOrNull { it.match.spotId == t.item.id } }?.let { o ->
+                val mergedText = stringResource(R.string.custom_merge_done, o.target.displayName(ja))
+                CustomSpotMergeCard(
+                    o, ja, onItemPage = true, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    onAnswer = { merge ->
+                        if (merge) known = known + o.target.id
+                        vm.answerCustom(o.match, merge) {
+                            if (merge) android.widget.Toast.makeText(context, mergedText, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+            }
             // A station (owner, 2026-12-15, board 16): its stamp, one Ekitag (more only when you add them) and the
             // station photo as tiles; collected ones large with picture and day, the rest small and light
             if (atStation) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).tipAnchor(TipId.PLACE).tourTarget(TourStep.PLACE)) {

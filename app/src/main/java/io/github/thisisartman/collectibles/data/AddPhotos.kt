@@ -1166,10 +1166,37 @@ object AddPhotos {
         // One company's Ekitag of several is never taken in passing: the sheet shows them all
         p.problem != Problem.WHICH_COMPANY
 
-    fun offersCustom(p: P): Boolean = p.screenshot && !canSayYes(p)
-    fun asCustom(p: P, name: String, kind: String): P = p
-    fun done(p: P, typed: String, hits: Int, kind: String): P = p
-    fun customPlaceKind(kind: String): String = "STATION"
+    /**
+     * Whether a photo's row offers "Add as a custom spot" (owner, 2027-01-02): any photo still to answer with no match
+     * in your regions, camera photos too (0.8.4 offered it for screenshots only). Not where Yes is offered, and not for
+     * an Ekitag screen whose railway is to pick.
+     */
+    fun offersCustom(p: P): Boolean = p.section == Section.CHECK && !canSayYes(p) && p.problem != Problem.WHICH_COMPANY
+
+    /**
+     * The photo as a new custom spot named [name] of the Type [kind]: it takes the place of a custom name given before,
+     * the matches offered stay, and the place kind picked before stays (else the one its Type is, [customPlaceKind]).
+     */
+    fun asCustom(p: P, name: String, kind: String): P {
+        val cands = p.cands.filter { it.itemId != null } + Cand(null, name.trim(), null, Why.CUSTOM)
+        return p.copy(cands = cands, pick = cands.lastIndex, kind = kind, placeKind = p.placeKind ?: customPlaceKind(kind), problem = null)
+    }
+
+    /**
+     * Done in a photo's sheet (owner, 2027-01-02: Done did nothing with a typed name and no match): nothing picked, a
+     * name typed in the search and no result ([hits] 0), the name is a new custom spot of the Type picked. Otherwise
+     * the answer as it is.
+     */
+    fun done(p: P, typed: String, hits: Int, kind: String): P =
+        if (p.chosen == null && typed.isNotBlank() && hits == 0) asCustom(p, typed, kind) else p
+
+    /** What a custom spot is by its Type, as [io.github.thisisartman.collectibles.ui.PlaceKind] names it. */
+    fun customPlaceKind(kind: String): String = when (kind) {
+        PhotoKind.EKITAG, PhotoKind.STAMP -> "STATION"
+        PhotoKind.GOSHUIN -> "SHRINE"
+        PhotoKind.MANHOLE, PhotoBundle.CARD -> "CITY"
+        else -> "OTHER"
+    }
 
     /** Yes in the row: the best guess is taken, and the photo's type follows the item ([kindFor]). */
     fun answerYes(p: P, type: ItemType?): P {

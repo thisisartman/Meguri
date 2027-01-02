@@ -1126,8 +1126,49 @@ class CollectionRepository @Inject constructor(
         autoRegroups(repairData(), moved)
     }
 
-    suspend fun customMatches(): List<CustomSpots.Match> = emptyList()
-    suspend fun answerCustomMatch(m: CustomSpots.Match, merge: Boolean) {}
+    // ---- Custom spots (owner, 2027-01-02): a region that brings one's place asks to merge, never moves it by itself ----
+
+    fun customDeclined(): Set<String> = passPrefs.getStringSet(CustomSpots.DECLINED, null).orEmpty().toSet()
+
+    /** The merges to offer now ([CustomSpots.matches]), without the pairs answered Not the same. */
+    suspend fun customMatches(): List<CustomSpots.Match> = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        CustomSpots.matches(repairData(), customDeclined())
+    }
+
+    private val _customOffers = kotlinx.coroutines.flow.MutableStateFlow<List<CustomSpots.Offer>>(emptyList())
+    /** The merges waiting for an answer, for the region's row, the custom spot's page and Unclassified finds. */
+    val customOffers: kotlinx.coroutines.flow.StateFlow<List<CustomSpots.Offer>> = _customOffers
+
+    /** Looks again, after a region download or update, an Add, or an answer. */
+    suspend fun refreshCustomOffers() = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        _customOffers.value = runCatching { CustomSpots.offers(repairData(), customDeclined()) }
+            .onFailure { log.w("CustomSpot", "Looking for merges failed: $it") }.getOrDefault(emptyList())
+    }
+
+    /**
+     * A merge answered. Merge: the custom spot's finds (with their days, photos and notes) go to the catalogue's item,
+     * its own notes on its first find, its cover where the item has none, then the spot goes; an Ekitag photo on a
+     * station's stamp is put on the station's Ekitag as the repair does. Not the same: remembered, never asked again.
+     */
+    suspend fun answerCustomMatch(m: CustomSpots.Match, merge: Boolean) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (!merge) {
+            remember(CustomSpots.DECLINED, m.key)
+            log.i("CustomSpot", "Spot ${m.spotId} and ${m.catalogItemId}: not the same")
+            refreshCustomOffers()
+            return@withContext
+        }
+        val plan = CustomSpots.merge(repairData(), m)
+        if (plan.drop == null) { refreshCustomOffers(); return@withContext }
+        backup.lock.withLock {
+            db.withTransaction {
+                plan.notes?.let { (findId, notes) -> dao.find(findId)?.let { dao.updateFinds(listOf(it.copy(notes = notes))) } }
+            }
+        }
+        applyRepair(plan.moves + listOfNotNull(plan.cover?.let { StationRepair.Change.Cover(m.catalogItemId, it) }) + StationRepair.Change.DropItem(plan.drop), "Merged custom spot")
+        autoRegroups(repairData(), plan.moves.map { it.findId }.toSet())
+        log.i("CustomSpot", "Spot ${m.spotId} merged into ${m.catalogItemId}: ${plan.moves.size} finds")
+        refreshCustomOffers()
+    }
 
     /** Which line each photo is, answered ([assign]: photo id to item id); null leaves the finds as they are. */
     suspend fun answerRegroup(regroups: List<StationRepair.Regroup>, assign: Map<String, String>?) = kotlinx.coroutines.withContext(Dispatchers.IO) {

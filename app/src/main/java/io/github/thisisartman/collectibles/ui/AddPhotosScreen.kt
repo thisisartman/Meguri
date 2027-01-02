@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AddLocationAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -146,6 +147,8 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
     val lineOf = remember(rowsNow, lineStations, allLines, ja) { StationLineLabel.labels(rowsNow, lineStations, allLines, ja) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var custom by remember { mutableStateOf<String?>(null) }
+    // The name typed in a photo's sheet, for the custom spot sheet to start with (owner, 2027-01-02)
+    var customName by remember { mutableStateOf("") }
     // "Skipped N photos." after a Skip, counted from the list as it is now (Poco check: it said 1 after 5 skips)
     var skipNote by remember { mutableStateOf(AddPhotos.SkipNote()) }
     var confirm by remember { mutableStateOf(false) }
@@ -204,7 +207,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                 }
                 items(needs, key = { "n:" + it.group.key }) { r ->
                     ReviewRow(r, byId, ja, onUseLook = useLook, onOpen = { sheet = r.first.uri }, onYes = { yes(r.first) },
-                        onCustom = { custom = r.first.uri }, onRegion = onCatalogue, regionUpdate = st.regionUpdate)
+                        onCustom = { customName = ""; custom = r.first.uri }, onRegion = onCatalogue, regionUpdate = st.regionUpdate)
                 }
             }
             if (fresh.isNotEmpty()) {
@@ -277,7 +280,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
                 onDone = { np -> vm.updateAddPhoto(uri) { np }; sheet = null },
                 onSkip = { vm.updateAddPhoto(uri) { it.copy(skipped = true) }; sheet = null; skipNote = skipNote.skipped() },
                 onPicked = vm::addPhotosLoad,
-                onCustom = { sheet = null; custom = uri },
+                onCustom = { typed -> sheet = null; customName = typed; custom = uri },
                 // Add anyway: the photo is then like any other, and the sheet stays open to check it
                 onAnyway = { vm.updateAddPhoto(uri) { it.copy(addAnyway = true) } })
         }
@@ -285,7 +288,7 @@ private fun Review(vm: MainViewModel, st: AddPhotosState, onClose: () -> Unit, o
     custom?.let { uri ->
         val p = photos?.firstOrNull { it.uri == uri }
         if (p == null) custom = null
-        else CustomSpotSheet(p, ja, onClose = { custom = null }, onSave = { spot, kind, placeKind, date ->
+        else CustomSpotSheet(p, ja, customName, onClose = { custom = null }, onSave = { spot, kind, placeKind, date ->
             custom = null
             vm.updateAddPhoto(uri) {
                 val cands = it.cands.filter { c -> c.itemId != null } + AddPhotos.Cand(null, spot, null, AddPhotos.Why.CUSTOM)
@@ -584,7 +587,8 @@ private fun ReviewRow(
                             }
                         }
                     }
-                    if (p.screenshot && onCustom != null && !AddPhotos.canSayYes(p) && p.problem != AddPhotos.Problem.WHICH_COMPANY) {
+                    // Any photo with no match, camera photos too (owner, 2027-01-02; 0.8.4 offered it for screenshots only)
+                    if (onCustom != null && AddPhotos.offersCustom(p)) {
                         TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
                     }
                 }
@@ -698,7 +702,7 @@ internal fun DateDialog(date: Long?, onClose: () -> Unit, onPick: (Long) -> Unit
 @Composable
 private fun OnePhotoSheet(
     p: AddPhotos.P, rows: List<ItemRow>, before: Map<String, AddPhotos.Before>, ja: Boolean, lineOf: Map<String, String>,
-    onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit, onSkip: () -> Unit, onCustom: () -> Unit,
+    onClose: () -> Unit, onDone: (AddPhotos.P) -> Unit, onSkip: () -> Unit, onCustom: (String) -> Unit,
     onPicked: (String) -> Unit = {}, onAnyway: () -> Unit = {},
 ) {
     var dateOpen by remember { mutableStateOf(false) }
@@ -710,6 +714,8 @@ private fun OnePhotoSheet(
     val startKind = remember { typeOf(p.pick)?.let { t -> AddPhotos.kindFor(t, p.kind, false, p.screenshot) } ?: p.kind }
     var kind by remember { mutableStateOf(startKind) }
     var query by remember { mutableStateOf("") }
+    // What a custom spot picked here is (owner, 2027-01-02): as before, else the one its Type is
+    var placeKind by remember { mutableStateOf(p.placeKind) }
     // The Type follows the item picked until the person picks a Type (owner, 2026-12-22)
     var kindChosen by remember { mutableStateOf(p.kindChosen) }
     var lastPick by remember { mutableStateOf(p.pick) }
@@ -727,10 +733,10 @@ private fun OnePhotoSheet(
     } else (KINDS.take(2) + (PhotoBundle.CARD to R.string.kind_card) + KINDS.drop(2)).map { (k, label) -> k to stringResource(label) }
     // Back or a tap outside asks before dropping a change (owner, 2026-12-07, trial board 4B), as New collectible does
     var askDiscard by remember { mutableStateOf(false) }
-    val changed = date != p.date || pick != p.pick || kind != startKind || cands != p.cands
+    val changed = date != p.date || pick != p.pick || kind != startKind || cands != p.cands || placeKind != p.placeKind
     val close = { if (changed) askDiscard = true else onClose() }
     val answered = p.copy(cands = cands, pick = pick, kind = kind, date = date, problem = if (pick?.let { cands.getOrNull(it) } != null) null else p.problem,
-        kindChosen = kindChosen)
+        kindChosen = kindChosen, placeKind = placeKind)
     // What will happen, from the same plan as the review's groups, following the answers
     val will = remember(answered, before, rows) {
         AddPhotos.plan(listOf(answered), before, typeOf = { id -> rows.firstOrNull { it.item.id == id }?.item?.type }).firstOrNull()
@@ -854,7 +860,22 @@ private fun OnePhotoSheet(
                             }
                         }
                     }
-                    if (p.screenshot) TextButton(onClick = onCustom, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
+                    // A name typed with no match (owner, 2027-01-02): offered as a custom spot of the Type picked below
+                    if (query.isNotBlank() && hits.isEmpty()) {
+                        Explain(stringResource(R.string.addp_no_match_typed, query.trim()))
+                        FilledTonalButton(
+                            onClick = {
+                                val np = AddPhotos.asCustom(answered, query, kind)
+                                cands = np.cands; pick = np.pick; placeKind = np.placeKind; query = ""
+                            },
+                            modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
+                        ) {
+                            Icon(Icons.Filled.AddLocationAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.addp_add_custom))
+                        }
+                    } else if (AddPhotos.offersCustom(p)) {
+                        // Any photo with no match, camera photos too (0.8.4: screenshots only); the sheet takes the name typed
+                        TextButton(onClick = { onCustom(query.trim()) }, contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.addp_add_custom)) }
+                    }
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -877,7 +898,8 @@ private fun OnePhotoSheet(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.addp_skip)) }
                         Spacer(Modifier.weight(1f))
-                        Button(onClick = { onDone(answered) }) { Text(stringResource(R.string.addp_done)) }
+                        // A name typed with no match is added as a custom spot: Done is never a dead button (owner, 2027-01-02)
+                        Button(onClick = { onDone(AddPhotos.done(answered, query, hits.size, kind)) }) { Text(stringResource(R.string.addp_done)) }
                     }
                 }
             }
@@ -890,11 +912,12 @@ private fun OnePhotoSheet(
 /** "Add as a custom spot": name, type, what the place is, date; Save puts it in New as a new custom spot. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, onSave: (String, String, String, Long?) -> Unit) {
+private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, typed: String, onClose: () -> Unit, onSave: (String, String, String, Long?) -> Unit) {
     BackHandler(onBack = onClose)
-    var name by remember { mutableStateOf(p.chosen?.takeIf { it.itemId == null }?.nameJa ?: p.read.orEmpty()) }
+    var name by remember { mutableStateOf(typed.ifBlank { p.chosen?.takeIf { it.itemId == null }?.nameJa ?: p.read.orEmpty() }.take(NAME_MAX)) }
     var kind by remember { mutableStateOf(p.kind) }
-    var placeKind by remember { mutableStateOf(p.placeKind ?: PlaceKind.STATION.name) }
+    // What the place is starts from the photo's Type (a goshuin's is a shrine or temple), no longer always Station
+    var placeKind by remember { mutableStateOf(p.placeKind ?: AddPhotos.customPlaceKind(p.kind)) }
     var date by remember { mutableStateOf(p.date) }
     var dateOpen by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose).imePadding()) {
@@ -915,7 +938,8 @@ private fun CustomSpotSheet(p: AddPhotos.P, ja: Boolean, onClose: () -> Unit, on
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.addp_type), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KINDS.forEach { (k, label) -> FilterChip(kind == k, { kind = k }, { Text(stringResource(label)) }) }
+                    // Card too, as in the photo's sheet (owner, 2027-01-02: Stamp, Goshuin, Ekitag, Card, Manhole cover, Other)
+                    (KINDS.take(2) + (PhotoBundle.CARD to R.string.kind_card) + KINDS.drop(2)).forEach { (k, label) -> FilterChip(kind == k, { kind = k }, { Text(stringResource(label)) }) }
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(stringResource(R.string.addp_place_kind), style = MaterialTheme.typography.titleSmall)

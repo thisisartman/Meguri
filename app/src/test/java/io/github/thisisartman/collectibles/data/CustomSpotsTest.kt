@@ -113,7 +113,7 @@ class CustomSpotsTest {
         assertTrue(CustomSpots.matches(ownStamp).isEmpty())
     }
 
-    @Test fun `several operators' stamps: the station's first stamp is asked`() {
+    @Test fun `at a station with several operators' stamps the station's first stamp is asked`() {
         val d = hannoData()
         val two = d.copy(items = d.items + cat("c2", ItemType.EKI_STAMP, "飯能駅", "Hannō Station", 35.8506, 139.3181, parent = "c"))
         assertEquals(listOf(CustomSpots.Match("s", "c")), CustomSpots.matches(two))

@@ -94,8 +94,22 @@ class MainViewModel @Inject constructor(
     private val _repair = MutableStateFlow<CollectionRepository.RepairQuestions?>(null)
     val repair: StateFlow<CollectionRepository.RepairQuestions?> = _repair.asStateFlow()
     /** How many rows Unclassified finds on My book has; its row is hidden at 0 (owner, 2026-12-22). */
-    val unclassifiedCount: StateFlow<Int> = _repair.map { q -> q?.let { io.github.thisisartman.collectibles.data.Unclassified.entries(it.links, it.regroups).size } ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    // Custom spots a region brought the place of (owner, 2027-01-02) count there too: they are asked in its list
+    val unclassifiedCount: StateFlow<Int> = kotlinx.coroutines.flow.combine(_repair, repo.customOffers) { q, offers ->
+        (q?.let { io.github.thisisartman.collectibles.data.Unclassified.entries(it.links, it.regroups).size } ?: 0) + offers.size
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    /** Custom spots whose place a region download or update brought: Merge or Not the same (owner, 2027-01-02). */
+    val customOffers: StateFlow<List<io.github.thisisartman.collectibles.data.CustomSpots.Offer>> get() = repo.customOffers
+
+    /** A merge answered; [then] runs once it is done (the custom spot's page then shows the catalogue's item). */
+    fun answerCustom(m: io.github.thisisartman.collectibles.data.CustomSpots.Match, merge: Boolean, then: () -> Unit = {}) {
+        viewModelScope.launch {
+            runCatching { repo.answerCustomMatch(m, merge) }.onFailure { log.w("CustomSpot", "Answer failed: $it") }
+            refreshRepair()
+            then()
+        }
+    }
     // Before init too: the station passes run under it
     private val passLock = kotlinx.coroutines.sync.Mutex()
 
@@ -127,6 +141,8 @@ class MainViewModel @Inject constructor(
             runCatching { repo.repairStations() }.onFailure { log.w("Repair", "Station repair failed: $it") }
         }
         refreshRepair()
+        // A region that brings a custom spot's place asks to merge it, never moves it by itself (owner, 2027-01-02)
+        repo.refreshCustomOffers()
     }
 
     // ---- The station repair's questions (2026-12-22): a link to the catalogue's station, or which line each photo is ----
@@ -983,6 +999,7 @@ class MainViewModel @Inject constructor(
         }
         log.i("AddPhotos", "Added $inList items in the list and $custom custom spots, $photos photos")
         _addPhotos.value = _addPhotos.value?.addedAs(added, photos)
+        if (custom > 0) repo.refreshCustomOffers()
     }
 
     /**
