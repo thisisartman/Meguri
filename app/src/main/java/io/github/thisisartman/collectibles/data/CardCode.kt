@@ -40,7 +40,7 @@ object CardCode {
         }.distinct().toList()
     }
 
-    /** Card letters the reader mixes up: L read as I (13-100-L101 came back as I101, owner's batch 2026-11-09), O, Q and D. */
+    /** Card letters the reader mixes up: L read as I (an L101 came back as I101), O, Q and D. */
     private val LOOKALIKE = listOf(setOf('I', 'L'), setOf('O', 'Q', 'D'))
 
     /** Other known codes that differ from [code] only by a look-alike card letter, to offer as "Or is it...?". */
