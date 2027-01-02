@@ -12,15 +12,15 @@ class WideRoutesTest {
         assertNull(WideRoutes.sheetOf(null))
     }
 
-    @Test fun `settings, trip, trip report and collection check draw their own sheets`() {
-        listOf(WideRoutes.MORE, WideRoutes.TRIP, WideRoutes.CHECK, WideRoutes.TRIP_REPORT)
+    @Test fun `settings, trip and trip report draw their own sheets`() {
+        listOf(WideRoutes.MORE, WideRoutes.TRIP, WideRoutes.TRIP_REPORT)
             .forEach { assertEquals(it, RouteSheet.OWN, WideRoutes.sheetOf(it)) }
     }
 
     @Test fun `pages laid out like a phone's sit where Nearby's sheet sits`() {
         listOf(
             WideRoutes.PLACE, WideRoutes.NEW, WideRoutes.NEW_FOR_NOTEBOOK, WideRoutes.SHARE, WideRoutes.STAMPS_MATCH,
-            WideRoutes.TIMELINE, WideRoutes.TRIP_CHECK, WideRoutes.LINE, WideRoutes.SHELF, WideRoutes.CATEGORY, WideRoutes.GROUP,
+            WideRoutes.TIMELINE, WideRoutes.TRIP_CHECK, WideRoutes.BULK_ADD, WideRoutes.LINE, WideRoutes.SHELF, WideRoutes.CATEGORY, WideRoutes.GROUP,
         ).forEach { assertEquals(it, RouteSheet.SIDE, WideRoutes.sheetOf(it)) }
     }
 

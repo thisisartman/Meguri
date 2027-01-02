@@ -122,11 +122,14 @@ import kotlinx.coroutines.launch
  * [itemPage] is the item route (`item/{id}`, a collectible's own page); otherwise [id] names any thing at a place and
  * the place's page opens, with [openArg] a find row's ask for one of its collectibles ([focusTarget]). [onOpenItem]
  * opens a collectible's own page from the grid; [onShowOnMap] shows a thing on the map; [onOpenLine] a line's page.
+ * [backToInfo] lets Back on a tab other than Info go to Info first ([tabBack]); Nearby's tablet sheet turns it off
+ * while a pin card is open, which Back closes first.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ItemPageScreen(
     vm: MainViewModel, id: String, itemPage: Boolean, openArg: String?, onBack: () -> Unit, inSheet: Boolean = false,
+    backToInfo: Boolean = true,
     onOpenItem: (String) -> Unit = {}, onShowOnMap: ((ItemRow) -> Unit)? = null, onOpenLine: ((String) -> Unit)? = null,
 ) {
     val ja = isJapanese()
@@ -180,13 +183,21 @@ fun ItemPageScreen(
     fun actionsFor(s: PhotoSection): FindPhotoActions {
         val target = findsById[s.main.item.id]?.firstOrNull()?.find?.id
         val tagTarget = s.ekitag?.let { findsById[it.item.id]?.firstOrNull()?.find?.id }
-        fun owner(kind: String): Pair<ItemRow, String?> =
-            if (s.ekitag != null && kind == PhotoKind.EKITAG) s.ekitag to tagTarget else s.main to target
+        // Else the thing the photo's kind is at the station ([KindRoute], owner 2026-12-31): a stamp photo on an
+        // Ekitag's square goes on the station's stamp, an Ekitag photo on a stamp's square on the station's Ekitag
+        fun owner(kind: String): Pair<ItemRow, String?> {
+            if (s.ekitag != null && kind == PhotoKind.EKITAG) return s.ekitag to tagTarget
+            val to = io.github.thisisartman.collectibles.data.KindRoute.route(s.main.item, kind, shown.map { it.item })
+            val who = (to as? io.github.thisisartman.collectibles.data.KindRoute.To.Item)?.id?.let { tid -> shown.firstOrNull { it.item.id == tid } } ?: s.main
+            return if (who.item.id == s.main.item.id) s.main to target else who to findsById[who.item.id]?.firstOrNull()?.find?.id
+        }
         return FindPhotoActions(
             takePhoto = { kind ->
                 val (who, t) = owner(kind)
                 // Collected already: the latest find, or a find of its own for a second stamp or tag (2026-12-22)
                 if (t != null) vm.cameraFind(who.item.id, named(who), kind) { fid, isNew -> photo.capture(fid, newFind = isNew) }
+                // A cover of a card not collected: a cover find, the card still to get (owner, 2026-12-31)
+                else if (io.github.thisisartman.collectibles.data.CoverFind.starts(who.item.type, kind, who.collected)) vm.coverCamera(who.item.id) { fid -> photo.capture(fid, newFind = true) }
                 else vm.gotIt(who, named(who)) { fid -> vm.nextPhotoKind(fid, kind); photo.capture(fid, newFind = true) }
             },
             pickPhoto = { uri, kind ->
@@ -222,6 +233,9 @@ fun ItemPageScreen(
         pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
     var tab by rememberSaveable(page::class.simpleName, id) { mutableStateOf(openingTab(page, pageCollected(page))) }
+    // Back on Photos or the collectibles tab goes to Info first; on Info it leaves the page (owner, 2026-12-31). Composed
+    // here, ahead of the sheets and dialogs below, so anything open over the page still closes first
+    androidx.activity.compose.BackHandler(enabled = backToInfo && tabBack(tab) != null) { tabBack(tab)?.let { tab = it } }
     // A collectible's own page, from a grid or a chip: the place's own page when it would be this same page again
     fun open(t: ItemRow) { if (pageOf(place, t.item.id) is PageOf.One && t.item.id != one?.item?.id) onOpenItem(t.item.id) else tab = Tab.INFO }
     // Collected at once, dated today; from a square or a chip its own page opens to add a photo or change the day
@@ -285,8 +299,9 @@ fun ItemPageScreen(
         confirmButton = {
             TextButton(onClick = {
                 confirmRemove = false
-                // Your own thing removed: its page closes
-                vm.removeItem(main.item.id, alsoItem = own) { if (own) onBack() }
+                // The page closes once removed, back to where it was opened (Poco, 2027-01-01: it stayed open showing
+                // the removed thing as collected)
+                vm.removeItem(main.item.id, alsoItem = own) { onBack() }
             }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.cancel)) } },

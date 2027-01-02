@@ -129,6 +129,9 @@ class QuickFanState {
     /** Off while the tour's preview fan is open: the tour dims the screen itself, so its tip stays readable. */
     internal var dim by mutableStateOf(true)
 
+    /** Back while the fan is open (#288): it closes, and nothing is collected; lifting the finger then does nothing. */
+    fun cancel() { open = null; hovered = -1 }
+
     internal fun centre(o: FanOpen): Offset = Radial.centreOf(o.ring, origin)
 
     internal fun angles(o: FanOpen): List<Double> {
@@ -157,6 +160,8 @@ fun QuickFanHost(content: @Composable () -> Unit) {
     // Bigger on a tablet (owner, 2026-12-01: the hold pop-ups can be larger on larger screens)
     val big = rememberWideLayout() != null
     val button = if (big) 64.dp else 48.dp
+    // Back closes an open fan before anything else (#288); the tour's preview fan has the tour's own Back
+    OverlayBackHandler(enabled = fan.open != null && fan.dim) { fan.cancel() }
     Box(Modifier.fillMaxSize().onGloballyPositioned { fan.origin = it.positionInRoot(); fan.size = it.size }) {
         CompositionLocalProvider(LocalQuickFan provides fan) { content() }
         val o = fan.open ?: return@Box

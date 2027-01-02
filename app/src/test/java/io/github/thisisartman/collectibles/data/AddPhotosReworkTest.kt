@@ -79,12 +79,31 @@ class AddPhotosReworkTest {
         assertEquals(AddPhotos.Line.NewVisit(at(23, 10)), mixed.line)
     }
 
+    // Poco check, 2027-01-02: two Tokamachi Ekitag screens of 20 and 21 Dec made two visits, and the card named only 20 Dec
+    @Test fun `a row that makes visits on two days names both days`() {
+        val f = find("f1", "tag", at(1, 12))
+        val before = mapOf("tag" to AddPhotos.Before(ItemType.EKITAG, f, listOf(photo("f1", at(1, 12), PhotoKind.EKITAG))))
+        val row = AddPhotos.plan(listOf(shot("a", "tag", at(20, 13), PhotoKind.EKITAG), shot("b", "tag", at(21, 13), PhotoKind.EKITAG)), before).single()
+        assertEquals(AddPhotos.Outcome.ADDS, row.outcome)
+        assertEquals(AddPhotos.Line.NewVisit(at(20, 13), listOf(at(20, 13), at(21, 13))), row.line)
+        // One day stays as it was
+        val one = AddPhotos.plan(listOf(shot("c", "tag", at(20, 13), PhotoKind.EKITAG)), before).single()
+        assertEquals(AddPhotos.Line.NewVisit(at(20, 13)), one.line)
+    }
+
     @Test fun `Cover photo stays only on Adds photos rows`() {
-        // Not collected, though it has a picture (a card picture from the catalogue): New, and no cover line
+        // Not collected, though it has a picture (a card picture from the catalogue): no cover line. A cover photo of a
+        // card not collected adds a photo and leaves the card to get (owner, 2026-12-31), so it is no New card
         val row = AddPhotos.plan(listOf(shot("a", "a001", kind = PhotoKind.MANHOLE)),
             mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, null, cover = "content://card"))).single()
-        assertEquals(AddPhotos.Outcome.NEW, row.outcome)
+        assertEquals(AddPhotos.Outcome.ADDS, row.outcome)
+        assertEquals(AddPhotos.Line.CoverOnly(at(22, 13)), row.line)
         assertNull(row.cover)
+        // The card itself on a card not collected is New, and no cover line
+        val card = AddPhotos.plan(listOf(shot("c", "a001", kind = PhotoKind.STAMP)),
+            mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, null, cover = "content://card"))).single()
+        assertEquals(AddPhotos.Outcome.NEW, card.outcome)
+        assertNull(card.cover)
         // Collected without a picture: no cover line either
         val f = find("f1", "a001", at(22, 13))
         assertNull(AddPhotos.plan(listOf(shot("b", "a001", at(22, 13, 5))), mapOf("a001" to AddPhotos.Before(ItemType.MANHOLE_CARD, f))).single().cover)

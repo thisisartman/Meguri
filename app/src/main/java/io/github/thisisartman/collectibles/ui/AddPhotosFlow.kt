@@ -45,4 +45,15 @@ data class AddPhotosState(
 
     /** A row of the list after Add opened: where the list was, for Back from the item's page. */
     fun opening(index: Int, offset: Int): AddPhotosState = copy(scrollIndex = index, scrollOffset = offset)
+
+    /**
+     * The list after Add without the rows whose finds are all in [gone] (Poco retest of 0.8.5: a find removed from its
+     * page was still listed on Back), their photos off the count.
+     */
+    fun withoutGone(gone: Set<String>): AddPhotosState {
+        val rows = added ?: return this
+        val (left, out) = rows.partition { a -> a.finds.isEmpty() || !gone.containsAll(a.finds) }
+        if (out.isEmpty()) return this
+        return copy(added = left, photosAdded = (photosAdded - out.sumOf { it.photos }).coerceAtLeast(0))
+    }
 }

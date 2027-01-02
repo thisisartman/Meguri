@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +25,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -83,6 +87,8 @@ fun NewItemScreen(
     forNotebook: Boolean = false,
     // Add photos (owner, 2026-12-06): the photos picked go to the review
     onPhotos: ((List<android.net.Uri>) -> Unit)? = null,
+    // Bulk add (0.8.5, owner 2026-12-30): the card beside From your photos
+    onBulk: (() -> Unit)? = null,
 ) {
     val customTypes by vm.collectionTypes.collectAsStateWithLifecycle()
     val rows by vm.rows.collectAsStateWithLifecycle()
@@ -212,19 +218,31 @@ fun NewItemScreen(
                 val pickPhotos = androidx.activity.compose.rememberLauncherForActivityResult(
                     androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(),
                 ) { picked -> if (picked.isNotEmpty()) onPhotos(picked) }
-                FromYourPhotosCard {
-                    pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                // Two cards side by side, the same height (mockup 4)
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AddWayCard(
+                        Icons.Filled.PhotoLibrary, stringResource(R.string.addp_from_photos), stringResource(R.string.addp_from_photos_sub), stringResource(R.string.addp_choose),
+                        onPick = { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    if (onBulk != null) AddWayCard(
+                        Icons.Outlined.CheckBox, stringResource(R.string.bulk_title), stringResource(R.string.bulk_card_text), stringResource(R.string.bulk_choose),
+                        onPick = onBulk, modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
                 }
                 Text(stringResource(R.string.addp_or_type), style = MaterialTheme.typography.titleSmall)
             }
             OutlinedTextField(
-                value = name, onValueChange = { name = it.take(80) }, singleLine = true,
+                value = name, onValueChange = { name = it.take(NAME_MAX) }, singleLine = true,
                 label = { Text(stringResource(R.string.add_name)) }, modifier = Modifier.fillMaxWidth(),
+                // How much of the limit is used, once near it (Poco, 2027-01-01: typing stopped at 80 without a word)
+                supportingText = if (name.length >= NAME_MAX - 20) ({ Text("${name.length} / $NAME_MAX") }) else null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             )
             OutlinedTextField(
-                value = otherName, onValueChange = { otherName = it.take(80) }, singleLine = true,
+                value = otherName, onValueChange = { otherName = it.take(NAME_MAX) }, singleLine = true,
                 label = { Text(stringResource(R.string.add_other_name)) }, modifier = Modifier.fillMaxWidth(),
+                supportingText = if (otherName.length >= NAME_MAX - 20) ({ Text("${otherName.length} / $NAME_MAX") }) else null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             )
 
@@ -412,3 +430,6 @@ internal fun sameNameItem(items: List<Item>, type: ItemType, customId: String?, 
             listOfNotNull(i.nameJa, i.nameRomaji).any { n -> want.any { it.equals(n.trim(), ignoreCase = true) } }
     }
 }
+
+/** The longest name a new collectible takes, in either language. */
+private const val NAME_MAX = 80

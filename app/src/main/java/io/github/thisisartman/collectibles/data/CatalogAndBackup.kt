@@ -19,7 +19,11 @@ import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class ImportResult(val added: Int, val updated: Int, val lines: Int, val skipped: List<String>, val unchanged: Int = 0)
+data class ImportResult(
+    val added: Int, val updated: Int, val lines: Int, val skipped: List<String>, val unchanged: Int = 0,
+    /** Rows left out because they would change the kind of something you have found ([CatalogImportPlan.kindChanges]). */
+    val kindsKept: Int = 0,
+)
 
 /** Whether a catalogue row changes what is stored; a reload of the same file changes nothing. */
 fun catalogRowChanges(existing: Item?, incoming: Item): Boolean =
@@ -162,12 +166,10 @@ class CatalogAndBackup @Inject constructor(
                 split.remove.forEach { (line, item) -> dao.deleteLineStation(line, item) }
                 if (split.add.isNotEmpty()) dao.upsertLineStations(split.add)
             }
-            // Ekitag rows with a line, at stations the phone has
-            val tags = Csv.parseWithHeader(bundledText()).filter { m ->
-                m["type"]?.trim() == ItemType.EKITAG.name && !m["line_id"].isNullOrBlank() &&
-                    dao.itemByCatalogKey("${ItemType.EKI_STAMP}:${m["name_ja"]?.trim()}") != null
-            }
-            val imported = if (tags.isEmpty()) null else importRows(tags)
+            // Ekitags by line at stations the phone has (StationOperators.tagPass)
+            val onPhone = dao.allItems().mapNotNull { it.catalogKey }.toSet()
+            val tags = StationOperators.tagPass(Csv.parseWithHeader(bundledText()), onPhone::contains)
+            val imported = if (tags.keys.isEmpty()) null else importRows(tags.rows, only = tags.keys)
             "${split.items.size} operator stamps, ${split.remove.size} lines moved, ${imported?.added ?: 0} Ekitags by line added"
         }
         prefs.edit().putBoolean(StationRepair.OPERATORS, true).apply()
@@ -229,15 +231,16 @@ class CatalogAndBackup @Inject constructor(
             db.withTransaction {
                 // Categories only: a sub-category (schema v11) never takes a CSV category by its name
                 val types = dao.allCollectionTypes().filter { it.parentType == null }.toMutableList()
-                val typeOf = names.associateWith { name ->
+                // Each new category a millisecond after the one before, so My book lists them in the file's order
+                val typeOf = names.withIndex().associate { (i, name) -> name to (
                     types.firstOrNull { it.name.trim().equals(name, ignoreCase = true) || it.nameJa?.trim()?.equals(name, ignoreCase = true) == true }
                         ?: run {
                             // A colour no category has yet, as a new category on New collectible gets
                             val colours = io.github.thisisartman.collectibles.ui.CUSTOM_COLORS
                             val colour = colours.firstOrNull { c -> types.none { it.color == c } } ?: colours[types.size % colours.size]
-                            CollectionType(id = UUID.randomUUID().toString(), name = name, color = colour, icon = "collect", createdAt = now)
+                            CollectionType(id = UUID.randomUUID().toString(), name = name, color = colour, icon = "collect", createdAt = now + i)
                                 .also { dao.upsertCollectionType(it); types += it }
-                        }
+                        })
                 }
                 val existing = read.rows.map { it.key }.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey!! }
                 PlaceList.merge(read.rows, existing, { typeOf.getValue(it).id }, now) { UUID.randomUUID().toString() }
@@ -287,7 +290,8 @@ class CatalogAndBackup @Inject constructor(
         return lock.withLock { importRows(maps, prune) }
     }
 
-    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null): ImportResult {
+    /** [only]: the items it may write, by key ([StationOperators.tagPass]); null: every row's. */
+    private suspend fun importRows(maps: List<Map<String, String>>, prune: Pair<String, ItemType>? = null, only: Set<String>? = null): ImportResult {
         var added = 0
         var updated = 0
         var unchanged = 0
@@ -296,7 +300,17 @@ class CatalogAndBackup @Inject constructor(
         val now = System.currentTimeMillis()
         val t0 = System.currentTimeMillis()
         val stages = mutableListOf<String>()
-        val parsed = maps.mapIndexedNotNull { i, m -> CatalogRow.from(m).getOrElse { skipped += "row ${i + 2}: ${it.message}"; null } }
+        val read = maps.mapIndexedNotNull { i, m -> CatalogRow.from(m).getOrElse { skipped += "row ${i + 2}: ${it.message}"; null }?.let { i + 2 to it } }
+        // A row never changes the kind of something you have found (CatalogImportPlan.kindChanges): left out and reported
+        val sameKeys = read.map { it.second.catalogKey }.distinct().chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
+        val kinds = read.map { it.second.catalogKey to it.second.type }.toSet()
+        val found = sameKeys.values.filter { e -> kinds.any { (k, t) -> k == e.catalogKey && t != e.type } && dao.findCount(e.id) > 0 }.map { it.id }.toSet()
+        val clash = CatalogImportPlan.kindChanges(read.map { it.second }, sameKeys, found::contains).map { it.index }.toSet()
+        clash.sorted().forEach { i ->
+            val (line, r) = read[i]
+            skipped += "row $line: ${r.catalogKey} has finds as ${sameKeys[r.catalogKey]?.type}; left out, as ${r.type} it would change kind"
+        }
+        val parsed = read.filterIndexed { i, _ -> i !in clash }.map { it.second }
         // A handful of queries for the whole file, not three per row: one row at a time took 36 s for 156 rows on the
         // emulator (2026-11-08), the "opening delay" the owner timed at 8 s on the S23
         stages += "rows ${System.currentTimeMillis() - t0}"
@@ -310,7 +324,7 @@ class CatalogAndBackup @Inject constructor(
             val tLookup = System.currentTimeMillis()
             val existing = keys.chunked(500).flatMap { dao.itemsByCatalogKeys(it) }.associateBy { it.catalogKey }
             stages += "lookup ${System.currentTimeMillis() - tLookup}"
-            val made = CatalogImportPlan.items(parsed, keyed, existing, now) { UUID.randomUUID().toString() }
+            val made = CatalogImportPlan.items(parsed, keyed, existing, now, only) { UUID.randomUUID().toString() }
             val toWrite = mutableListOf<Item>()
             val lines = LinkedHashMap<String, Line>()
             made.values.forEach { item ->
@@ -370,7 +384,7 @@ class CatalogAndBackup @Inject constructor(
         // The station passes and Unclassified finds follow straight away, not at the next start (round 6 on the phone)
         if (added > 0 || updated > 0 || prune != null) CatalogueChanges.changed()
         log.i("Catalog", "Import: $added added, $updated updated, $unchanged unchanged, ${lineIds.size} lines, ${skipped.size} skipped ${skipped.take(5)} in ${System.currentTimeMillis() - t0} ms (${stages.joinToString()})")
-        return ImportResult(added, updated, lineIds.size, skipped, unchanged)
+        return ImportResult(added, updated, lineIds.size, skipped, unchanged, kindsKept = clash.size)
     }
 
     /**
