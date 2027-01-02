@@ -427,6 +427,21 @@ fun ItemPageScreen(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 )
             }
+            // A custom spot whose place a region download or update brought: Merge or Not the same (owner, 2027-01-02).
+            // Merged, the page follows its finds to the catalogue's item
+            val offers by vm.customOffers.collectAsStateWithLifecycle()
+            place?.things.orEmpty().firstNotNullOfOrNull { t -> offers.firstOrNull { it.match.spotId == t.item.id } }?.let { o ->
+                val mergedText = stringResource(R.string.custom_merge_done, o.target.displayName(ja))
+                CustomSpotMergeCard(
+                    o, ja, onItemPage = true, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    onAnswer = { merge ->
+                        if (merge) known = known + o.target.id
+                        vm.answerCustom(o.match, merge) {
+                            if (merge) android.widget.Toast.makeText(context, mergedText, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+            }
             val pageTabs = tabs(page)
             PrimaryTabRow(
                 selectedTabIndex = pageTabs.indexOf(tab).coerceAtLeast(0),

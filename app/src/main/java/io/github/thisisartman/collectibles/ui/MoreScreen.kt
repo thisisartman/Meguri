@@ -109,8 +109,14 @@ class MoreViewModel @Inject constructor(
     val packs: io.github.thisisartman.collectibles.data.RegionPacks,
     /** Region downloads, one at a time (#321): held for the life of the app, so the queue outlives this page. */
     val downloads: RegionDownloads,
+    /** Custom spots whose place a region brought, asked on that region's row (owner, 2027-01-02). */
+    private val collection: io.github.thisisartman.collectibles.data.CollectionRepository,
 ) : ViewModel() {
     fun run(block: suspend () -> Unit) { work.launch(block) }
+
+    val customOffers get() = collection.customOffers
+
+    fun answerCustom(m: io.github.thisisartman.collectibles.data.CustomSpots.Match, merge: Boolean) = run { collection.answerCustomMatch(m, merge) }
 
     /** The pack index: the last one read, then refreshed from the server when Catalogue opens. */
     val packIndex = downloads.index

@@ -29,6 +29,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Ekitag at Higashi-Hanno, Hanno and Kawagoe in Saitama, so they can be collected
 - Ekitag at every Saitama, Tokyo and Gunma station that jeki's announcements name and Meguri has: 218 stations in Saitama, 335 in Tokyo and 8 in Gunma, from JR East, Tokyo Metro, Seibu, Tobu, Keio, Odakyu, Tokyu, Keisei, the Chichibu Railway, the New Shuttle, the Saitama Railway, the Rinkai Line, the Yurikamome and the Tokyo and Tama monorails. Where two operators each have a tag at a station, such as Ikebukuro with four, each is an Ekitag of its own, with its own square on the station page. Niigata gains 24 Echigo Tokimeki and Hokuetsu Express tags
 - Dev app only (not in the release): About › Developer has "Send test notification", one row per notification Meguri shows, each posted on demand with places from the catalogue, and "Clear Meguri notifications"
+- Custom spots: when a region download or update brings a place whose name is like one of your custom spots, such as Hannō Station for a spot you named Hanno, Meguri asks "Same place?" with Merge and Not the same, under that region on Regions, on the custom spot's page and in Unclassified finds. Merge puts the spot's finds, with their days, photos and notes, on the catalogue's place and removes the spot. Not the same keeps both, and Meguri does not ask about that pair again. Names match with or without long vowels, in kana or romaji, and with or without Station or 駅, and only a place of the same Type, near the spot where both have a position. Before, a custom spot stayed apart, although the custom spot sheet said it would move into the list
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
@@ -55,8 +56,10 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Trip: Trip report's icon is a bar chart in the style of Clear and Share, not a filled square (#324)
 - Backups and custom categories count "collectibles", not "items" (#324)
 - Catalogue: "On this phone" has no full stop, like the app's other labels (#324)
+- Add photos: any photo with no match in your regions can be added as a custom spot, camera photos too; before, only screenshots could. The custom spot sheet has Card among its Types, and what the place is starts from the Type, such as Shrine or temple for a goshuin
 
 ### Fixed
+- Add photos: a name typed in a photo's "Search your regions" with no result is offered as a custom spot, "No match for “Takedera”" with "Add as a custom spot", of the Type picked in the sheet. Done with such a name adds it the same way; before, Done did nothing with it
 - Sharing more photos while an Add photos list was open left the old list behind the new one, and Done then showed an empty page. A new share now replaces the open list.
 - A double tap on Done, or a second Back while a page was closing, could close the screen under it too and leave an empty page that Back could not leave. Back from Add photos, a place page or New item now closes only that screen, and never the last one.
 - "Open now" and the week read many more hours texts: closed days after 「ただし」 (「ただし、年末年始はお休みです」), dotted day lists (「土・日・祝日を含む」), the 2nd and 4th Monday with the day after a holiday, 「祝日の翌日」, labelled weekday and holiday hours, lunch breaks, the last entry and 24-hour machines; a weekday closed "except holidays" (「月曜（祝日を除く）」) is now open on a holiday Monday. Hours with a part Meguri can't be sure of still show as written, with Call
