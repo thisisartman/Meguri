@@ -79,11 +79,11 @@ object CardCode {
 
     /**
      * The prefecture a code belongs to, by its first two digits (JIS X 0401: 01 Hokkaido to 47 Okinawa), as its Japanese
-     * name ("静岡県" for 22-205-A001); null for 00 (a card of no one prefecture) or a number past 47.
+     * name ("青森県" for 02-398-B002); null for 00 (a card of no one prefecture) or a number past 47.
      */
     fun prefectureOf(code: String): String? = code.take(2).toIntOrNull()?.let { Prefectures.JIS.getOrNull(it - 1) }
 
-    // The cover's position as every card prints it, 35°05'54.8"N or 139°03'57.0"E (minutes and seconds marks of any kind)
+    // The cover's position as every card prints it, 40°12'34.5"N or 140°23'45.6"E (minutes and seconds marks of any kind)
     // A blurred card's marks come back as other signs (Poco retest of 0.8.5: a blurry card with its position printed was
     // filed as a cover): a ring or small circle for the degree, any tick or quote for the minutes and seconds, O for 0
     private val POSITION = Regex("(?<![0-9])[0-9]{2,3}\\s*[°O]\\s*[0-9O]{1,2}\\s*'\\s*[0-9O]{1,2}(?:[.,][0-9O])?\\s*(?:\"|'')?\\s*[NE]")
@@ -114,7 +114,7 @@ object CardCode {
         val lon = LON_BARE.findAll(marks).map { it.range }.toList()
         return lon.isNotEmpty() && LAT_BARE.findAll(marks).any { lat -> lon.none { it.first <= lat.range.last && lat.range.first <= it.last } }
     }
-    // The town and card part of a code, 202-A001, when the prefecture's digits were not read
+    // The town and card part of a code, 298-A001, when the prefecture's digits were not read
     private val PART = Regex("(?<![0-9])[0-9]{3}\\s*-\\s*[A-Z][0-9]{3}(?![0-9])")
 
     /**
@@ -132,12 +132,12 @@ object CardCode {
         return findAll(text).isNotEmpty() || POSITION.containsMatchIn(marks) || positionWithoutMarks(marks) || PART.containsMatchIn(t)
     }
 
-    // A town as a card prints it under its prefecture: 敦賀市, 千代田区, 湯沢町
+    // A town as a card prints it under its prefecture: 見本市, 架空区, 仮町
     private val TOWN = Regex("[\\p{IsHan}\\p{IsKatakana}\\p{IsHiragana}ヶヵケ]{1,6}?[市町村区]")
 
     /**
      * The place printed at the top of a card, its prefecture (the first of the 47 named in [text]) and the town after it
-     * when read ("福井県" and "敦賀市"); null when no prefecture is named.
+     * when read ("青森県" and "試験市"); null when no prefecture is named.
      */
     fun placeOnCard(text: String): Pair<String, String?>? {
         val flat = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[ \\t\\u3000]+"), "")
@@ -148,12 +148,12 @@ object CardCode {
         return pref to town
     }
 
-    /** A town printed on a card on a line of its own ("岡山市"), when its prefecture was not read; null when none. */
+    /** A town printed on a card on a line of its own ("試作村"), when its prefecture was not read; null when none. */
     fun townOnCard(text: String): String? = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(Regex("[ \\t\\u3000]+"), "")
         .lines().firstOrNull { it.length >= 2 && TOWN.matchEntire(it) != null }
 
     /**
-     * Part of a code (Poco check of 0.8.5: 15-202-A001 came back as 202-A001): the card part and, when read, the town's
+     * Part of a code (Poco check of 0.8.5: a whole code came back as its last two parts): the card part and, when read, the town's
      * and prefecture's digits, a digit not read as '?'. Each is matched by [fits].
      */
     data class Part(val prefecture: String?, val town: String?, val card: String)
@@ -170,8 +170,8 @@ object CardCode {
 
     /**
      * What was read of a card's code and town, as the review shows it (Poco retest of 0.8.5: a card picked by part of
-     * its code said No name found): a whole code alone; else the town printed and the most of a code read ("長岡市
-     * 202-A001", "15-?02-B001"); null when neither was read.
+     * its code said No name found): a whole code alone; else the town printed and the most of a code read ("見本市
+     * 298-A001", "39-?98-B001"); null when neither was read.
      */
     fun readOnCard(text: String): String? {
         findAll(text).firstOrNull()?.let { return it }

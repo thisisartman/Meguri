@@ -6,8 +6,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Cards of every frame colour (Poco check of 0.8.5, 2027-01-01): the red frames of Chugoku's cards and the yellow of
- * Shizuoka's were never found, so their photos were taken for manhole covers. Drawn cards, no photos.
+ * Cards of every frame colour (Poco check of 0.8.5, 2027-01-01): cards with red frames and with yellow ones were
+ * never found, so their photos were taken for manhole covers. Drawn cards, no photos.
  */
 class CardColoursTest {
     private fun rgb(r: Int, g: Int, b: Int) = (0xFF shl 24) or (r shl 16) or (g shl 8) or b

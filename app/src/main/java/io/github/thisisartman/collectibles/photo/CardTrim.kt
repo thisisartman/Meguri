@@ -381,8 +381,8 @@ object CardTrim {
     }
 
     /**
-     * A red or yellow card frame (Poco check of 0.8.5: Chugoku's red frames, about (190,30,45), and Shizuoka's yellow,
-     * about (235,175,25), were never found): a strong warm colour, red well over blue. Not a wooden desk, skin or a
+     * A red or yellow card frame (Poco check of 0.8.5: red frames, about (190,30,45), and yellow ones, about
+     * (235,175,25), were never found): a strong warm colour, red well over blue. Not a wooden desk, skin or a
      * beige box, whose red is only a little over their blue.
      */
     internal fun warmFrame(r: Int, g: Int, b: Int): Boolean = r >= 120 && r - b >= 110 && r >= g - 10

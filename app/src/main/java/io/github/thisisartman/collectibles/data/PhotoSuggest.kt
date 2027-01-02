@@ -151,9 +151,9 @@ object PhotoSuggest {
     }
 
     /**
-     * The cards on the phone that part of a code read fits ([CardCode.parts]: 202-A001, 33-?00-A001), narrowed by the
-     * town printed on the card (新潟県 長岡市) and its prefecture (Poco check of 0.8.5: 15-202-A001 read as 202-A001 found
-     * nothing). A card part alone, with no town, prefecture or town's digits read, is too little: none.
+     * The cards on the phone that part of a code read fits ([CardCode.parts]: 298-A001, 39-?98-A001), narrowed by the
+     * town printed on the card (高知県 見本市) and its prefecture (Poco check of 0.8.5: a code read as its last two parts
+     * found nothing). A card part alone, with no town, prefecture or town's digits read, is too little: none.
      */
     fun cardsByParts(text: String, known: List<Known>): List<Known> {
         val parts = CardCode.parts(text)

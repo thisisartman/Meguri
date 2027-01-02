@@ -872,7 +872,7 @@ class MainViewModel @Inject constructor(
                 // phone or is out of date; "isn't in Meguri yet" only when the server's list is known and lacks it
                 shots = shots.map { s ->
                     val read = s.cardRead ?: return@map s
-                    // A town alone read off a card ("岡山市"): its prefecture by the town's name, when only one has it
+                    // A town alone read off a card ("試作村"): its prefecture by the town's name, when only one has it
                     val pref = s.region ?: towns.filter { it.first == read }.map { it.second }.distinct().singleOrNull() ?: return@map s
                     val p = if (s.region == null) s.copy(region = pref) else s
                     val ofPref = index?.of(pref).orEmpty()
