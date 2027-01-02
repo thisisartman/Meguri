@@ -101,6 +101,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Add photos: the Collected date picker opens on the photo's day, or today. Before, in the early morning in Japan it opened on the day before
 - Add photos: "No date on the tag" shows only for an Ekitag; a stamp or a cover photo with no date has no line under Collected
 - Add photos: the name of a spot of your own shows how many of its 80 letters are used once you are close to the limit
+- A photo chosen from the gallery takes its date from the time the camera wrote in it, as its find does. Before, many photos took the file's date instead, so a station's square could show the day the photo was copied to the phone, such as 2 Jan for a find of 20 Dec
 
 ### Changed
 - Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected

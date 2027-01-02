@@ -485,8 +485,12 @@ class CollectionRepository @Inject constructor(
         } ?: false
     }.getOrDefault(false)
 
-    /** What the picker tells about a picked picture: its name, size and, where it says, when it was taken. */
-    private fun pickedInfo(picked: android.net.Uri): PhotoInfo {
+    /**
+     * What the picker tells about a picked picture: its name, size and when it was taken, dated as its find is
+     * ([SharedPhotoReader.takenAt]: EXIF first; the gallery's date taken is the file's time on many photos). [dated]
+     * false skips the date, for a look at the name only.
+     */
+    private fun pickedInfo(picked: android.net.Uri, dated: Boolean = true): PhotoInfo {
         val cols = arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.SIZE)
         var name: String? = null
         var size: Long? = null
@@ -495,10 +499,7 @@ class CollectionRepository @Inject constructor(
                 if (c.moveToFirst()) { name = c.getString(0); size = if (c.isNull(1)) null else c.getLong(1) }
             }
         }
-        val taken = runCatching {
-            context.contentResolver.query(picked, arrayOf(android.provider.MediaStore.Images.Media.DATE_TAKEN), null, null, null)
-                ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null }
-        }.getOrNull()
+        val taken = if (dated) runCatching { SharedPhotoReader.takenAt(context, picked) }.getOrNull() else null
         return PhotoInfo(picked.toString(), null, name, null, size, taken ?: now())
     }
 
@@ -510,7 +511,7 @@ class CollectionRepository @Inject constructor(
 
     /** Whether a picture is a phone screenshot ([PhotoSort.isScreenshot]), for a text suggestion (#206); [width] and [height] as read. */
     private suspend fun isScreenshot(uri: android.net.Uri, width: Int, height: Int): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
-        val name = pickedInfo(uri).displayName ?: uri.lastPathSegment
+        val name = pickedInfo(uri, dated = false).displayName ?: uri.lastPathSegment
         io.github.thisisartman.collectibles.photo.PhotoSort.isScreenshot(name, pickedFolder(uri), width, height, hasCameraExif(uri))
     }
 
