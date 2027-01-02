@@ -4,6 +4,7 @@ import io.github.thisisartman.collectibles.data.CollectibleGroup
 import io.github.thisisartman.collectibles.data.ItemType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -23,29 +24,32 @@ class BookShelvesTest {
     private val custom = listOf("ferry" to CollectibleGroup.STAMPS, "ropeway" to CollectibleGroup.CARDS, "omamori" to CollectibleGroup.OWN)
     private val shelves = BookShelves.shelves(kinds, custom)
 
-    @Test fun fourGroupsInOrder() {
+    // Owner, 2027-01-02: Ekitag is a digital stamp, so Digital folds into Stamps
+    @Test fun threeGroupsInOrder() {
         assertEquals(CollectibleGroup.ORDER, shelves.map { it.group })
-        assertEquals(listOf("stamps", "cards", "digital", "own"), shelves.map { it.key })
+        assertEquals(listOf("stamps", "cards", "own"), shelves.map { it.key })
     }
 
     @Test fun eachGroupCountsWhatIsInItAndHowManyCategories() {
         val stamps = shelves[0]
-        // Station stamps, Museum stamps, Goshuin, Roadside stations, the built-in Ferry stamps (item pages, 2026-12-21)
-        // and the Ferry stamps category of your own
-        assertEquals(6, stamps.categories)
+        // Station stamps, Ekitag, Museum stamps, Goshuin, Roadside stations, the built-in Ferry stamps (item pages,
+        // 2026-12-21) and the Ferry stamps category of your own
+        assertEquals(7, stamps.categories)
         assertEquals(9, stamps.collected)
-        // Goshuin and your own have no fixed list, so they add to what you have but not to the total
-        assertEquals(375, stamps.total)
+        // Goshuin and your own have no fixed list, so they add to what you have but not to the total; Ekitag's list of 20 does
+        assertEquals(395, stamps.total)
         // Manhole cards, dam cards, the built-in place cards and your own ropeway cards
         assertEquals(10, shelves[1].collected); assertEquals(268, shelves[1].total); assertEquals(4, shelves[1].categories)
-        assertEquals(0, shelves[2].collected); assertEquals(20, shelves[2].total); assertEquals(1, shelves[2].categories)
         // Your own: Spots and omamori, a count with no total
-        assertEquals(6, shelves[3].collected); assertNull(shelves[3].total); assertEquals(2, shelves[3].categories)
+        assertEquals(6, shelves[2].collected); assertNull(shelves[2].total); assertEquals(2, shelves[2].categories)
     }
 
     @Test fun categoriesWithNothingInThemAreListedToo() {
         val stamps = shelves[0].rows
-        assertEquals(listOf("EKI_STAMP", "GOSHUIN", "ROADSIDE_STATION", "MUSEUM_STAMP", "FERRY_STAMP", "custom:ferry"), stamps.map { it.key })
+        assertEquals(listOf("EKI_STAMP", "EKITAG", "GOSHUIN", "ROADSIDE_STATION", "MUSEUM_STAMP", "FERRY_STAMP", "custom:ferry"), stamps.map { it.key })
+        // Ekitag keeps its own count inside Stamps
+        val tag = stamps.first { it.key == "EKITAG" }
+        assertEquals(0, tag.collected); assertEquals(20, tag.total)
         assertEquals(listOf("MANHOLE_CARD", "DAM_CARD", "PLACE_CARD", "custom:ropeway"), shelves[1].rows.map { it.key })
         val museum = stamps.first { it.key == "MUSEUM_STAMP" }
         assertEquals(0, museum.collected); assertNull(museum.total)
@@ -62,8 +66,8 @@ class BookShelvesTest {
     // Owner, 2026-12-22: Spots go inside Your own, not on a tile of their own
     @Test fun spotsAreTheFirstRowOfYourOwnAndNoTileOfTheirOwn() {
         val withSpots = BookShelves.shelves(kinds + k(ItemType.PLACE, 3, null), custom)
-        assertEquals(4, withSpots.size)
-        val own = withSpots[3]
+        assertEquals(3, withSpots.size)
+        val own = withSpots[2]
         assertEquals(listOf("PLACE", "custom:omamori"), own.rows.map { it.key })
         // Spots are open-ended: they add to Your own's count, not to a total
         assertNull(own.rows[0].total)
@@ -73,7 +77,7 @@ class BookShelvesTest {
     }
 
     @Test fun spotsShowInYourOwnBeforeYouHaveAny() {
-        val own = shelves[3]
+        val own = shelves[2]
         assertEquals("PLACE", own.rows.first().key)
         assertEquals(0, own.rows.first().collected)
     }
@@ -82,5 +86,16 @@ class BookShelvesTest {
         assertEquals(CollectibleGroup.OWN, BookShelves.groupOf("own"))
         assertEquals(CollectibleGroup.CARDS, BookShelves.groupOf("cards"))
         assertNull(BookShelves.groupOf("nothing"))
+        // A Digital page kept from before the update (a tablet's open pages) opens Stamps
+        assertEquals(CollectibleGroup.STAMPS, BookShelves.groupOf("digital"))
+    }
+
+    // A category of your own saved in Digital before the update is counted in Stamps, not lost or in Your own
+    @Test fun aCategoryOfYourOwnSavedInDigitalIsCountedInStamps() {
+        val old = io.github.thisisartman.collectibles.data.CollectionType("tags", "Rally tags", color = 1, icon = "collect", createdAt = 1, groupKey = "digital")
+        val s = BookShelves.shelves(kinds + k(ItemType.CUSTOM, 3, 3, "tags"), custom + ("tags" to io.github.thisisartman.collectibles.data.CollectibleGroups.of(old)))
+        assertEquals("custom:tags", s[0].rows.last().key)
+        assertEquals(12, s[0].collected)
+        assertTrue(s.drop(1).none { sh -> sh.rows.any { it.key == "custom:tags" } })
     }
 }

@@ -11,6 +11,8 @@
     <string name="info_in_other_language_en">英語</string>
     <string name="info_collected_of">集めた数</string>
     <string name="line_open">%1$sを開く</string>
+    <string name="lines_more">ほか%1$d路線</string>
+    <string name="lines_show_less">閉じる</string>
 
     <!-- Way there -->
     <string name="way_last_confirmed">最終確認</string>

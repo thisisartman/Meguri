@@ -385,6 +385,8 @@ fun ItemPageScreen(
     val scroll = rememberScrollState()
     var tabsAt by remember { mutableIntStateOf(0) }
     val collected = pageCollected(page)
+    // A custom spot's merge: asked on the page, and after Skip still in the ⋮ menu (owner, 2027-01-02)
+    val pageMerge = rememberPageMerge(vm, place?.things.orEmpty().map { it.item })
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             windowInsets = if (inSheet) WindowInsets(0, 0, 0, 0) else TopAppBarDefaults.windowInsets,
@@ -396,6 +398,7 @@ fun ItemPageScreen(
                     Icon(Icons.Outlined.Map, contentDescription = stringResource(R.string.page_show_on_map))
                 }
                 PageMenu(
+                    extra = { close -> PageMergeMenuItem(pageMerge, ja, close) },
                     onEdit = { suggest = null; editing = true },
                     onReport = { kind -> reporting = main.item to kind },
                     removeLabel = if (canRemove) (if (own) R.string.item_remove else R.string.item_remove_collection) else null,
@@ -427,6 +430,9 @@ fun ItemPageScreen(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 )
             }
+            // A custom spot whose place a region download or update brought: Merge or Skip (owner, 2027-01-02).
+            // Merged, the page follows its finds to the catalogue's item
+            PageMergeCard(pageMerge, vm, ja, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { target -> known = known + target }
             val pageTabs = tabs(page)
             PrimaryTabRow(
                 selectedTabIndex = pageTabs.indexOf(tab).coerceAtLeast(0),
@@ -654,7 +660,7 @@ private fun CollectButton(onTap: () -> Unit, onHold: () -> Unit, holdLabel: Stri
 
 /** The top bar's ⋮: Edit, the three catalogue reports, and Remove where the page allows it. */
 @Composable
-private fun PageMenu(onEdit: () -> Unit, onReport: (ReportKind) -> Unit, removeLabel: Int?, onRemove: () -> Unit) {
+private fun PageMenu(extra: @Composable (close: () -> Unit) -> Unit = {}, onEdit: () -> Unit, onReport: (ReportKind) -> Unit, removeLabel: Int?, onRemove: () -> Unit) {
     var more by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options)) }
@@ -669,6 +675,7 @@ private fun PageMenu(onEdit: () -> Unit, onReport: (ReportKind) -> Unit, removeL
             ).forEach { (kind, label) -> DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { more = false; onReport(kind) }) }
             // Remove (owner, 2026-11-09): a thing you added goes entirely; a catalogue thing leaves your collection
             removeLabel?.let { l -> DropdownMenuItem(text = { Text(stringResource(l)) }, onClick = { more = false; onRemove() }) }
+            extra { more = false }
         }
     }
 }
@@ -765,7 +772,10 @@ private fun ItemBox(name: String, lines: List<BoxLine>, marks: List<TypeMark>, o
                 lines.forEach { l ->
                     when (l) {
                         is BoxLine.Collected -> BoxRow(Icons.Outlined.CheckCircle, dateText(l.day), c.primary)
-                        is BoxLine.Tag -> BoxRow(if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info, l.text)
+                        is BoxLine.Tag -> BoxRow(
+                            if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info,
+                            if (l.more > 0) l.text + sep() + stringResource(R.string.lines_more, l.more) else l.text,
+                        )
                         is BoxLine.Location -> BoxRow(
                             Icons.Outlined.LocationOn,
                             if (ja) listOfNotNull(l.prefecture, l.city).joinToString("") else l.prefecture?.let { prefectureName(it, false) }.orEmpty(),
@@ -837,12 +847,12 @@ internal fun TypeMarkIcon(m: TypeMark) {
     }
 }
 
-/** The page's Open block now: none for a digital collectible ([OpenBlock.forPage]); worked out again when the minute changes. */
+/** The page's Open block now: none for one collected on the phone ([OpenBlock.forPage]); worked out again when the minute changes. */
 @Composable
-private fun pageOpen(page: PageOf, group: io.github.thisisartman.collectibles.data.CollectibleGroup?): OpenBlock? {
+private fun pageOpen(page: PageOf, onPhone: Boolean): OpenBlock? {
     val item = mainRow(page).item
     val now = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Tokyo"))
-    return remember(item.hoursText, item.closedDays, item.placePhone, group, now.withSecond(0).withNano(0)) { OpenBlock.forPage(page, now, group) }
+    return remember(item.hoursText, item.closedDays, item.placePhone, onPhone, now.withSecond(0).withNano(0)) { OpenBlock.forPage(page, now, onPhone) }
 }
 
 /**
@@ -857,6 +867,7 @@ private fun PlaceInfo(
 ) {
     val item = main.item
     val group = groupOf(item)
+    val onPhone = onPhoneOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         if (lines.isNotEmpty()) InfoSection(stringResource(R.string.info_lines), Modifier.padding(bottom = 8.dp)) {
             LineLabelRow(lines, ja, onOpenLine?.let { o -> { l: Line -> o(l.id) } })
@@ -874,12 +885,12 @@ private fun PlaceInfo(
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         NotesSection(item, main.collected)
-        OpenSection(pageOpen(page, group), item.placePhone)
+        OpenSection(pageOpen(page, onPhone), item.placePhone)
         WayThereSection(
-            item, lastConfirmed(main, finds, group), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
+            item, lastConfirmed(main, finds, group, onPhone), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
             meters = meters, coverMeters = vm.distanceToCover(item),
         )
-        staffLine(item.type, group)?.let { AskAtSection(item, it, onEdit) }
+        staffLine(item.type, group, onPhone)?.let { AskAtSection(item, it, onEdit) }
     }
 }
 
@@ -900,6 +911,7 @@ private fun OneInfo(
     val item = t.item
     val name = item.displayName(ja)
     val group = groupOf(item)
+    val onPhone = onPhoneOf(item)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         ThingNameLines(item, ja)
         // Its lines as labels in their colours (Task 5.5); a line not in the station data, and the design, as chips (board 14)
@@ -938,12 +950,12 @@ private fun OneInfo(
         if (hasPriceRow(item.type)) PriceSection(priceRow(t, finds), onAdd = onEdit)
         NotesSection(item, t.collected)
         val page = PageOf.One(t, null)
-        OpenSection(pageOpen(page, group), item.placePhone)
+        OpenSection(pageOpen(page, onPhone), item.placePhone)
         WayThereSection(
-            item, lastConfirmed(t, finds, group), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
+            item, lastConfirmed(t, finds, group, onPhone), card = io.github.thisisartman.collectibles.data.isCardKind(item.type, group),
             meters = vm.distanceTo(t), coverMeters = vm.distanceToCover(item),
         )
-        staffLine(item.type, group)?.let { AskAtSection(item, it, onEdit) }
+        staffLine(item.type, group, onPhone)?.let { AskAtSection(item, it, onEdit) }
         // Each time you collected it, newest first: tap one for how many and what you paid; Map; remove
         if (finds.isNotEmpty()) {
             Text(

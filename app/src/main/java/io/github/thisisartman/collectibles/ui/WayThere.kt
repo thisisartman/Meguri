@@ -50,11 +50,15 @@ data class LastConfirmed(val what: Int, val day: Long, val source: Source) {
  * The latest day you collected [row] ([finds], newest or not), as "Card still handed out" for a card, "Stamp still
  * there" for a stamp, else "Still there". Null before it is collected.
  */
-fun lastConfirmed(row: ItemRow, finds: List<FindWithPhotos>, group: CollectibleGroup? = CollectibleGroups.of(row.item.type)): LastConfirmed? {
+fun lastConfirmed(
+    row: ItemRow, finds: List<FindWithPhotos>, group: CollectibleGroup? = CollectibleGroups.of(row.item.type),
+    onPhone: Boolean = CollectibleGroups.onPhone(row.item.type, null),
+): LastConfirmed? {
     val day = finds.filter { it.find.itemId == row.item.id }.mapNotNull { it.find.acquiredAt ?: it.find.createdAt }.maxOrNull() ?: return null
     val what = when {
         isCardKind(row.item.type, group) -> R.string.way_confirmed_card
-        row.item.type != ItemType.GOSHUIN && group == CollectibleGroup.STAMPS -> R.string.way_confirmed_stamp
+        // An Ekitag is in Stamps (2027-01-02) but is no stamp to find: Still there
+        row.item.type != ItemType.GOSHUIN && group == CollectibleGroup.STAMPS && !onPhone -> R.string.way_confirmed_stamp
         else -> R.string.way_confirmed_other
     }
     return LastConfirmed(what, day, LastConfirmed.Source.YOUR_VISIT)

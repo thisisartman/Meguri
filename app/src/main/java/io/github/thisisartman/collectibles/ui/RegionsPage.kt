@@ -119,6 +119,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
     val noPicture by CardPictures.none.collectAsState()
     val cardProgress by vm.cardProgress.collectAsState()
     val cardRegion by vm.cardRegion.collectAsState()
+    val offers by vm.customOffers.collectAsState()
     LaunchedEffect(Unit) { vm.refreshPackIndex(); vm.refresh() }
     // Each region that finishes shows its counts and card pictures straight away, not when the whole queue is done
     val running = queue.running?.prefecture
@@ -296,6 +297,13 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
             }
             if (state == RegionState.DOWNLOADING) {
                 LinearProgressIndicator(progress = { fraction ?: 0f }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp))
+            }
+            // A custom spot whose place this region brought: asked under its row, Merge or Skip (owner, 2027-01-02)
+            offers.filter { it.target.prefecture == pref }.forEach { o ->
+                key("merge:" + o.match.key) {
+                    CustomSpotMergeCard(o, ja, onItemPage = false, onAnswer = { merge -> vm.answerCustom(o.match, merge) },
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+                }
             }
 
             AnimatedVisibility(open) {
