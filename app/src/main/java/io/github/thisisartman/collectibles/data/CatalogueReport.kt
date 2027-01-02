@@ -69,7 +69,8 @@ object CatalogueReport {
     /** "Availability: 15-100-A001 新潟古町まちみなと情報館, out of stock"; always one line. */
     fun subject(r: Report): String {
         val name = r.item.code.clean() ?: r.item.nameJa.clean() ?: "-"
-        val place = r.item.placeName.clean() ?: r.item.municipality.clean()
+        // A place named like the item is left out, so a station reads "浦佐駅", not "浦佐駅 浦佐駅" (Poco check, 2027-01-02)
+        val place = listOfNotNull(r.item.placeName.clean(), r.item.municipality.clean()).firstOrNull { it != name }
         return r.kind.mailLabel + ": " + listOfNotNull(name, place).joinToString(" ") + ", " + r.issue.mailText
     }
 
