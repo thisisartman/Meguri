@@ -324,10 +324,15 @@ class CatalogAndBackup @Inject constructor(
                 }
             }
             val plan = StationOperators.linePlan(parsed, keyed) { made[it]?.id }
+            // A line's colour (v12): the pack's when it gives one, else the one already stored
+            val colours = if (parsed.any { it.lineId != null }) dao.allLines().associate { it.id to it.colour } else emptyMap()
             val stations = plan.stations
             parsed.forEach { row ->
                 if (row.lineId != null && row.lineSeq != null) {
-                    lines.getOrPut(row.lineId) { Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId)) }
+                    val line = lines.getOrPut(row.lineId) {
+                        Line(row.lineId, row.lineNameJa ?: row.lineId, row.lineNameRomaji, StationOperators.operatorOf(row.lineId), colours[row.lineId])
+                    }
+                    if (row.lineColour != null && line.colour != row.lineColour) lines[row.lineId] = line.copy(colour = row.lineColour)
                     lineIds += row.lineId
                 }
             }
@@ -412,6 +417,8 @@ class CatalogAndBackup @Inject constructor(
                 // Your own categories, which items.csv points at by custom_type_id (#170)
                 text("categories.csv", categoriesCsv(categories))
                 text("lines.csv", linesCsv(lines, ls))
+                // Card details (schema v12), which point at items.csv by item_id
+                text("details.csv", detailsCsv(rows.details))
                 var files = 0
                 if (withPhotos) onPhoto(0, photos.size)
                 if (withPhotos) photos.forEachIndexed { i, p ->
@@ -454,7 +461,7 @@ class CatalogAndBackup @Inject constructor(
         val rows = db.withTransaction {
             dbFile.inputStream().use { input -> target.outputStream().use { input.copyTo(it) } }
             if (wal.exists() && wal.length() > 0L) wal.inputStream().use { input -> targetWal.outputStream().use { input.copyTo(it) } }
-            Snapshot(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes())
+            Snapshot(dao.allItems(), dao.allFinds(), dao.allPhotos(), dao.allLines(), dao.allLineStations(), dao.allCollectionTypes(), dao.allDetails())
         }
         SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE).use { copy ->
             copy.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { c ->
@@ -471,15 +478,18 @@ class CatalogAndBackup @Inject constructor(
         val lines: List<Line>,
         val lineStations: List<LineStation>,
         val categories: List<CollectionType>,
+        val details: List<ItemDetail>,
     )
 
     companion object {
         fun itemsCsv(items: List<Item>) = buildString {
             append(Csv.line("id", "type", "catalog_key", "code", "name_ja", "name_romaji", "series", "release_date", "prefecture", "municipality",
-                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind", "sub_type_id", "line_name"))
+                "place_name", "address", "place_phone", "lat", "lng", "hours_text", "closed_days", "notes", "source_url", "origin", "created_at", "updated_at", "none_here_at", "cover_photo_id", "parent_item_id", "custom_type_id", "edited_at", "cover_lat", "cover_lng", "place_kind", "sub_type_id", "line_name",
+                "building_spot", "handout_status", "handout_since", "official_text", "price_yen"))
             items.forEach { i ->
                 append(Csv.line(i.id, i.type, i.catalogKey, i.code, i.nameJa, i.nameRomaji, i.series, i.releaseDate, i.prefecture, i.municipality,
-                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind, i.subTypeId, i.lineName))
+                    i.placeName, i.address, i.placePhone, i.lat, i.lng, i.hoursText, i.closedDays, i.notes, i.sourceUrl, i.origin, i.createdAt, i.updatedAt, i.noneHereAt, i.coverPhotoId, i.parentItemId, i.customTypeId, i.editedAt, i.coverLat, i.coverLng, i.placeKind, i.subTypeId, i.lineName,
+                    i.buildingSpot, i.handoutStatus, i.handoutSince, i.officialText, i.priceYen))
             }
         }
 
@@ -496,18 +506,25 @@ class CatalogAndBackup @Inject constructor(
 
         /** Each station's place on a line, with the line's name and operator (#209: the operator was left out). */
         fun linesCsv(lines: List<Line>, stations: List<LineStation>) = buildString {
-            append(Csv.line("line_id", "name_ja", "name_romaji", "operator", "station_item_id", "seq"))
+            // The colour (schema v12) as ARGB, as categories.csv writes a category's colour
+            append(Csv.line("line_id", "name_ja", "name_romaji", "operator", "station_item_id", "seq", "colour"))
             val byLine = lines.associateBy { it.id }
-            stations.forEach { s -> append(Csv.line(s.lineId, byLine[s.lineId]?.nameJa, byLine[s.lineId]?.nameRomaji, byLine[s.lineId]?.operator, s.itemId, s.seq)) }
+            stations.forEach { s -> append(Csv.line(s.lineId, byLine[s.lineId]?.nameJa, byLine[s.lineId]?.nameRomaji, byLine[s.lineId]?.operator, s.itemId, s.seq, byLine[s.lineId]?.colour)) }
         }
 
         fun photosCsv(photos: List<Photo>) = buildString {
             append(Csv.line("id", "find_id", "content_uri", "display_name", "relative_path", "size_bytes", "mediastore_id", "taken_at", "missing",
-                "role", "exif_lat", "exif_lng", "created_at", "original_uri", "cleaned"))
+                "role", "exif_lat", "exif_lng", "created_at", "original_uri", "cleaned", "label"))
             photos.forEach { p ->
                 append(Csv.line(p.id, p.acquisitionId, p.contentUri, p.displayName, p.relativePath, p.sizeBytes, p.mediastoreId, p.takenAt, p.missing,
-                    p.role, p.exifLat, p.exifLng, p.createdAt, p.originalUri, p.cleaned))
+                    p.role, p.exifLat, p.exifLng, p.createdAt, p.originalUri, p.cleaned, p.label))
             }
+        }
+
+        /** Card details (schema v12, item pages): one row per detail, from the catalogue or read off a card. */
+        fun detailsCsv(details: List<ItemDetail>) = buildString {
+            append(Csv.line("id", "item_id", "label_key", "raw_label", "value", "source", "side", "seq", "read_at", "sure"))
+            details.forEach { d -> append(Csv.line(d.id, d.itemId, d.labelKey, d.rawLabel, d.value, d.source, d.side, d.seq, d.readAt, d.sure)) }
         }
 
         fun categoriesCsv(categories: List<CollectionType>) = buildString {

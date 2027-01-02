@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
@@ -275,7 +276,8 @@ fun TripScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.trip_clear_desc))
                 }
                 IconButton(onClick = { nav.navigate("trip-report") }) {
-                    Icon(painterResource(R.drawable.ic_assessment), contentDescription = stringResource(R.string.trip_report))
+                    // Bars without the filled square, in the style of Clear and Share beside it (review T2, #324)
+                    Icon(Icons.Filled.BarChart, contentDescription = stringResource(R.string.trip_report))
                 }
                 IconButton(enabled = plan != null, onClick = {
                     val p = plan ?: return@IconButton

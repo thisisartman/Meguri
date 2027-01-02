@@ -20,6 +20,15 @@ class PlacePhotoSlotsTest {
         assertEquals(listOf(PhotoKind.STAMP, PhotoKind.PLACE), photoKinds(ItemType.MUSEUM_STAMP))
     }
 
+    // Item pages (owner, 2026-12-21): every card page gains an empty Back square after the card's own; nothing moves
+    @Test fun aCardPageHasABackSquareAfterTheCard() {
+        val photos = listOf(photo("c", PhotoKind.STAMP, 1), photo("m", PhotoKind.MANHOLE, 2))
+        val (slots, extra) = photoSlots(ItemType.MANHOLE_CARD, photos, photoKinds(ItemType.MANHOLE_CARD))
+        assertEquals(listOf(PhotoKind.STAMP to "c", PhotoKind.BACK to null, PhotoKind.MANHOLE to "m", PhotoKind.PLACE to null), slots.map { it.first to it.second?.id })
+        assertEquals(emptyList<Photo>(), extra)
+        assertEquals(listOf(PhotoKind.STAMP, PhotoKind.BACK, PhotoKind.PLACE), photoKinds(ItemType.DAM_CARD))
+    }
+
     @Test fun aGoshuinPhotoFiledAsGoshuinFillsTheGoshuinSquare() {
         // Phone pass F3 (2026-12-01): 度津神社 showed an empty Goshuin square beside its filled goshuin photo
         val photos = listOf(photo("g", PhotoKind.GOSHUIN, 1))

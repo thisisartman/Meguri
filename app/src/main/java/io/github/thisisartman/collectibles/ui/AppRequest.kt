@@ -19,6 +19,10 @@ sealed interface AppRequest {
     data class PlacePhoto(val findId: String) : AppRequest
     /** The update notification: More with the update note; [start] also starts the download, as its Update button does. */
     data class Update(val start: Boolean) : AppRequest
+    /** A backup, restore or backup reminder notification (#363): a Settings page, Data & backup. */
+    data class OpenPage(val page: String) : AppRequest
+    /** The region pack update notification (#394): Settings › Catalogue, where "Update all" is. */
+    data object Catalogue : AppRequest
 
     companion object {
         /**
@@ -27,6 +31,10 @@ sealed interface AppRequest {
          * in those extras is ignored. The launcher shortcuts carry no token and only open a page.
          */
         fun trusted(sent: String?, ours: String?): Boolean = sent != null && ours != null && sent == ours
+
+        /** Only the pages a notification opens (Data & backup; Nearby, from the stacked alerts, #363); any other name opens nothing. */
+        fun openPage(page: String?): OpenPage? =
+            page?.takeIf { it == MoreStart.DATA || it == io.github.thisisartman.collectibles.alerts.NearbyStack.PAGE }?.let { OpenPage(it) }
 
         /** A picture's address from the app's own hint: only a content address, never a file in the app's folders. */
         fun contentOnly(uri: String?): android.net.Uri? =
@@ -73,6 +81,8 @@ sealed interface AppRequest {
                 MainActivity.UPDATE_SHOW -> return Update(start = false)
                 MainActivity.UPDATE_START -> return Update(start = true)
             }
+            openPage(intent.getStringExtra(MainActivity.EXTRA_OPEN_PAGE))?.let { return it }
+            if (intent.getBooleanExtra(MainActivity.EXTRA_CATALOGUE, false)) return Catalogue
             ShortcutTarget.from(intent.getStringExtra(MainActivity.EXTRA_SHORTCUT))?.let { return Shortcut(it) }
             return null
         }

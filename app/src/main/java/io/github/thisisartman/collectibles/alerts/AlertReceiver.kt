@@ -63,6 +63,9 @@ class AlertReceiver : BroadcastReceiver() {
             ACTION_DISMISS -> { log.d("Alert", "Dismissed from the notification: $itemId"); itemId?.let { notifier.cancel(it) } }
             // Not now on the photo suggestion after a collect (#228)
             ACTION_NUDGE_DISMISS -> { log.d("Nudge", "Not now on the photo suggestion"); nudge.dismiss() }
+            // A stacked Nearby alert swiped away (#363): the summary's count follows
+            // (after a moment, so Clear all has taken the others from the phone's list too)
+            ACTION_GONE -> { kotlinx.coroutines.delay(600); NearbyStack.refresh(context, removed = listOf(intent.getIntExtra(EXTRA_ID, -1))) }
             ACTION_STOP_TRIP -> { log.i("Trip", "Stopped from the notification"); TripModeService.stop(context) }
         }
     }
@@ -73,7 +76,9 @@ class AlertReceiver : BroadcastReceiver() {
         const val ACTION_DISMISS = "io.github.thisisartman.collectibles.alert.DISMISS"
         const val ACTION_STOP_TRIP = "io.github.thisisartman.collectibles.alert.STOP_TRIP"
         const val ACTION_NUDGE_DISMISS = "io.github.thisisartman.collectibles.alert.NUDGE_DISMISS"
+        const val ACTION_GONE = "io.github.thisisartman.collectibles.alert.GONE"
         const val EXTRA_ITEM = "item"
+        const val EXTRA_ID = "notification_id"
         const val EXTRA_FIND = "find"
         const val EXTRA_LAT = "lat"
         const val EXTRA_LNG = "lng"
