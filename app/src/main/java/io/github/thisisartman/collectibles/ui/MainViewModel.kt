@@ -768,7 +768,14 @@ class MainViewModel @Inject constructor(
                 io.github.thisisartman.collectibles.data.AddPhotos.build(photo, r?.text.orEmpty(), r?.screenshot == true, found[i], known,
                     stamp = r?.stamp == true, cover = r?.cover == true, card = r?.preview != null)
                     .let { io.github.thisisartman.collectibles.data.AddPhotos.withLook(it, r?.cover == true, r?.preview, r?.stamp == true) }
-            }.let { ps -> val inMeguri = already.await(); ps.map { p -> p.copy(already = inMeguri.already[p.uri], look = inMeguri.looks[p.uri]) } }
+            }.let { ps ->
+                val inMeguri = already.await()
+                // An Ekitag screen found by its look only counts on an item of the station it names (owner, 2026-12-31)
+                ps.map { p ->
+                    val (on, off) = io.github.thisisartman.collectibles.data.AddPhotos.lookCounts(p, inMeguri.already[p.uri], known)
+                    p.copy(already = on, look = inMeguri.looks[p.uri], lookOff = off)
+                }
+            }
             // Photos without a name: the place they were taken at, from their position or the batch's other photos
             // (owner, 2026-12-22); worked out on the phone, positions go nowhere
             val items = rowsOrNull.value.orEmpty().map { it.item }
@@ -787,7 +794,10 @@ class MainViewModel @Inject constructor(
                 val towns = repo.towns().map { it.nameJa to it.prefecture }
                 shots = shots.map { p ->
                     if (p.problem != io.github.thisisartman.collectibles.data.AddPhotos.Problem.NOT_ON_PHONE || p.read == null) p
-                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations, towns))
+                    // An Ekitag screen's station by the catalogue's stations only, never a town of its name (稚内駅 is
+                    // not a Hokkaido download): with none it says "Not in the catalogue yet"
+                    else p.copy(region = io.github.thisisartman.collectibles.data.AddPhotos.regionFor(p.read, stations,
+                        if (io.github.thisisartman.collectibles.data.EkitagScreen.isScreen(p.text)) emptyList() else towns))
                 }
                 val index = packs.cachedIndex()
                 val installed = packs.installed.value

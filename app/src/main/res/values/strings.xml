@@ -919,6 +919,10 @@
     <string name="addp_line_not_in_regions">Not in your regions yet</string>
     <string name="addp_line_unclear">Hard to read</string>
     <string name="addp_line_unknown">Not sure what it is</string>
+    <string name="addp_line_not_in_catalogue">Not in the catalogue yet</string>
+    <string name="addp_line_which_company">Which railway\'s Ekitag?</string>
+    <string name="addp_line_no_ekitag">No Ekitag here in the catalogue yet</string>
+    <string name="addp_cand_name_company">Name matches, %1$s</string>
     <string name="addp_ask">%1$s?</string>
     <string name="addp_yes">Yes</string>
     <string name="addp_name_it">Name it</string>
