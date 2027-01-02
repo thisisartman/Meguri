@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item pages, Phase 5: the Info, collectibles and Photos tabs -->
+<resources>
+    <!-- Info blocks -->
+    <string name="info_lines">路線</string>
+    <string name="info_open">営業</string>
+    <string name="info_way_there">行き方</string>
+    <string name="info_handout_place">配布場所</string>
+    <string name="info_ask_at">尋ねる場所</string>
+    <string name="info_in_other_language">日本語</string>
+    <string name="info_in_other_language_en">英語</string>
+    <string name="info_collected_of">集めた数</string>
+    <string name="line_open">%1$sを開く</string>
+
+    <!-- Way there -->
+    <string name="way_last_confirmed">最終確認</string>
+    <string name="way_confirmed_card">カード配布中、%1$s</string>
+    <string name="way_confirmed_stamp">スタンプあり、%1$s</string>
+    <string name="way_confirmed_other">あり、%1$s</string>
+    <string name="way_your_visit">あなたの訪問、%1$s</string>
+    <string name="way_maps">マップ</string>
+    <string name="way_open_address">住所をGoogle マップで開く</string>
+
+    <!-- Ask at -->
+    <string name="ask_to_add">（未入力）</string>
+    <string name="ask_edit">尋ねる場所を編集</string>
+    <string name="staff_show_staff">スタッフに見せる</string>
+    <string name="staff_card_meaning">カードをもらうときに</string>
+    <string name="staff_stamp_meaning">スタンプの場所を聞くときに</string>
+    <string name="staff_goshuin_meaning">御朱印をお願いするときに</string>
+    <string name="staff_counter_meaning">窓口で聞くときに</string>
+    <string name="staff_copy">コピー</string>
+    <string name="staff_show">表示</string>
+    <string name="staff_close">閉じる</string>
+
+    <!-- Price -->
+    <string name="price_label">金額</string>
+    <string name="price_unknown">不明</string>
+    <string name="price_add">金額を追加</string>
+    <string name="edit_price">金額</string>
+
+    <!-- Collectibles tab filters -->
+    <string name="filter_all_shown">全%1$d件を表示</string>
+    <string name="filter_one">%2$s：%1$d件を表示</string>
+    <string name="filter_clear">絞り込みを解除</string>
+    <string name="filter_only">%1$sだけ表示</string>
+
+    <!-- Photo labels -->
+    <string name="label_title">ラベル</string>
+    <string name="label_add">ラベルを追加</string>
+    <string name="label_change">ラベルを変更：%1$s</string>
+</resources>

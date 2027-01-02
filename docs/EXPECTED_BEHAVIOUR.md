@@ -19,7 +19,7 @@ Contents, in the owner's order:
 8. Trip
 9. Trip report
 10. My book
-11. Rapid check
+11. Bulk add
 12. Timeline
 13. Settings and subpages (Backup / restore and Regions are covered here)
 14. Alerts and notifications
@@ -60,11 +60,8 @@ Every haptic call in the code today:
 | `ui/NearbyScreen.kt:784`, `:1020` | Pin tap on Nearby's map (phone, tablet) | tick |
 | `ui/NearbyScreen.kt:700`, `:732`, `:747` | Tile tap in Nearby (collectible, place, search tile) | tick |
 | `ui/NearbyScreen.kt:738` | "N more" tile | tick |
-| `ui/NearbyScreen.kt:467` | Onboarding picker done, things marked collected | tick |
-| `ui/OnboardingPicker.kt:144`, `:185` | Onboarding picker: tap a place tile; OK on a place's card | tick |
 | `ui/PlaceScreen.kt:450` | "No stamp here?" / "None here?" and "There is one" | tick |
 | `ui/PlaceScreen.kt:307` | "Collect" in the place page's bottom bar | confirm |
-| `ui/CollectionDeck.kt:310` | Rapid check: a card decided as "have" (swipe or button) | confirm |
 
 The Compose `LongPress` type maps to the platform's `LONG_PRESS`. `TextHandleMove` maps to `TEXT_HANDLE_MOVE`.
 
@@ -118,7 +115,7 @@ Shown only on Nearby and My book (`App.kt:290`, `:294`). Hidden on every other p
     - Hold, from any page, opens Settings (c514d4d, `App.kt` `onBookHold = settings`). **Owner rule (2026-12-02):** "pressing and holding on any button should execute the associated action no matter where the user is".
     - TalkBack action "Settings" (`App.kt:315`).
     - Tip "Hold My book to open Settings." points at it once (`TipId.BOOK_HOLD`).
-  - Reacts to: tablet, a page with unsaved changes asks "Discard changes?" first. Pages stacked over Nearby or My book (Settings, Trip, Trip report, Collection check) are closed first, so the tab does not bring them back (`App.kt:528-535`).
+  - Reacts to: tablet, a page with unsaved changes asks "Discard changes?" first. Pages stacked over Nearby or My book (Settings, Trip, Trip report) are closed first, so the tab does not bring them back (`App.kt:528-535`).
   - Haptic: tick on a tap. Hold: `LongPress` (`BottomBar.kt:66`, `WideLayout.kt:486`).
   - Source: `ui/App.kt:313-315`, `:347-354`, `:542`
   - Status: hold from any page is an **Owner rule (2026-12-02)**; the rest as built, to confirm.
@@ -156,7 +153,8 @@ Shown on Nearby, My book, and every page that sits in a sheet (`App.kt:296`).
 
 ### The map itself (Nearby, full map, tablet backdrop)
 - **Pin tap**: opens the pin card (see below) (`NearbyScreen.kt:784`, `MapScreen.kt:123`). Haptic: tick.
-- **Cluster tap**: glides in to the cluster's expansion zoom over 650 ms (`MeguriMap.kt:313-318`). On a non-interactive map it counts as a map tap. Haptic: none.
+- **Cluster tap**: glides in to the cluster's expansion zoom over 650 ms. At close zoom (15), a cluster whose items all share one spot (within 25 m), or one already at its expansion zoom, opens in place instead: its items on a ring around it, back in their group after a tap on empty map or zooming out a level (owner, 2026-12-31; `MapGroups.tapAction`). On a non-interactive map it counts as a map tap. Haptic: none.
+- **Your dot**: drawn above every pin and cluster; its halo stays under the pins (owner, 2026-12-31).
 - **Map tap (empty spot)**:
   - closes the pin card, the search results list and the keyboard (`NearbyScreen.kt:784-788`);
   - during onboarding, closes "N added to My book".
@@ -176,10 +174,10 @@ A one-line card that grows out of the pin and stays on it as the map moves (`Map
   - Rotation keeps it open (`picked` is saveable, `NearbyScreen.kt:166`, `MapScreen.kt:106`).
 - Status: As built, to confirm. **Differs today:** no haptic on any of its buttons. Collect here has no confirm, unlike the place page.
 
-### Full map page ("Map", "Where you collected")
-Opened from My book's "Open map", a category's small map, and similar.
+### Full map page ("Map", "My Map")
+Opened from My book's "My Map" square, a category's small map, and similar.
 - **Back arrow "Back"** (TalkBack): closes the page (`MapScreen.kt:132`).
-- The pins are fitted to show them all for "Where you collected" and Other (`MapScreen.kt:119`).
+- The pins are fitted to show them all for "My Map" and Other (`MapScreen.kt:119`).
 - Back closes a pin card first (`MapScreen.kt:108`).
 - Tablet: drawn on the shared map; no sheet. The islands stay (`App.kt:371`).
 - Status: As built, to confirm.
@@ -292,6 +290,7 @@ Shared behaviour:
   - Reacts to:
     - Faded when "None here" is marked.
     - If the tile leaves the list mid-hold (re-sorted on a new position), the fan closes and nothing is chosen (`QuickCollect.kt:319-338`).
+    - Back while the fan is open closes it before anything else, and nothing is collected (#288, `QuickFanState.cancel`).
   - Haptic: tick on tap. Hold: `LongPress`. Moving onto a fan button: `TextHandleMove`. Collect from the fan: tick.
   - Source: `ui/NearbyScreen.kt:697-703`, `:728-734`; `ui/QuickCollect.kt:98-106`, `:250-344`
   - Status: As built, to confirm. **Differs today:** a collect from the fan ticks, while "Collect" on the place page confirms.
@@ -385,7 +384,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Back arrow "Back"** (TalkBack)
   - Does: closes the page. In Nearby's tablet sheet it returns to the list and restores the sheet's earlier height (`PlaceScreen.kt:124`, `:131`; `NearbyScreen.kt:144`).
-  - Reacts to: system Back does the same.
+  - Reacts to: system Back does the same, except on a tab other than Info: there system Back selects Info first, and only on Info does it leave the page (owner, 2026-12-31; `tabBack` in `ItemPage.kt`, the BackHandler under `tab` in `ItemPageScreen.kt`). The back arrow always leaves. Sheets, dialogs and the full-screen photo over the page close first (they are composed after the handler or have their own window); so do the tour and the Collect fan (overlay priority). In a tablet sheet the same rule holds inside the sheet, after a stowed sheet comes back up; in Nearby's sheet a pin card closes first (`backToInfo = picked == null`).
   - Haptic: none.
   - Status: As built, to confirm.
 
@@ -398,8 +397,8 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Station squares** (a station page; `StationSquares`/`stationSquares` in `ui/StationTiles.kt`, `Places.stationThings`)
   - Rule (round 9 on the phone: Matsudai Station said "2 of 3" beside five squares, four ticked): only collectibles have squares in the top group, one square each, and the header's "N of M" counts exactly these squares (M squares, N of them ticked).
-    - The collectibles: the station's stamps, one Ekitag (those you have or added, one per line where the catalogue has a tag for each line, else the first still to get), then everything else at the spot (a roadside station, a card handed out there).
-    - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty.
+    - The collectibles: the station's stamps, its Ekitags (those you have or added, one per line where the catalogue has a tag for each line, and one without a line, JR East's, unless one you have or added already has no line), then everything else at the spot (a roadside station, a card handed out there).
+    - Each square shows the collectible's first photo, large with a check and the day, or is small, dashed and empty. A card with only its cover photographed stays empty and unticked, its cover under "Your photos" (owner, 2026-12-31).
   - Photos that are no collectible of their own sit apart, under "Your photos", in a row of small squares with no check and no day: a second photo of a collectible (a card's "Manhole cover" photo, a second stamp photo) and the station photos, then "+ Station photo". With no station photo yet, an empty dashed "Station photo" square is there instead.
   - A photo square opens its thing's sheet; its menu has "Details" and no "Report availability".
   - Status: As built, to confirm on the phone.
@@ -434,7 +433,7 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **"More options"** (TalkBack, ⋮ on the card) → menu
   - "Edit details": opens the edit sheet (`PlaceScreen.kt:518`).
-  - "Report availability" / "Suggest a correction" / "Add something here": open the GitHub form in a browser, with this thing filled in (`:520-533`).
+  - "Report availability" / "Suggest a correction" / "Add something here": open the report form in Meguri (`ui/ReportSheet.kt`); "Send by email" opens the mail app with a ready email (0.8.5; was the GitHub form in a browser).
   - "Remove collectible" (your own thing) or "Remove from my collection" (a collected catalogue thing): asks first, then removes (`:535-538`, `:404-417`). Removing the only thing at a place closes the page (`:225`).
   - Haptic: none.
   - Status: As built, to confirm.
@@ -509,24 +508,20 @@ There is no separate item page. Opening a thing anywhere (a tile, a pin, a searc
 
 - **Totals** (finds, collections started, today): display only (`ProfileScreen.kt:70-79`).
 
-- **Collected map card**
-  - Tap the map or "Open map": opens "Where you collected" full screen (`ProfileScreen.kt:87`, `:90`).
-  - The small map does not pan or zoom. A pin tap still opens the place (`:87`).
+- **"My Map" square** (0.8.5)
+  - Tap anywhere on it: opens "My Map" full screen (`ProfileScreen.kt`, `BookSummary`).
+  - The small map does not pan or zoom; a pin tap also opens "My Map". With nothing collected it shows the map without pins.
   - Haptic: none.
-  - Status: As built, to confirm.
+  - Status: owner's design, 2026-12-30.
+
+- **"Timeline" square** (0.8.5)
+  - Shows the latest day with finds, its count, up to three of its finds and "+N"; "No finds yet" with none.
+  - Tap: opens the Timeline. On a tablet it opens beside My book or in its sheet, highlighted while shown.
+  - Haptic: none.
+  - Status: owner's design, 2026-12-30.
 
 - **Category tiles** ("Your collections")
   - Does: opens that category. On a tablet it opens beside the list, or in the sheet (`BookKinds.kt:186`).
-  - Haptic: none.
-  - Status: As built, to confirm.
-
-- **"Rapid check"** (shown while some catalogue thing is still to get)
-  - Does: opens Collection check (`BookScreen.kt:208-210`). On a tablet it leaves My book's sheet for its own page. "Timeline" opens inside My book.
-  - Haptic: none.
-  - Status: As built, to confirm.
-
-- **"Timeline"**
-  - Does: opens the Timeline. On a tablet it opens beside My book or in its sheet (`BookScreen.kt:212-215`).
   - Haptic: none.
   - Status: As built, to confirm.
 
@@ -693,7 +688,7 @@ Controls:
 - **"Or is it …?"** rows (look-alike codes)
   - Does: switches to that card; the card shown before becomes the look-alike (`:373-376`).
 - **Nearest-card rows** (cover photo, up to 3, by distance)
-  - Does: attaches the photo as that card's cover photo and opens the card (`:378-382`).
+  - Does: attaches the photo as that card's cover photo and opens the card (`:378-382`). On a card not collected it is saved as "Manhole cover photographed" and the card stays not collected (owner, 2026-12-31; `CoverFind`).
 - **"Collect with this photo" / "Add this photo"** (matched card)
   - Does: collects with the photo, or adds it to the latest find, then opens the card. It also saves the cover position read from the card (`:387-394`).
   - Haptic: none. **Differs today:** no confirm, unlike the place page's "Collect".
@@ -779,7 +774,7 @@ Controls:
   - Does: opens a dialog, prefilled from the clipboard when it holds a link. "Read", or the keyboard's Go, fills both ends (`:211`, `:537-569`).
   - Reacts to: errors show inline. Snackbars warn when a link's end is over 3 km from a station.
 - **"Shinkansen" / "Local lines"** chips (only when the two routes differ): choose the route (`:220-223`).
-- **"Already went"**: opens the tick page for this route (`:236`). See Rapid check.
+- **"Already went"**: opens the tick page for this route (`:236`). See Bulk add.
 - **Stop name, item rows**: open the item's page (`:405`, `:438`).
 - **"Get off"** chip: toggles getting off at that stop. Stamps count only where you get off (`:426`).
 - **"Start trip" / "Stop trip"**
@@ -796,7 +791,7 @@ Reacts to:
 - Status: As built, to confirm.
 
 ## Trip report (`ui/TripReportScreen.kt`)
-The chosen day is saveable. Finds made without a place (Rapid check, "Already went", notebook pages, photo files) are left out (`:124`, `CollectionDao.kt:123`).
+The chosen day is saveable. Finds made without a place (Bulk add, "Already went", notebook pages, photo files) are left out (`:124`, `CollectionDao.kt:123`).
 - **Back arrow**: leaves the page (`:246`, `:260`). There is no BackHandler.
 - **Day chips** ("date · N finds")
   - Phone and tablet upright: chips. Tablet sideways: a list on the left.
@@ -810,7 +805,7 @@ The chosen day is saveable. Finds made without a place (Rapid check, "Already we
 - Status: As built, to confirm.
 
 ## Timeline (`ui/Timeline.kt`)
-Lists every find, including Rapid check and "Already went" finds.
+Lists every find, including Bulk add and "Already went" finds.
 - **Back arrow**
   - Phone: only when there is somewhere to go back to. Tablet: in My book's sheet (`:83`, `:87`).
 - **Day node** ("date", "N finds")
@@ -821,31 +816,17 @@ Lists every find, including Rapid check and "Already went" finds.
 - Empty: "Nothing collected yet…".
 - Status: As built, to confirm.
 
-## Rapid check (`ui/CollectionDeck.kt`) and "Already went" (`ui/CollectionCheck.kt`)
-Opened from My book › "Rapid check" (title "Rapid check").
+## Bulk add and "Already went" (`ui/CollectionCheck.kt`, groups in `ui/CheckGroups.kt`)
+Rapid check (the card deck) is gone since 0.8.5. Bulk add opens from + › Add › "Bulk add" and from the welcome screen's "Add manually" (route `bulk-add`).
 
-### Rapid check deck
-- **Back arrow / system Back**
-  - Does: one level at a time: card deck, then prefectures, then categories, then leave (`:103-109`, `:143-150`, `:187`, `:192`).
-  - Reacts to: on a tablet, Back follows `WideLayout.checkBack`.
-- **Category rows, then prefecture rows** ("have / total")
-  - Does: pick the category, then the prefecture (`:121`, `:135`, `:274`).
-  - Reacts to: sideways on a tablet, the prefectures list sits beside the deck. With no catalogue, "Load a catalogue first…".
-- **"Download N"** (card pictures)
-  - Does: asks first, with the count and size, then downloads (`:235-236`, `:252`).
-- **Card swipe**
-  - Does: a swipe right past 28 % of the width collects it now. A swipe left moves on. A shorter swipe springs back (`:342-351`).
-  - Also: "Collect" or "Not yet" fades in while you drag.
-  - Haptic: confirm on collect (`:310`).
-- **"Collect"**: the same as a swipe right. Haptic: confirm (`:381`).
-- **"Not yet"**: the same as a swipe left (`:379`).
-- **"Undo"**: takes back the last decision and removes the find it made (`:316-322`, `:380`).
-- **"Choose another prefecture"** (on "All checked"): back to the list (`:335`).
-- Reacts to:
-  - Rotation keeps the card number (`index` is saveable, `:299`). The pile is rebuilt from what is still to get (`:297`), so cards can be skipped.
-  - Rotation loses Undo's history (`:98`, `:100`).
-  - An Undo tapped before the save callback returns leaves the find in place (`:310`, `:318`).
-- Status: As built, to confirm.
+### Bulk add (0.8.5, owner 2026-12-30)
+- **Back arrow**: leaves the page without asking, even with tiles ticked.
+- **Search** ("Search stations, cards, places"): filters the tiles; a group whose name matches keeps all its tiles. The pager goes back to the first page; ticks stay.
+- **Tiles** (checkbox): tick or untick a thing. Collected things show a small check and cannot be ticked. Swipe the pager for the next group.
+- **"Collected: Today"**: opens a date picker with no future days; after OK it reads the day ("Collected: 3 Mar 2024"). The whole batch gets that day.
+- **"Add N"**: saves the ticked things on that day and shows "Added N" with "Undo".
+- Haptic: none.
+- Status: owner's design, 2026-12-30.
 
 ### "Already went" (from Trip; `tripDay = true`, `App.kt:494`)
 - **Back arrow**: leaves the page without asking, even with tiles ticked (`:144`).
@@ -893,6 +874,7 @@ Photos picked with "From your photos" in New collectible, or shared into Meguri.
   - Does: closes. While reading, or with anything to add, it asks "Stop adding?" first.
 - **Group names** ("Needs you", "New", "Adds photos", "Already added", "Skipped")
   - Does: nothing on tap; each stays pinned at the top while its rows scroll.
+  - A cover photo of a card not collected is under Adds photos, "Manhole cover photographed, 22 Dec 2026": the card stays not collected (owner, 2026-12-31). An Ekitag picked for a station's stamp is a new Ekitag under New, on the station's Ekitag or a new one of your own there, never photos added to the stamp.
   - New holds only things not collected yet and new custom spots. A photo of something already collected is always under Adds photos: "To the 22 Dec 2026 find" within the 30-minute rule, else "New visit, 23 Dec 2026". "Cover photo stays" shows only on Adds photos rows whose item already has a picture.
 - **A row**
   - Does: opens its sheet ("This photo"). There is no tick: every row in New and Adds photos is added.
@@ -945,11 +927,12 @@ Photos shared into Meguri from another app, or from Settings' review.
 - Status: As built, to confirm.
 
 ## Item photos (`ui/FindPhotos.kt`, on the place page)
-- **Photo square** (★ marks the cover): opens the photo dialog (`:187`, `:357`).
+- **Photo square** (★ marks the cover): opens the photo full screen (0.8.5).
+- **Label strip** at the foot of a photo square: opens the Label sheet (0.8.5, `ui/PhotoLabels.kt`).
 - **Empty square** ("Add: …"), or "Another photo"
   - Does: offers "Take a photo", "Choose from the gallery" or "Cancel" (`:188`, `:198-206`).
-- In the photo dialog:
-  - **"Type"** and **"Name (optional)"**: apply only on "Done" (`:241-246`).
+- In the Label sheet:
+  - **A label row** or **"Add a label"**: applies only on "Done"; a listed kind sets the photo's kind, a typed label keeps it.
   - **"Set as cover photo" / "Remove cover photo"**: change the cover and close (`:257`, `:261`).
   - **"Done"**: saves and closes (`:268`).
   - **"Remove photo"**: asks "Remove this photo?" (`:273-279`).
@@ -1023,6 +1006,7 @@ The open section is saveable, so it survives rotation.
 - **"Alerts" / "Suggestions" / "Backups" / "Updates"** switches (all on by default)
   - Does: each allows or blocks that kind of notification (`:821-836`).
   - Also: turning "Suggestions" on asks for gallery access and starts the new-photo watcher. Turning it off stops the watcher (`:803-808`).
+  - "Backups" also covers the weekly backup's failure notice and the reminder after 14 days without a backup (0.8.5, #363; `alerts/BackupNotices.kt`, `data/BackupReminder.kt`). A tap on any Backups notification opens Data & Backup. Nearby alerts stack under one summary, "3 places nearby", from the second alert; its tap opens Nearby. Get off, the two-minute station alert, Travelling Alerts and job notifications stay on their own (owner, 2026-12-31, option B, #363; `alerts/NearbyStack.kt`).
 
 ### Alerts (`ui/AlertsSection.kt`)
 Reacts to: returning to the page re-checks permissions and refreshes geofences (`:125-130`). The page redraws when alert settings change (`:120`).
@@ -1081,7 +1065,7 @@ Hidden while Alert type is Off (`:239`):
 Weekly backup page:
 - **Switch** (`:938-940`).
 - **"Where?"**: "Folder", "One file" or "Server" (`BackupPlaces.kt:38-59`). Each schedules the weekly job and runs one backup straight away (`AutoBackup.kt:92-127`).
-- **"Where"** row: changes the destination (`:955-957`).
+- **"Backup location"** row ("Folder not found" when the chosen folder is gone): changes the destination (`:955-957`).
 - **"Include photos"** (`:959-961`).
 - **"Keep"**: "Last 2" / "Last 4" / "Last 8". Hidden for One file (`:966-970`).
 - **"Run the weekly backup now"**: queues a backup and shows "Backing up…" (`:973-977`).
@@ -1108,6 +1092,7 @@ Custom types page:
 - On the Regions page:
   - Opening it refreshes the pack index (`:84`). Offline with no index, it says so; there is no retry button.
   - **"Update all (size)"**: downloads every changed pack (`:106-109`).
+  - A region with an update says "2.1 → 2.2" when the pack list gives its version and the phone knows its own, else "Update available" (0.8.5, #394, `CatalogueRegions.versionChange`).
   - **"Offline map (size)"** checkbox: starts unticked on a metered network (`:121`, `:143`).
   - **"Download (size)"**: downloads at once, with no confirm (`:146-152`).
   - **"Download the rest"** / **"Add map"**: download what is missing (`:164-181`).
@@ -1130,7 +1115,7 @@ Custom types page:
 - **"Shortcuts"**: a read-only list of the bar's holds and the launcher shortcuts (`:1105`, `:1163-1174`).
 - **"Take the tour again"**: starts the tour and closes Settings (`:1107`).
 - **"Show tips again"**: resets the tips and shows "Tips will show again." (`:1110-1112`).
-- **"Check for updates"**: once a day, from GitHub. On for a fresh install, off after an update from an older version (`:1115-1118`, `UpdateCheck.kt:80-90`).
+- **"Check for updates"**: once a day, from GitHub. On for a fresh install, off after an update from an older version (`:1115-1118`, `UpdateCheck.kt:80-90`). The same switch runs the daily region pack check (0.8.5, #394, `data/PackUpdateCheck.kt`); off, it never asks.
 - **"Logs"** (`:1120`) / **"About"** (`:1121`): open their pages.
 - About page:
   - **Version line**: copies the version and shows "Version copied" (`AboutPages.kt:131`).
@@ -1158,6 +1143,7 @@ Covered under Catalogue above. During onboarding, region choice happens in Nearb
 - **Trip notification**: a tap opens the app; "Stop" ends Trip.
 - **"Get off at …"**: a tap opens the station (`:232-263`).
 - **Update notification** "Meguri X is available" / "Tap to update.": opens the release page in the browser (`:207-221`).
+- **Region pack update notification** (0.8.5, #394) "Catalogue updates: Saitama, Tokyo" / "Tap to update them in Catalogue.": opens Settings › Catalogue, also when Settings is already open. Told once per pack list (`notifyPackUpdates`, `data/PackUpdateCheck.kt`).
 - **Job notification**: progress after 3 seconds, then the result. A tap opens the app (`DataJobs.kt:91-134`).
 - Haptic: the system's own notification sound and vibration; the app adds nothing.
 - Status: As built, to confirm.
@@ -1171,7 +1157,7 @@ Covered under Catalogue above. During onboarding, region choice happens in Nearb
   - Does: each step opens its own screen (`App.kt:555-569`, `Tour.kt:297-386`).
   - Reacts to:
     - The dim takes every other touch.
-    - System Back goes to the page underneath while the tour keeps running. There is no BackHandler (`Tour.kt:341`).
+    - System Back does the tour's "Back"; on the first step it ends the tour as "Skip tour" does (#288, `TourFlow.onBack`). It is registered at the overlay priority (`OverlayBack.kt`), so it comes before the page underneath, which used to get Back while the tour kept running.
     - The tour survives rotation.
 - **What's new** (after an update, never on a fresh install)
   - Phone: a dialog with the three latest version chips, "More" and "Close". Back or a tap outside closes it (`WhatsNew.kt:335-380`, `App.kt:176`).
@@ -1181,13 +1167,9 @@ Covered under Catalogue above. During onboarding, region choice happens in Nearb
   - **"I'm starting fresh"** / **"I already have some"** / **"I have a Meguri backup"** (`Onboarding.kt:134-147`). Owner rule (2026-12-02): a backup is offered in the onboarding in place of a catalogue file; it restores as Settings' Restore does and the app restarts on the collection.
   - **"Next"** asks for location (and notifications), then moves on whatever the answer (`:151-160`).
   - **Region rows**, **"Select all of Japan"**, **"Offline map"** (ticked by default, whatever the network), **"Load N regions"** (`:180-214`).
-  - **Picker "What do you already have?"**:
-    - A tile tap opens its card. Haptic: tick (`OnboardingPicker.kt:144`).
-    - "OK" on the card records the ticks. Haptic: tick (`:185`).
-    - "A to Z" / "Nearest", and "Done" / "Skip for now".
-  - **Finished**: "Done" / "Go to My book".
-  - Back: Permissions or Regions go back to Start. Finished acts as Done. The picker closes an open card first (`NearbyScreen.kt:390-397`, `OnboardingPicker.kt:108`).
-  - Rotation resets the onboarding to Start and loses the picks (`remember`, `Onboarding.kt:76`).
+  - After loading, "Add manually" opens Bulk add (0.8.5).
+  - Back: Permissions or Regions go back to Start (`NearbyScreen.kt`, the onboarding's BackHandler).
+  - Rotation resets the onboarding to Start (`remember`, `Onboarding.kt`).
 - Status: As built, to confirm.
 
 ---
@@ -1207,11 +1189,11 @@ Still open:
 6. **Double buzz on holds.** Do holds on the bar and island buzz twice (Compose's built-in long-press haptic plus the app's own)? Check on the Poco and the Tab S9.
 7. **Fan hover tick.** Is `TextHandleMove`, as the finger slides over fan buttons, an accepted third haptic, or should it follow the tap rule?
 8. **Page sheets after background.** On a tablet, a stowed page sheet comes back to full when the app returns from the background (`WidePages.kt:109-118`). Intended?
-9. **Rotation losing work.** These close on a turn of the phone: a scan in progress, Edit photo, the feedback sheet, the server dialog, the onboarding, Rapid check's Undo, and the merge. Rapid check also skips cards. Which of these should survive a turn?
+9. **Rotation losing work.** These close on a turn of the phone: a scan in progress, Edit photo, the feedback sheet, the server dialog, the onboarding, and the merge. Which of these should survive a turn?
 10. **Discard questions.** These close without asking while their siblings ask: Edit details' "Cancel", the server dialog's "Cancel", the Custom type dialog, "Already went", merge "Pick what to keep", and the photo dialog's tap outside. Should all of them ask?
 11. **Dead marking mode in My book.** Marking mode (`BookScreen.kt:143`, `:219-302`) can no longer be reached. Remove it, or bring it back?
 12. **Trip's back stack.** Trip from My book's ⋮ stacks on My book; Trip from the + card stacks on Nearby (`MenuButton.kt:43` vs `App.kt:508`). Which should Back return to?
 13. **Trip's "Stop trip" state.** The Trip page can still show "Stop trip" after the notification's Stop or the end of the day (`TripScreen.kt:118-120`). Should it re-read the state on resume?
-14. **Timeline vs Trip report.** A Timeline day made only of Rapid check or "Already went" finds opens Trip report on a different day (`TripReportScreen.kt:124`, `Timeline.kt:109`). Intended?
-15. **Backup texts.** The weekly-backup failure text says "Tap to choose where again", but the tap opens the Weekly backup page. The "Backups" notification switch promises results, but the weekly backup never posts one (`MoreScreen.kt:919`, `AutoBackup.kt:429-440`). Which should change: the words or the behaviour?
+14. **Timeline vs Trip report.** A Timeline day made only of Bulk add or "Already went" finds opens Trip report on a different day (`TripReportScreen.kt:124`, `Timeline.kt:109`). Intended?
+15. ~~**Backup texts.**~~ Answered (owner, 2026-12-31; #363): both. The behaviour: the weekly backup now posts a notice when it fails or loses its folder (once per failing spell), and a reminder comes after 14 days without a backup; both on Backups, opening Data & Backup. The words: the failure line is now "The last weekly backup failed. Choose where to save it again." (no "Tap"), so it fits the notice and the row; the row's tap still opens the Weekly backup page, where Where is.
 

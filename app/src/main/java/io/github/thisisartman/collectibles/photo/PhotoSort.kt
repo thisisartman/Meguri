@@ -13,8 +13,9 @@ import io.github.thisisartman.collectibles.data.PhotoKind
  *
  * The rules:
  *  - A card item (manhole or dam card): a photo filed as the card (`card`, `stamp`, or 0.3's `proof`) goes to the
- *    Card slot ([PhotoKind.STAMP]). A photo filed as the cover that shows a card's blue frame at all goes to the
- *    Card slot too, never cut to a circle. A photo with no kind given goes to the Card slot when a whole card is
+ *    Card slot ([PhotoKind.STAMP]). A photo filed as the cover in which a whole card is found goes to the Card slot
+ *    too; one with only part of a card's frame stays the cover, kept whole, never cut to a circle (owner, 2026-12-31:
+ *    a cover photo never collects the card). A photo with no kind given goes to the Card slot when a whole card is
  *    found. A photo filed as the place stays the place.
  *  - Cut to a circle only a real cover photo: filed as the cover and no card frame in it.
  *  - Cut to the card ([CardTrim]) only when a whole card is found ([CardTrim.Result.OK]); a card that can't be
@@ -53,7 +54,7 @@ object PhotoSort {
     fun sure(crop: Crop, cut: Boolean, cardCode: String?, itemCode: String?): Boolean =
         cut && (crop != Crop.CARD || (cardCode != null && (itemCode == null || cardCode == itemCode)))
 
-    fun isCardType(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD
+    fun isCardType(type: ItemType?) = type == ItemType.MANHOLE_CARD || type == ItemType.DAM_CARD || type == ItemType.PLACE_CARD
 
     fun isStationType(type: ItemType?) = type == ItemType.EKI_STAMP || type == ItemType.EKITAG
 
@@ -74,17 +75,27 @@ object PhotoSort {
      * A stamp type whose photo given no kind becomes its stamp when one is seen. Not your own Place (#296, owner
      * 2026-12-01): it has no Stamp square any more, since the stamp is a thing of its own at the place.
      */
-    private fun sortsToStamp(type: ItemType) = type != ItemType.PLACE && PhotoBundle.cropsStamp(type, PhotoKind.STAMP)
+    private fun sortsToStamp(type: ItemType) = type != ItemType.PLACE && type != ItemType.EKITAG && PhotoBundle.cropsStamp(type, PhotoKind.STAMP)
+    // Nor an Ekitag (owner, 2026-12-31): its own picture is a screenshot, and a stamp on paper is the station's stamp
 
-    fun decide(type: ItemType?, requested: String?, facts: Facts, cutStamps: Boolean = true): Decision {
+    fun decide(type: ItemType?, requested: String?, facts: Facts, cutStamps: Boolean = true, asked: Boolean = false): Decision {
         val req = norm(requested)
         val anyFrame = facts.card != null && facts.card != CardTrim.Result.NO_FRAME
         val wholeCard = facts.card == CardTrim.Result.OK
         val kind = when {
+            // A Type picked by hand in Add photos is kept, whatever the picture looks like (owner, 2027-01-01); a card
+            // is still its Card square on a card, and has no square on anything else
+            asked && req != null -> when {
+                isCardType(type) && (req == PhotoBundle.CARD || req == PhotoKind.PROOF) -> PhotoKind.STAMP
+                !isCardType(type) && req == PhotoBundle.CARD -> PhotoKind.OTHER
+                else -> req
+            }
             isCardType(type) -> when (req) {
                 PhotoKind.PLACE -> PhotoKind.PLACE
                 PhotoBundle.CARD, PhotoKind.STAMP, PhotoKind.PROOF -> PhotoKind.STAMP
-                PhotoKind.MANHOLE -> if (anyFrame) PhotoKind.STAMP else PhotoKind.MANHOLE
+                // Only a whole card found makes a cover photo the card: part of a frame in a cover photo leaves it the
+                // cover, which never collects the card (owner, 2026-12-31: only a card photo collects the card)
+                PhotoKind.MANHOLE -> if (wholeCard) PhotoKind.STAMP else PhotoKind.MANHOLE
                 null -> if (wholeCard) PhotoKind.STAMP else PhotoKind.OTHER
                 else -> req
             }

@@ -75,7 +75,6 @@ object TipId {
     /** Holding My book opens Settings (#315: its own tip, pointing at My book, after the rings one). */
     const val BOOK_HOLD = "book_hold"
     const val TRIP = "trip"
-    const val CHECK = "check"
     const val BACKUP = "backup"
     /** Nearby's Places / Collectibles help (#192): kept in [NearbyPrefs], but shown one at a time with the rest. */
     const val NEARBY_HELP = "nearby_help"

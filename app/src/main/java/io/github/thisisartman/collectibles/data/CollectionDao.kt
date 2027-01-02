@@ -12,21 +12,25 @@ import kotlinx.coroutines.flow.Flow
 /** A prefecture and a type with catalogue items on the phone. */
 data class CatalogueRegion(val prefecture: String, val type: ItemType)
 
+// A cover find (quantity 0, [CoverFind]) collects nothing: the counts, days and "still to get" go by finds with a quantity
+// A photo counts as an item's picture once it is collected: before, only a cover find has photos
+private const val COUNTS = "(a.quantity > 0 OR EXISTS (SELECT 1 FROM acquisition b WHERE b.item_id = i.id AND b.quantity > 0))"
+
 private const val ITEM_ROW = """
     SELECT i.*,
-      (SELECT COUNT(*) FROM acquisition a WHERE a.item_id = i.id) AS find_count,
-      (SELECT MAX(a.acquired_at) FROM acquisition a WHERE a.item_id = i.id) AS last_at,
+      (SELECT COUNT(*) FROM acquisition a WHERE a.item_id = i.id AND a.quantity > 0) AS find_count,
+      (SELECT MAX(a.acquired_at) FROM acquisition a WHERE a.item_id = i.id AND a.quantity > 0) AS last_at,
       COALESCE(
         (SELECT c.content_uri FROM photo c WHERE c.id = i.cover_photo_id AND c.missing = 0),
         (SELECT p.content_uri FROM photo p JOIN acquisition a ON p.acquisition_id = a.id
-           WHERE a.item_id = i.id AND p.missing = 0
+           WHERE a.item_id = i.id AND p.missing = 0 AND $COUNTS
            ORDER BY CASE WHEN p.role IN ('stamp', 'goshuin', 'ekitag', 'proof') THEN 0 ELSE 1 END,
              a.acquired_at IS NULL, a.acquired_at, a.created_at, p.created_at LIMIT 1)) AS photo_uri,
-      (SELECT MIN(a.acquired_at) FROM acquisition a WHERE a.item_id = i.id) AS first_at,
+      (SELECT MIN(a.acquired_at) FROM acquisition a WHERE a.item_id = i.id AND a.quantity > 0) AS first_at,
       (SELECT c.content_uri FROM photo c WHERE c.id = i.cover_photo_id AND c.missing = 0) AS cover_uri,
       (SELECT c.role FROM photo c WHERE c.id = i.cover_photo_id AND c.missing = 0) AS cover_role,
       (SELECT p.content_uri FROM photo p JOIN acquisition a ON p.acquisition_id = a.id
-           WHERE a.item_id = i.id AND p.missing = 0
+           WHERE a.item_id = i.id AND p.missing = 0 AND $COUNTS
            ORDER BY CASE WHEN p.role IN ('stamp', 'goshuin', 'ekitag', 'proof') THEN 0 ELSE 1 END,
              a.acquired_at IS NULL, a.acquired_at, a.created_at, p.created_at LIMIT 1) AS first_photo_uri
     FROM item i
@@ -52,7 +56,7 @@ interface CollectionDao {
         """
         SELECT * FROM item i
         WHERE i.lat IS NOT NULL AND i.lng IS NOT NULL AND i.type != 'EKITAG'
-          AND NOT EXISTS (SELECT 1 FROM acquisition a WHERE a.item_id = i.id)
+          AND NOT EXISTS (SELECT 1 FROM acquisition a WHERE a.item_id = i.id AND a.quantity > 0)
           AND i.none_here_at IS NULL
         """,
     )
@@ -63,7 +67,7 @@ interface CollectionDao {
         """
         SELECT * FROM item i
         WHERE i.lat IS NOT NULL AND i.lng IS NOT NULL AND i.type = 'EKITAG'
-          AND NOT EXISTS (SELECT 1 FROM acquisition a WHERE a.item_id = i.id)
+          AND NOT EXISTS (SELECT 1 FROM acquisition a WHERE a.item_id = i.id AND a.quantity > 0)
           AND i.none_here_at IS NULL
         """,
     )
@@ -114,11 +118,15 @@ interface CollectionDao {
 
     /** Finds dated in [from, to), oldest first, for the trip report (#61). Finds with no date are left out. */
     @Transaction
-    @Query("SELECT * FROM acquisition WHERE acquired_at >= :from AND acquired_at < :to ORDER BY acquired_at")
+    @Query("SELECT * FROM acquisition WHERE acquired_at >= :from AND acquired_at < :to AND quantity > 0 ORDER BY acquired_at")
     fun observeFindsBetween(from: Long, to: Long): Flow<List<FindWithPhotos>>
 
     @Query("SELECT COUNT(*) FROM acquisition WHERE item_id = :itemId")
     suspend fun findCount(itemId: String): Int
+
+    /** The finds that collect it: every find but a cover find ([CoverFind]). */
+    @Query("SELECT COUNT(*) FROM acquisition WHERE item_id = :itemId AND quantity > 0")
+    suspend fun collectingFindCount(itemId: String): Int
 
     /**
      * Removing a prefecture's pack (0.5): its catalogue items of one type that you have not touched. Items with a find
@@ -197,6 +205,17 @@ interface CollectionDao {
 
     @Query("UPDATE photo SET role = :role WHERE id = :id")
     suspend fun setPhotoRole(id: String, role: String)
+
+    /** A photo's label (item pages, Task 5.7): a built-in kind as its role with no label, or your own label over its role. */
+    @Query("UPDATE photo SET role = :role, label = :label WHERE id = :id")
+    suspend fun setPhotoRoleAndLabel(id: String, role: String, label: String?)
+
+    /** Every label typed on a photo, with the kind of thing it is on, for the Label sheet's choices. */
+    @Query(
+        "SELECT DISTINCT p.label AS label, i.type AS type, i.custom_type_id AS customTypeId FROM photo p " +
+            "JOIN acquisition a ON a.id = p.acquisition_id JOIN item i ON i.id = a.item_id WHERE p.label IS NOT NULL AND p.label != ''",
+    )
+    fun observePhotoLabels(): Flow<List<PhotoLabelRow>>
 
     /** A photo moved to another find (an Ekitag screenshot off a station stamp, [CollectionRepository.tidyPhotos]). */
     @Query("UPDATE photo SET acquisition_id = :findId WHERE id = :id")
@@ -292,6 +311,29 @@ interface CollectionDao {
     @Query("DELETE FROM item")
     suspend fun deleteAllItems()
 
+    // Card details (schema v12, item pages)
+    @Query("SELECT * FROM item_detail WHERE item_id = :itemId ORDER BY source, side, seq")
+    fun details(itemId: String): Flow<List<ItemDetail>>
+
+    @Query("SELECT * FROM item_detail ORDER BY item_id, source, side, seq")
+    suspend fun allDetails(): List<ItemDetail>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertDetails(rows: List<ItemDetail>)
+
+    @Query("DELETE FROM item_detail WHERE item_id = :itemId AND source = :source")
+    suspend fun deleteDetails(itemId: String, source: String)
+
+    @Query("DELETE FROM item_detail")
+    suspend fun deleteAllDetails()
+
+    /** A card read again replaces that card's earlier rows from the same source; the other source's rows stay. */
+    @Transaction
+    suspend fun replaceDetails(itemId: String, source: String, rows: List<ItemDetail>) {
+        deleteDetails(itemId, source)
+        insertDetails(rows)
+    }
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertItems(items: List<Item>)
 
@@ -350,7 +392,7 @@ interface CollectionDao {
     suspend fun photosOfFind(findId: String): List<Photo>
 
     /** When every find was made, catch-ups too: the one count Timeline, Trip report and My book share ([TripReport.days]). */
-    @Query("SELECT acquired_at FROM acquisition WHERE acquired_at IS NOT NULL ORDER BY acquired_at DESC")
+    @Query("SELECT acquired_at FROM acquisition WHERE acquired_at IS NOT NULL AND quantity > 0 ORDER BY acquired_at DESC")
     fun observeAllFindTimes(): Flow<List<Long>>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)

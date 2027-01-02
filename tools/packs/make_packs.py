@@ -4,6 +4,7 @@ Region packs (0.5): the catalogue cut into one file per prefecture and type, plu
 an index.json the app reads to know what it can download.
 
     python3 tools/packs/make_packs.py <catalogue.csv> <prefectures.json> <out dir> [--map JP-15=map-niigata.pmtiles ...]
+        [--previous <last release's index.json>]
 
 Catalogue packs are gzip CSV with the catalogue's own header, so the app imports them the same way as a catalogue
 file. Packs carry no sources (owner, 2026-12-03): `source_url` is emptied and the credit and status sentences come out
@@ -11,6 +12,8 @@ of `notes` (the credits are given once, in the data repository's licence file an
 Every row gets `availability`: `confirmed` where an official list says the thing is handed out there, else
 `unconfirmed`; a value already in the catalogue is kept. A station on two lines keeps both rows in its prefecture's pack. Map packs are PMTiles cut along a widened
 prefecture outline (tools/packs/README.md). Re-running with the same input gives the same files and checksums.
+With --previous, each prefecture gets a version (MAJOR.MINOR.PATCH) by comparing with the last release's index
+(region_versions.py, #394).
 """
 import csv
 import gzip
@@ -22,6 +25,9 @@ import re
 import shutil
 import sys
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from region_versions import region_versions  # noqa: E402
 
 # The kinds that come first (owner, 2026-11-11); the rest are optional downloads
 TYPES = {
@@ -43,6 +49,16 @@ DROP_SENTENCES = [
     r"No English name yet\.",
 ]
 NOT_CONFIRMED = "Paper stamp not confirmed at this station."
+
+# Optional columns of schema v12 (item pages). A pack whose rows all leave one empty is written without it, so a
+# catalogue that gains a column only changes the packs that use it (the app reads columns by name; older files have none)
+OPTIONAL_COLUMNS = ["building_spot", "handout_status", "handout_since", "official_text", "price_yen", "line_colour"]
+
+
+def pack_columns(header, group):
+    """The indexes of [header] a pack of [group] carries: all but the optional columns no row of it fills."""
+    return [i for i, name in enumerate(header)
+            if name not in OPTIONAL_COLUMNS or any(row[i].strip() for row in group)]
 
 
 def clean_notes(text):
@@ -71,11 +87,16 @@ def main(argv):
         return 2
     catalogue, prefs_path, out = argv[1], argv[2], argv[3]
     maps = {}
+    previous = None
     rest = argv[4:]
     while rest:
         if rest[0] == "--map" and len(rest) > 1:
             code, path = rest[1].split("=", 1)
             maps[code] = path
+            rest = rest[2:]
+        elif rest[0] == "--previous" and len(rest) > 1:
+            with open(rest[1], encoding="utf-8") as f:
+                previous = json.load(f)
             rest = rest[2:]
         else:
             print("unknown argument:", rest[0])
@@ -118,8 +139,9 @@ def main(argv):
         name = f"{code}-{slug}.csv.gz"
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
-        w.writerow(header)
-        w.writerows(group)
+        keep = pack_columns(header, group)
+        w.writerow([header[i] for i in keep])
+        w.writerows([row[i] for i in keep] for row in group)
         # mtime=0 so the same rows always give the same file and checksum
         with open(os.path.join(out, name), "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
             gz.write(buf.getvalue().encode("utf-8"))
@@ -148,12 +170,17 @@ def main(argv):
         })
 
     index = {"format": 1, "version": version, "packs": packs}
+    # A version per prefecture (#394); apps before 0.8.5 don't read it
+    if previous is not None:
+        index["regions"] = region_versions(packs, previous)
     with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
     total = sum(x["bytes"] for x in packs)
     print(f"{len(packs)} packs, {total / 1048576:.1f} MB, index.json written to {out}")
     for x in packs:
         print(f"  {x['id']:18} {x['bytes'] / 1024:9.1f} KB  {x.get('items', '')}")
+    for code, v in index.get("regions", {}).items():
+        print(f"  {code} version {(previous.get('regions') or {}).get(code, '-')} -> {v}")
     return 0
 
 

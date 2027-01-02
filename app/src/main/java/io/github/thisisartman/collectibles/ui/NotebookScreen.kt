@@ -116,7 +116,8 @@ internal class StampWork(
 private fun isStampTarget(r: io.github.thisisartman.collectibles.data.ItemRow, custom: Map<String, io.github.thisisartman.collectibles.data.CollectionType>): Boolean =
     when (r.item.type) {
         io.github.thisisartman.collectibles.data.ItemType.EKI_STAMP, io.github.thisisartman.collectibles.data.ItemType.ROADSIDE_STATION,
-        io.github.thisisartman.collectibles.data.ItemType.MUSEUM_STAMP, io.github.thisisartman.collectibles.data.ItemType.GOSHUIN -> true
+        io.github.thisisartman.collectibles.data.ItemType.MUSEUM_STAMP, io.github.thisisartman.collectibles.data.ItemType.GOSHUIN,
+        io.github.thisisartman.collectibles.data.ItemType.FERRY_STAMP -> true
         io.github.thisisartman.collectibles.data.ItemType.CUSTOM -> r.item.customTypeId?.let { custom[it] }?.category() == Category.STAMP
         else -> false
     }

@@ -32,6 +32,26 @@ class StationPairTest {
     @Test fun aStationWithoutAnEkitagIsJustItsStamp() =
         assertEquals("yairo-stamp" to null, stationPair(rows, "yairo-stamp")!!.let { it.first.item.id to it.second?.item?.id })
 
+    // Kind-swap leftover (2026-12-31): at a station with several companies each stamp shows its own company's Ekitag
+    private fun keyed(id: String, type: ItemType, key: String, line: String? = null) = ItemRow(
+        Item(id = id, type = type, catalogKey = key, nameJa = "十日町駅", origin = Origin.CSV_IMPORT, lat = 37.134697, lng = 138.755940,
+            lineName = line, createdAt = 1, updatedAt = 1),
+        findCount = 0, lastAt = null, photoUri = null,
+    )
+
+    @Test fun eachCompanysStampOpensWithItsOwnCompanysEkitag() {
+        val toka = listOf(
+            keyed("s-jr", ItemType.EKI_STAMP, "EKI_STAMP:十日町駅"), keyed("s-hk", ItemType.EKI_STAMP, "EKI_STAMP:十日町駅:HOKUETSU"),
+            keyed("t-jr", ItemType.EKITAG, "EKITAG:十日町駅", "飯山線"), keyed("t-hk", ItemType.EKITAG, "EKITAG:十日町駅:HOKUETSU", "ほくほく線"),
+        )
+        fun pair(id: String) = stationPair(toka, id)?.let { it.first.item.id to it.second?.item?.id }
+        assertEquals("s-jr" to "t-jr", pair("s-jr"))
+        assertEquals("s-hk" to "t-hk", pair("s-hk"))
+        assertEquals("s-jr" to "t-jr", pair("t-jr"))
+        assertEquals("s-hk" to "t-hk", pair("t-hk"))
+        assertEquals(mapOf("s-jr" to "t-jr", "s-hk" to "t-hk"), ekitagByStamp(toka).mapValues { it.value.item.id })
+    }
+
     @Test fun otherThingsAndLoneEkitagsKeepTheirOwnPage() {
         assertNull(stationPair(rows, "card"))
         assertNull(stationPair(rows, "lone-tag"))

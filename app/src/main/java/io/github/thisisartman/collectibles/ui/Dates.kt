@@ -69,6 +69,12 @@ object Dates {
         }.timeInMillis
     }
 
+    /**
+     * The day a date picker opens on: [date]'s local day, else today's (Poco, 2027-01-01: Add photos' picker was given
+     * the time now, read as a UTC day, and opened on 31 Dec at 05:30 on 1 Jan in Japan).
+     */
+    fun pickerStart(date: Long?, nowMs: Long, tz: TimeZone = TimeZone.getDefault()): Long = pickerDay(date ?: nowMs, tz)
+
     /** Whether a day in the date picker is today or before, by the local calendar (no future dates). */
     fun notFuture(utcMs: Long, nowMs: Long, tz: TimeZone = TimeZone.getDefault()): Boolean = utcMs <= pickerDay(nowMs, tz)
 }
@@ -78,6 +84,13 @@ fun dateText(ms: Long): String = Dates.day(ms, LocalConfiguration.current.locale
 
 @Composable
 fun dateTimeText(ms: Long): String = Dates.dayTime(ms, LocalConfiguration.current.locales[0])
+
+/** A month and year ("Nov 2026", "2026年11月"), for Last confirmed on Way there (item pages, Round 5). */
+@Composable
+fun monthText(ms: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMM"), locale).format(java.util.Date(ms))
+}
 
 /** A day without its year when it is this year ("21 Nov", "11月21日"), for the Trip report's day chips (#147). */
 @Composable

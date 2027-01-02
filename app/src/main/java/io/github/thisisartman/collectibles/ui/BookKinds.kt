@@ -86,10 +86,14 @@ object BookKinds {
     /** One collection inside a kind: a line's stamps, a prefecture's cards, or all of an open-ended kind. */
     data class Group(val key: String, val lineId: String?, val prefecture: String?, val rows: List<ItemRow>, val collected: Int, val total: Int?)
 
-    val ORDER = listOf(ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.PLACE)
+    val ORDER = listOf(
+        ItemType.MANHOLE_CARD, ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.PLACE_CARD,
+        ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.FERRY_STAMP, ItemType.PLACE,
+    )
 
-    /** Goshuin and museum stamps have no fixed list, so they count up with no total. */
-    fun openEnded(type: ItemType) = type == ItemType.GOSHUIN || type == ItemType.MUSEUM_STAMP || type == ItemType.PLACE
+    /** Goshuin, museum stamps, place cards and ferry stamps have no fixed list, so they count up with no total. */
+    fun openEnded(type: ItemType) = type == ItemType.GOSHUIN || type == ItemType.MUSEUM_STAMP || type == ItemType.PLACE ||
+        type == ItemType.PLACE_CARD || type == ItemType.FERRY_STAMP
 
     fun rowsOf(key: String, rows: List<ItemRow>): List<ItemRow> =
         if (key.startsWith("custom:")) rows.filter { it.item.type == ItemType.CUSTOM && it.item.customTypeId.orEmpty() == key.removePrefix("custom:") }
@@ -105,7 +109,9 @@ object BookKinds {
             )
         }
         val custom = rows.filter { it.item.type == ItemType.CUSTOM }.groupBy { it.item.customTypeId.orEmpty() }
-            .toSortedMap(compareBy(customOrder))
+            // Ties broken by id: a sorted map takes keys that compare equal as one (adding matrix, 2026-12-31: categories
+            // made at the same moment, or any two with the default order, were one tile)
+            .toSortedMap(compareBy(customOrder).thenBy { it })
             .map { (id, of) -> Kind("custom:$id", ItemType.CUSTOM, id, of.count { it.collected }, of.size, 1) }
         return builtIn + custom
     }
@@ -157,6 +163,8 @@ private fun kindPlural(type: ItemType): Int = when (type) {
     ItemType.MUSEUM_STAMP -> R.string.type_museum_plural
     ItemType.ROADSIDE_STATION -> R.string.type_roadside_plural
     ItemType.PLACE -> R.string.type_place_plural
+    ItemType.PLACE_CARD -> R.string.type_place_card_plural
+    ItemType.FERRY_STAMP -> R.string.type_ferry_plural
     else -> type.label()
 }
 
