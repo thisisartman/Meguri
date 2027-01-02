@@ -28,7 +28,8 @@ class BundledRailTest {
     }
 
     @Test fun chichibuRailwayRunsHanyuToMitsumineguchi() {
-        val line = rows.filter { it.lineId == "CHICHIBU_MAIN" }.sortedBy { it.lineSeq }
+        // the line's stations; its Ekitag rows carry the line but no line_seq
+        val line = rows.filter { it.lineId == "CHICHIBU_MAIN" && it.lineSeq != null }.sortedBy { it.lineSeq }
         assertEquals(38, line.size)
         assertEquals("羽生駅" to 1, line.first().nameJa to line.first().lineSeq)
         assertEquals("三峰口駅" to 38, line.last().nameJa to line.last().lineSeq)

@@ -80,6 +80,15 @@ private const val TRIP_REPORT = WideRoutes.TRIP_REPORT
  * this needs no rows and works before they load.
  */
 fun NavHostController.openItem(id: String) = navigate("item/" + android.net.Uri.encode(id))
+/**
+ * Add photos, replacing any Add photos list already open (and the pages opened from it). The list lives in one
+ * place, so a second share used to leave the first list under the new one, showing the finished batch as an empty
+ * page after Done (Poco, 2027-01-01).
+ */
+fun NavHostController.openAddPhotos() = navigate(WideRoutes.ADD_PHOTOS) {
+    popUpTo(WideRoutes.ADD_PHOTOS) { inclusive = true }
+    launchSingleTop = true
+}
 /** The map with this thing's pin picked and in view (the map button on an item page). */
 fun NavHostController.showOnMap(id: String) { MapPick.ask(id); openMap(MapSection.ALL) }
 /** A place (#192), by any thing at it; [open] is the thing whose card shows open. */
@@ -297,7 +306,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
             }
             AppRequest.StartTrip -> if (!startTrip(context, alertsVm, askFirst = true)) tripPerms.launch(foregroundAlertPermissions())
             // Photos shared from the gallery open the same review as Choose photos (trial 0.8.2, F27.44)
-            is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.navigate(WideRoutes.ADD_PHOTOS) }
+            is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.openAddPhotos() }
             is AppRequest.TripLink -> { vm.tripLink.value = r.text; nav.navigate("trip") { popUpTo(NEARBY); launchSingleTop = true } }
             is AppRequest.Attach -> vm.attachPhoto(r.itemId, r.uri) { nav.openItem(r.itemId) }
             // Take photo on the suggestion after a collect (#228): the camera, the picture as the find's place photo
@@ -537,13 +546,13 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     }
                     composable(WideRoutes.NEW) {
                         Sheet(vm, nav, WideRoutes.NEW) {
-                            NewItemScreen(vm, onBack = { nav.popBackStack() }, onSaved = { itemId, findId, withPhoto ->
+                            NewItemScreen(vm, onBack = { nav.popFrom(it) }, onSaved = { itemId, findId, withPhoto ->
                                 // The new item's page replaces the form, so Back goes to where + was pressed
                                 nav.popBackStack()
                                 nav.openItem(itemId)
                                 if (withPhoto) photo.capture(findId)
                             }, onExisting = { itemId -> nav.popBackStack(); nav.openItem(itemId) },
-                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.navigate(WideRoutes.ADD_PHOTOS) },
+                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.openAddPhotos() },
                                 onBulk = { nav.navigate(WideRoutes.BULK_ADD) })
                         }
                     }
@@ -551,10 +560,10 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     composable(WideRoutes.ADD_PHOTOS) {
                         Sheet(vm, nav, WideRoutes.ADD_PHOTOS) {
                             AddPhotosScreen(vm,
-                                onClose = { nav.popBackStack() },
+                                onClose = { nav.popFrom(it) },
                                 // Done after Add: back to where Add photos was opened. From a share there is no New
                                 // collectible behind it: then only the list closes
-                                onFinished = { if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack() },
+                                onFinished = { if (nav.currentBackStackEntry?.id == it.id && !nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popFrom(it) },
                                 // A row of the list after Add: its item's page, and Back returns to the list (round 2 Flow)
                                 onOpenItem = { id -> nav.openItem(id) },
                                 // A region a read name is in: Catalogue, where its download shows its size first

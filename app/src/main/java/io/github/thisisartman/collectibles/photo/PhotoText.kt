@@ -10,6 +10,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import io.github.thisisartman.collectibles.data.PhotoSuggest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -31,6 +32,11 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val text: String, val width: Int, val height: Int, val cover: Boolean = false, val preview: String? = null,
         /** From a [read] with `deep`: a stamp found on paper by its shape ([StampCrop.plan]), with no card or cover. */
         val stamp: Boolean = false,
+        /**
+         * From a [read] with `deep`: a manhole card, cut from the photo or told by what it prints, its code or the cover's
+         * position ([io.github.thisisartman.collectibles.data.PhotoSuggest.isCard]), whatever its frame colour.
+         */
+        val card: Boolean = false,
     )
 
     /**
@@ -55,7 +61,9 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         // A stamp is one ink: a photo of many colours is a cover, card or poster, whatever its shape (Poco check of
         // addphotos3: the coloured C001 cover was taken for a stamp)
         val stampFound = deep && card == null && !manyInks(bmp) && runCatching { StampCrop.plan(bmp) != null }.getOrDefault(false)
-        val cover = deep && card == null && !stampFound && runCatching {
+        // A cover only with no card in it, by its frame or by what the card prints (Poco check of 0.8.5: red and yellow
+        // framed cards, their code or position read, were filed as covers)
+        val cover = deep && card == null && !stampFound && !PhotoSuggest.isCard(false, plain) && runCatching {
             !CardTrim.looksLikeCard(bmp) && CoverCrop.find(bmp) != null
         }.getOrDefault(false)
         val s = min(1f, CLEAN_SIDE.toFloat() / max(bmp.width, bmp.height))
@@ -78,7 +86,10 @@ class PhotoText private constructor(private val reader: TextRecognizer) : AutoCl
         val sofar = (listOf(plain, more, cardText) + turned).filter { it.isNotBlank() }
         // A stamp whose name is still not read: cut by its shape and read on its own (round 6 on the phone)
         val stamp = if (deep && card == null && !cover && !named(sofar.joinToString("\n"))) runCatching { stampText(bmp, named) }.getOrDefault(emptyList()) else emptyList()
-        Read((sofar + stamp).filter { it.isNotBlank() }.joinToString("\n"), bmp.width, bmp.height, cover, preview, stamp = stampFound && !cover).also {
+        val all = (sofar + stamp).filter { it.isNotBlank() }.joinToString("\n")
+        // A code or position read in a later pass (the photo turned) makes it a card too, never a cover
+        val isCard = deep && PhotoSuggest.isCard(card != null, all)
+        Read(all, bmp.width, bmp.height, cover && !isCard, preview, stamp = stampFound && !cover && !isCard, card = isCard).also {
             if (small !== bmp) small.recycle()
             cleaned?.recycle()
             bmp.recycle()

@@ -184,8 +184,8 @@ class PhotoRecutTest {
     }
 
     @Test fun thePassNeverMovesAPhoto() {
-        // A cover photo that shows a card frame sorts to the card: the pass leaves it where it is
-        val d = PhotoSort.decide(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, PhotoSort.Facts(card = CardTrim.Result.FRAME_CUT_OFF))
+        // A cover photo in which a whole card is found sorts to the card: the pass leaves it where it is
+        val d = PhotoSort.decide(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, PhotoSort.Facts(card = CardTrim.Result.OK))
         assertEquals(PhotoKind.STAMP, d.kind)
         assertFalse(PhotoRecut.fits(PhotoKind.MANHOLE, d))
         assertTrue(PhotoRecut.fits(PhotoKind.MANHOLE, PhotoSort.decide(ItemType.MANHOLE_CARD, PhotoKind.MANHOLE, PhotoSort.Facts(card = CardTrim.Result.NO_FRAME))))

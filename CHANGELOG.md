@@ -28,6 +28,8 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Nearby alerts stack under one notification, "3 places nearby" (「近くに3か所」), once there are two or more; a tap on it opens Nearby. Get off, "You are at …" after two minutes at a station, Travelling Alerts and the backup notifications stay on their own
 - Region updates found by themselves: once a day, while "Automatically check for updates" is on, Meguri checks the region downloads and, when a region on your phone has a newer one, a notification names it ("Catalogue updates: Saitama, Tokyo"). Tap it for Settings › Catalogue and "Update all". It asks only the site the region downloads come from, never with the switch off, and tells about each update once (#394)
 - Catalogue: a region with an update shows its version and the new one, such as "2.1 → 2.2", once the region downloads carry versions; until then it says "Update available" as before. Major means new kinds of place, minor new places, patch fixes (#394)
+- Ekitag at Higashi-Hanno, Hanno and Kawagoe in Saitama, so they can be collected
+- Ekitag at every Saitama, Tokyo and Gunma station that jeki's announcements name and Meguri has: 218 stations in Saitama, 335 in Tokyo and 8 in Gunma, from JR East, Tokyo Metro, Seibu, Tobu, Keio, Odakyu, Tokyu, Keisei, the Chichibu Railway, the New Shuttle, the Saitama Railway, the Rinkai Line, the Yurikamome and the Tokyo and Tama monorails. Where two operators each have a tag at a station, such as Ikebukuro with four, each is an Ekitag of its own, with its own square on the station page. Niigata gains 24 Echigo Tokimeki and Hokuetsu Express tags
 
 ### Improved
 - Back on a page's Photos tab or its collectibles tab goes to Info first; on Info, Back leaves the page as before. A sheet, a dialog or a full-screen photo open over the page still closes first, and the same goes for a page in a tablet's sheet
@@ -68,6 +70,45 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Get off, the two-minute station alert and Meguri's other single notifications each keep a card of their own. Android had bundled them into one collapsed "Meguri" card that showed only Get off, with the station alert hidden inside it. Only Nearby alerts share a stack
 - Turning the weekly backup off takes its failure notification away
 - The Weekly backup page's "Where" row is "Backup location", and a folder that can no longer be found says "Folder not found" instead of "Folder, ?"
+- Map: things a few metres apart, such as Kawagoe Station's stamp and the manhole card at its tourist office, sit side by side around their spot, and groups open into single pins from one zoom level earlier. At close zoom, tapping a group whose things all share one spot shows them around it, without zooming; a tap on the map or zooming out puts them back in their group
+- Map: the blue dot showing where you are is drawn above every pin and group, so it is never hidden. Its soft halo stays under the pins
+- Every station stamp and Ekitag names its city, town or Tokyo ward: 875 stations had none, Hanno and Hon-Kawagoe among them, so searching a city found its other stations but not these
+- Add photos knows the Ekitag app's "stamp acquired" screen by its スタンプ獲得 line and files it as an Ekitag of the station named above it, on the day printed under it. The name is matched exactly, never a close or nearby station: a Higashi-Hanno screen was taken for Minami-Senju. Where a station has an Ekitag per company, the one the stamp names (JR東日本) is taken, else it asks "Which railway's Ekitag?". A station with no Ekitag in the catalogue yet says so and offers its stamps, and one the catalogue lacks says "Not in the catalogue yet" and guesses nothing. Such a screen is no longer marked Already added because it looks like another station's screen
+- A station's stamp and its Ekitag are no longer swapped when you add photos. A screenshot is never filed as the station's stamp, and a stamp photo picked for an Ekitag goes on the station's stamp. Where a station has an Ekitag per company and the screenshot names none, Add photos asks "Which railway's Ekitag?" instead of taking the first. A screenshot picked for a station with no Ekitag in the catalogue yet becomes an Ekitag of your own at that station, not a photo on its stamp. Choosing a screenshot on a station stamp's tile does the same
+- A manhole cover photo no longer collects its card. Added to a card you have not collected (Add photos, Scan, a share, or the card's Manhole cover square), it is saved as a find of its own, "Manhole cover photographed", and shows in the card's Manhole cover square, while the card stays to get until you add the card itself or tap Collect. In Add photos such a row is under Adds photos as "Manhole cover photographed". A cover photo is never offered or filed as a station's stamp
+- A gallery photo chosen again on a collectible's page is no longer added a second time. When the picture is already on that thing or another one at the same place, nothing is added and "Already added to …" says so
+- Add photos: two copies of one picture in the same batch, picked for the same thing, are added once. The second copy shows under "Already added", with "Add anyway" in its sheet
+- Add photos: Tokamachi's Ekitag "stamp acquired" screen naming JR East goes on JR East's Ekitag; before, it asked "Which railway's Ekitag?"
+- My book: categories of your own made at the same moment, such as two lists in one place list file, each have their own tile and page; before, they were shown as one
+- Loading a catalogue: a row that reuses the key of something you have collected, but names another kind, is left out, and the message after loading says how many rows were left out. Before, it changed that thing's kind (a collected station stamp became a goshuin)
+- A manhole cover photo in which part of a card's frame shows stays a cover photo. Before, it went in the card's square and collected the card; only a photo with the whole card in it does that now. A cover shared with no type to a card you have not collected is read as a cover too, so it no longer collects the card
+- At a station with a stamp and an Ekitag for each company, such as Tokamachi, each company's stamp shows its own company's Ekitag on the station page and on Nearby, and the other tag is no longer hidden
+- A screenshot shared to a station's stamp, or chosen on New collectible for a new station stamp, goes on the station's Ekitag (a new Ekitag of your own there when it has none), as from the stamp's own tile. Other shared photos stay on the stamp
+- Notebook: the same stamp picture saved twice is added once
+- The card's own photo chosen on a card's page after you photographed its cover on the same visit joins that "Manhole cover photographed" find and collects the card, as in Add photos; before, it made a second find a few minutes later
+- Add photos: a photo added while Meguri is closed or stopped no longer leaves the thing collected without its photo. The photo is copied first, and the find and its photo are saved together, so either both are there or nothing is added
+- Add photos: a photo is only marked Already added when it is of the same thing. A stamp read as 八色駅 is no longer Already added to Kawagoe Station because it looks like Kawagoe's stamp, and an Ekitag screen of another day is a new visit, not Already added. Two screens of one station from two days in one batch are both added
+- Add photos: a row that makes visits on two days names both, "New visits, 20 and 21 Dec 2026" (「新しい訪問、2026年12月20日・21日」); before, it named only the first day
+- Add photos: a Type you pick in a photo's sheet is kept, even when the picture looks like another kind. The row then says what it looks like, such as "Looks like an Ekitag screen", with Switch to change to that kind
+- Add photos: the Collected date picker opens on the photo's day, or today. Before, in the early morning in Japan it opened on the day before
+- Add photos: "No date on the tag" shows only for an Ekitag; a stamp or a cover photo with no date has no line under Collected
+- Add photos: the name of a spot of your own shows how many of its 80 letters are used once you are close to the limit
+- Add photos: manhole cards with red or yellow frames are read as cards, no longer as manhole covers. A card is known by its white border and its printed code or cover position, whatever its frame colour, and a card whose whole code is read is never filed as a cover. When only part of the code is read, such as 298-A001, the town printed on the card picks the card, or its cards are offered. A card of a region not on the phone says what was read instead of "No name read": "02-398-B002" with "Aomori card" and the region's Download button, or "Aomori card. Aomori isn't in Meguri yet" when there is no region to download
+- Add photos: a blurry card photo whose cover position is read with its degree, minute or second marks misread is a card, no longer a manhole cover. A cover photo with no card in it stays a cover
+- Add photos: a card picked by part of its code shows what was read, its town and the part of the code, in its sheet, and the sheet no longer says "No name found" beside a match
+- Add photos: a find removed from its page after Add is no longer listed under Added when you go back
+- Sharing more photos while an Add photos list was open left the old list behind the new one, and Done then showed an empty page. A new share now replaces the open list.
+- A double tap on Done, or a second Back while a page was closing, could close the screen under it too and leave an empty page that Back could not leave. Back from Add photos, a place page or New item now closes only that screen, and never the last one.
+
+### Changed
+- Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected
+- Map: a group is a dark pill with its count in gold and dots in the colours of up to three kinds it holds, so you can see what is in it before you tap
+- Map: the blue dot showing where you are is larger, with a white edge and a soft shadow, and its halo is wider
+- Map: things on one spot spread wider, so each sits at least 48 dp from its neighbour and is easier to tap
+- Map: railway lines are a thin grey line, dashed only in tunnels, in place of the heavy black dashed line
+
+### Known limits
+- A backup made by this version and restored in an older version counts each "Manhole cover photographed" find as collected, so the card shows as collected there. The older version restores the backup's database as it is and counts every find. Restoring in this version or a newer one counts them correctly
 
 ## [0.8.4] - 2026-12-27
 
