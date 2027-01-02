@@ -143,9 +143,13 @@ fun AboutHeader() {
     }
 }
 
-/** One credit: name (opens the project), what it is used for, and the licence (opens the licence). */
+/**
+ * One credit: name (opens the project), what it is used for, and the licence (opens the licence). The address under
+ * it only with [showUrl], on Privacy, where which site you reach is the point; on the credit lists the linked name
+ * already opens it (review So1, #324)
+ */
 @Composable
-fun CreditRow(c: Credit) {
+fun CreditRow(c: Credit, showUrl: Boolean = false) {
     val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().then(if (c.url != null) Modifier.tapShape { openLink(context, c.url) } else Modifier).heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
@@ -154,7 +158,7 @@ fun CreditRow(c: Credit) {
         Column(Modifier.weight(1f)) {
             Text(c.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             Text(stringResource(c.use), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (c.url != null) Text(c.url.removePrefix("https://").removeSuffix("/"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showUrl && c.url != null) Text(c.url.removePrefix("https://").removeSuffix("/"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (c.licence != null && c.licenceUrl != null) TextButton(onClick = { openLink(context, c.licenceUrl) }) { Text(c.licence, maxLines = 1) }
     }
@@ -210,7 +214,7 @@ fun PrivacyPage() {
         // Reports from an item's page mail the developer too (0.8.5; were GitHub forms)
         Credit(stringResource(R.string.report_privacy_name), R.string.privacy_reports, null, null, null),
         Credit("Google Play services", R.string.privacy_play, "Privacy", "https://developers.google.com/ml-kit", "https://policies.google.com/privacy"),
-    ).forEach { CreditRow(it) }
+    ).forEach { CreditRow(it, showUrl = true) }
 }
 
 /**

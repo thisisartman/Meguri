@@ -152,6 +152,9 @@ dependencies {
     testImplementation("org.json:json:20261213")
     // A real SQLite on the JVM, for checking merges against the app's own schema (#209)
     testImplementation("org.xerial:sqlite-jdbc:3.41.2.2")
+    // The adding matrix (AddMatrixTest): the real repository on an in-memory database, run only with -PaddMatrix
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation(libs.androidx.test.core)
     // room-testing needs serialization 1.8; the test APK has to match the app, which got 1.7.3 through navigation
     implementation(libs.kotlinx.serialization.core)
     androidTestImplementation(libs.androidx.junit)
@@ -176,3 +179,18 @@ listOf("debug" to "dev", "release" to "release").forEach { (type, label) ->
 }
 
 // The offline map is no longer inside the app (0.5): it comes as region packs (tools/packs, data/RegionPacks.kt).
+
+// The adding matrix (AddMatrixTest) tries to break adding on purpose: its failing cases are findings, not a broken
+// build, so the usual test run leaves it out. With -PaddMatrix it runs alone and writes build/add-matrix/results.csv
+val addMatrix = providers.gradleProperty("addMatrix").isPresent
+tasks.withType<Test>().configureEach {
+    if (addMatrix) {
+        filter.includeTestsMatching("*.AddMatrixTest")
+        filter.isFailOnNoMatchingTests = false
+        ignoreFailures = true
+        maxHeapSize = "1536m"
+        systemProperty("addMatrix.out", layout.buildDirectory.dir("add-matrix").get().asFile.absolutePath)
+    } else {
+        exclude("**/AddMatrixTest*")
+    }
+}

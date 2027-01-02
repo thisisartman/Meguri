@@ -7,6 +7,9 @@
     <string name="catalogue_hide_parts">Hide what\'s in it</string>
     <string name="catalogue_cancel">Cancel the download of %1$s</string>
     <string name="catalogue_state_update">Update available</string>
+    <!-- A region with an update, both versions known (#394): "2.1 → 2.2" -->
+    <string name="catalogue_state_version">%1$s → %2$s</string>
+    <string name="catalogue_state_version_said">Update available, version %1$s to %2$s</string>
     <string name="catalogue_state_not">Not downloaded</string>
     <string name="catalogue_state_on_phone">On this phone</string>
     <string name="catalogue_state_waiting">Waiting</string>

@@ -86,6 +86,7 @@ class DataJobs @Inject constructor(
         val wasShown = shown
         stop()
         write(result)
+        if (result.job == DataJob.BACKUP && result.ok) io.github.thisisartman.collectibles.data.BackupReminder.backedUp(context, result.atMs)
         _results.value = _results.value + (result.job to result)
         // A long run told about in a notification ends in one too, as the person may be in another app by now
         if (wasShown && notifier.canPost(io.github.thisisartman.collectibles.alerts.NotifyCategory.BACKUPS)) {
@@ -133,10 +134,12 @@ class DataJobs @Inject constructor(
 
     private fun base() = NotificationCompat.Builder(context, AlertNotifier.CH_DATA)
         .setSmallIcon(R.drawable.ic_notification)
+        // A group of one, so Android does not bundle it with the alerts (owner, 2027-01-01)
+        .setGroup(io.github.thisisartman.collectibles.alerts.NearbyStack.groupOf(io.github.thisisartman.collectibles.alerts.NearbyStack.Kind.JOB, NOTIFICATION_ID))
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setContentIntent(
             PendingIntent.getActivity(
-                context, NOTIFICATION_ID, MainActivity.launchIntent(context),
+                context, NOTIFICATION_ID, MainActivity.pageIntent(context, tapPage(_running.value?.job ?: DataJob.BACKUP)),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             ),
         )
@@ -170,10 +173,14 @@ class DataJobs @Inject constructor(
             .commit()
     }
 
-    private companion object {
-        const val NOTIFICATION_ID = 7217
-        const val NOTIFY_AFTER_MS = 3_000L
-        const val NOTIFY_EVERY_MS = 500L
-        const val STATE_EVERY_MS = 100L
+    companion object {
+        private const val NOTIFICATION_ID = 7217
+        private const val NOTIFY_AFTER_MS = 3_000L
+        private const val NOTIFY_EVERY_MS = 500L
+        private const val STATE_EVERY_MS = 100L
+
+        /** A tap on a job's notification, running or done, opens Data & backup, where the job's row is (#363). */
+        @Suppress("UNUSED_PARAMETER")
+        fun tapPage(job: DataJob): String = MoreStart.DATA
     }
 }

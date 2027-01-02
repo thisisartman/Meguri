@@ -126,11 +126,14 @@
     <string name="more_auto_sub_off">オフ</string>
     <string name="more_auto_sub_on">オン。最初のバックアップを準備中です。</string>
     <string name="more_auto_sub_last">オン。前回のバックアップ：%1$s</string>
-    <string name="more_auto_sub_failed">前回の毎週のバックアップに失敗しました。タップして保存先を選び直してください。</string>
+    <string name="more_auto_sub_failed">前回の毎週のバックアップに失敗しました。保存先を選び直してください。</string>
     <string name="more_auto_now">毎週のバックアップを今すぐ実行</string>
     <string name="more_import">カタログを読み込む（CSV）</string>
     <string name="more_import_done">カタログを読み込みました：新規%1$d件、更新%2$d件、路線%3$d本</string>
     <string name="more_import_same">カタログは最新です：アイテム%1$d件、路線%2$d本</string>
+    <plurals name="more_import_kinds_kept">
+        <item quantity="other">%d行は読み込みませんでした：集めたものの種類が変わるためです。</item>
+    </plurals>
     <string name="more_import_none">このファイルにカタログの行がありません。カタログのCSVですか？</string>
     <string name="more_import_failed">カタログを読み込めませんでした：%1$s</string>
     <string name="more_logs">ログ</string>
@@ -172,6 +175,9 @@
     <string name="alert_text_here">%1$s・ここです</string>
     <string name="alert_done">集める</string>
     <string name="alert_dismiss">閉じる</string>
+    <plurals name="nearby_stack">
+        <item quantity="other">近くに%dか所</item>
+    </plurals>
     <!-- Two minutes at a station (board 11) -->
     <string name="dwell_title">%1$sにいます</string>
     <string name="dwell_text">集められるもの：%1$s</string>
@@ -207,7 +213,7 @@
     <string name="welcome_other_ways">別の端末から移る場合は、設定 › データとバックアップ › バックアップを復元。カタログにないものも + で記録できます。</string>
 
     <!-- Colour setting (#57, Legion) -->
-    <string name="look_device_colours_sub">Meguriの色の代わりに、壁紙に合わせた端末の色を使います。種類ごとの色は変わりません。</string>
+    <string name="look_device_colours_sub">壁紙に合わせた色（種類ごとの色はそのまま）</string>
 
     <!-- Several photos per find (#54, Legion) -->
     <string name="photo_kind_stamp">スタンプ</string>
@@ -262,6 +268,8 @@
     <string name="collection_has_cost">支払った金額を記録する</string>
     <string name="more_my_collections">カテゴリー</string>
     <string name="quantity_times">×%1$d</string>
+    <string name="find_cover_only">マンホールを撮影</string>
+    <string name="find_cover_only_sub">カードを追加するか「集める」を押すまで、カードは未収集のままです。</string>
     <string name="find_edit_title">この記録</string>
     <string name="find_quantity">数</string>
     <string name="find_cost">支払った金額</string>
@@ -594,7 +602,9 @@
     <string name="look_colours_wallpaper">壁紙</string>
     <string name="look_language_old">このAndroidでは言語はスマホの設定で変えます。タップすると設定が開きます。</string>
     <string name="help_whats_new">新機能</string>
-    <string name="help_logs_sub">アプリの記録。不具合のときに送ってください</string>
+    <string name="help_whats_new_sub">%1$sの変更点</string>
+    <string name="help_changelog_sub">すべてのバージョンと変更点</string>
+    <string name="help_logs_sub">不具合の報告用</string>
     <string name="help_about_sub">バージョン、ライセンス、クレジット</string>
     <string name="alerts_when">通知モード</string>
     <string name="alerts_mode_off">オフ</string>
@@ -661,7 +671,8 @@
     <string name="about_version_copied">バージョンをコピーしました</string>
     <string name="about_credits">クレジット</string>
     <string name="about_sources">地図とデータの出典</string>
-    <string name="about_sources_intro">地図、場所、カタログの出典です。名前をタップするとサイトが、横のボタンでライセンスが開きます。</string>
+    <string name="about_sources_sub">地図・カード・駅・ダム</string>
+    <string name="about_sources_intro">地図、場所、カタログの出典です。</string>
     <string name="about_art">フォントとアイコン</string>
     <string name="about_inspired">参考にしたアプリ</string>
     <string name="about_inspired_intro">Meguri が考え方を参考にしたアプリです。コードは使っていません。</string>
@@ -669,7 +680,7 @@
     <string name="credit_cashew">更新履歴のスタイル</string>
     <string name="credit_kashcal">更新履歴：リリースごとの変更の一覧（追加・変更・修正）</string>
     <string name="about_licences">サードパーティのライセンス</string>
-    <string name="about_licences_sub">Meguriが使っている%1$d個のライブラリ</string>
+    <string name="about_licences_sub">ライブラリ%1$d個</string>
     <string name="about_licences_intro">名前をタップするとプロジェクトが、横のボタンでライセンスが開きます。</string>
     <string name="about_legal">法的情報</string>
     <string name="about_privacy">プライバシー</string>
@@ -726,7 +737,7 @@
     <string name="photo_remove_title">この写真を削除しますか？</string>
     <string name="photo_missing">見つかりません</string>
     <!-- Region packs (0.5) -->
-    <string name="regions_intro">この端末で使用中：%1$s。</string>
+    <string name="regions_intro">この端末で使用中：%1$s</string>
     <string name="regions_offline">ダウンロードサーバーに接続できません。接続を確認して、もう一度開いてください。</string>
     <string name="regions_update_all">すべて更新 (%1$s)</string>
     <string name="regions_mobile_data">モバイルデータを使用</string>
@@ -756,6 +767,7 @@
     <string name="feedback_send">メールで送る</string>
     <string name="feedback_no_mail_app">メールアプリを開けませんでした。メールアプリを設定してからもう一度お試しください。</string>
     <string name="regions_builtin">カードとスタンプはアプリに入っています。ダウンロードしても記録はそのままで、更新と地図が追加されます。</string>
+    <string name="regions_builtin_no_map">カードとスタンプはアプリに入っています。ダウンロードしても記録はそのままで、更新が追加されます。</string>
     <string name="map_credits_title">地図データ</string>
     <string name="item_picture_open">カバー写真を開く</string>
     <plurals name="no_stamp_count"><item quantity="other">スタンプなし %d</item></plurals>
@@ -790,8 +802,8 @@
     <string name="place_add_photo">写真を追加</string>
     <string name="ring_a11y">%2$d件中%1$d件取得済み</string>
     <string name="look_nearby">近く</string>
-    <string name="look_switch_names">切り替えに名前を表示</string>
-    <string name="look_switch_names_sub">2つのアイコンの代わりに、「場所」と「スタンプ・カード」を件数つきで表示します</string>
+    <string name="look_switch_names">表示ボタンに名前</string>
+    <string name="look_switch_names_sub">「場所」と「スタンプ・カード」、件数つき</string>
     <string name="settings_list_sep">"、"</string>
     <string name="look_hand">画面の配置</string>
     <string name="look_hand_left">左</string>
@@ -804,7 +816,7 @@
     <string name="wide_sheet_show_page">ページを表示</string>
     <string name="settings_sub_look">テーマ、色、近く、言語</string>
     <string name="settings_sub_look_wide">テーマ、色、近く、配置、言語</string>
-    <string name="settings_sub_alerts">通知モード、距離、更新頻度、カテゴリー、おやすみ時間モード</string>
+    <string name="settings_sub_alerts">モード、距離、頻度、おやすみ時間</string>
     <string name="settings_sub_notify">近くの通知、提案、バックアップ、アップデート</string>
     <string name="settings_sub_data">自分のカテゴリー、写真、カタログ、バックアップ、復元</string>
     <string name="settings_sub_catalogue">地域、オフライン地図、カードの画像、自分のリスト</string>
@@ -852,6 +864,11 @@
     <string name="addp_from_photo">写真の撮影日。</string>
     <string name="addp_by_you">あなたが設定。</string>
     <string name="addp_no_date">タグに日付がありません。</string>
+    <string name="addp_looks_ekitag">エキタグの画面のようです</string>
+    <string name="addp_looks_stamp">スタンプのようです</string>
+    <string name="addp_looks_card">カードのようです</string>
+    <string name="addp_looks_cover">マンホールのふたのようです</string>
+    <string name="addp_looks_switch">切り替える</string>
     <string name="addp_skip">スキップ</string>
     <string name="addp_done">完了</string>
     <string name="addp_custom_sub">あなたのものとして残ります。今後の更新で追加されたら、リストに移ります。</string>
@@ -878,6 +895,9 @@
     <string name="addp_line_to_latest">最新の記録へ</string>
     <string name="addp_line_new_visit">新しい訪問、%1$s</string>
     <string name="addp_line_new_visit_undated">新しい訪問</string>
+    <string name="addp_line_new_visits">新しい訪問、%1$s</string>
+    <string name="addp_line_cover_only">マンホールを撮影、%1$s</string>
+    <string name="addp_line_cover_only_undated">マンホールを撮影</string>
     <string name="addp_line_custom">新しいカスタムスポット</string>
     <string name="addp_line_read_as">「%1$s」と読み取り</string>
     <string name="addp_line_same_visit">%1$sと同じ訪問？</string>
@@ -886,6 +906,13 @@
     <string name="addp_line_not_in_regions">まだ地域のリストにありません</string>
     <string name="addp_line_unclear">読み取りが不鮮明</string>
     <string name="addp_line_unknown">何か分かりません</string>
+    <string name="addp_line_not_in_catalogue">まだカタログにありません</string>
+    <string name="addp_line_card_of">%1$sのカード</string>
+    <string name="addp_line_card_not_in_meguri">%1$sのカード。%1$sはまだMeguriにありません</string>
+    <string name="addp_line_card_not_in_catalogue">この番号のカードは地域のリストにありません</string>
+    <string name="addp_line_which_company">どの鉄道会社のエキタグ？</string>
+    <string name="addp_line_no_ekitag">この駅のエキタグはまだカタログにありません</string>
+    <string name="addp_cand_name_company">名前が一致、%1$s</string>
     <string name="addp_ask">%1$s？</string>
     <string name="addp_yes">はい</string>
     <string name="addp_name_it">名前を付ける</string>
