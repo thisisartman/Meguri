@@ -28,7 +28,7 @@
     <string name="update_notify_title">Meguri %1$s is available</string>
     <string name="channel_backup_failed">Failed backups</string>
     <string name="channel_backup_failed_sub">When the weekly backup fails</string>
-    <string name="backup_failed_notice">Weekly backup failed: choose a new folder.</string>
+    <string name="backup_failed_notice">Failed: choose a new folder.</string>
     <string name="backup_remind_never">No backup yet</string>
     <plurals name="backup_remind_days">
         <item quantity="one">No backup for %1$d day</item>
