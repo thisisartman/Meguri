@@ -243,6 +243,42 @@ class BackupRestoreTest {
         assertThrows(BackupError::class.java) { runBlocking { restore.inspect(Uri.fromFile(damaged)) } }
     }
 
+    /** Item pages (schema v12): a backup made before them restores with every row, the new fields empty. */
+    @Test fun aV11BackupRestoresWithTheNewFieldsEmpty() = runBlocking<Unit> {
+        seed()
+        val v11 = withEditedDb(export()) {
+            sql(
+                it, "DROP TABLE item_detail",
+                "ALTER TABLE item DROP COLUMN building_spot", "ALTER TABLE item DROP COLUMN handout_status",
+                "ALTER TABLE item DROP COLUMN handout_since", "ALTER TABLE item DROP COLUMN official_text",
+                "ALTER TABLE item DROP COLUMN price_yen", "ALTER TABLE photo DROP COLUMN label", "ALTER TABLE line DROP COLUMN colour",
+                "PRAGMA user_version = 11",
+            )
+        }
+        val info = restore.inspect(Uri.fromFile(v11))
+        assertEquals(11, info.schema)
+        restore.restore(info)
+        val d = db.dao()
+        assertEquals(2, d.itemCount()); assertEquals(2, d.findTotal()); assertEquals(1, d.photoTotal())
+        assertTrue(d.allDetails().isEmpty())
+        assertTrue(d.allItems().all { it.buildingSpot == null && it.handoutStatus == null && it.officialText == null && it.priceYen == null })
+        assertTrue(d.allPhotos().all { it.label == null })
+        assertTrue(d.allLines().all { it.colour == null })
+    }
+
+    @Test fun cardDetailsAndTheNewFieldsComeBack() = runBlocking<Unit> {
+        seed()
+        val d = db.dao()
+        d.upsertItem(item("a1").copy(buildingSpot = "改札横", priceYen = 500))
+        d.insertDetails(listOf(ItemDetail("d1", "a1", labelKey = "lot", value = "003", source = ItemDetail.SOURCE_CARD, side = "back", readAt = 9, sure = true)))
+        val file = export()
+        d.deleteAllDetails()
+        restore.restore(restore.inspect(Uri.fromFile(file)))
+        assertEquals(listOf("003"), d.allDetails().map { it.value })
+        assertEquals("改札横", d.item("a1")!!.buildingSpot)
+        assertEquals(500, d.item("a1")!!.priceYen)
+    }
+
     @Test fun refusesABackupFromANewerSchema() = runBlocking<Unit> {
         seed()
         val newer = withEditedDb(export()) { sql(it, "PRAGMA user_version = ${CollectiblesDb.VERSION + 1}") }

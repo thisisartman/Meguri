@@ -151,17 +151,6 @@ object WideLayout {
     fun paneBackInside(portrait: Boolean, pageOpen: Boolean, innerPage: Boolean): Boolean = if (portrait) pageOpen else innerPage
 
     /**
-     * What Back does in Collection check on a tablet (#151, #288), one level at a time. Upright as on a phone: the deck
-     * back to its prefectures, the prefectures back to the categories, then leave. Sideways the deck is already beside
-     * the prefectures, so Back goes from the prefectures to the categories, then leaves.
-     */
-    fun checkBack(portrait: Boolean, categoryOpen: Boolean, prefectureOpen: Boolean): CheckBack = when {
-        portrait && prefectureOpen -> CheckBack.PREFECTURES
-        categoryOpen -> CheckBack.CATEGORIES
-        else -> CheckBack.LEAVE
-    }
-
-    /**
      * Where every page's sheet opens on a tablet (#309, owner 2026-12-01): full, which upright is still only as tall as
      * the page (up to 90 %). So a page opens at the height it had before it could be dragged: a short page as tall as
      * its content, a long one at full; sideways at full height, as before.
@@ -279,7 +268,7 @@ object OneHanded {
 
 /**
  * How a page shows on a tablet (#302): every page sits between the corner islands, none full screen or in a narrow
- * column. [OWN]: the page draws its own sheet (Settings, Trip, Trip report, Collection check). [SIDE]: a sheet where
+ * column. [OWN]: the page draws its own sheet (Settings, Trip, Trip report). [SIDE]: a sheet where
  * Nearby's sits, on the hand's side, for pages laid out like a phone's. [WIDE]: a sheet between the islands, for a
  * photo or long lines. [MAP]: a map that fills the window under the islands.
  */
@@ -291,9 +280,10 @@ object WideRoutes {
     const val BOOK = "book"
     const val MORE = "more"
     const val TRIP = "trip"
-    const val CHECK = "check"
     const val TRIP_REPORT = "trip-report?day={day}"
     const val PLACE = "place/{id}?open={open}"
+    /** One collectible's own page (item pages, 0.8.5): a stamp, an Ekitag, a card, opened by itself. */
+    const val ITEM = "item/{id}"
     const val LINE = "line/{id}"
     const val MAP = "map/{section}?category={category}"
     const val CATEGORY = "category/{key}"
@@ -309,13 +299,15 @@ object WideRoutes {
     const val ADD_PHOTOS = "add-photos"
     const val TIMELINE = "timeline"
     const val TRIP_CHECK = "trip-check"
+    /** Bulk add, from the Add page and the welcome screen (0.8.5, owner 2026-12-30). */
+    const val BULK_ADD = "bulk-add"
     /** Unclassified finds, from My book (2026-12-22). */
     const val UNCLASSIFIED = "unclassified"
 
     /** The sheet a route takes on a tablet; null for the two tabs (Nearby and My book, under the islands anyway). */
     fun sheetOf(route: String?): RouteSheet? = when (route) {
-        MORE, TRIP, CHECK, TRIP_REPORT -> RouteSheet.OWN
-        PLACE, NEW, NEW_FOR_NOTEBOOK, ADD_PHOTOS, SHARE, STAMPS_MATCH, TIMELINE, TRIP_CHECK, UNCLASSIFIED, LINE, SHELF, CATEGORY, GROUP -> RouteSheet.SIDE
+        MORE, TRIP, TRIP_REPORT -> RouteSheet.OWN
+        PLACE, ITEM, NEW, NEW_FOR_NOTEBOOK, ADD_PHOTOS, SHARE, STAMPS_MATCH, TIMELINE, TRIP_CHECK, BULK_ADD, UNCLASSIFIED, LINE, SHELF, CATEGORY, GROUP -> RouteSheet.SIDE
         STAMPS, LOGS -> RouteSheet.WIDE
         MAP -> RouteSheet.MAP
         else -> null
@@ -324,9 +316,6 @@ object WideRoutes {
 
 /** One step of Back on a tablet's Nearby ([WideLayout.backStep]). */
 enum class WideBack { PIN, PLACE, SEARCH, LOWER }
-
-/** One step of Back in Collection check on a tablet ([WideLayout.checkBack]): to the prefectures, to the categories, or out. */
-enum class CheckBack { PREFECTURES, CATEGORIES, LEAVE }
 
 /** Width of each bottom-corner island column, and the side sheet's width (from the approved mockup). */
 val CORNER_W = WideLayout.CORNER_W_DP.dp

@@ -39,6 +39,15 @@ class TourFlowTest {
         assertEquals(0, TourFlow.back(0))
     }
 
+    // #288: the tour floats over the real pages, so system Back went to the page underneath (it popped the place page,
+    // or left Meguri on a Nearby step) while the tour kept running. Back now does the tour's own Back, and on the first
+    // step it ends the tour, as Skip tour does
+    @Test fun `system Back goes back one step, and from the first step ends the tour`() {
+        assertEquals(2, TourFlow.onBack(3))
+        assertEquals(0, TourFlow.onBack(1))
+        assertEquals(-1, TourFlow.onBack(0))
+    }
+
     @Test fun `offered once, never after it was taken or skipped`() {
         assertTrue(TourFlow.shouldOffer(done = false, offered = false))
         assertFalse(TourFlow.shouldOffer(done = false, offered = true))

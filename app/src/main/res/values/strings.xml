@@ -35,14 +35,9 @@
     <string name="here">here</string>
 
     <string name="book_title">My Book</string>
-    <string name="book_fold">Fold</string>
-    <string name="book_unfold">Unfold</string>
     <string name="complete">Complete</string>
     <string name="book_other_stations">Other stations</string>
     <string name="book_no_prefecture">No prefecture</string>
-    <string name="book_mark_owned">Rapid Check</string>
-    <string name="book_mark_done">Mark %1$d as collected</string>
-    <string name="book_marked">Marked %1$d</string>
     <string name="cancel">Cancel</string>
 
     <string name="item_your_record">Finds</string>
@@ -54,6 +49,8 @@
     <string name="open_closed_today">Closed today</string>
     <string name="open_today">Open today</string>
     <string name="open_may_vary">, dates may vary</string>
+    <string name="open_week_open">Open: %1$s</string>
+    <string name="open_week_closed">Closed: %1$s</string>
     <string name="item_office">Shrine or temple office</string>
     <string name="item_office_hours">Office hours</string>
     <string name="item_station">Station</string>
@@ -62,7 +59,6 @@
     <string name="item_wave_only">Wave %1$s</string>
     <string name="back">Back</string>
     <string name="nearby_finding">Finding your position…</string>
-    <string name="book_mark_choose">Choose the ones you have</string>
     <string name="item_finding_position">Finding location…</string>
     <string name="item_position_saved">Location saved</string>
     <string name="item_find_map">Map</string>
@@ -242,6 +238,8 @@
     <string name="kind_card">Card</string>
     <string name="kind_manhole">Manhole cover</string>
     <string name="kind_place">Location</string>
+    <string name="kind_back">Back</string>
+    <string name="kind_sign">Sign</string>
     <string name="kind_goshuin">Goshuin</string>
     <string name="kind_shrine">Shrine or temple</string>
     <string name="item_map_not_saved">The map for this place is not saved on this phone, so it needs internet here.</string>
@@ -276,8 +274,6 @@
     <string name="a11y_less">Decrease</string>
     <string name="a11y_more">Increase</string>
     <string name="nearby_tab_mine">Other</string>
-    <string name="check_title">Rapid Check</string>
-    <string name="check_hint">Tick what you already have. Swipe left or right for the next group.</string>
     <string name="check_nothing">Load a catalogue first; then you can tick what you already have.</string>
     <string name="check_tick_some">Tick the ones you have</string>
     <string name="check_added_count">Added %1$d to your collection</string>
@@ -369,9 +365,8 @@
     <string name="settings_collections_sub">None yet</string>
     <string name="photo_kind_label">Type</string>
     <string name="profile_today">today</string>
-    <string name="profile_open_map">Open map</string>
     <string name="profile_collections">Collections</string>
-    <string name="map_title_collected">Where you collected</string>
+    <string name="map_title_collected">My Map</string>
     <plurals name="profile_finds">
         <item quantity="one">find</item>
         <item quantity="other">finds</item>
@@ -387,7 +382,7 @@
     <string name="onb_backup_link">Have a Meguri backup? Import it</string>
     <string name="onb_already_how">How do you want to bring it in?</string>
     <string name="onb_manual">Add manually</string>
-    <string name="onb_manual_sub">Location by location, quickly select what you already have. You can add photos later.</string>
+    <string name="onb_manual_sub">Tick what you already have, group by group, with a search. You can add photos later.</string>
     <string name="onb_perm_title">What Meguri needs</string>
     <string name="onb_perm_sub">Android asks for each one next. You can change them any time in Settings.</string>
     <string name="onb_perm_location">Location</string>
@@ -413,23 +408,7 @@
         <item quantity="one">Load %d region</item>
         <item quantity="other">Load %d regions</item>
     </plurals>
-    <string name="onb_have_title">What do you already have?</string>
-    <string name="onb_have_sub">Search, tap a place, tick what you have there. Ticked ones are added as collected today; add photos later.</string>
     <string name="onb_have_search">Search stations, cards, places</string>
-    <string name="onb_have_done">Done</string>
-    <string name="onb_have_skip">Skip for now</string>
-    <string name="onb_ok">OK</string>
-    <plurals name="onb_added">
-        <item quantity="one">%d added</item>
-        <item quantity="other">%d added</item>
-    </plurals>
-    <plurals name="onb_finished_title">
-        <item quantity="one">%d added to My Book</item>
-        <item quantity="other">%d added to My Book</item>
-    </plurals>
-    <string name="onb_finished_how">Your finds are in My Book (bottom right), with your photos and details; open one there to add photos.</string>
-    <string name="onb_finished_profile">Go to My Book</string>
-    <string name="onb_finished_done">Done</string>
     <plurals name="profile_collections">
         <item quantity="one">category</item>
         <item quantity="other">categories</item>
@@ -439,6 +418,8 @@
     <string name="edit_name_ja">Name in Japanese</string>
     <string name="edit_name_en">Name in English</string>
     <string name="edit_address">Address</string>
+    <string name="edit_building_spot">Where in the building</string>
+    <string name="edit_building_spot_hint">For example, at the ticket office by the north exit</string>
     <string name="edit_hours">Hours</string>
     <string name="edit_notes">Notes</string>
     <string name="edit_position">Position on the map</string>
@@ -537,6 +518,10 @@
     <string name="photo_edit_failed">Couldn\'t save the photo</string>
     <string name="type_roadside">Roadside station</string>
     <string name="type_roadside_plural">Roadside stations</string>
+    <string name="type_place_card">Place card</string>
+    <string name="type_place_card_plural">Place cards</string>
+    <string name="type_ferry">Ferry stamp</string>
+    <string name="type_ferry_plural">Ferry stamps</string>
     <string name="type_place">Spot</string>
     <string name="edit_type">Type</string>
     <string name="type_place_plural">Spots</string>
@@ -715,7 +700,7 @@
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_sub">Your finds stay on this phone</string>
     <string name="about_developer">Developer</string>
-    <string name="credit_osm">Map data, station positions and places</string>
+    <string name="credit_osm">Map data, station positions, line colours and places</string>
     <string name="credit_openfreemap">Map tiles when online</string>
     <string name="credit_protomaps">Offline map pack</string>
     <string name="credit_nominatim">Finding a place when you add a collectible</string>
@@ -723,6 +708,7 @@
     <string name="credit_mlit_dams">Dam card list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_mlit_michi">Roadside station list. 出典：国土交通省ウェブサイト</string>
     <string name="credit_wikidata">Positions of some dams, and the list of cities, towns and villages for place search</string>
+    <string name="credit_wikipedia">Colours of railway lines missing from OpenStreetMap</string>
     <string name="credit_gsi">Shrine and temple map symbols. 出典：国土地理院</string>
     <string name="credit_noto">Map labels</string>
     <string name="credit_mplus">Names on Ekitag pictures</string>
@@ -752,16 +738,6 @@
     <string name="privacy_play">Position for alerts and reading cards run through Google Play services on this phone</string>
     <string name="photo_cover_auto">The first photo is shown until you choose one.</string>
     <string name="photo_cover_keep">Keep as cover photo</string>
-    <string name="check_no_prefecture">No prefecture</string>
-    <plurals name="check_left">
-        <item quantity="one">%1$d to check</item>
-        <item quantity="other">%1$d to check</item>
-    </plurals>
-    <string name="check_have">Collect</string>
-    <string name="check_not_yet">Not yet</string>
-    <string name="check_all_had">You have them all</string>
-    <string name="check_done">All checked</string>
-    <string name="check_pick_another">Choose another prefecture</string>
     <string name="remove">Remove</string>
     <string name="more_options">More options</string>
     <string name="item_remove">Remove collectible</string>
@@ -853,7 +829,6 @@
     <string name="wide_sheet_handle">Drag handle</string>
     <string name="wide_sheet_show">Show list</string>
     <string name="wide_sheet_show_page">Show page</string>
-    <string name="wide_check_pick">Choose a category, then a prefecture</string>
     <!-- Settings rows: what is inside each section, like Android's own Settings (owner, 2026-12-01) -->
     <string name="settings_sub_look">Theme, colours, Nearby, language</string>
     <string name="settings_sub_look_wide">Theme, colours, Nearby, alignment, language</string>
@@ -867,7 +842,7 @@
     <string name="trip_link_paste">Paste a Google Maps link</string>
     <!-- Add photos (owner, 2026-12-06) -->
     <string name="addp_from_photos">From your photos</string>
-    <string name="addp_from_photos_sub">Pick one or many. You check what Meguri read before anything is added.</string>
+    <string name="addp_from_photos_sub">Add collectibles from your photos</string>
     <string name="addp_choose">Choose photos</string>
     <string name="addp_or_type">Or type it in</string>
     <string name="addp_reading">Reading %1$d of %2$d</string>
@@ -1044,4 +1019,15 @@
     <!-- Add photos (owner, 2026-12-22) -->
     <string name="addp_region_download">Download %1$s</string>
     <string name="addp_region_update">Update %1$s</string>
+    <!-- Item pages: one page for every place and collectible (0.8.5) -->
+    <string name="page_tab_info">Info</string>
+    <string name="page_tab_stamps_ekitags">Stamps and Ekitags</string>
+    <string name="page_title_stamp">%1$s stamp</string>
+    <string name="page_title_ekitag">%1$s Ekitag</string>
+    <string name="page_show_on_map">Show on the map</string>
+    <string name="page_open_info">Open Info</string>
+    <string name="page_report">Report</string>
+    <string name="page_share">Share</string>
+    <string name="page_price">¥%1$s</string>
+    <string name="page_mark_counts">%1$s: %2$d collected, %3$d to collect</string>
 </resources>

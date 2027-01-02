@@ -34,6 +34,7 @@ python3 tools/packs/make_packs.py catalogue-packs.csv app/src/main/assets/map/pr
 - Stations, dams and roadside stations: a place already in the catalogue keeps its key and Japanese name and takes the list's English name; a new one is added. Goshuin comes from the list's catalogue-format file, with English names from its checked review list. Rows marked `drop` are left out.
 - Packs carry **no sources**: `source_url` is empty and the credit and status sentences are taken out of `notes`. The OpenStreetMap and ministry credits are given once, in the data repository's licence file and on the app's About page. The lists' own source columns never reach a pack.
 - Every row gets `availability`: `confirmed` where an official list says the thing is handed out there, else `unconfirmed`. Apps that don't know the column ignore it.
+- The optional columns of schema 12 (`building_spot`, `handout_status`, `handout_since`, `official_text`, `price_yen`, `line_colour`) go only into packs where a row fills them, so a pack that doesn't use them keeps its bytes and checksum. With the line colours of 2026-12-30 only `JP-11/stations` and `JP-13/stations` changed; with those of 2026-12-31 the Niigata lines have colours too, so `JP-10/stations`, `JP-15/stations` and `JP-15/ekitag` change as well (`python -m unittest tools/packs/test_make_packs.py`).
 
 ## Testing on a phone
 
