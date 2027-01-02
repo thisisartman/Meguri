@@ -83,9 +83,9 @@ There are no museum stamps in the bundled catalogue. Museum stamps exist only as
 
 **Collected and uncollected.** An item with at least one find is "Collected"; with none it is "Not collected" (`data/Entities.kt:194`, `state_collected`, `state_to_get`).
 
-**Every find has a date (#194).** There is no "had before Meguri" any more. The onboarding picker, Rapid check, My book's marking and the deck make a find dated the moment you add it, with no place or photo (`markOn`, via `BULK`); notebook stamps are dated on the day picked, or today. Schema v5 gave every older undated find its `created_at` and cleared `before_app`; the column stays so older backups still read, and they migrate the same way on restore. These finds show on the item page as a day without a time and appear on the Timeline and Trip reports.
+**Every find has a date (#194).** There is no "had before Meguri" any more. Bulk add (on the day picked, today to start with) and Already went (on the trip's day) make a find with no place or photo (`markOn`, via `BULK`); notebook stamps are dated on the day picked, or today. Schema v5 gave every older undated find its `created_at` and cleared `before_app`; the column stays so older backups still read, and they migrate the same way on restore. These finds show on the item page as a day without a time and appear on the Timeline and Trip reports.
 
-**Finds and their time (2026-12-22).** A find made from a photo with a time in it (Add photos, a share, an Ekitag screenshot) keeps the time the photo was taken and is a timed find (`MANUAL`). `BULK` means a catch-up with no time only: Rapid check, Already went, a notebook page saved with no date (today), a notebook page with a date (that day). A photo of something already collected goes on its latest find, unless it was taken on another day, or it is a second stamp or Ekitag taken more than 30 minutes from the one already there: then it starts a find of its own (`data/FindChoice.kt`). A photo file from a backup still joins the latest find when it has no date.
+**Finds and their time (2026-12-22).** A find made from a photo with a time in it (Add photos, a share, an Ekitag screenshot) keeps the time the photo was taken and is a timed find (`MANUAL`). `BULK` means a catch-up with no time only: Bulk add, Already went, a notebook page saved with no date (today), a notebook page with a date (that day). A photo of something already collected goes on its latest find, unless it was taken on another day, or it is a second stamp or Ekitag taken more than 30 minutes from the one already there: then it starts a find of its own (`data/FindChoice.kt`). A photo file from a backup still joins the latest find when it has no date.
 
 **Stations with several operators (2026-12-22).** A station on lines of different operators has a station stamp for each operator, and an Ekitag for each line that has one (Tokamachi: JR East on the Iiyama Line and Hokuetsu Express on the Hokuhoku Line, each with a stamp and an Ekitag). The catalogue import gives each operator its own item (`data/StationOperators.kt`): the main operator (JR when JR is there, else the one with the most lines there) keeps the station's key `EKI_STAMP:name`, so finds already made stay on it; another operator's item is `EKI_STAMP:name:OPERATOR` and points to the main item (`parent_item_id`). Each line's stations point to their own operator's stamp, and trains still change where operators meet (`RailGraph.from` counts a station's items as one stop). An Ekitag row with a line (`line_id`, no `line_seq`) gives its tag that line. No schema change. Stations already on the phone (from region packs, or a restored backup) are split the same way from their own lines once after the update and after a restore, and the Ekitags by line in the app's own catalogue are added at those stations (`CatalogAndBackup.ensureStationOperators`).
 
@@ -114,10 +114,10 @@ There are no museum stamps in the bundled catalogue. Museum stamps exist only as
 - Every other page opens on top, with a "Back" (icon) arrow at the top left. Page changes have no animation (`ui/App.kt:270-276`).
 - Phones in landscape: page content keeps a width of at most 640 dp, centred (`ui/App.kt`).
 - Tablets (the screen's short side is 600 dp or more, `ui/WideLayout.kt`, `WideLayout.isWide`): the bottom bar becomes two corner islands, like the grips of a game controller. Bottom left: "Nearby" with the gold + above it. Bottom right: "My book" with "Settings" above it. They work like the bar's buttons, holds included, and stay on screen on every page ("Settings" lit while it is open); from any page, "Nearby" or "My book" closes the open pages and goes to that tab. On "New item", adding shared photos or notebook stamps with unsaved changes, any island ("Nearby", "My book", "Settings", +) first asks the page's own "Discard changes?"; "Keep editing" stays on the page (`ui/Discard.kt`, `LeaveGuard`). Nearby's list is a sheet beside the islands (section 2.3, Tablets). My book and Settings are sheets between the islands over a map of where you collected (`ui/WidePages.kt`, `WidePanes`): in landscape the sheet reaches nearly to the top, with the list on the left and the chosen page on the right, the same way round for either hand; in portrait the sheet is only as tall as its content (at most 90 % of the screen) and a chosen page opens in it with a "Back" (icon) arrow (sections 2.12 and 2.21). What's new after an update opens in a sheet where Nearby's sits (section 2.23); from Settings it is a Settings page (section 2.21.11). No page opens full screen or in the old 640 dp column (`WideRoutes.sheetOf` lists each page's sheet):
-  - In the sheet where Nearby's sits (landscape: on your hand's side at full height, the map beside it; portrait: between the islands, at most 90 % of the screen): a place opened from anywhere but Nearby (My book's map, a tile, an alert), "New item", adding shared photos, matching notebook stamps, Timeline, "Already went", a category, a collection page and a line stamp book (`WidePageSheet`).
+  - In the sheet where Nearby's sits (landscape: on your hand's side at full height, the map beside it; portrait: between the islands, at most 90 % of the screen): a place opened from anywhere but Nearby (My book's map, a tile, an alert), "New item", adding shared photos, matching notebook stamps, Timeline, "Already went", "Bulk add", a category, a collection page and a line stamp book (`WidePageSheet`).
   - In a sheet between the islands nearly to the top (landscape) or between them (portrait): reviewing a notebook page's stamps, and Logs.
   - A scan's result: in the sheet where Nearby's sits, over the dimmed page, instead of a pop-up (`ScanReviewSheet`).
-  - "Where you collected" (section 2.20): the map fills the window under the islands.
+  - "My Map" (section 2.20): the map fills the window under the islands.
   - Full screen by design: the camera and the card scanner, which need the whole screen, and the photo viewer and editor (full-screen media).
 
   Back steps out one page at a time, as on a phone.
@@ -144,7 +144,7 @@ There are no controls.
 
 **How you get there.** It runs inside the Nearby sheet, over the map of Japan, while no catalogue is loaded (no item whose origin is not `USER`) (`ui/NearbyScreen.kt:169`, `ui/NearbyScreen.kt:241-257`). The search bar is hidden while it runs (`ui/NearbyScreen.kt:426`). The map stays on all of Japan, and the prefectures you choose are shaded in gold (`ui/NearbyScreen.kt:408-410`).
 
-The sheet sits at the height of its content, capped per step (60% of the screen for the first step, 75% for permissions, 40% while asking or loading, 60% for regions, 45% for the picker when pulled down, 50% for the closing sheet) (`ui/Onboarding.kt:80-92`).
+The sheet sits at the height of its content, capped per step (60% of the screen for the first step, 75% for permissions, 40% while asking or loading, 60% for regions) (`ui/Onboarding.kt`, `onboardingPeek`).
 
 **Step 1, start** (Welcome screen, two choices since 0.8.3; `ui/Onboarding.kt:137-151`).
 - Title "Welcome to Meguri".
@@ -155,7 +155,7 @@ The sheet sits at the height of its content, capped per step (60% of the screen 
 
 **Step 1b, "I already have a collection"** (`ui/Onboarding.kt:152-167`).
 - "Back" (icon) and the title "I already have a collection", then "How do you want to bring it in?".
-- Choice card "Add manually", with "Location by location, quickly select what you already have. You can add photos later.". Tap: go to step 2; after loading you get the picker (step 5).
+- Choice card "Add manually", with "Tick what you already have, group by group, with a search. You can add photos later.". Tap: go to step 2; after loading, Bulk add opens (section 2.17; 0.8.5, before it was a picker of places).
 - Choice card "Import a Meguri backup", with "Bring your collection back from a Meguri backup file". Tap: pick a backup file; the same question as Settings' Restore shows what the backup holds against what is here, photo access is asked if the backup has photos, then the collection comes back with a progress line in the sheet and the app restarts on it, with the onboarding over (`ui/OnboardingRestore.kt`). Offline maps are not in a backup: Catalogue offers them again. A catalogue file still loads from Settings, "Data & Backup", "Catalogue", "More options" (icon), "Load catalogue (CSV)".
 - Back, or the "Back" (icon), returns to step 1.
 
@@ -179,28 +179,9 @@ The sheet sits at the height of its content, capped per step (60% of the screen 
 - Note "More prefectures are coming."
 - Button "Load 1 region" / "Load %d regions", disabled while nothing is ticked. Tap: loads the chosen prefectures from the bundled catalogue and remembers the choice for later catalogue updates (`data/CatalogAndBackup.kt:57-76`).
 
-**Loading.** A spinner and "Loading…". When done: starting fresh, the onboarding ends and Nearby shows as normal; already having some, the picker opens.
+**Loading.** A spinner and "Loading…". When done the onboarding ends and Nearby shows as normal; after "Add manually", Bulk add opens over it (section 2.17), and its Back returns to Nearby.
 
-**Step 5, "What do you already have?" (picker).** (`ui/OnboardingPicker.kt`)
-- The sheet opens fully expanded. Pulled down, the map above shows the places the picker lists and frames them.
-- Title "What do you already have?", text "Search, tap a place, tick what you have there. Ticked ones are added as collected today; add photos later."
-- Search field "Search stations, cards, places", using the shared search (section 3.8). While you type, the best match comes first.
-- A chip that shows the current order, "A to Z" or "Nearest". Tap to switch.
-- A grid of places, four to a row. A place is one or more uncollected items with the same Japanese name within about 100 m, such as a station's stamp and its Ekitag (`ui/PickerPlaces.kt:13-17`). Each tile shows the mark and the name. A small check shows on a tile when everything at that place is in your list.
-- Tap a tile: a small card opens beside it, with the place's name, one checkbox per item (its category name), and "OK". A place with one item has it ticked already. "OK" puts the ticked items in your list, closes the card, selects the whole search text and keeps the keyboard up, so one backspace clears it for the next name.
-- Under the grid: up to 14 small circles in each added item's category colour, stacked, with "%d added" and the last added item's name and category.
-- Button "Skip for now" (nothing added) or "Done".
-  - "Skip for now": back to step 1. As a catalogue is now loaded, the onboarding no longer shows, and you see Nearby.
-  - "Done": marks every item in the list as collected today, vibrates, shows the toast "%d added to My Book", and opens the closing sheet.
-- Back closes an open place card. With no card open, Back does nothing, so picks are not lost (`ui/OnboardingPicker.kt:99-100`, `ui/NearbyScreen.kt:198-203`).
-
-**Step 6, closing sheet.**
-- Title "%d added to My Book".
-- Text "Your finds are in My Book (bottom right), with your photos and details; open one there to add photos.", with a picture of the My Book icon.
-- Outlined button "Done": closes the onboarding (Nearby).
-- Button "Go to My Book": closes the onboarding and opens My Book.
-
-**Back during the onboarding** (`ui/NearbyScreen.kt:405-416`). On step 1b, Back returns to step 1. On permissions or regions, Back returns to step 1b after "Add manually", else to step 1. On the closing sheet, Back does what its "Done" does. On asking, loading and the picker, Back stays. On step 1, Back leaves the app.
+**Back during the onboarding** (`ui/NearbyScreen.kt:405-416`). On step 1b, Back returns to step 1. On permissions or regions, Back returns to step 1b after "Add manually", else to step 1. On asking and loading, Back stays. On step 1, Back leaves the app.
 
 ### 2.3 Nearby
 
@@ -289,7 +270,7 @@ On a tablet Nearby's list is a sheet beside the corner islands, not under them (
 - The two corner islands become one tall island in that bottom corner. Top to bottom: +, "Search", "My book", "My location", "Nearby", "Settings". Each works as before (holds included); + opens its card just above the island. A tap lights the whole button as a rounded square. The separate "My location" button is gone; the island's "My location" goes to you, or asks for location when there is no position yet.
 - The sheet sits right beside the island, 420 dp wide, never under it. Landscape: full height, no handle. Portrait: it opens at half height, drags up to full or down to its handle, and leaves the map in view above it and on the open side.
 - "Search" on the island opens the search bar in the sheet and focuses it, raising a stowed sheet to half and closing a place open in it. In portrait the bar shows only after "Search" (or while something is typed), with a cross that closes it; Back closes it too. In landscape the bar stays at the top of the sheet.
-- My book, Settings, Trip, Trip report and Rapid check show one pane at a time in the same sheet, in landscape too, with a "Back" (icon) arrow; every other page opens in the sheet beside the island.
+- My book, Settings, Trip and Trip report show one pane at a time in the same sheet, in landscape too, with a "Back" (icon) arrow; every other page opens in the sheet beside the island.
 - The map centres pins, your position and an opened place in the part it leaves uncovered: beside the sheet in landscape; in portrait above a half sheet and beside a full one.
 
 ### 2.4 Search (on Nearby)
@@ -416,7 +397,7 @@ Not confirmed from code: after "Not in Meguri? Add it" and saving, Back from the
 **"From your photos"** (0.8.2; route `add-photos`, `ui/AddPhotosScreen.kt`, reading in `data/AddPhotos.kt`). Meguri reads many photos at once on the phone and shows them in a review before anything is added.
 
 **How you get there.**
-- + then "Add": the card at the top of "New Collectible" reads "From your photos", "Pick one or many. You check what Meguri read before anything is added.", with the button "Choose photos"; "Or type it in" leads to the form under it (`ui/AddPhotosScreen.kt:83-102`, `ui/NewItemScreen.kt:210-218`). "Choose photos" opens Android's photo picker for several photos.
+- + then "Add": the first of two cards at the top of "New Collectible" reads "From your photos", "Add collectibles from your photos", with the button "Choose photos"; beside it, the same size, "Bulk add" (section 2.17). "Or type it in" leads to the form under them (`ui/AddPhotosScreen.kt:83-102`, `ui/NewItemScreen.kt:210-218`). "Choose photos" opens Android's photo picker for several photos.
 - Share one or more pictures to Meguri from the gallery or any app. Meguri accepts `SEND` and `SEND_MULTIPLE` of `image/*`; since the 0.8.2 trial runs these open this review in place of the share page below (`ui/App.kt:276`).
 - "Pick another" on a photo suggestion notification (section 3.12).
 
@@ -489,7 +470,7 @@ Not confirmed from code: after "Not in Meguri? Add it" and saving, Back from the
 
 **What is on it, top to bottom.**
 - "Back" (icon), title "New Collectible".
-- From + only (not from the notebook): the "From your photos" card with "Choose photos", then "Or type it in" (section 2.8).
+- From + only (not from the notebook): two cards side by side, the same size (0.8.5): "From your photos", "Add collectibles from your photos", with "Choose photos" (section 2.8); and "Bulk add", "Add collectibles in bulk from Meguri's list", with "Choose from list" (section 2.17). Then "Or type it in".
 - "Name": the item's name, up to 80 characters. When the name matches something already in Meguri: "Already in Meguri: %1$s" with "Open" (from the notebook, "Use it").
 - "Name in another language (optional)": up to 80 characters.
 - "Card, stamp or other", with chips "Card", "Stamp" and "Other". Tap a chip to choose it; tap it again to clear it.
@@ -676,7 +657,7 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 
 <p><img src="guide-media/shots/10-book.png" width="300" alt="My book"></p>
 
-*Figure 10. My book: the totals (finds, categories, collected today), the small map, and one tile per collection with how many you have of how many. The picture is older: since 0.8.4 there is one tile per group (Stamps, Cards, Digital, Your own).*
+*Figure 10. My book: the totals (finds, categories, collected today), the small map, and one tile per collection with how many you have of how many. The picture is older: since 0.8.4 there is one tile per group (Stamps, Cards, Digital, Your own), and since 0.8.5 the small map is two squares, My Map and Timeline.*
 
 **Top row.**
 - "My book" as the title.
@@ -691,7 +672,9 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 - "category" / "categories": collections started. Not confirmed from code that this is the intended meaning: it counts collection groups with at least one find (each prefecture of manhole cards, each railway line, other stations, goshuin, dam cards, museum stamps, roadside stations), not categories, and leaves out your own categories and Ekitag (`ui/ProfileScreen.kt:75`, `ui/MainViewModel.kt:366-393`).
 - "today": items whose newest find is today.
 
-**Small map** (when anything is collected). A 170 dp map of everything collected, which cannot be moved. "Open map" (bottom right) or a tap on the map opens "Where you collected" (section 2.20). Tapping a pin on this small map does nothing.
+**My Map and Timeline** (0.8.5, owner 2026-12-30; `ui/ProfileScreen.kt`, `BookSummary`). Two squares side by side under the totals, each with its name and an arrow; a tap anywhere on a square opens its page.
+- "My Map": a small map of everything collected, with its pins, which cannot be moved. With nothing collected yet it shows the map without pins. Tap: "My Map" (section 2.20).
+- "Timeline": the latest day with finds, its date (with a gold dot) and "%d finds", counted as the Timeline counts it; under that up to three of that day's finds as marks (a thing found twice that day shows once) and "+N" for the rest. With no finds: "No finds yet". Tap: the Timeline (section 2.16).
 
 **"Your Categories"** (0.8.4, owner 2026-12-22, mockup 07; `ui/BookShelfScreen.kt`, `ShelfTiles`; counts in `ui/BookShelves.kt`). Shown once any region is loaded. One tile per group, two to a row (one with large text), always in the order Stamps, Cards, Digital, Your own (`CollectibleGroup.ORDER`). Spots have no tile of their own: they are the first row of the Your own page, and count in the Your own tile. Each tile:
 - The group's icon (top left, gold).
@@ -702,11 +685,7 @@ On a phone the tools sit in a row under the picture: "Rotate", "Circle", "Square
 - Items marked "None here" are left out of the counts.
 - Tap: opens the group's page (section 2.12.1, below).
 
-**"Rapid check".** A row under the tiles, part of "Your categories" (#301, #267; it was the "Collection check" button in the top row). Shown while any catalogue item is uncollected. Tap: opens Rapid check (section 2.17).
-
-**"Timeline".** A row "Timeline" under Rapid check. Tap: opens the Timeline (section 2.16).
-
-**"Unclassified finds"** (0.8.4 round 6, owner 2026-12-22; `ui/UnclassifiedScreen.kt`, `data/Unclassified.kt`). A row under Timeline with a count, shown only while finds wait for a choice; nothing pops up at start any more. Tap: the "Unclassified finds" page (route `unclassified`; in My book's sheet on a tablet), "Choose for each one. Nothing changes until you do.", then:
+**"Unclassified finds"** (0.8.4 round 6, owner 2026-12-22; `ui/UnclassifiedScreen.kt`, `data/Unclassified.kt`). A row under the tiles with a count, shown only while finds wait for a choice; nothing pops up at start any more. Tap: the "Unclassified finds" page (route `unclassified`; in My book's sheet on a tablet), "Choose for each one. Nothing changes until you do.", then:
 - A spot of your own that matches a catalogue station: "Link “%1$s” to %2$s?", "Its finds and photos move to the catalogue’s station.", with "Keep apart" and "Link" on the row.
 - One row per station whose old finds need a line: its name and "Pick the line for %d photo(s)". Tap: the "Which line is each?" sheet, with a line choice under each photo, "Leave as is" and "Save". A swipe closes it and the station stays on the list.
 An answered row leaves the list; with nothing left the page says "All sorted." and the row on My book goes.
@@ -716,13 +695,11 @@ An answered row leaves the list; with nothing left the page says "All sorted." a
 **Back.** Goes to Nearby.
 
 **On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
-- Landscape: My book (top row, totals, "Your Categories", "Rapid check", "Timeline") on the left, and a page on the right, side by side. At first the right side shows the Stamps group's page; tap another group's tile, or "Timeline", to show it there instead. The tile or row shown is highlighted. That first page has its name at the top and no "Back" arrow.
-- Portrait: My book in the sheet, only as tall as it needs. Tap a tile or "Timeline": it opens in the same sheet, with a "Back" (icon) arrow and its name at the top.
-- Everything opened from there stays in the sheet (#301): a group's page (section 2.12.1), its categories (section 2.13), a category's collection pages (section 2.14), line stamp books (section 2.15), and an item opened from a category, a collection page, a stamp book or the Timeline (its own page, section 2.10). Each has a "Back" arrow. Rapid check, the Trip report from a Timeline day, and "Where you collected" from a category's map still open as full pages.
+**On a tablet** (`ui/BookScreen.kt`, `WideBook`). The bottom bar's place is taken by the corner islands (section 1.5), and My book sits in a sheet over a map of everything you collected; tap a pin on that map to open its place.
+- Landscape: My book (top row, totals, My Map and Timeline, "Your Categories") on the left, and a page on the right, side by side. At first the right side shows the Stamps group's page; tap another group's tile, or the Timeline square, to show it there instead. The tile or square shown is highlighted. That first page has its name at the top and no "Back" arrow.
+- Portrait: My book in the sheet, only as tall as it needs. Tap a tile or the Timeline square: it opens in the same sheet, with a "Back" (icon) arrow and its name at the top.
 - Back: one level at a time (item, then collection page, then category, then group). In portrait the last step goes back to My book, then to Nearby. In landscape it stops at the page beside My book; Back from there goes to Nearby.
 - The open pages are kept when you turn the tablet; if none was chosen, portrait shows My book and landscape the Stamps group. A category of your own removed while open falls back the same way.
-
-Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long list with checkboxes and "Mark %1$d as collected"). Nothing sets it on, so it never shows (section 3.21).
 
 #### 2.12.1 Group page
 
@@ -742,7 +719,7 @@ Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long 
 **What is on it.**
 - "Back" (icon), and the category's plural name or your category's name as the title.
 - With nothing in the category yet (a group's page lists empty ones too): "Nothing collected here yet" and nothing else.
-- A small map of what you collected in this category, when anything. A tap opens "Where you collected", which shows every category, not only this one (`ui/BookKinds.kt:211`).
+- A small map of what you collected in this category, when anything. A tap opens "My Map", which shows every category, not only this one (`ui/BookKinds.kt:211`).
 - The category's collections, two to a row: station stamps by line (a station on two lines counts on both; stations on no line last as "Other stations"); everything else by prefecture ("No prefecture" last); your own category as one group. Each tile has a 64 dp progress ring, the title, and "Next: %s" with the nearest uncollected one in it when your position is known. Tap: opens the line's stamp book (section 2.15) or the collection page (section 2.14).
 - "Recently collected": up to 20 collected items, newest first, in a row you can scroll sideways. Tap one: its item page.
 
@@ -769,57 +746,32 @@ Not confirmed from code: `ui/BookScreen.kt` also holds a "marking" mode (a long 
 
 ### 2.16 Timeline
 
-**How you get there.** "Timeline" on My book (route `timeline`, `ui/Timeline.kt`). On a tablet it opens in My book's sheet (section 2.12).
+**How you get there.** The "Timeline" square on My book (route `timeline`, `ui/Timeline.kt`; it was a row before 0.8.5). On a tablet it opens in My book's sheet (section 2.12).
 
 **What is on it.**
 - "Back" (icon) and "Timeline".
 - Empty: "Nothing collected yet. Each find keeps the day it was collected."
 - A vertical line down the left of the page (the right in a right-to-left language) through the days, newest day first (#301). Each day is a dot on the line with the full date and "%d find(s)" (finds, not quantities) beside it, the same count as the Trip report and My book (section 1). Tap the day: opens the Trip report for that day.
-- Beside the line under each day, that day's finds, newest first: the mark, the name, the category, and the time (HH:mm). Catch-ups (Already went, Rapid check, a notebook page) have no time shown; a find dated from its photo shows the photo's time (`TripReport.hasTime`). Tap: item page. The line ends at the last find.
+- Beside the line under each day, that day's finds, newest first: the mark, the name, the category, and the time (HH:mm). Catch-ups (Bulk add, Already went, a notebook page) have no time shown; a find dated from its photo shows the photo's time (`TripReport.hasTime`). Tap: item page. The line ends at the last find.
 - Everything sits on one side of the line: alternating sides leaves too little room for names on a phone.
 
-### 2.17 Rapid check, and Already went
+### 2.17 Bulk add, and Already went
 
-Two screens share a route family: Rapid check (called Collection check before #301; Japanese クイックチェック) is a quick pass to tick what you already have, so your numbers are right. It is a card deck (`ui/CollectionDeck.kt`); Already went keeps a page of tiles (`ui/CollectionCheck.kt`).
+Two uses of one screen of tile pages (`ui/CollectionCheck.kt`, groups in `ui/CheckGroups.kt`): Bulk add (0.8.5, owner 2026-12-30) is for adding many things you already have at once; Already went ticks what you got along a trip's route. Rapid check, the card deck that was here before 0.8.5, is gone: Bulk add takes its place.
 
 **How you get there.**
-- "Rapid check": the row under "Your Categories" on My book (route `check`).
+- "Bulk add": + then "Add", the "Bulk add" card beside "From your photos" ("Choose from list"); or "Add manually" on the welcome screen, after the regions load (section 2.2). Route `bulk-add`; on a tablet in the sheet where Nearby's sits.
 - "Already went": the button on the Trip page (route `trip-check`). It shows only what today's route counts (`ui/App.kt`).
 
-**Rapid check: three steps.**
-
-**Step 1, categories.** Intro: "Choose a category, then a prefecture. Then swipe right for each one you have, left to skip." One row per category that has catalogue items: Manhole cards, Station stamps, Ekitag, Goshuin, Dam cards, Museum stamps, Roadside stations, then your own categories. Each row shows its icon, its name, "%d to check" and "have / total". Tap a row for step 2. (Figure 12)
-
-<p><img src="guide-media/shots/11-check.png" width="300" alt="Rapid check, step 1"></p>
-
-*Figure 12. Step 1: every category with how many are left to check and how many you have.*
-
-**Step 2, prefectures.** "Choose a prefecture." One row per prefecture with the same counts ("No prefecture" for items without one). Tap a row for step 3. (Figure 13)
-
-<p><img src="guide-media/shots/12-check-prefs.png" width="300" alt="Rapid check, step 2"></p>
-
-*Figure 13. Step 2, for Manhole cards: each prefecture with what is left to check and what you have (Niigata: 37 to check, 11 of 48).*
-
-**Step 3, the deck.** The title reads "<category> · <prefecture>"; under it, "%d to check". One card at a time, in code order, only what you don't have yet: (Figure 14)
-
-<p><img src="guide-media/shots/13-check-deck.png" width="300" alt="Rapid check, step 3"></p>
-
-*Figure 14. Step 3, the deck: one card at a time, the whole card large, with "Not yet", "Undo" and "Have it" under it.*
-
-- A manhole card with a downloaded picture shows the whole card, as large as fits, in colour. Anything else shows its category seal.
-- Under the picture: the name (for a manhole card, the design as title and place and code under it), the Japanese name in English mode, and the municipality.
-- Swipe right, or tap "Have it": the item is saved as collected today (no place) and the next one shows; Undo removes that find. While dragging right, a "Have it" label in the category colour fades in.
-- Swipe left, or tap "Not yet": nothing is saved; the next one shows. While dragging left, "Not yet" fades in. (Figure 15)
-- A short drag springs back.
-- "Undo" takes back the last swipe: a saved one is taken off again. Undo history lasts while the Rapid check screen is open, including after going back to the prefecture list and opening another.
-
-<p><img src="guide-media/deck-swipe.gif" width="300" alt="Swiping a card and Undo"></p>
-
-*Figure 15. Swiping a card left skips it ("37 to check" becomes 36), and "Undo" brings it back. A left swipe saves nothing.*
-
-- When the pile is empty: "All checked" and "Choose another prefecture". If you already have every one: "You have them all".
-- "Back" (icon or the system Back) goes deck, then prefectures, then categories, then out.
-- The pile is fixed when the deck opens, so saving one does not reshuffle the rest.
+**Bulk add.**
+- "Back" (icon) and the title "Bulk add".
+- A search field "Search stations, cards, places", with "Clear search" (icon) while it holds text. It uses the shared search (section 3.8) over each thing's names, code, town and place, and a group whose name holds the words (a prefecture, a line) keeps all its tiles. Groups with nothing left go; with nothing at all: "Nothing found.". The pages go back to the first when the search changes; ticks stay.
+- "Tick what you collected. Swipe for the next group."
+- Pages, one per group, swiped left or right, with page dots under them: manhole cards by prefecture (in Japan's order), then each line's station stamps and Ekitag, other stations, goshuin, dam cards, museum stamps, roadside stations, then your own categories. Things you added yourself are left out, as they already have their find; your own categories' things are in. Each page has its name and "have / total" (ticked ones count).
+- A grid of marks with short names. Tap an uncollected one to tick it (a check in its category colour); tap again to untick. What you already have shows its picture with a small gold check and a grey name, and cannot be ticked.
+- At the bottom, "Collected: Today" (icon) and "Add %d" ("Add" and off while nothing is ticked). "Collected: Today" opens a date picker where future days cannot be chosen; after OK it reads the day, such as "Collected: 3 Mar 2024", and the whole batch gets that day.
+- "Add %d": a find for each ticked thing on that day, at noon, with no place or photo (`markOn`, via `BULK`). The note "Added %d" offers "Undo", which takes the batch back off. The ticks clear, and the tiles show as collected.
+- With no catalogue loaded: "Load a catalogue first; then you can tick what you already have."
 
 **Already went** (unchanged).
 - A date chip at the top right, today to start with. Tap: a date picker where future days cannot be chosen.
@@ -827,21 +779,15 @@ Two screens share a route family: Rapid check (called Collection check before #3
 - Pages, one per group, swiped left or right; a grid of marks with short names (a manhole card reads "Saitama-ken A001"). Tap an uncollected item to tick it; tap again to untick.
 - Button "Add %d to my collection": makes a find for each ticked item on the chosen day, at noon, with no place or photo. The snackbar "Added %1$d to your collection" offers "Undo".
 
-**On a tablet** (`ui/CollectionDeck.kt`, `CollectionCheckFlow`). The corner islands stay on screen, and Rapid check sits in a sheet over a map of where you collected. Already went keeps its phone page.
-- Landscape: the left side has "Rapid check" and the categories at the top. Tap a category: the left side shows its prefectures, with the category's name and a "Back" (icon) arrow to the categories. The right side shows the deck of the chosen prefecture, which starts as the first one, and the row of that prefecture is highlighted. "Not yet", "Undo" and "Collect" work as on a phone. When the pile is empty there is no "Choose another prefecture", because the prefectures are already beside the deck. Before a category is chosen, the right side reads "Choose a category, then a prefecture".
-- Portrait: the same three steps as on a phone, in a sheet between the islands that is only as tall as the list. The deck opens in the same sheet with a "Back" (icon) arrow and fills it up to 90 % of the screen.
-- Back: in portrait, from the deck to the prefectures, then to the categories, then out. In landscape, from the prefectures to the categories, then out.
-- The chosen category and prefecture are kept when you turn the tablet. If no prefecture was chosen, portrait shows the prefecture list and landscape shows the first prefecture's deck.
-
 ### 2.18 Trip
 
-**How you get there.** "Trip" in the My Book menu (route `trip`, `ui/TripScreen.kt`), or a Google Maps link shared to Meguri (below). A trip is one day. The plan is kept for today only and forgets itself after 23:59 (`data/TripStore.kt`). (Figure 16)
+**How you get there.** "Trip" in the My Book menu (route `trip`, `ui/TripScreen.kt`), or a Google Maps link shared to Meguri (below). A trip is one day. The plan is kept for today only and forgets itself after 23:59 (`data/TripStore.kt`). (Figure 12)
 
 Changed in 0.8.1 to 0.8.3: a trip is made of parts, each by train or by car (#218); a Google Maps driving link becomes a car part; "Distance from stops" picks how far from a stop counts; only the last stop is ticked at first. "Proximity mode" is called "Travelling Alerts" in the app.
 
 <p><img src="guide-media/shots/18-trip.png" width="300" alt="Trip"></p>
 
-*Figure 16. Trip with no plan yet, as it was before 0.8.1: "From" and "To", the swap button, and Trip report, a Google Maps link and Share in the top bar. The link is now a button under the parts.*
+*Figure 12. Trip with no plan yet, as it was before 0.8.1: "From" and "To", the swap button, and Trip report, a Google Maps link and Share in the top bar. The link is now a button under the parts.*
 
 **Top bar** (`ui/TripScreen.kt:265-284`).
 - "Back" (icon), title "Trip".
@@ -920,11 +866,11 @@ With a car part, the directions link uses `travelmode=driving` with up to nine w
 
 ### 2.19 Trip report
 
-**How you get there.** "Trip Report" (icon) on the Trip page, or a day header on the Timeline (route `trip-report`, `ui/TripReportScreen.kt`). (Figure 17)
+**How you get there.** "Trip Report" (icon) on the Trip page, or a day header on the Timeline (route `trip-report`, `ui/TripReportScreen.kt`). (Figure 13)
 
 <p><img src="guide-media/shots/19-report.png" width="300" alt="Trip report"></p>
 
-*Figure 17. Trip report: one chip per day with how many were collected; the day's card lists each item with its time; "Share CSV" and "Share image" at the bottom.*
+*Figure 13. Trip report: one chip per day with how many were collected; the day's card lists each item with its time; "Share CSV" and "Share image" at the bottom.*
 
 **What is on it.**
 - "Back" (icon) and "Trip Report".
@@ -945,13 +891,13 @@ With a car part, the directions link uses `travelmode=driving` with up to nine w
 - Back: leaves the Trip report, as on a phone.
 - The chosen day is kept when you turn the tablet.
 
-### 2.20 Map: "Where you collected"
+### 2.20 Map: "My Map"
 
-**How you get there.** "Open map" or a tap on the small map on My book or a category page (route `map/COLLECTED`, `ui/MapScreen.kt:91-139`).
+**How you get there.** The "My Map" square on My book, or a tap on the small map on a category page (route `map/COLLECTED`, `ui/MapScreen.kt:91-139`).
 
 **What is on it.**
 - A full-screen map with a pin for everything you have collected, framed to fit.
-- At the top left, a pill with "Back" (icon) and the title "Where you collected".
+- At the top left, a pill with "Back" (icon) and the title "My Map" (0.8.5; it was "Where you collected"; Japanese マイマップ).
 - Tap a pin: the pin card (section 2.3). As everything here is collected, the card has no "Collect" button.
 
 The route also accepts `ALL`, `STAMPS`, `CARDS` and `MINE`, titled "Map", "Stamps on the map", "Cards on the map" and "Categories". Nothing in the app opens them (section 3.21).
@@ -960,7 +906,7 @@ The route also accepts `ALL`, `STAMPS`, `CARDS` and `MINE`, titled "Map", "Stamp
 
 **How you get there.** "Settings" in the My Book menu (route `more`, `ui/MoreScreen.kt`). A catalogue file loads from here ("Data & Backup", then "Catalogue").
 
-**Titles** (0.8.3). Titles of two words are capitalised and use "&" in place of "and": "Data & Backup", "Help & About", "Your Categories", "Fonts & Icons", "My Book", "Rapid Check", "Trip Report", "Edit Details", "Edit Photo", "New Collectible" (`settings_data`, `settings_help`, `cat_yours`, `about_art`, `book_title`, `check_title`, `trip_report`, `edit_title`, `photo_edit_title`, `new_title` in `strings.xml`). Some sections of this guide still use the older spellings in running text.
+**Titles** (0.8.3). Titles of two words are capitalised and use "&" in place of "and": "Data & Backup", "Help & About", "Your Categories", "Fonts & Icons", "My Book", "My Map", "Trip Report", "Edit Details", "Edit Photo", "New Collectible" (`settings_data`, `settings_help`, `cat_yours`, `about_art`, `book_title`, `map_title_collected`, `trip_report`, `edit_title`, `photo_edit_title`, `new_title` in `strings.xml`). Some sections of this guide still use the older spellings in running text.
 
 **Work started here.** Backups, restores, catalogue loads and card picture downloads started from Settings run in the Settings page's own scope (`ui/MoreScreen.kt:87`). Not confirmed from code, but likely: leaving Settings while one runs stops it, and its result message is not shown. Weekly backups and "Back up now" on the Weekly backup page run as background jobs and are not affected.
 
@@ -984,11 +930,11 @@ The parents come from `SettingsPages.parentOf` (`ui/MoreScreen.kt:1213-1219`). "
 
 #### 2.21.1 Settings list
 
-Title "Settings". Five rows since 0.8.2 (Catalogue is inside Data & Backup), each with a round icon badge, a bold name, a grey line saying what is inside the section (not what is set now, like Android's own Settings), and an arrow (`ui/MoreScreen.kt:776-801`, `SectionLine`). Above the rows, while a newer version is known, the update note (section 2.21.11). (Figure 18; the figure still shows the older lines)
+Title "Settings". Five rows since 0.8.2 (Catalogue is inside Data & Backup), each with a round icon badge, a bold name, a grey line saying what is inside the section (not what is set now, like Android's own Settings), and an arrow (`ui/MoreScreen.kt:776-801`, `SectionLine`). Above the rows, while a newer version is known, the update note (section 2.21.11). (Figure 14; the figure still shows the older lines)
 
 <p><img src="guide-media/shots/23-settings.png" width="300" alt="Settings"></p>
 
-*Figure 18. Settings: five rows, each with a grey line saying what is set now.*
+*Figure 14. Settings: five rows, each with a grey line saying what is set now.*
 
 | Row | Grey line |
 |---|---|
@@ -1004,9 +950,9 @@ Tap a row to open its page.
 
 <p><img src="guide-media/shots/24-appearance.png" width="300" alt="Appearance"></p>
 
-*Figure 19. Appearance: Theme, Colours and Language, each a one-tap choice with the current one ticked.*
+*Figure 15. Appearance: Theme, Colours and Language, each a one-tap choice with the current one ticked.*
 
-- "Theme": "System", "Light", "Dark". "System" follows the phone's dark mode, and the map changes with it. The status bar and navigation bar icons follow the chosen theme (`ui/Theme.kt:192-216`). (Figure 19)
+- "Theme": "System", "Light", "Dark". "System" follows the phone's dark mode, and the map changes with it. The status bar and navigation bar icons follow the chosen theme (`ui/Theme.kt:192-216`). (Figure 15)
 - "Colours" (Android 12 and later only): "Meguri", "Wallpaper". "Use your wallpaper's colours instead of Meguri's own. The colours for each category stay the same."
 - "Language": "English", "日本語".
   - Android 13 and later: switches the app's language at once (`ui/AppLanguage.kt:22-26`).
@@ -1023,11 +969,11 @@ Each choice is one tap and is saved at once (section 5.1).
 
 <p><img src="guide-media/shots/26-alerts.png" width="300" alt="Alerts"></p>
 
-*Figure 20. Alerts, top to bottom: "Alert type", then the distance with the "All categories" menu, the slider at 500 m and one custom distance (Station stamps, 200 m), then Alert categories, Bedtime mode and Allow background activity. The figure still shows the names before #300.*
+*Figure 16. Alerts, top to bottom: "Alert type", then the distance with the "All categories" menu, the slider at 500 m and one custom distance (Station stamps, 200 m), then Alert categories, Bedtime mode and Allow background activity. The figure still shows the names before #300.*
 
 Names since #300 (owner, 2026-12-01; Android's own names where it has them): "When to alert" is "Alert type", "Distance by category" is "Within distance", "Location updates" is "Update frequency", "Quiet at night" is "Bedtime mode", and "Keep alerts working in the background" is "Allow background activity". "Distance" and "Alert categories" stay. In 0.8.1 "Within distance" became "Set custom alert distance", and in 0.8.3 the titles "Bedtime Mode" and "Travelling Alerts" took capitals.
 
-**"Alert type"**: "Off", "Travelling", "Always". (Figure 20) "Travelling" runs Travelling Alerts (called Proximity mode in older versions of this guide).
+**"Alert type"**: "Off", "Travelling", "Always". (Figure 16) "Travelling" runs Travelling Alerts (called Proximity mode in older versions of this guide).
 - "Off": stops Travelling Alerts and removes the background alerts. Since 0.8.1 (#324) everything under the status line is hidden while alerts are off, instead of faded but still working (`ui/AlertsSection.kt:239-240`).
 - "Travelling": switches background alerts off if they were on, asks for location (and notifications on Android 13 and later), then starts Travelling Alerts until 23:59 (section 4.1).
 - "Always": needs Google Play services. Without them nothing changes, and the line under says "Not available on this phone (no Google Play services). Use Travelling Alerts." Without location it asks for location first, then for "Allow all the time". With location but not all the time, it shows the dialog "Allow location all the time?", "Android asks on a separate page. Choose "Allow all the time" so alerts can come while the app is closed. Meguri never sends your location anywhere.", with "Continue" (opens Android's page) and "Cancel". Once allowed, background alerts (geofences) switch on. Running Travelling Alerts stay on, so a planned trip keeps its "get off next" line.
@@ -1052,13 +998,13 @@ The mode shown is "Always" when background alerts are on, else "Travelling" whil
 When alerts are on but notifications are off: a red line "Notifications are off for Meguri. Alerts need them: tap to turn them on." Tap: opens the app's notification settings.
 
 **"Distance"** (changed in 0.8.1; `DistanceSlider`, `ui/AlertsSection.kt:353-430`). One distance for every category, with each category's own set from its row; the category menu above the control is gone.
-- Three segmented buttons, "200 m", "500 m" and "1 km" (one tap each, in place of the slider in Figure 21), with the line "Alerts for every category, unless set below."
+- Three segmented buttons, "200 m", "500 m" and "1 km" (one tap each, in place of the slider in Figure 17), with the line "Alerts for every category, unless set below."
 - "Set custom alert distance", with "Show distances" / "Hide distances" (icon, an arrow): opens a list of every alerting category that is switched on and has something on the phone. Each row has the category's dot, its name and its distance, grey while it follows the main distance, gold and bold when it has its own. Tap the distance ("Distance for %1$s", icon): a menu with "%1$s (default)" (follow the main distance) and "200 m", "500 m", "1 km", the one in use ticked.
 - Station stamps start with their own 200 m (`alerts/AlertSettings.kt`).
 
 <p><img src="guide-media/alerts-slider.gif" width="300" alt="Moving the distance slider"></p>
 
-*Figure 21. The distance slider before 0.8.1, dragged from 500 m to 1 km and back. It is now three buttons.*
+*Figure 17. The distance slider before 0.8.1, dragged from 500 m to 1 km and back. It is now three buttons.*
 
 **"Update frequency"**: "Low power" ("Saves battery, but alerts may arrive late. Recommended for every day.") or "High priority" ("Battery life may be mildly affected, but your location updates every 5 s, so alerts arrive in time. Recommended only while on a trip.").
 
@@ -1084,14 +1030,14 @@ Ekitag and your own categories are not listed and never alert (`ui/AlertsSection
 
 <p><img src="guide-media/shots/28-data.png" width="300" alt="Data & backup"></p>
 
-*Figure 22. Data & backup as it was before #300 (Backup first, then your categories and Photos); the page now starts with Data.*
+*Figure 18. Data & backup as it was before #300 (Backup first, then your categories and Photos); the page now starts with Data.*
 
 **"Data"**
 - "Your Categories", with their names, or "None yet". Tap: the Your Categories page (section 2.21.8). Called "Categories" › "Your categories" before #300, then "Custom types".
 - "Your Photos", with "%1$d photo, %2$s" / "%1$d photos, %2$s" (count and size). Tap: the Your Photos page (section 2.21.7). Called "Photos kept in Meguri" before 0.8.1.
 - "Catalogue", with "Regions, offline maps, card pictures, your lists". Tap: the Catalogue page (section 2.21.9). It sits here since 0.8.2 (#321), after Your Photos; before, it was a row of its own on the Settings list.
 
-**"Backup"** (Figure 22)
+**"Backup"** (Figure 18)
 - "Back up now", with "Saves a file with your finds, with or without photos". Tap: a dialog, "Include your photos? The file is larger with them.", with "Cancel", "Without photos" and "With photos". Either choice opens Android's save dialog, named `meguri-backup-photos-YYYYMMDD-HHMM.zip` or `meguri-backup-YYYYMMDD-HHMM.zip`. Then a snackbar "Saved %1$s: %2$s" (file name and counts, such as "21 finds, 119 items"), "Backup saved: %1$s", or "Couldn't save the backup".
 - "Weekly backup": the words, with the state line, open the Weekly backup page; the switch on the right, behind a thin line, turns it on or off. On opens Android's folder picker, starting in Documents; picking a folder turns it on and starts the first backup. Off stops it at once (`ui/MoreScreen.kt:474-476`, `data/AutoBackup.kt:68-90`).
 - "Restore backup", with "Replace everything, add what's missing, or add photos from a file" (since 0.8.1; #300: one row in place of "Restore from a backup", "Add from a backup" and "Add photos from a file"). While one of the three runs, the row shows how far it is; after, how the last one went, with Try again (icon) on a failure. Tap: a dialog "Restore backup" with three choices and "Cancel":
@@ -1170,11 +1116,12 @@ Nothing on this page can be tapped.
 
 <p><img src="guide-media/shots/30-catalogue.png" width="300" alt="Catalogue"></p>
 
-*Figure 23. Catalogue before #321: the installed prefectures, card pictures (all 222 on this phone) and "Remove card pictures". The figure still shows the older page.*
+*Figure 19. Catalogue before #321: the installed prefectures, card pictures (all 222 on this phone) and "Remove card pictures". The figure still shows the older page.*
 
 One list of regions (#321). It replaces the three rows "Regions", "Installed catalogues" and "Card pictures": a region's cards and stamps, its offline map and its card pictures are parts of the one region.
 
 **Top of the page**
+- While card pictures are missing (0.8.5; it was on the Rapid check page): a banner "Card pictures aren't on this phone yet, so cards show as icons." (or "%d card pictures aren't on this phone" when some are) with "Download %1$d". It asks first, "Download card pictures?", with how many pictures and about how big, then downloads every missing one; while it runs the banner shows the progress. It goes once every picture is here (`ui/CardPicturesOffer.kt`).
 - "On this phone: %1$s." The space the region downloads and the card pictures take: every installed download at its size in the download list, and the card pictures. Since 0.8.4 round 7 it counts the cards and stamps too (a catalogue file goes once it is read in, so before it counted only the maps and said 20 kB after any update).
 - "More options" (icon, three dots), with "Load catalogue (CSV)" (Android's file picker, then a snackbar, section 3.16; a prefecture the file brings gets its row straight away) and, when any card pictures are on the phone, "Remove all card pictures". That asks "Remove all card pictures?", "The card pictures on this phone are removed. You can download them again later." and removes every picture, also those of cards no longer in any region.
 - "Download all (%1$s)" (filled) when a region in the list is not fully downloaded, and "Update all (%1$s)" when a region has a newer file on the server (outlined beside Download all, filled when only updates are left). Since 0.8.4 round 6 a region on the phone with no record of its download (it came with an earlier version or with the app) counts as an update, not a download: the owner's round 5 phone said "Download all (131 kB)" while every region said "On this phone"; it now says "Update all (131 kB)" and each such row "Update available". Both add regions to the download queue (below). An update also takes away what the new file no longer has (0.8.4): for that region's own prefecture and type, an item whose key is gone goes if you never touched it (no find, not edited, not marked "No stamp here", no display picture, the same rule as Remove), and places on lines the file no longer lists go. Nothing goes when the file was read only in part or is empty (`data/PackPrune.kt`). Download all covers the cards and stamps and, off mobile data, the offline map of each region not here yet; on a metered network the maps are left out (RG2). It never includes card pictures, which stay a download you ask for per region. A region that is already queued is not counted in the size or queued again.
@@ -1232,11 +1179,11 @@ Part of Catalogue since #321 (0.8.2): each prefecture's counts are on its row, a
 
 <p><img src="guide-media/shots/32-help.png" width="300" alt="Help & About"></p>
 
-*Figure 24. Help & About (then "Help and about"): What's new (with the version), Logs and About. The figure shows an older page.*
+*Figure 20. Help & About (then "Help and about"): What's new (with the version), Logs and About. The figure shows an older page.*
 
 Top to bottom (`ui/MoreScreen.kt:1058-1082`, `S_HELP`):
 - "Send feedback", with "A note and screenshots, by email". Tap: the feedback sheet.
-- "What's new", with the version. Tap: on a phone, the What's new dialog. On a tablet (#300), the "What's new" page of Settings: beside the list when the tablet is sideways, in place of the list when upright, with the chips for the three latest versions and "More" (which opens "Changelog"), as in the dialog, and the picked version's notes; it used to open a separate sheet that hid Settings. (Figure 24)
+- "What's new", with the version. Tap: on a phone, the What's new dialog. On a tablet (#300), the "What's new" page of Settings: beside the list when the tablet is sideways, in place of the list when upright, with the chips for the three latest versions and "More" (which opens "Changelog"), as in the dialog, and the picked version's notes; it used to open a separate sheet that hid Settings. (Figure 20)
 - "Changelog", with "Every version and what changed". Tap: the Changelog page.
 - "List template", with "Fill it in a spreadsheet, then import it in Catalogue" (0.8.2, #326). Tap: saves the template for your own place lists (section 2.21.9, "Your lists").
 - "Shortcuts", with "Bottom bar and the Meguri icon". Tap (#300: the row couldn't be tapped before): the Shortcuts page, "Bottom bar" ("Tap Nearby again": "Expand list"; "Hold Nearby": "Search"; "Hold +": "Scan"; "Hold My book": "Settings") and "Hold the Meguri icon" ("Add": "Scan, search or add"; "My book"; "Trip": "Today's trip") (`ui/MoreScreen.kt:1127-1139`).
@@ -1269,9 +1216,9 @@ Tips (#300): in every tip bubble "Got it" sits on its own row under the text, on
 
 <p><img src="guide-media/shots/33-about.png" width="300" alt="About"></p>
 
-*Figure 25. About: the icon, name and version, then Credits, Legal and Developer. Since 0.8.2 a "Check for updates" section sits between Credits and Legal; the figure is older.*
+*Figure 21. About: the icon, name and version, then Credits, Legal and Developer. Since 0.8.2 a "Check for updates" section sits between Credits and Legal; the figure is older.*
 
-- The app icon, "Meguri", and "Version %1$s" with the version and code, such as "Version 0.3.0-beta.9 (11)". Tap the version: copies it and shows "Version copied". (Figure 25)
+- The app icon, "Meguri", and "Version %1$s" with the version and code, such as "Version 0.3.0-beta.9 (11)". Tap the version: copies it and shows "Version copied". (Figure 21)
 - "Credits": "Map and data sources" (with the sources' names), "Fonts & Icons" (with their names) and "Inspired by": apps whose ideas Meguri follows, no code taken, each with what came from it (#300): Immich (map pins that show your photo, and close pins merged with a count), Organic Maps (the arrow beside the distance, one-line rows for hours, address and phone, the About page), Image Toolbox (the photo editor's crop frames), AFinity (What's new in a box that scrolls), Fossify Gallery and Calendar and Breezy Weather (the About page), Cashew (changelog style), KashCal (the changelog's full list, as Added, Changed and Fixed).
 - "Check for updates" (0.8.2): the same update rows as in Help & About (section 2.21.11).
 - "Legal": "Third-party licences" ("%1$d libraries Meguri is built with", 9) and "Privacy" ("Your finds stay on this phone").
@@ -1279,11 +1226,11 @@ Tips (#300): in every tip bubble "Got it" sits on its own row under the text, on
 
 #### 2.21.13 Map and data sources, Fonts and icons, Third-party licences
 
-Each is a list of credits (`ui/AboutPages.kt:43-142`). "Map and data sources" starts with "Where the map, places and catalogue come from. Tap a name to open its site, or the licence beside it."; "Third-party licences" with "Tap a name to open the project, or its licence." Each row shows the name in gold, what it is used for, and the site address. Tap the row: opens the site. Tap the licence button on the right: opens the licence. (Figure 26)
+Each is a list of credits (`ui/AboutPages.kt:43-142`). "Map and data sources" starts with "Where the map, places and catalogue come from. Tap a name to open its site, or the licence beside it."; "Third-party licences" with "Tap a name to open the project, or its licence." Each row shows the name in gold, what it is used for, and the site address. Tap the row: opens the site. Tap the licence button on the right: opens the licence. (Figure 22)
 
 <p><img src="guide-media/shots/34-sources.png" width="300" alt="Map and data sources"></p>
 
-*Figure 26. Map and data sources: each source with what it is used for and its licence; a name or a licence opens its page.*
+*Figure 22. Map and data sources: each source with what it is used for and its licence; a name or a licence opens its page.*
 
 | Page | Name | Used for | Licence button |
 |---|---|---|---|
@@ -1373,7 +1320,7 @@ A dialog on phones, a sheet on tablets; not a page (`ui/WhatsNew.kt`).
 
 **Collect again.** Each "Collect again" adds another find. Duplicates of one find are counted with "How many" on the find instead (section 2.10).
 
-**Taking a find back.** "Undo" on the snackbar, "Undo" on a Rapid check snackbar, or "Remove" on the item page. An item you added yourself stays in the app as uncollected when its last find is removed. The app has no way to delete an item (section 3.21).
+**Taking a find back.** "Undo" on the snackbar, "Undo" on a Bulk add snackbar, or "Remove" on the item page. An item you added yourself stays in the app as uncollected when its last find is removed. The app has no way to delete an item (section 3.21).
 
 ### 3.2 Photos and Meguri's own copies
 
@@ -1593,7 +1540,7 @@ App settings (alerts, theme, language, weekly backup) are not in backups.
 
 (`photo/CardPictures.kt`)
 - The manhole cards' official pictures belong to GKP and each city, so they never ship in the app or go into backups.
-- On request ("Card pictures" in a region on Catalogue, for that prefecture's cards; or Rapid check's offer, section 2.17, for every card), the phone downloads each missing picture from Eki kara Manhole, one at a time, with a 0.4 s pause between them.
+- On request ("Card pictures" in a region on Catalogue, for that prefecture's cards; or the banner at the top of Catalogue, section 2.21.9, for every card), the phone downloads each missing picture from Eki kara Manhole, one at a time, with a 0.4 s pause between them.
 - Only cards with a well-formed code are asked for. Only a real JPEG picture is kept; anything else counts as "not found".
 - They are stored in the app's `files/cards/` folder as `<code>.jpg`.
 - They show as marks, map pins and on the item page (tap to see full screen), grey and faded until collected. Your own photo always comes first.
@@ -1604,7 +1551,7 @@ App settings (alerts, theme, language, weekly backup) are not in backups.
 - **Look.** Six colours (#7A5AA8, #2F6F8F, #A8611F, #4F7A2E, #A83A6E, #5A6470) and nine icons (`ui/CustomTypes.kt:53-57`).
 - **Card, stamp or other.** Taken from the icon: card, manhole and dam icons make a card category; stamp, museum, station, goshuin and Ekitag icons a stamp category; the general icon "other" (`ui/CustomTypes.kt:71-75`). Nearby lists card categories under "Cards", stamp categories under "Stamps", and others under "Other".
 - **"Note what I paid".** Adds "What you paid" to the Add form and to each find's dialog. On by default in the category dialog; off for a category made from the Add form.
-- **Where they show.** A tile on My book (always "your own", counted against the items in it), a page in Rapid check, a heading on Your Photos, the share pick sheet, and notebook stamp matching for stamp categories.
+- **Where they show.** A tile on My book (always "your own", counted against the items in it), a page in Bulk add, a heading on Your Photos, the share pick sheet, and notebook stamp matching for stamp categories.
 - **Limits.** Your own categories never alert. A category can be removed only when it holds no items.
 
 ### 3.16 Loading a catalogue (CSV)
@@ -1692,8 +1639,7 @@ Geofences and Travelling Alerts both go through the same rules, so they never di
 ### 3.21 Parts of the code the screens never reach
 
 These are in the code but no control leads to them, or they cannot do what their text says:
-- The "marking" mode of My book (`ui/BookScreen.kt:71-210`), with "Mark %1$d as collected", "Choose the ones you have" and "Marked %1$d". Nothing starts it; the "Rapid check" row opens Rapid check instead (`ui/BookScreen.kt`).
-- The map sections "Map", "Stamps on the map", "Cards on the map" and the MINE map ("Categories"); only "Where you collected" is opened (`ui/App.kt:67`, `ui/ProfileScreen.kt:87-89`, `ui/BookKinds.kt:211`).
+- The map sections "Map", "Stamps on the map", "Cards on the map" and the MINE map ("Categories"); only "My Map" is opened (`ui/App.kt:67`, `ui/ProfileScreen.kt:87-89`, `ui/BookKinds.kt:211`).
 - The welcome card and its buttons "Load the Niigata catalogue" and "Load a CSV file" (`ui/WelcomeCard.kt`), replaced by the onboarding.
 - The Nearby card tile with "Collect" and "Photo" buttons (`ui/NearbyScreen.kt:671-690`), the item page's `NameBlock` (`ui/ItemScreen.kt:217-220`) and the alert distance menu with "Default (%1$s)" (`ui/AlertsSection.kt:317-345`).
 - The "Undo" notification after "Done" on an alert, reached only from alerts posted by builds before 0.3.0-beta.6 (`alerts/AlertNotifier.kt:128-144`).
@@ -1888,7 +1834,7 @@ From `ui/App.kt:62-78` and `ui/App.kt:276-353`.
 | `more` | Settings and all its sub-pages | My book menu "Settings"; a refused tile start |
 | `item/{id}` | Item page | Tiles, lists, search, pins, alerts, scans, Add |
 | `line/{id}` (`_other` for stations on no line) | Line stamp book | Category page for station stamps |
-| `map/{section}` (`ALL`, `STAMPS`, `CARDS`, `MINE`, `COLLECTED`) | Map; only `COLLECTED` ("Where you collected") is opened | My book and category page maps |
+| `map/{section}` (`ALL`, `STAMPS`, `CARDS`, `MINE`, `COLLECTED`) | Map; only `COLLECTED` ("My Map") is opened | My book's My Map square and category page maps |
 | `kind/{key}` (a category name, or `custom:<id>`) | Category page | My book tiles |
 | `group/{kind}/{group}` (`p:<prefecture>`, or the category key) | Collection page | Category page tiles |
 | `share` | Adding shared photos | Sharing to Meguri; "Pick by hand"; photo suggestions |
@@ -1896,10 +1842,10 @@ From `ui/App.kt:62-78` and `ui/App.kt:276-353`.
 | `stamps` | "Stamps on this page" | A scanned notebook page |
 | `stamps-match` | "Which station?" | "Next" on `stamps` |
 | `new` | "New item" | + then "Add"; "Not in Meguri? Add it" |
-| `check` | Rapid check | "Rapid check" row on My book |
+| `bulk-add` | Bulk add | "Bulk add" on + then "Add"; "Add manually" on the welcome screen |
 | `trip` | Trip | My book menu "Trip" |
 | `trip-report` | Trip report | Trip; Timeline day headers |
-| `timeline` | Timeline | My book |
+| `timeline` | Timeline | The Timeline square on My book |
 | `trip-check` | Already went | Trip |
 
 Settings sub-pages (states of `more`, `ui/MoreScreen.kt:666-680`): `look`, `alerts`, `alert_categories`, `data`, `weekly`, `photos`, `collections`, `catalogue`, `installed`, `help`, `about`, `sources`, `art`, `licences`, `privacy`.
