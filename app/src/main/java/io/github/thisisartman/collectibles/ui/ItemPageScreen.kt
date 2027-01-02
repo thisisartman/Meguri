@@ -802,10 +802,12 @@ private fun ItemBox(name: String, lines: List<BoxLine>, marks: List<TypeMark>, o
                 lines.forEach { l ->
                     when (l) {
                         is BoxLine.Collected -> BoxRow(Icons.Outlined.CheckCircle, dateText(l.day), c.primary)
-                        is BoxLine.Tag -> BoxRow(
-                            if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info,
-                            if (l.more > 0) l.text + sep() + stringResource(R.string.lines_more, l.more) else l.text,
-                        )
+                        is BoxLine.Tag -> {
+                            val moreText = stringResource(R.string.lines_more, l.more)
+                            val (names, count) = l.parts { moreText }
+                            BoxRow(if (l.icon == TagIcon.LINE) Icons.AutoMirrored.Outlined.Label else Icons.Outlined.Info, names)
+                            count?.let { BoxMore(it) }
+                        }
                         is BoxLine.Location -> BoxRow(
                             Icons.Outlined.LocationOn,
                             if (ja) listOfNotNull(l.prefecture, l.city).joinToString("") else l.prefecture?.let { prefectureName(it, false) }.orEmpty(),
@@ -839,6 +841,12 @@ private fun BoxRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: 
         Spacer(Modifier.width(6.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** The lines left out, under the names ("+6 more", ほか6路線): never cut; at a large text size it wraps instead. */
+@Composable
+private fun BoxMore(text: String) {
+    Text(text, Modifier.padding(start = 22.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** A type mark: a rounded square for the place's kind, a circle for a kind of collectible, with its counts. */
