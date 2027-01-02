@@ -38,18 +38,37 @@ object SharedPhotoReader {
         if (lat == null && fromGallery && maySeeOriginals(context)) {
             exif(cr, MediaStore.setRequireOriginal(uri))?.let { (a, b, t) -> lat = a; lng = b; if (taken == null) taken = t }
         }
-        if (taken == null) taken = runCatching {
-            cr.query(uri, arrayOf(MediaStore.Images.Media.DATE_TAKEN, MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
-                ?.use { c ->
-                    if (!c.moveToFirst()) null
-                    // A screenshot (PNG, no EXIF) without a date taken: the time in its name (Poco check of addphotos4)
-                    else (if (!c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null) ?: nameMillis(c.getString(1))
-                }
-        }.getOrNull()
+        if (taken == null) taken = storeTime(cr, uri)
         // Some apps write 0,0 for "no position"; a GPS block emptied by the gallery reads as NaN (S23 + Google Photos, 2026-11-08)
         if ((lat == 0.0 && lng == 0.0) || lat?.isFinite() == false || lng?.isFinite() == false) { lat = null; lng = null }
         return SharedPhoto(uri.toString(), lat, lng, taken, placeHidden = lat == null && fromGallery && !maySeeOriginals(context))
     }
+
+    /**
+     * When a picture was taken, as [read] dates a find: EXIF DateTimeOriginal first, then the gallery's date taken, then a
+     * time in its name. A photo's own date comes from here too (second Poco pass, 2027-01-02: a picked photo kept the
+     * gallery's date, which for a file without an EXIF offset is the file's time, so its square said 2 Jan for a find of
+     * 20 Dec). Null when none is known.
+     */
+    fun takenAt(context: Context, uri: Uri): Long? {
+        val cr = context.contentResolver
+        return firstTime(exif(cr, uri)?.third) { storeTime(cr, uri) }
+    }
+
+    /** [exif]'s time when there is one, else [store]'s (the gallery's date taken, else the name's). Pure, for tests. */
+    fun firstTime(exif: Long?, store: () -> Long?): Long? = exif ?: store()
+
+    /** The gallery's date taken, else the time in the file's name (a screenshot: PNG, no EXIF, Poco check of addphotos4). */
+    private fun storeTime(cr: ContentResolver, uri: Uri): Long? = runCatching {
+        cr.query(uri, arrayOf(MediaStore.Images.Media.DATE_TAKEN, MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
+            ?.use { c ->
+                if (!c.moveToFirst()) null
+                else storeOrName(if (!c.isNull(0)) c.getLong(0) else null, c.getString(1))
+            }
+    }.getOrNull()
+
+    /** The gallery's date taken when it has one (above 0), else the time in [name]. Pure, for tests. */
+    fun storeOrName(dateTaken: Long?, name: String?): Long? = dateTaken?.takeIf { it > 0 } ?: nameMillis(name)
 
     private fun exif(cr: ContentResolver, uri: Uri): Triple<Double?, Double?, Long?>? = runCatching {
         cr.openInputStream(uri)?.use { s ->
