@@ -66,13 +66,14 @@ class DownloadNotifier(context: Context) {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setContentIntent(page())
+        val bar = BackgroundDownloads.bar(done, total)
         if (total in 1..done) {
-            b.setContentText(context.getString(R.string.update_checking)).setProgress(1, 1, false)
+            // Checking the download: a moving bar (a full one read as done, round 2)
+            b.setContentText(context.getString(R.string.update_checking)).setProgress(bar.max, bar.progress, bar.moving)
         } else {
-            val pct = if (total > 0) (done * 100 / total).toInt() else 0
             b.setContentText(
                 if (total > 0) context.getString(R.string.dl_progress, BackgroundDownloads.mb(done), BackgroundDownloads.mb(total)) else null,
-            ).setProgress(100, pct, total <= 0)
+            ).setProgress(bar.max, bar.progress, bar.moving)
                 .addAction(0, context.getString(R.string.cancel), broadcast(DownloadReceiver.ACTION_CANCEL_UPDATE, CODE_CANCEL_UPDATE))
         }
         return b.build()
@@ -106,7 +107,10 @@ class DownloadNotifier(context: Context) {
         ready(tag, install, context.getString(R.string.dl_ready_text))
     }
 
-    /** Android wants a tap to confirm the automatic install (another app installed Meguri, or Android 11 and older). */
+    /**
+     * Android wants a tap to confirm the automatic install: Android 11 and older, another app holding update ownership,
+     * or a second install soon after one (Android's silent-update throttle).
+     */
     fun confirm(tag: String, confirm: Intent) =
         ready(tag, PendingIntent.getActivity(context, CODE_INSTALL, confirm, flags), context.getString(R.string.dl_ready_text))
 
@@ -118,6 +122,7 @@ class DownloadNotifier(context: Context) {
 
     private fun ready(tag: String, install: PendingIntent, text: String) {
         cancelProgress()
+        cancelFailed()
         if (!canPostUpdates()) return
         val title = context.getString(R.string.dl_ready_title, version(tag))
         post(
@@ -135,26 +140,73 @@ class DownloadNotifier(context: Context) {
         )
     }
 
-    /** The background download failed: the update page offers it again. */
+    /**
+     * The background download failed (round 2): "Couldn't download Meguri 0.8.6" with Retry, which continues from where
+     * it stopped; no Retry for an update signed unlike the app. On the quiet Downloads channel, where its progress was
+     * (no channel is made louder), under an id of its own so the job ending never takes it away; the update page says
+     * the same, with Retry.
+     */
     fun downloadFailed(tag: String, why: UpdateInstall.Why) {
         cancelProgress()
-        if (!canPostUpdates()) return
         val text = context.getString(
             when (why) {
-                UpdateInstall.Why.DOWNLOAD -> R.string.update_failed_download
+                UpdateInstall.Why.DOWNLOAD -> R.string.dl_retry_text
                 UpdateInstall.Why.CHECK -> R.string.update_failed_check
                 UpdateInstall.Why.NOT_THIS_APP -> R.string.update_failed_signature
             },
         )
+        val b = NotificationCompat.Builder(context, CH_DOWNLOADS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.dl_failed_title, version(tag)))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setGroup(alone("FAILED", UPDATE_FAILED_ID))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setContentIntent(page())
+            .setAutoCancel(true)
+        if (BackgroundDownloads.retryable(why)) b.addAction(0, context.getString(R.string.dl_retry), downloadAction(context))
+        post(UPDATE_FAILED_ID, b.build())
+    }
+
+    fun cancelFailed() = nm.cancel(UPDATE_FAILED_ID)
+
+    /**
+     * After Install automatically installed an update with no Install tap (round 2): "Meguri updated to 0.8.6", "Tap to
+     * see what's new"; the tap opens Meguri, which shows What's new for the version.
+     */
+    fun updated(version: String) {
+        if (!canPostUpdates()) return
         post(
             AlertNotifier.UPDATE_ID,
             NotificationCompat.Builder(context, AlertNotifier.CH_UPDATES)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.update_notify_title, version(tag)))
-                .setContentText(text)
+                .setContentTitle(context.getString(R.string.dl_updated_title, version.removePrefix("v")))
+                .setContentText(context.getString(R.string.dl_updated_text))
+                .setGroup(alone("UPDATE", AlertNotifier.UPDATE_ID))
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(PendingIntent.getActivity(context, CODE_UPDATED, MainActivity.launchIntent(context), flags))
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    /**
+     * Download tapped on mobile data with Meguri closed (round 2): "Download on mobile data?", "Meguri 0.8.6, 12.6 MB",
+     * with Download (now) and Wait for Wi-Fi. It takes the new-version notification's place.
+     */
+    fun askMobileData(tag: String, bytes: Long) {
+        if (!canPostUpdates()) return
+        post(
+            AlertNotifier.UPDATE_ID,
+            NotificationCompat.Builder(context, AlertNotifier.CH_UPDATES)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.dl_metered_title))
+                .setContentText(context.getString(R.string.dl_metered_note, version(tag), BackgroundDownloads.mb(bytes)))
                 .setGroup(alone("UPDATE", AlertNotifier.UPDATE_ID))
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setContentIntent(page())
+                .addAction(0, context.getString(R.string.update_download_action), broadcast(DownloadReceiver.ACTION_DOWNLOAD_METERED, CODE_DOWNLOAD_METERED))
+                .addAction(0, context.getString(R.string.dl_wait_wifi), broadcast(DownloadReceiver.ACTION_WAIT_WIFI, CODE_WAIT_WIFI))
                 .setAutoCancel(true)
                 .build(),
         )
@@ -197,6 +249,11 @@ class DownloadNotifier(context: Context) {
         /** Below every item's id (16 and up), clear of [AlertNotifier]'s 1 to 14. */
         const val UPDATE_PROGRESS_ID = 9
         const val PACKS_PROGRESS_ID = 11
+        /** A failed update download, with Retry (round 2): apart from the job's own id, which goes when the job ends. */
+        const val UPDATE_FAILED_ID = 13
+        private const val CODE_UPDATED = 207
+        private const val CODE_DOWNLOAD_METERED = 208
+        private const val CODE_WAIT_WIFI = 209
         private const val CODE_PAGE = 201
         private const val CODE_INSTALL = 202
         private const val CODE_CANCEL_UPDATE = 203
@@ -226,13 +283,21 @@ class DownloadReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_DOWNLOAD_UPDATE -> {
+            // Download, and Retry after a failure; on mobile data it asks first (round 2). The question's own Download
+            // and Wait for Wi-Fi come back here as the two actions after it
+            ACTION_DOWNLOAD_UPDATE, ACTION_DOWNLOAD_METERED, ACTION_WAIT_WIFI -> {
                 UpdateCheck.refreshNote(context)
                 val release = UpdateCheck.available.value
-                if (release?.apk != null) {
+                val apk = release?.apk
+                val notifier = DownloadNotifier(context)
+                notifier.cancelFailed()
+                val metered = context.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+                if (release != null && apk != null && intent.action == ACTION_DOWNLOAD_UPDATE && BackgroundDownloads.askMobileData(metered)) {
+                    notifier.askMobileData(release.tag, apk.size)
+                } else if (release != null && apk != null) {
                     // The new-version notification goes: the progress notification takes its place
                     NotificationManagerCompat.from(context).cancel(AlertNotifier.UPDATE_ID)
-                    UpdateInstall.start(context, release)
+                    UpdateInstall.start(context, release, waitForWifi = intent.action == ACTION_WAIT_WIFI)
                 } else {
                     context.startActivity(MainActivity.updateIntent(context, start = false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
@@ -249,5 +314,7 @@ class DownloadReceiver : BroadcastReceiver() {
         const val ACTION_DOWNLOAD_UPDATE = "io.github.thisisartman.collectibles.DOWNLOAD_UPDATE"
         const val ACTION_CANCEL_UPDATE = "io.github.thisisartman.collectibles.CANCEL_UPDATE"
         const val ACTION_CANCEL_PACKS = "io.github.thisisartman.collectibles.CANCEL_PACKS"
+        const val ACTION_DOWNLOAD_METERED = "io.github.thisisartman.collectibles.DOWNLOAD_METERED"
+        const val ACTION_WAIT_WIFI = "io.github.thisisartman.collectibles.WAIT_WIFI"
     }
 }
