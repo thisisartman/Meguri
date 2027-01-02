@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
 
 /** Where the first-open onboarding is (#81, docs/PLAN-onboarding.md). It lives in the Nearby sheet, over the map. */
 /** ALREADY: "I already have a collection" asks how to bring it in (welcome screen, owner OK'd 2026-12-08). */
-enum class OnboardingStep { START, ALREADY, PERMISSIONS, ASKING, REGIONS, LOADING, HAVE, FINISHED }
+enum class OnboardingStep { START, ALREADY, PERMISSIONS, ASKING, REGIONS, LOADING }
 
 /**
  * The onboarding's state, hoisted so Nearby can size the sheet and shade the chosen prefectures on the map.
@@ -67,14 +67,6 @@ class OnboardingState {
     var chosen by mutableStateOf<Set<String>>(emptySet())
     /** The offline map with each region, ticked to start with as in Regions (#135). */
     var withMap by mutableStateOf(true)
-    /** Items ticked in the picker, in the order added (the stacked circles above Done). */
-    var added by mutableStateOf<List<String>>(emptyList())
-
-    /** What the picker shows now, for the map under it when the sheet is pulled down (owner's spec). */
-    var pickerShown by mutableStateOf<List<io.github.thisisartman.collectibles.data.ItemRow>>(emptyList())
-
-    /** Still showing after the catalogue has loaded: the picker and the closing sheet. */
-    val afterLoad: Boolean get() = step == OnboardingStep.HAVE || step == OnboardingStep.FINISHED
 }
 
 @Composable
@@ -92,16 +84,12 @@ fun onboardingPeek(state: OnboardingState): Dp {
         OnboardingStep.PERMISSIONS -> screen * 0.75f
         OnboardingStep.ASKING, OnboardingStep.LOADING -> screen * 0.4f
         OnboardingStep.REGIONS -> screen * 0.6f
-        // The picker takes the screen (owner): it's a full search; pull it down to see the map
-        // Opens fully expanded (a full search); pulled down, it rests here and the map above shows the results
-        OnboardingStep.HAVE -> screen * 0.45f
-        OnboardingStep.FINISHED -> screen * 0.5f
     }
 }
 
 /**
  * The onboarding in the Nearby sheet. Starting fresh: start, permissions, regions, then Nearby. Already have some:
- * the same, then the picker of what you have (for now Collection check, until the picker is built, #81 O3).
+ * the same, then Bulk add.
  */
 @Composable
 fun OnboardingSheet(
@@ -243,7 +231,6 @@ fun OnboardingSheet(
                 ) { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.onb_load, state.chosen.size, state.chosen.size)) }
             }
             // The picker and the closing sheet are drawn by Nearby, which has the rows and the profile route
-            OnboardingStep.HAVE, OnboardingStep.FINISHED -> {}
             OnboardingStep.LOADING -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp))

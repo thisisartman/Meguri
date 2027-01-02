@@ -399,23 +399,7 @@
         <item quantity="one">Load %d region</item>
         <item quantity="other">Load %d regions</item>
     </plurals>
-    <string name="onb_have_title">What do you already have?</string>
-    <string name="onb_have_sub">Search, tap a place, tick what you have there. Ticked ones are added as collected today; add photos later.</string>
     <string name="onb_have_search">Search stations, cards, places</string>
-    <string name="onb_have_done">Done</string>
-    <string name="onb_have_skip">Skip for now</string>
-    <string name="onb_ok">OK</string>
-    <plurals name="onb_added">
-        <item quantity="one">%d added</item>
-        <item quantity="other">%d added</item>
-    </plurals>
-    <plurals name="onb_finished_title">
-        <item quantity="one">%d added to My Book</item>
-        <item quantity="other">%d added to My Book</item>
-    </plurals>
-    <string name="onb_finished_how">Your finds are in My Book (bottom right), with your photos and details; open one there to add photos.</string>
-    <string name="onb_finished_profile">Go to My Book</string>
-    <string name="onb_finished_done">Done</string>
     <plurals name="profile_collections">
         <item quantity="one">category</item>
         <item quantity="other">categories</item>

@@ -60,8 +60,6 @@ Every haptic call in the code today:
 | `ui/NearbyScreen.kt:784`, `:1020` | Pin tap on Nearby's map (phone, tablet) | tick |
 | `ui/NearbyScreen.kt:700`, `:732`, `:747` | Tile tap in Nearby (collectible, place, search tile) | tick |
 | `ui/NearbyScreen.kt:738` | "N more" tile | tick |
-| `ui/NearbyScreen.kt:467` | Onboarding picker done, things marked collected | tick |
-| `ui/OnboardingPicker.kt:144`, `:185` | Onboarding picker: tap a place tile; OK on a place's card | tick |
 | `ui/PlaceScreen.kt:450` | "No stamp here?" / "None here?" and "There is one" | tick |
 | `ui/PlaceScreen.kt:307` | "Collect" in the place page's bottom bar | confirm |
 
@@ -1162,13 +1160,9 @@ Covered under Catalogue above. During onboarding, region choice happens in Nearb
   - **"I'm starting fresh"** / **"I already have some"** / **"I have a Meguri backup"** (`Onboarding.kt:134-147`). Owner rule (2026-12-02): a backup is offered in the onboarding in place of a catalogue file; it restores as Settings' Restore does and the app restarts on the collection.
   - **"Next"** asks for location (and notifications), then moves on whatever the answer (`:151-160`).
   - **Region rows**, **"Select all of Japan"**, **"Offline map"** (ticked by default, whatever the network), **"Load N regions"** (`:180-214`).
-  - **Picker "What do you already have?"**:
-    - A tile tap opens its card. Haptic: tick (`OnboardingPicker.kt:144`).
-    - "OK" on the card records the ticks. Haptic: tick (`:185`).
-    - "A to Z" / "Nearest", and "Done" / "Skip for now".
-  - **Finished**: "Done" / "Go to My book".
-  - Back: Permissions or Regions go back to Start. Finished acts as Done. The picker closes an open card first (`NearbyScreen.kt:390-397`, `OnboardingPicker.kt:108`).
-  - Rotation resets the onboarding to Start and loses the picks (`remember`, `Onboarding.kt:76`).
+  - After loading, "Add manually" opens Bulk add (0.8.5).
+  - Back: Permissions or Regions go back to Start (`NearbyScreen.kt`, the onboarding's BackHandler).
+  - Rotation resets the onboarding to Start (`remember`, `Onboarding.kt`).
 - Status: As built, to confirm.
 
 ---
