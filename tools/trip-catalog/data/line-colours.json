@@ -2067,6 +2067,226 @@
     "route/17635382 豊橋鉄道東田本線 (運動公園前 => 駅前) [#008000]",
     "route/17635380 豊橋鉄道東田本線 (競輪場前 => 駅前) [#000000]"
    ]
+  },
+  "JR_KOSEI": {
+   "name_ja": "湖西線",
+   "colour": "#00BFFF",
+   "source": "osm",
+   "osm": [
+    "route_master/11809995 JR湖西線 [#00BFFF]",
+    "route/19142519 JR湖西線 普通 (京都 => 堅田) [#00BFFF]",
+    "route/19142518 JR湖西線 普通 (京都 => 近江舞子) [#00BFFF]",
+    "route/19142517 JR湖西線 普通 (京都 => 近江今津) [#00BFFF]",
+    "route/11809992 JR湖西線 普通 (京都 => 永原) [#00BFFF]",
+    "route/19142520 JR湖西線 普通 (敦賀 => 京都) [#00BFFF]",
+    "route/11809993 JR湖西線 普通 (永原 => 京都) [#00BFFF]",
+    "route/19142515 JR湖西線 普通 (近江今津 => 京都) [#00BFFF]",
+    "route/19142514 JR湖西線 普通 (近江舞子 => 京都) [#00BFFF]",
+    "route/19142513 JR湖西線 普通 (堅田 => 京都) [#00BFFF]",
+    "route/1832686 湖西線 (track) [#00acd1]"
+   ]
+  },
+  "JR_OBAMA": {
+   "name_ja": "小浜線",
+   "colour": "#0072BA",
+   "source": "osm",
+   "osm": [
+    "route_master/19105172 JR小浜線 [#0072ba]",
+    "route/1867926 JR小浜線 (敦賀 => 東舞鶴)",
+    "route/19105166 JR小浜線 (敦賀 => 西舞鶴)",
+    "route/19105168 JR小浜線 (小浜 => 東舞鶴)",
+    "route/19105165 JR小浜線 (西舞鶴 => 敦賀)",
+    "route/19105171 JR小浜線 (東舞鶴 => 敦賀)",
+    "route/19105170 JR小浜線 (東舞鶴 => 小浜)"
+   ]
+  },
+  "JR_KANSAI_KAMO": {
+   "name_ja": "関西本線（亀山－加茂）",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/1860848 JR関西本線 (track)"
+   ]
+  },
+  "KEIHAN_UJI": {
+   "name_ja": "京阪宇治線",
+   "colour": "#5BA094",
+   "source": "osm",
+   "osm": [
+    "route_master/11940264 京阪宇治線 [#5BA094]",
+    "route/11102876 京阪宇治線 (中書島=>宇治) [#5BA094]",
+    "route/11940245 京阪宇治線 (宇治 => 中書島) [#5BA094]"
+   ]
+  },
+  "KEIHAN_KEISHIN": {
+   "name_ja": "京阪京津線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "KEIHAN_CABLE": {
+   "name_ja": "京阪鋼索線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
+  },
+  "KYOTO_KARASUMA": {
+   "name_ja": "京都市営地下鉄烏丸線",
+   "colour": "#3CB371",
+   "source": "osm",
+   "osm": [
+    "route_master/8030551 京都市営地下鉄烏丸線 [#3CB371]",
+    "route/536800 京都市営地下鉄烏丸線 : :国際会館→竹田 [#3CB371]",
+    "route/8030560 京都市営地下鉄烏丸線 : :竹田→国際会館 [#3CB371]"
+   ]
+  },
+  "KYOTO_TOZAI": {
+   "name_ja": "京都市営地下鉄東西線",
+   "colour": "#FF4500",
+   "source": "osm",
+   "osm": [
+    "route_master/8030553 京都市営地下鉄東西線 [#FF4500]",
+    "route/536803 京都市営地下鉄東西線 : 六地蔵→太秦天神川 [#FF4500]",
+    "route/8030561 京都市営地下鉄東西線 : 太秦天神川→六地蔵 [#FF4500]"
+   ]
+  },
+  "KINTETSU_KYOTO": {
+   "name_ja": "近鉄京都線",
+   "colour": "#FAB202",
+   "source": "osm",
+   "osm": [
+    "route_master/11958583 近畿日本鉄道京都線 普通 (近鉄京都 <=> 大和西大寺) [#FAB202]",
+    "route/11958414 近畿日本鉄道京都線 普通 (近鉄京都 => 大和西大寺) [#FAB202]",
+    "route/11958447 近畿日本鉄道京都線 普通 (大和西大寺 => 近鉄京都) [#FAB202]"
+   ]
+  },
+  "HANKYU_KYOTO": {
+   "name_ja": "阪急京都本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives more than one colour: #21AB36, #31B781",
+   "osm": [
+    "route_master/10255879 阪急京都本線 (大阪梅田 <=> 京都河原町) [#31b781]",
+    "route/10255877 阪急京都本線 普通 (大阪梅田 => 京都河原町) [#21ab36]",
+    "route/20712588 阪急京都本線 準急 (大阪梅田 => 京都河原町) [#21ab36]",
+    "route/20712580 阪急京都本線 急行 (大阪梅田 => 京都河原町) [#21ab36]",
+    "route/20712586 阪急京都本線 準特急 (大阪梅田 => 京都河原町) [#21ab36]",
+    "route/20712584 阪急京都本線 通勤特急 (大阪梅田 => 京都河原町) [#21ab36]",
+    "route/20712582 阪急京都本線 特急 (大阪梅田 => 京都河原町) [#21ab36]",
+    "route/10255878 阪急京都本線 普通 (京都河原町 => 大阪梅田) [#21ab36]",
+    "route/20712587 阪急京都本線 準急 (京都河原町 => 大阪梅田) [#21ab36]",
+    "route/20712579 阪急京都本線 急行 (京都河原町 => 大阪梅田) [#21ab36]",
+    "route/20712585 阪急京都本線 準特急 (京都河原町 => 大阪梅田) [#21ab36]",
+    "route/20712583 阪急京都本線 通勤特急 (京都河原町 => 大阪梅田) [#21ab36]",
+    "route/20712581 阪急京都本線 特急 (京都河原町 => 大阪梅田) [#21ab36]"
+   ]
+  },
+  "HANKYU_ARASHIYAMA": {
+   "name_ja": "阪急嵐山線",
+   "colour": "#31B781",
+   "source": "osm",
+   "osm": [
+    "route_master/11985603 阪急電鉄嵐山線 [#31b781]",
+    "route/11985602 阪急電鉄嵐山線 [#31b781]",
+    "route/11985598 阪急電鉄嵐山線 [#31b781]",
+    "route/5887168 阪急電鉄嵐山線 (track) [#32CD32]"
+   ]
+  },
+  "KEIFUKU_ARASHIYAMA": {
+   "name_ja": "嵐電嵐山本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives more than one colour: #A83939, #B8193F",
+   "osm": [
+    "route_master/1940504 京福電気鉄道嵐山本線 (四条大宮 <=> 嵐山) [#a83939]",
+    "route/17580263 京福電気鉄道嵐山本線 (四条大宮 => 嵐山) [#b8193f]",
+    "route/17580262 京福電気鉄道嵐山本線 (嵐山 => 四条大宮) [#b8193f]"
+   ]
+  },
+  "KEIFUKU_KITANO": {
+   "name_ja": "嵐電北野線",
+   "colour": "#406681",
+   "source": "osm",
+   "osm": [
+    "route_master/11727456 京福電気鉄道北野線 (帷子ノ辻 <=> 北野白梅町) [#406681]",
+    "route/11727428 京福電気鉄道北野線 [#406681]",
+    "route/11727446 京福電気鉄道北野線 (帷子ノ辻 => 北野白梅町) [#406681]",
+    "route/1940503 京福電気鉄道北野線 (北野白梅町 => 帷子ノ辻) [#406681]"
+   ]
+  },
+  "KEIFUKU_CABLE": {
+   "name_ja": "叡山ケーブル",
+   "colour": "",
+   "source": "",
+   "why_empty": "no colour tag in OSM",
+   "osm": [
+    "route/11525365 叡山ケーブル"
+   ]
+  },
+  "EIZAN_MAIN": {
+   "name_ja": "叡山電鉄叡山本線",
+   "colour": "",
+   "source": "",
+   "why_empty": "OSM gives only a colour word: green",
+   "osm": [
+    "route_master/11962405 叡山電鉄叡山本線 [green]",
+    "route/11961440 叡山電鉄叡山本線 [green]",
+    "route/11962404 叡山電鉄叡山本線 [green]",
+    "route/1921071 叡山電鉄叡山本線 (track) [green]"
+   ]
+  },
+  "EIZAN_KURAMA": {
+   "name_ja": "叡山電鉄鞍馬線",
+   "colour": "#D91235",
+   "source": "osm",
+   "osm": [
+    "route_master/11671212 叡山電鉄鞍馬線 [#D91235]",
+    "route/11594590 叡山電鉄鞍馬線 [#D91235]",
+    "route/11594591 叡山電鉄鞍馬線 [#D91235]",
+    "route/1921072 叡山電鉄鞍馬線 (track)"
+   ]
+  },
+  "TANGO_MIYAFUKU": {
+   "name_ja": "京都丹後鉄道宮福線",
+   "colour": "#EA4F6F",
+   "source": "osm",
+   "osm": [
+    "route_master/12030450 京都丹後鉄道宮福線 [#ea4f6f]",
+    "route/12018222 京都丹後鉄道宮福線 [#ea4f6f]",
+    "route/12030449 京都丹後鉄道宮福線 [#ea4f6f]",
+    "route/6014983 京都丹後鉄道宮福線 (track)"
+   ]
+  },
+  "TANGO_MIYAMAI": {
+   "name_ja": "京都丹後鉄道宮舞線",
+   "colour": "#437BB3",
+   "source": "osm",
+   "osm": [
+    "route_master/12023942 京都丹後鉄道宮舞線 [#437BB3]",
+    "route/6015173 京都丹後鉄道宮舞線 [#437BB3]",
+    "route/12023936 京都丹後鉄道宮舞線 [#437BB3]"
+   ]
+  },
+  "TANGO_MIYATOYO": {
+   "name_ja": "京都丹後鉄道宮豊線",
+   "colour": "#EA4F6F",
+   "source": "osm",
+   "osm": [
+    "route_master/12030455 京都丹後鉄道宮豊線 [#EA4F6F]",
+    "route/6015174 京都丹後鉄道宮豊線 [#EA4F6F]",
+    "route/12030454 京都丹後鉄道宮豊線 [#EA4F6F]",
+    "route/1867927 京都丹後鉄道宮豊線 (track)"
+   ]
+  },
+  "SAGANO_SCENIC": {
+   "name_ja": "嵯峨野観光線",
+   "colour": "",
+   "source": "",
+   "why_empty": "no OSM line of this name",
+   "osm": []
   }
  }
 }

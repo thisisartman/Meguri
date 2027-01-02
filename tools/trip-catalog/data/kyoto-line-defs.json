@@ -1,0 +1,259 @@
+{
+ "about": "Input of build_kyoto_lines.py: every railway line with a station in Kyoto. Keys as in tokyo-line-defs.json. The published Kyoto pack (2026-12) had only the stations with a listed paper stamp on its JR lines and the Keihan Main Line; those lines are numbered as published (the builder stops if a published station's number would change) and get their other stations. Lines running on into another prefecture are numbered over their whole length; rows_from/rows_to keep rows to Kyoto's stations.",
+ "romaji": {},
+ "osm_names": {},
+ "extra_nodes": [],
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "op": "東海旅客鉄道",
+   "wiki": "東海道新幹線",
+   "table": "駅一覧",
+   "rows_from": "京都駅",
+   "rows_to": "京都駅"
+  },
+  {
+   "line_id": "JR_SANIN",
+   "line_name_ja": "山陰本線",
+   "line_name_romaji": "San'in Main Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "嵯峨野線",
+   "table": "駅一覧",
+   "then": [
+    [
+     "山陰本線",
+     "園部駅 - 城崎温泉駅間"
+    ]
+   ],
+   "rows_to": "上夜久野駅",
+   "why": "Kyoto to Sonobe is the Sagano Line article's table, then the main article's; numbered as the published rows (Sonobe 16, Fukuchiyama 29). Yanase onwards is in Hyogo."
+  },
+  {
+   "line_id": "JR_NARA",
+   "line_name_ja": "奈良線",
+   "line_name_romaji": "Nara Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "奈良線",
+   "table": "駅一覧",
+   "rows_to": "木津駅"
+  },
+  {
+   "line_id": "JR_KATAMACHI",
+   "line_name_ja": "片町線",
+   "line_name_romaji": "Katamachi Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "片町線",
+   "table": "本線（学研都市線）",
+   "rows_to": "松井山手駅"
+  },
+  {
+   "line_id": "JR_MAIZURU",
+   "line_name_ja": "舞鶴線",
+   "line_name_romaji": "Maizuru Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "舞鶴線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "JR_KOSEI",
+   "line_name_ja": "湖西線",
+   "line_name_romaji": "Kosei Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "湖西線",
+   "table": "駅一覧",
+   "rows_from": "山科駅",
+   "rows_to": "山科駅",
+   "why": "Only Yamashina is in Kyoto; the table runs from Tsuruga."
+  },
+  {
+   "line_id": "JR_OBAMA",
+   "line_name_ja": "小浜線",
+   "line_name_romaji": "Obama Line",
+   "op": "西日本旅客鉄道",
+   "wiki": "小浜線",
+   "table": "駅一覧",
+   "rows_from": "松尾寺駅",
+   "why": "Matsunoo-dera and Higashi-Maizuru are in Kyoto."
+  },
+  {
+   "line_id": "JR_KANSAI_KAMO",
+   "line_name_ja": "関西本線（亀山－加茂）",
+   "line_name_romaji": "Kansai Main Line (Kameyama-Kamo)",
+   "op": "西日本旅客鉄道",
+   "wiki": "関西本線",
+   "table": "亀山駅 - 加茂駅間",
+   "rows_from": "月ケ瀬口駅",
+   "why": "JR West's Kameyama to Kamo section; Tsukigase-guchi to Kamo are in Kyoto."
+  },
+  {
+   "line_id": "KEIHAN_MAIN",
+   "line_name_ja": "京阪本線・鴨東線",
+   "line_name_romaji": "Keihan Main Line and Oto Line",
+   "op": "京阪電気鉄道",
+   "wiki": "京阪本線",
+   "table": "駅一覧",
+   "rows_from": "橋本駅",
+   "why": "The table runs on to Demachiyanagi, as the published rows are numbered; Hashimoto onwards is in Kyoto."
+  },
+  {
+   "line_id": "KEIHAN_UJI",
+   "line_name_ja": "京阪宇治線",
+   "line_name_romaji": "Keihan Uji Line",
+   "op": "京阪電気鉄道",
+   "wiki": "京阪宇治線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIHAN_KEISHIN",
+   "line_name_ja": "京阪京津線",
+   "line_name_romaji": "Keihan Keishin Line",
+   "op": "京阪電気鉄道",
+   "order": [
+    "御陵駅",
+    "京阪山科駅",
+    "四宮駅",
+    "追分駅",
+    "大谷駅",
+    "上栄町駅",
+    "びわ湖浜大津駅"
+   ],
+   "rows_to": "四宮駅",
+   "why": "The article's table (現存区間) names Keihan-Yamashina 山科; the station is 京阪山科. Oiwake onwards is in Shiga."
+  },
+  {
+   "line_id": "KEIHAN_CABLE",
+   "line_name_ja": "京阪鋼索線",
+   "line_name_romaji": "Keihan Cable Line",
+   "op": "京阪電気鉄道",
+   "order": [
+    "ケーブル八幡宮口駅",
+    "ケーブル八幡宮山上駅"
+   ],
+   "why": "A funicular of two stations; ja.wikipedia 京阪鋼索線."
+  },
+  {
+   "line_id": "KYOTO_KARASUMA",
+   "line_name_ja": "京都市営地下鉄烏丸線",
+   "line_name_romaji": "Kyoto Subway Karasuma Line",
+   "op": "京都市交通局",
+   "wiki": "京都市営地下鉄烏丸線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KYOTO_TOZAI",
+   "line_name_ja": "京都市営地下鉄東西線",
+   "line_name_romaji": "Kyoto Subway Tozai Line",
+   "op": "京都市交通局",
+   "wiki": "京都市営地下鉄東西線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KINTETSU_KYOTO",
+   "line_name_ja": "近鉄京都線",
+   "line_name_romaji": "Kintetsu Kyoto Line",
+   "op": "近畿日本鉄道",
+   "wiki": "近鉄京都線",
+   "table": "駅一覧",
+   "rows_to": "山田川駅"
+  },
+  {
+   "line_id": "HANKYU_KYOTO",
+   "line_name_ja": "阪急京都本線",
+   "line_name_romaji": "Hankyu Kyoto Main Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急京都本線",
+   "table": "駅一覧",
+   "rows_from": "大山崎駅",
+   "why": "Numbered from Osaka-Umeda as the table runs; Oyamazaki onwards is in Kyoto."
+  },
+  {
+   "line_id": "HANKYU_ARASHIYAMA",
+   "line_name_ja": "阪急嵐山線",
+   "line_name_romaji": "Hankyu Arashiyama Line",
+   "op": "阪急電鉄",
+   "wiki": "阪急嵐山線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIFUKU_ARASHIYAMA",
+   "line_name_ja": "嵐電嵐山本線",
+   "line_name_romaji": "Randen Arashiyama Main Line",
+   "op": "京福電気鉄道",
+   "wiki": "京福電気鉄道嵐山本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "KEIFUKU_KITANO",
+   "line_name_ja": "嵐電北野線",
+   "line_name_romaji": "Randen Kitano Line",
+   "op": "京福電気鉄道",
+   "wiki": "京福電気鉄道北野線",
+   "table": "現存区間"
+  },
+  {
+   "line_id": "KEIFUKU_CABLE",
+   "line_name_ja": "叡山ケーブル",
+   "line_name_romaji": "Eizan Cable",
+   "op": "京福電気鉄道",
+   "wiki": "京福電気鉄道鋼索線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "EIZAN_MAIN",
+   "line_name_ja": "叡山電鉄叡山本線",
+   "line_name_romaji": "Eizan Electric Railway Eizan Main Line",
+   "op": "叡山電鉄",
+   "wiki": "叡山電鉄叡山本線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "EIZAN_KURAMA",
+   "line_name_ja": "叡山電鉄鞍馬線",
+   "line_name_romaji": "Eizan Electric Railway Kurama Line",
+   "op": "叡山電鉄",
+   "wiki": "叡山電鉄鞍馬線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TANGO_MIYAFUKU",
+   "line_name_ja": "京都丹後鉄道宮福線",
+   "line_name_romaji": "Kyoto Tango Railway Miyafuku Line",
+   "op": "WILLER TRAINS",
+   "wiki": "京都丹後鉄道宮福線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TANGO_MIYAMAI",
+   "line_name_ja": "京都丹後鉄道宮舞線",
+   "line_name_romaji": "Kyoto Tango Railway Miyamai Line",
+   "op": "WILLER TRAINS",
+   "wiki": "京都丹後鉄道宮舞線",
+   "table": "駅一覧"
+  },
+  {
+   "line_id": "TANGO_MIYATOYO",
+   "line_name_ja": "京都丹後鉄道宮豊線",
+   "line_name_romaji": "Kyoto Tango Railway Miyatoyo Line",
+   "op": "WILLER TRAINS",
+   "wiki": "京都丹後鉄道宮豊線",
+   "table": "駅一覧",
+   "rows_to": "久美浜駅",
+   "why": "Konotori-no-Sato and Toyooka are in Hyogo."
+  },
+  {
+   "line_id": "SAGANO_SCENIC",
+   "line_name_ja": "嵯峨野観光線",
+   "line_name_romaji": "Sagano Scenic Railway",
+   "op": "嵯峨野観光鉄道",
+   "order": [
+    "トロッコ嵯峨駅",
+    "トロッコ嵐山駅",
+    "トロッコ保津峡駅",
+    "トロッコ亀岡駅"
+   ],
+   "why": "The table names the first station after JR Saga-Arashiyama, next to it; the station is トロッコ嵯峨."
+  }
+ ]
+}

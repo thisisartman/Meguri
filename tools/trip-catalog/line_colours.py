@@ -54,6 +54,10 @@ ALIASES = {
     "NAGOYA_SAKURADORI": ["名古屋市営6号線桜通線"],
     "NAGOYA_KAMIIIDA": ["名古屋市営上飯田線"],
     "LINIMO": ["愛知高速交通東部丘陵線"],
+    # Kyoto: OSM keeps the operator's long name (and the local trains' 普通)
+    "KEIFUKU_ARASHIYAMA": ["京福電気鉄道嵐山本線"],
+    "KEIFUKU_KITANO": ["京福電気鉄道北野線"],
+    "KINTETSU_KYOTO": ["近畿日本鉄道京都線 普通"],
 }
 
 # Long operator names in OSM line names, and the short form the catalogue uses

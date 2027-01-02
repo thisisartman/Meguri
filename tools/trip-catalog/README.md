@@ -205,3 +205,19 @@ python tools/trip-catalog/refine_aichi.py tools/packs/catalogue-regions.csv
 - Colours: 25 lines from OSM (the Meitetsu lines' colours, the subway, Aichi Loop, Linimo, Aonami, Iida, Taketoyo), the Tokaido Shinkansen as in Tokyo; from the line articles' infoboxes: Tokaido #F77321, Chuo #3B6C9C, Kansai #3DBC87, Higashiyama #FAB123 (OSM has two yellows), Kintetsu Nagoya #153F97, Atsumi #008085, Chikko grey #6C6D70 (OSM says gray). Neutral: Meitetsu Mikawa (one colour per section), the Azumada tram (sources disagree), Johoku (none).
 - `line_colours.py` now reads, for each line, only the snapshots of the prefectures it has stations in: the Aichi snapshot's JR Central Tokaido Line would otherwise have made Tokyo's JR East Tokaido Line neutral. No colour already written changed.
 - Ekitag: JR Central has none. The published Aichi rows (Meitetsu, Kintetsu, Aonami, Linimo, Johoku, named with their operator in brackets) are left as they are, with their city filled. The cached releases name no other Aichi station.
+
+## Every Kyoto line (2027-01-02)
+Kyoto's published pack (2026-12) had only the stations with a listed paper stamp, on seven JR lines and the Keihan Main Line. With a Kyoto OSM snapshot (250 nodes) and `data/kyoto-line-defs.json`, in the regional catalogue:
+
+```
+python tools/trip-catalog/fetch_osm_stations.py JP-26 tools/trip-catalog/sources/osm-kyoto-stations-2027-01-02.json
+python tools/trip-catalog/build_kyoto_lines.py
+python tools/trip-catalog/refine_kyoto.py tools/packs/catalogue-regions.csv
+```
+
+- The published lines keep their numbers (the builder checks every published station) and get their other Kyoto stations: San'in (the Sagano Line article's table, then the main article's, to Kami-Yakuno), Nara, Katamachi, Maizuru, Keihan Main. New lines: Tokaido Shinkansen (Kyoto), Kosei (Yamashina), Obama (Matsunoo-dera, Higashi-Maizuru), Kansai Main Line's Kameyama to Kamo section, Keihan Uji, Keishin and the Iwashimizu cable car, the Kyoto subway's Karasuma and Tozai lines, Kintetsu Kyoto, Hankyu Kyoto (Oyamazaki onwards) and Arashiyama, Randen's Arashiyama and Kitano lines, the Eizan Cable, Eizan Electric's Eizan and Kurama lines, Kyoto Tango Railway's three lines and the Sagano Scenic Railway. 29 lines, 262 rows, 230 stations, all with a city.
+- A new station's row is unconfirmed; a station already published as having a stamp keeps its availability on its new lines (17 rows).
+- Keys naming their line: 岩倉駅 (叡山電鉄鞍馬線), 大宮駅 (阪急京都本線), 石原駅 (山陰本線), 嵐山駅 (嵐電嵐山本線), 宇治駅 (京阪宇治線), 伏見駅, 十条駅 and 大久保駅 (近鉄京都線), 十条駅 (京都市営地下鉄烏丸線), 大江駅 (京都丹後鉄道宮福線), 東雲駅 (京都丹後鉄道宮舞線).
+- No OSM node: Keihan's Cable Hachimangu-Sanjo, and the Sagano Scenic Railway's Torokko Hozukyo and Torokko Kameoka. Nodes on no line: an amusement train and the Kasamatsu cable car (丹後海陸交通).
+- Colours: from OSM for the Nara, Katamachi, Maizuru, Kosei and Obama lines, the subway, Kintetsu Kyoto, Hankyu Arashiyama, Keihan Uji, Randen Kitano, Kurama and the Tango lines (Kyoto's OSM names with the operator's long name are in `ALIASES`). Neutral: the San'in Line (JR West colours only the Sagano section), Keihan Main and Keishin, Hankyu Kyoto and Randen Arashiyama (two colours each in OSM), the Eizan Line (only the word green), the cable cars and the Sagano Scenic Railway.
+- Ekitag: JR West has none. The published Keihan, Hankyu, Kintetsu and Eizan tags already cover what the cached releases name; a Shiga campaign (2026-09) is a stamp rally and is not added.

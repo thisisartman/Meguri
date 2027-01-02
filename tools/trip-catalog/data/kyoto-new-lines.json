@@ -1,0 +1,2895 @@
+{
+ "about": "Built by build_kyoto_lines.py from data/kyoto-line-defs.json, ja.wikipedia (order) and OpenStreetMap (positions, sources/osm-kyoto-stations-2027-01-02.json and osm-tokyo-stations-2026-12-22.json and osm-saitama-stations-2026-12-22.json); do not edit by hand. 'key' is the station's item; 'existing': the item was already in the catalogue or on an earlier line here, and its name, romaji and position are kept.",
+ "notes": "Paper stamp not confirmed at this station. Map data © OpenStreetMap contributors.",
+ "source_url": "https://www.openstreetmap.org",
+ "lines": [
+  {
+   "line_id": "JR_TOKAIDO_SHINKANSEN",
+   "line_name_ja": "東海道新幹線",
+   "line_name_romaji": "Tokaido Shinkansen",
+   "order_from": {
+    "article": "東海道新幹線",
+    "revid": 112038663,
+    "timestamp": "2026-12-05T23:26:58Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:京都駅",
+     "name_ja": "京都駅",
+     "name_romaji": "Kyoto Station",
+     "lat": "34.985350",
+     "lng": "135.758766",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 16,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_SANIN",
+   "line_name_ja": "山陰本線",
+   "line_name_romaji": "San'in Main Line",
+   "order_from": {
+    "article": "嵯峨野線",
+    "revid": 111056075,
+    "timestamp": "2026-09-18T02:05:32Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:京都駅",
+     "name_ja": "京都駅",
+     "name_romaji": "Kyoto Station",
+     "lat": "34.985350",
+     "lng": "135.758766",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:梅小路京都西駅",
+     "name_ja": "梅小路京都西駅",
+     "name_romaji": "Umekoji-Kyotonishi Station",
+     "lat": "34.988653",
+     "lng": "135.743195",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:丹波口駅",
+     "name_ja": "丹波口駅",
+     "name_romaji": "Tambaguchi Station",
+     "lat": "34.995702",
+     "lng": "135.742394",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:二条駅",
+     "name_ja": "二条駅",
+     "name_romaji": "Nijo Station",
+     "lat": "35.011028",
+     "lng": "135.741730",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:円町駅",
+     "name_ja": "円町駅",
+     "name_romaji": "Emmachi Station",
+     "lat": "35.018185",
+     "lng": "135.730352",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:花園駅",
+     "name_ja": "花園駅",
+     "name_romaji": "Hanazono Station",
+     "lat": "35.018594",
+     "lng": "135.717711",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:太秦駅",
+     "name_ja": "太秦駅",
+     "name_romaji": "Uzumasa Station",
+     "lat": "35.016997",
+     "lng": "135.701088",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:嵯峨嵐山駅",
+     "name_ja": "嵯峨嵐山駅",
+     "name_romaji": "Saga-Arashiyama Station",
+     "lat": "35.018779",
+     "lng": "135.681413",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:保津峡駅",
+     "name_ja": "保津峡駅",
+     "name_romaji": "Hozukyo Station",
+     "lat": "35.023069",
+     "lng": "135.640152",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:馬堀駅",
+     "name_ja": "馬堀駅",
+     "name_romaji": "Umahori Station",
+     "lat": "35.010690",
+     "lng": "135.602235",
+     "prefecture": "京都府",
+     "municipality": "亀岡市",
+     "seq": 10,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:亀岡駅",
+     "name_ja": "亀岡駅",
+     "name_romaji": "Kameoka Station",
+     "lat": "35.016755",
+     "lng": "135.582469",
+     "prefecture": "京都府",
+     "municipality": "亀岡市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:並河駅",
+     "name_ja": "並河駅",
+     "name_romaji": "Namikawa Station",
+     "lat": "35.032267",
+     "lng": "135.555072",
+     "prefecture": "京都府",
+     "municipality": "亀岡市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:千代川駅",
+     "name_ja": "千代川駅",
+     "name_romaji": "Chiyokawa Station",
+     "lat": "35.048557",
+     "lng": "135.548349",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:八木駅",
+     "name_ja": "八木駅",
+     "name_romaji": "Yagi Station",
+     "lat": "35.069059",
+     "lng": "135.531869",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:吉富駅",
+     "name_ja": "吉富駅",
+     "name_romaji": "Yoshitomi Station",
+     "lat": "35.092072",
+     "lng": "135.498472",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:園部駅",
+     "name_ja": "園部駅",
+     "name_romaji": "Sonobe Station",
+     "lat": "35.102487",
+     "lng": "135.483138",
+     "prefecture": "京都府",
+     "municipality": "南丹市",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:船岡駅",
+     "name_ja": "船岡駅",
+     "name_romaji": "Funaoka Station",
+     "lat": "35.133692",
+     "lng": "135.492012",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:日吉駅",
+     "name_ja": "日吉駅",
+     "name_romaji": "Hiyoshi Station",
+     "lat": "35.162334",
+     "lng": "135.503450",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:鍼灸大学前駅",
+     "name_ja": "鍼灸大学前駅",
+     "name_romaji": "Shinkyu-Daigaku-Mae Station",
+     "lat": "35.179388",
+     "lng": "135.489530",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:胡麻駅",
+     "name_ja": "胡麻駅",
+     "name_romaji": "Goma Station",
+     "lat": "35.195374",
+     "lng": "135.468263",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:下山駅",
+     "name_ja": "下山駅",
+     "name_romaji": "Shimoyama Station",
+     "lat": "35.212471",
+     "lng": "135.422500",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:和知駅",
+     "name_ja": "和知駅",
+     "name_romaji": "Wachi Station",
+     "lat": "35.261162",
+     "lng": "135.398833",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:安栖里駅",
+     "name_ja": "安栖里駅",
+     "name_romaji": "Aseri Station",
+     "lat": "35.266103",
+     "lng": "135.384957",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:立木駅",
+     "name_ja": "立木駅",
+     "name_romaji": "Tachiki Station",
+     "lat": "35.274230",
+     "lng": "135.337472",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:山家駅",
+     "name_ja": "山家駅",
+     "name_romaji": "Yamaga Station",
+     "lat": "35.294255",
+     "lng": "135.319485",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:綾部駅",
+     "name_ja": "綾部駅",
+     "name_romaji": "Ayabe Station",
+     "lat": "35.302115",
+     "lng": "135.252346",
+     "prefecture": "京都府",
+     "municipality": "綾部市",
+     "seq": 26,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:高津駅",
+     "name_ja": "高津駅",
+     "name_romaji": "Takatsu Station",
+     "lat": "35.305093",
+     "lng": "135.207701",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:石原駅 (山陰本線)",
+     "name_ja": "石原駅",
+     "name_romaji": "Isa Station",
+     "lat": "35.301134",
+     "lng": "135.180740",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 28
+    },
+    {
+     "key": "EKI_STAMP:福知山駅",
+     "name_ja": "福知山駅",
+     "name_romaji": "Fukuchiyama Station",
+     "lat": "35.296035",
+     "lng": "135.118870",
+     "prefecture": "京都府",
+     "municipality": "福知山市",
+     "seq": 29,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上川口駅",
+     "name_ja": "上川口駅",
+     "name_romaji": "Kamikawaguchi Station",
+     "lat": "35.329501",
+     "lng": "135.073097",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 30
+    },
+    {
+     "key": "EKI_STAMP:下夜久野駅",
+     "name_ja": "下夜久野駅",
+     "name_romaji": "Shimo-Yakuno Station",
+     "lat": "35.319920",
+     "lng": "134.998500",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:上夜久野駅",
+     "name_ja": "上夜久野駅",
+     "name_romaji": "Kami-Yakuno Station",
+     "lat": "35.341745",
+     "lng": "134.931314",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 32
+    }
+   ]
+  },
+  {
+   "line_id": "JR_NARA",
+   "line_name_ja": "奈良線",
+   "line_name_romaji": "Nara Line",
+   "order_from": {
+    "article": "奈良線",
+    "revid": 112090302,
+    "timestamp": "2026-12-09T22:32:21Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:京都駅",
+     "name_ja": "京都駅",
+     "name_romaji": "Kyoto Station",
+     "lat": "34.985350",
+     "lng": "135.758766",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東福寺駅",
+     "name_ja": "東福寺駅",
+     "name_romaji": "Tofukuji Station",
+     "lat": "34.980995",
+     "lng": "135.769936",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:稲荷駅",
+     "name_ja": "稲荷駅",
+     "name_romaji": "Inari Station",
+     "lat": "34.966805",
+     "lng": "135.770670",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:JR藤森駅",
+     "name_ja": "JR藤森駅",
+     "name_romaji": "JR Fujinomori Station",
+     "lat": "34.948270",
+     "lng": "135.775713",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:桃山駅",
+     "name_ja": "桃山駅",
+     "name_romaji": "Momoyama Station",
+     "lat": "34.932744",
+     "lng": "135.771152",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:六地蔵駅",
+     "name_ja": "六地蔵駅",
+     "name_romaji": "Rokujizo Station",
+     "lat": "34.933224",
+     "lng": "135.796556",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:木幡駅",
+     "name_ja": "木幡駅",
+     "name_romaji": "Kohata Station",
+     "lat": "34.924932",
+     "lng": "135.798966",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:黄檗駅",
+     "name_ja": "黄檗駅",
+     "name_romaji": "Obaku Station",
+     "lat": "34.912706",
+     "lng": "135.803663",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:宇治駅",
+     "name_ja": "宇治駅",
+     "name_romaji": "Uji Station",
+     "lat": "34.890411",
+     "lng": "135.800708",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 9,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:JR小倉駅",
+     "name_ja": "JR小倉駅",
+     "name_romaji": "Jr-Ogura Station",
+     "lat": "34.889147",
+     "lng": "135.786292",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:新田駅",
+     "name_ja": "新田駅",
+     "name_romaji": "Shinden Station",
+     "lat": "34.874074",
+     "lng": "135.780661",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:城陽駅",
+     "name_ja": "城陽駅",
+     "name_romaji": "Joyo Station",
+     "lat": "34.856066",
+     "lng": "135.780814",
+     "prefecture": "京都府",
+     "municipality": "城陽市",
+     "seq": 12,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:長池駅",
+     "name_ja": "長池駅",
+     "name_romaji": "Nagaike Station",
+     "lat": "34.842416",
+     "lng": "135.789851",
+     "prefecture": "京都府",
+     "municipality": "城陽市",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山城青谷駅",
+     "name_ja": "山城青谷駅",
+     "name_romaji": "Yamashiro-Aodani Station",
+     "lat": "34.828023",
+     "lng": "135.800231",
+     "prefecture": "京都府",
+     "municipality": "城陽市",
+     "seq": 14,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:山城多賀駅",
+     "name_ja": "山城多賀駅",
+     "name_romaji": "Yamashiro-Taga Station",
+     "lat": "34.817381",
+     "lng": "135.806305",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:玉水駅",
+     "name_ja": "玉水駅",
+     "name_romaji": "Tamamizu Station",
+     "lat": "34.800257",
+     "lng": "135.807031",
+     "prefecture": "京都府",
+     "municipality": "井手町",
+     "seq": 16,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:棚倉駅",
+     "name_ja": "棚倉駅",
+     "name_romaji": "Tanakura Station",
+     "lat": "34.774725",
+     "lng": "135.816107",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:上狛駅",
+     "name_ja": "上狛駅",
+     "name_romaji": "Kamikoma Station",
+     "lat": "34.750434",
+     "lng": "135.821244",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:木津駅",
+     "name_ja": "木津駅",
+     "name_romaji": "Kizu Station",
+     "lat": "34.735888",
+     "lng": "135.824925",
+     "prefecture": "京都府",
+     "municipality": "木津川市",
+     "seq": 19,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KATAMACHI",
+   "line_name_ja": "片町線",
+   "line_name_romaji": "Katamachi Line",
+   "order_from": {
+    "article": "片町線",
+    "revid": 111933307,
+    "timestamp": "2026-11-28T03:19:56Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:木津駅",
+     "name_ja": "木津駅",
+     "name_romaji": "Kizu Station",
+     "lat": "34.735888",
+     "lng": "135.824925",
+     "prefecture": "京都府",
+     "municipality": "木津川市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西木津駅",
+     "name_ja": "西木津駅",
+     "name_romaji": "Nishi-Kizu Station",
+     "lat": "34.737782",
+     "lng": "135.803481",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:祝園駅",
+     "name_ja": "祝園駅",
+     "name_romaji": "Hosono Station",
+     "lat": "34.760075",
+     "lng": "135.792050",
+     "prefecture": "京都府",
+     "municipality": "精華町",
+     "seq": 3,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:下狛駅",
+     "name_ja": "下狛駅",
+     "name_romaji": "Shimokoma Station",
+     "lat": "34.780592",
+     "lng": "135.788456",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:JR三山木駅",
+     "name_ja": "JR三山木駅",
+     "name_romaji": "Jr Miyamaki Station",
+     "lat": "34.798129",
+     "lng": "135.784661",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:同志社前駅",
+     "name_ja": "同志社前駅",
+     "name_romaji": "Doshishamae Station",
+     "lat": "34.805667",
+     "lng": "135.778156",
+     "prefecture": "京都府",
+     "municipality": "京田辺市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:京田辺駅",
+     "name_ja": "京田辺駅",
+     "name_romaji": "Kyotanabe Station",
+     "lat": "34.820821",
+     "lng": "135.768704",
+     "prefecture": "京都府",
+     "municipality": "京田辺市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:大住駅",
+     "name_ja": "大住駅",
+     "name_romaji": "Osumi Station",
+     "lat": "34.830790",
+     "lng": "135.749551",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:松井山手駅",
+     "name_ja": "松井山手駅",
+     "name_romaji": "Matsuiyamate Station",
+     "lat": "34.833094",
+     "lng": "135.727564",
+     "prefecture": "京都府",
+     "municipality": "京田辺市",
+     "seq": 9,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_MAIZURU",
+   "line_name_ja": "舞鶴線",
+   "line_name_romaji": "Maizuru Line",
+   "order_from": {
+    "article": "舞鶴線",
+    "revid": 110989829,
+    "timestamp": "2026-09-12T04:29:05Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:綾部駅",
+     "name_ja": "綾部駅",
+     "name_romaji": "Ayabe Station",
+     "lat": "35.302115",
+     "lng": "135.252346",
+     "prefecture": "京都府",
+     "municipality": "綾部市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:淵垣駅",
+     "name_ja": "淵垣駅",
+     "name_romaji": "Fuchigaki Station",
+     "lat": "35.328220",
+     "lng": "135.294496",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:梅迫駅",
+     "name_ja": "梅迫駅",
+     "name_romaji": "Umezako Station",
+     "lat": "35.348547",
+     "lng": "135.311204",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:真倉駅",
+     "name_ja": "真倉駅",
+     "name_romaji": "Magura Station",
+     "lat": "35.407010",
+     "lng": "135.326030",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:西舞鶴駅",
+     "name_ja": "西舞鶴駅",
+     "name_romaji": "Nishi-Maizuru Station",
+     "lat": "35.441673",
+     "lng": "135.330587",
+     "prefecture": "京都府",
+     "municipality": "舞鶴市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東舞鶴駅",
+     "name_ja": "東舞鶴駅",
+     "name_romaji": "Higashi-Maizuru Station",
+     "lat": "35.468627",
+     "lng": "135.394832",
+     "prefecture": "京都府",
+     "municipality": "舞鶴市",
+     "seq": 6,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KOSEI",
+   "line_name_ja": "湖西線",
+   "line_name_romaji": "Kosei Line",
+   "order_from": {
+    "article": "湖西線",
+    "revid": 112338606,
+    "timestamp": "2026-12-29T20:13:39Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:山科駅",
+     "name_ja": "山科駅",
+     "name_romaji": "Yamashina Station",
+     "lat": "34.992636",
+     "lng": "135.817237",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 23,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_OBAMA",
+   "line_name_ja": "小浜線",
+   "line_name_romaji": "Obama Line",
+   "order_from": {
+    "article": "小浜線",
+    "revid": 112037838,
+    "timestamp": "2026-12-05T21:14:39Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:松尾寺駅",
+     "name_ja": "松尾寺駅",
+     "name_romaji": "Matsuoodera Station",
+     "lat": "35.485998",
+     "lng": "135.451072",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:東舞鶴駅",
+     "name_ja": "東舞鶴駅",
+     "name_romaji": "Higashi-Maizuru Station",
+     "lat": "35.468627",
+     "lng": "135.394832",
+     "prefecture": "京都府",
+     "municipality": "舞鶴市",
+     "seq": 24,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "JR_KANSAI_KAMO",
+   "line_name_ja": "関西本線（亀山－加茂）",
+   "line_name_romaji": "Kansai Main Line (Kameyama-Kamo)",
+   "order_from": {
+    "article": "関西本線",
+    "revid": 112145414,
+    "timestamp": "2026-12-14T05:58:24Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:月ケ瀬口駅",
+     "name_ja": "月ケ瀬口駅",
+     "name_romaji": "Tsukigase Guchi Station",
+     "lat": "34.762777",
+     "lng": "136.023693",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:大河原駅",
+     "name_ja": "大河原駅",
+     "name_romaji": "Okawara Station",
+     "lat": "34.771677",
+     "lng": "135.987657",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:笠置駅",
+     "name_ja": "笠置駅",
+     "name_romaji": "Kasagi Station",
+     "lat": "34.759184",
+     "lng": "135.934290",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:加茂駅（京都府）",
+     "name_ja": "加茂駅（京都府）",
+     "name_romaji": "Kamo Station (Kyoto)",
+     "lat": "34.752715",
+     "lng": "135.869850",
+     "prefecture": "京都府",
+     "municipality": "木津川市",
+     "seq": 12,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_MAIN",
+   "line_name_ja": "京阪本線・鴨東線",
+   "line_name_romaji": "Keihan Main Line and Oto Line",
+   "order_from": {
+    "article": "京阪本線",
+    "revid": 112204858,
+    "timestamp": "2026-12-18T20:28:57Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:橋本駅",
+     "name_ja": "橋本駅",
+     "name_romaji": "Hashimoto Station",
+     "lat": "34.881751",
+     "lng": "135.684040",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:石清水八幡宮駅",
+     "name_ja": "石清水八幡宮駅",
+     "name_romaji": "Iwashimizu-Hachimangu Station",
+     "lat": "34.884629",
+     "lng": "135.700066",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:淀駅",
+     "name_ja": "淀駅",
+     "name_romaji": "Yodo Station",
+     "lat": "34.906515",
+     "lng": "135.721175",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:中書島駅（京阪）",
+     "name_ja": "中書島駅（京阪）",
+     "name_romaji": "Chushojima Station (Keihan)",
+     "lat": "34.926723",
+     "lng": "135.760166",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 28,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伏見桃山駅",
+     "name_ja": "伏見桃山駅",
+     "name_romaji": "Fushimi-Momoyama Station",
+     "lat": "34.932806",
+     "lng": "135.764369",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 29
+    },
+    {
+     "key": "EKI_STAMP:丹波橋駅（京阪）",
+     "name_ja": "丹波橋駅（京阪）",
+     "name_romaji": "Tambabashi Station (Keihan)",
+     "lat": "34.938908",
+     "lng": "135.765400",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 30,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:墨染駅",
+     "name_ja": "墨染駅",
+     "name_romaji": "Sumizome Station",
+     "lat": "34.948033",
+     "lng": "135.769023",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 31
+    },
+    {
+     "key": "EKI_STAMP:藤森駅",
+     "name_ja": "藤森駅",
+     "name_romaji": "Fujinomori Station",
+     "lat": "34.956812",
+     "lng": "135.770208",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 32
+    },
+    {
+     "key": "EKI_STAMP:龍谷大前深草駅",
+     "name_ja": "龍谷大前深草駅",
+     "name_romaji": "Ryukokudai-Mae-Fukakusa Station",
+     "lat": "34.964358",
+     "lng": "135.770101",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 33
+    },
+    {
+     "key": "EKI_STAMP:伏見稲荷駅",
+     "name_ja": "伏見稲荷駅",
+     "name_romaji": "Fushimi-Inari Station",
+     "lat": "34.968892",
+     "lng": "135.769257",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 34
+    },
+    {
+     "key": "EKI_STAMP:鳥羽街道駅",
+     "name_ja": "鳥羽街道駅",
+     "name_romaji": "Tobakaido Station",
+     "lat": "34.973492",
+     "lng": "135.770038",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 35
+    },
+    {
+     "key": "EKI_STAMP:東福寺駅",
+     "name_ja": "東福寺駅",
+     "name_romaji": "Tofukuji Station",
+     "lat": "34.980995",
+     "lng": "135.769936",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 36,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:七条駅（京阪）",
+     "name_ja": "七条駅（京阪）",
+     "name_romaji": "Shichijo Station (Keihan)",
+     "lat": "34.989069",
+     "lng": "135.767914",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 37,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:清水五条駅",
+     "name_ja": "清水五条駅",
+     "name_romaji": "Kiyomizu-Gojo Station",
+     "lat": "34.995614",
+     "lng": "135.768446",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 38
+    },
+    {
+     "key": "EKI_STAMP:祇園四条駅（京阪）",
+     "name_ja": "祇園四条駅（京阪）",
+     "name_romaji": "Gion-shijo Station (Keihan)",
+     "lat": "35.003233",
+     "lng": "135.771931",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 39,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三条駅（京阪）",
+     "name_ja": "三条駅（京阪）",
+     "name_romaji": "Sanjo Station (Keihan)",
+     "lat": "35.009020",
+     "lng": "135.772333",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 40,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:神宮丸太町駅",
+     "name_ja": "神宮丸太町駅",
+     "name_romaji": "Jingu-Marutamachi Station",
+     "lat": "35.018668",
+     "lng": "135.772244",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 41
+    },
+    {
+     "key": "EKI_STAMP:出町柳駅（京阪）",
+     "name_ja": "出町柳駅（京阪）",
+     "name_romaji": "Demachiyanagi Station (Keihan)",
+     "lat": "35.030272",
+     "lng": "135.772679",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 42,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_UJI",
+   "line_name_ja": "京阪宇治線",
+   "line_name_romaji": "Keihan Uji Line",
+   "order_from": {
+    "article": "京阪宇治線",
+    "revid": 109938945,
+    "timestamp": "2026-06-15T02:21:59Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:中書島駅（京阪）",
+     "name_ja": "中書島駅（京阪）",
+     "name_romaji": "Chushojima Station (Keihan)",
+     "lat": "34.926723",
+     "lng": "135.760166",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:観月橋駅",
+     "name_ja": "観月橋駅",
+     "name_romaji": "Kangetsukyo Station",
+     "lat": "34.928062",
+     "lng": "135.768588",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:桃山南口駅",
+     "name_ja": "桃山南口駅",
+     "name_romaji": "Momoyama-Minamiguchi Station",
+     "lat": "34.931049",
+     "lng": "135.783724",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:六地蔵駅",
+     "name_ja": "六地蔵駅",
+     "name_romaji": "Rokujizo Station",
+     "lat": "34.933224",
+     "lng": "135.796556",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 4,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:木幡駅",
+     "name_ja": "木幡駅",
+     "name_romaji": "Kohata Station",
+     "lat": "34.924932",
+     "lng": "135.798966",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:黄檗駅",
+     "name_ja": "黄檗駅",
+     "name_romaji": "Obaku Station",
+     "lat": "34.912706",
+     "lng": "135.803663",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 6,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:三室戸駅",
+     "name_ja": "三室戸駅",
+     "name_romaji": "Mimurodo Station",
+     "lat": "34.898862",
+     "lng": "135.806342",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:宇治駅 (京阪宇治線)",
+     "name_ja": "宇治駅",
+     "name_romaji": "Uji Station",
+     "lat": "34.894584",
+     "lng": "135.806334",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_KEISHIN",
+   "line_name_ja": "京阪京津線",
+   "line_name_romaji": "Keihan Keishin Line",
+   "order_from": "The article's table (現存区間) names Keihan-Yamashina 山科; the station is 京阪山科. Oiwake onwards is in Shiga.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:御陵駅",
+     "name_ja": "御陵駅",
+     "name_romaji": "Misasagi Station",
+     "lat": "34.996060",
+     "lng": "135.801768",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:京阪山科駅",
+     "name_ja": "京阪山科駅",
+     "name_romaji": "Keihan-Yamashina Station",
+     "lat": "34.992061",
+     "lng": "135.816627",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:四宮駅",
+     "name_ja": "四宮駅",
+     "name_romaji": "Shinomiya Station",
+     "lat": "34.991871",
+     "lng": "135.823910",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    }
+   ]
+  },
+  {
+   "line_id": "KEIHAN_CABLE",
+   "line_name_ja": "京阪鋼索線",
+   "line_name_romaji": "Keihan Cable Line",
+   "order_from": "A funicular of two stations; ja.wikipedia 京阪鋼索線.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:ケーブル八幡宮口駅",
+     "name_ja": "ケーブル八幡宮口駅",
+     "name_romaji": "Cable-Hachimangu-Guchi Station",
+     "lat": "34.884493",
+     "lng": "135.699470",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    }
+   ]
+  },
+  {
+   "line_id": "KYOTO_KARASUMA",
+   "line_name_ja": "京都市営地下鉄烏丸線",
+   "line_name_romaji": "Kyoto Subway Karasuma Line",
+   "order_from": {
+    "article": "京都市営地下鉄烏丸線",
+    "revid": 112277268,
+    "timestamp": "2026-12-24T21:24:26Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:国際会館駅",
+     "name_ja": "国際会館駅",
+     "name_romaji": "Kokusaikaikan Station",
+     "lat": "35.062913",
+     "lng": "135.785171",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:松ヶ崎駅",
+     "name_ja": "松ヶ崎駅",
+     "name_romaji": "Matsugasaki Station",
+     "lat": "35.051605",
+     "lng": "135.776070",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:北山駅",
+     "name_ja": "北山駅",
+     "name_romaji": "Kitayama Station",
+     "lat": "35.051243",
+     "lng": "135.765209",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:北大路駅",
+     "name_ja": "北大路駅",
+     "name_romaji": "Kitaoji Station",
+     "lat": "35.044573",
+     "lng": "135.758709",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:鞍馬口駅",
+     "name_ja": "鞍馬口駅",
+     "name_romaji": "Kuramaguchi Station",
+     "lat": "35.037182",
+     "lng": "135.759303",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:今出川駅",
+     "name_ja": "今出川駅",
+     "name_romaji": "Imadegawa Station",
+     "lat": "35.029394",
+     "lng": "135.759369",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:丸太町駅",
+     "name_ja": "丸太町駅",
+     "name_romaji": "Marutamachi Station",
+     "lat": "35.016288",
+     "lng": "135.759553",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:烏丸御池駅",
+     "name_ja": "烏丸御池駅",
+     "name_romaji": "Karasuma Oike Station",
+     "lat": "35.010824",
+     "lng": "135.759646",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:四条駅",
+     "name_ja": "四条駅",
+     "name_romaji": "Shijo Station",
+     "lat": "35.002469",
+     "lng": "135.759653",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:五条駅",
+     "name_ja": "五条駅",
+     "name_romaji": "Gojo Station",
+     "lat": "34.994940",
+     "lng": "135.759714",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:京都駅",
+     "name_ja": "京都駅",
+     "name_romaji": "Kyoto Station",
+     "lat": "34.985350",
+     "lng": "135.758766",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 11,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:九条駅",
+     "name_ja": "九条駅",
+     "name_romaji": "Kujo Station",
+     "lat": "34.979173",
+     "lng": "135.759723",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:十条駅 (京都市営地下鉄烏丸線)",
+     "name_ja": "十条駅",
+     "name_romaji": "Jujo Station",
+     "lat": "34.972577",
+     "lng": "135.759716",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:くいな橋駅",
+     "name_ja": "くいな橋駅",
+     "name_romaji": "Kuinabashi Station",
+     "lat": "34.962281",
+     "lng": "135.757046",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:竹田駅",
+     "name_ja": "竹田駅",
+     "name_romaji": "Takeda Station",
+     "lat": "34.956439",
+     "lng": "135.756124",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 15
+    }
+   ]
+  },
+  {
+   "line_id": "KYOTO_TOZAI",
+   "line_name_ja": "京都市営地下鉄東西線",
+   "line_name_romaji": "Kyoto Subway Tozai Line",
+   "order_from": {
+    "article": "京都市営地下鉄東西線",
+    "revid": 112277269,
+    "timestamp": "2026-12-24T21:24:29Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:六地蔵駅",
+     "name_ja": "六地蔵駅",
+     "name_romaji": "Rokujizo Station",
+     "lat": "34.933224",
+     "lng": "135.796556",
+     "prefecture": "京都府",
+     "municipality": "宇治市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:石田駅",
+     "name_ja": "石田駅",
+     "name_romaji": "Ishida Station",
+     "lat": "34.940626",
+     "lng": "135.804006",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:醍醐駅",
+     "name_ja": "醍醐駅",
+     "name_romaji": "Daigo Station",
+     "lat": "34.950669",
+     "lng": "135.810651",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:小野駅",
+     "name_ja": "小野駅",
+     "name_romaji": "Ono Station",
+     "lat": "34.961145",
+     "lng": "135.812689",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:椥辻駅",
+     "name_ja": "椥辻駅",
+     "name_romaji": "Nagitsuji Station",
+     "lat": "34.972709",
+     "lng": "135.814901",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:東野駅",
+     "name_ja": "東野駅",
+     "name_romaji": "Higashino Station",
+     "lat": "34.981957",
+     "lng": "135.816675",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:山科駅",
+     "name_ja": "山科駅",
+     "name_romaji": "Yamashina Station",
+     "lat": "34.992636",
+     "lng": "135.817237",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 7,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:御陵駅",
+     "name_ja": "御陵駅",
+     "name_romaji": "Misasagi Station",
+     "lat": "34.996060",
+     "lng": "135.801768",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:蹴上駅",
+     "name_ja": "蹴上駅",
+     "name_romaji": "Keage Station",
+     "lat": "35.007597",
+     "lng": "135.790557",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:東山駅",
+     "name_ja": "東山駅",
+     "name_romaji": "Higashiyama Station",
+     "lat": "35.009434",
+     "lng": "135.779778",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:三条京阪駅",
+     "name_ja": "三条京阪駅",
+     "name_romaji": "Sanjo Keihan Station",
+     "lat": "35.009291",
+     "lng": "135.773985",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:京都市役所前駅",
+     "name_ja": "京都市役所前駅",
+     "name_romaji": "Kyoto Shiyakusho-Mae Station",
+     "lat": "35.010899",
+     "lng": "135.768870",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:烏丸御池駅",
+     "name_ja": "烏丸御池駅",
+     "name_romaji": "Karasuma Oike Station",
+     "lat": "35.010824",
+     "lng": "135.759646",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 13,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:二条城前駅",
+     "name_ja": "二条城前駅",
+     "name_romaji": "Nijojo-Mae Station",
+     "lat": "35.011890",
+     "lng": "135.750281",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:二条駅",
+     "name_ja": "二条駅",
+     "name_romaji": "Nijo Station",
+     "lat": "35.011028",
+     "lng": "135.741730",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 15,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西大路御池駅",
+     "name_ja": "西大路御池駅",
+     "name_romaji": "Nishioji-Oike Station",
+     "lat": "35.010945",
+     "lng": "135.730634",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:太秦天神川駅",
+     "name_ja": "太秦天神川駅",
+     "name_romaji": "Uzumasa-Tenjingawa Station",
+     "lat": "35.010813",
+     "lng": "135.715634",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 17
+    }
+   ]
+  },
+  {
+   "line_id": "KINTETSU_KYOTO",
+   "line_name_ja": "近鉄京都線",
+   "line_name_romaji": "Kintetsu Kyoto Line",
+   "order_from": {
+    "article": "近鉄京都線",
+    "revid": 112306498,
+    "timestamp": "2026-12-27T04:18:19Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:京都駅",
+     "name_ja": "京都駅",
+     "name_romaji": "Kyoto Station",
+     "lat": "34.985350",
+     "lng": "135.758766",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:東寺駅",
+     "name_ja": "東寺駅",
+     "name_romaji": "Toji Station",
+     "lat": "34.979851",
+     "lng": "135.752582",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:十条駅 (近鉄京都線)",
+     "name_ja": "十条駅",
+     "name_romaji": "Jujo Station",
+     "lat": "34.973728",
+     "lng": "135.752433",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:上鳥羽口駅",
+     "name_ja": "上鳥羽口駅",
+     "name_romaji": "Kamitobaguchi Station",
+     "lat": "34.965500",
+     "lng": "135.752408",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:竹田駅",
+     "name_ja": "竹田駅",
+     "name_romaji": "Takeda Station",
+     "lat": "34.956439",
+     "lng": "135.756124",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:伏見駅 (近鉄京都線)",
+     "name_ja": "伏見駅",
+     "name_romaji": "Fushimi Station",
+     "lat": "34.946049",
+     "lng": "135.761440",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:近鉄丹波橋駅",
+     "name_ja": "近鉄丹波橋駅",
+     "name_romaji": "Kintetsu-Tambabashi Station",
+     "lat": "34.938468",
+     "lng": "135.766383",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:桃山御陵前駅",
+     "name_ja": "桃山御陵前駅",
+     "name_romaji": "Momoyamagoryomae Station",
+     "lat": "34.933448",
+     "lng": "135.765534",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:向島駅",
+     "name_ja": "向島駅",
+     "name_romaji": "Mukaijima Station",
+     "lat": "34.914949",
+     "lng": "135.769506",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:小倉駅",
+     "name_ja": "小倉駅",
+     "name_romaji": "Ogura Station",
+     "lat": "34.892805",
+     "lng": "135.781818",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:伊勢田駅",
+     "name_ja": "伊勢田駅",
+     "name_romaji": "Iseda Station",
+     "lat": "34.881871",
+     "lng": "135.778898",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:大久保駅 (近鉄京都線)",
+     "name_ja": "大久保駅",
+     "name_romaji": "Okubo Station",
+     "lat": "34.874657",
+     "lng": "135.777029",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:久津川駅",
+     "name_ja": "久津川駅",
+     "name_romaji": "Kutsukawa Station",
+     "lat": "34.864895",
+     "lng": "135.774799",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:寺田駅",
+     "name_ja": "寺田駅",
+     "name_romaji": "Terada Station",
+     "lat": "34.853255",
+     "lng": "135.772050",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 14
+    },
+    {
+     "key": "EKI_STAMP:富野荘駅",
+     "name_ja": "富野荘駅",
+     "name_romaji": "Tonosho Station",
+     "lat": "34.840201",
+     "lng": "135.772915",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 15
+    },
+    {
+     "key": "EKI_STAMP:新田辺駅",
+     "name_ja": "新田辺駅",
+     "name_romaji": "Shin-Tanabe Station",
+     "lat": "34.820900",
+     "lng": "135.772919",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 16
+    },
+    {
+     "key": "EKI_STAMP:興戸駅",
+     "name_ja": "興戸駅",
+     "name_romaji": "Kodo Station",
+     "lat": "34.808558",
+     "lng": "135.778462",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:三山木駅",
+     "name_ja": "三山木駅",
+     "name_romaji": "Miyamaki Station",
+     "lat": "34.798178",
+     "lng": "135.786050",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:近鉄宮津駅",
+     "name_ja": "近鉄宮津駅",
+     "name_romaji": "Kintetsu Miyazu Station",
+     "lat": "34.791611",
+     "lng": "135.787444",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:狛田駅",
+     "name_ja": "狛田駅",
+     "name_romaji": "Komada Station",
+     "lat": "34.780302",
+     "lng": "135.789500",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:新祝園駅",
+     "name_ja": "新祝園駅",
+     "name_romaji": "Shin-Hosono Station",
+     "lat": "34.760305",
+     "lng": "135.792706",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:木津川台駅",
+     "name_ja": "木津川台駅",
+     "name_romaji": "Kizugawadai Station",
+     "lat": "34.746742",
+     "lng": "135.796037",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:山田川駅",
+     "name_ja": "山田川駅",
+     "name_romaji": "Yamadagawa Station",
+     "lat": "34.737397",
+     "lng": "135.793652",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 23
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_KYOTO",
+   "line_name_ja": "阪急京都本線",
+   "line_name_romaji": "Hankyu Kyoto Main Line",
+   "order_from": {
+    "article": "阪急京都本線",
+    "revid": 111982073,
+    "timestamp": "2026-12-01T14:09:11Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:大山崎駅",
+     "name_ja": "大山崎駅",
+     "name_romaji": "Oyamazaki Station",
+     "lat": "34.891441",
+     "lng": "135.681624",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 17
+    },
+    {
+     "key": "EKI_STAMP:西山天王山駅",
+     "name_ja": "西山天王山駅",
+     "name_romaji": "Nishiyama-Tennozan Station",
+     "lat": "34.913190",
+     "lng": "135.688584",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 18
+    },
+    {
+     "key": "EKI_STAMP:長岡天神駅",
+     "name_ja": "長岡天神駅",
+     "name_romaji": "Nagaoka-Tenjin Station",
+     "lat": "34.925358",
+     "lng": "135.692709",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 19
+    },
+    {
+     "key": "EKI_STAMP:西向日駅",
+     "name_ja": "西向日駅",
+     "name_romaji": "Nishi-Muko Station",
+     "lat": "34.940520",
+     "lng": "135.703216",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 20
+    },
+    {
+     "key": "EKI_STAMP:東向日駅",
+     "name_ja": "東向日駅",
+     "name_romaji": "Higashi-Muko Station",
+     "lat": "34.953587",
+     "lng": "135.704734",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 21
+    },
+    {
+     "key": "EKI_STAMP:洛西口駅",
+     "name_ja": "洛西口駅",
+     "name_romaji": "Rakusaiguchi Station",
+     "lat": "34.963803",
+     "lng": "135.703195",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 22
+    },
+    {
+     "key": "EKI_STAMP:桂駅",
+     "name_ja": "桂駅",
+     "name_romaji": "Katsura Station",
+     "lat": "34.979432",
+     "lng": "135.703261",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 23
+    },
+    {
+     "key": "EKI_STAMP:西京極駅",
+     "name_ja": "西京極駅",
+     "name_romaji": "Nishikyogoku Station",
+     "lat": "34.992478",
+     "lng": "135.718365",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 24
+    },
+    {
+     "key": "EKI_STAMP:西院駅",
+     "name_ja": "西院駅",
+     "name_romaji": "Saiin Station",
+     "lat": "35.003566",
+     "lng": "135.731766",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 25
+    },
+    {
+     "key": "EKI_STAMP:大宮駅 (阪急京都本線)",
+     "name_ja": "大宮駅",
+     "name_romaji": "Omiya Station",
+     "lat": "35.003644",
+     "lng": "135.748588",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 26
+    },
+    {
+     "key": "EKI_STAMP:烏丸駅",
+     "name_ja": "烏丸駅",
+     "name_romaji": "Karasuma Station",
+     "lat": "35.003686",
+     "lng": "135.760452",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 27
+    },
+    {
+     "key": "EKI_STAMP:京都河原町駅",
+     "name_ja": "京都河原町駅",
+     "name_romaji": "Kyoto Kawaramachi Station",
+     "lat": "35.003763",
+     "lng": "135.769608",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 28
+    }
+   ]
+  },
+  {
+   "line_id": "HANKYU_ARASHIYAMA",
+   "line_name_ja": "阪急嵐山線",
+   "line_name_romaji": "Hankyu Arashiyama Line",
+   "order_from": {
+    "article": "阪急嵐山線",
+    "revid": 112265255,
+    "timestamp": "2026-12-23T21:06:24Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:桂駅",
+     "name_ja": "桂駅",
+     "name_romaji": "Katsura Station",
+     "lat": "34.979432",
+     "lng": "135.703261",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:上桂駅",
+     "name_ja": "上桂駅",
+     "name_romaji": "Kamikatsura Station",
+     "lat": "34.990296",
+     "lng": "135.695931",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:松尾大社駅",
+     "name_ja": "松尾大社駅",
+     "name_romaji": "Matsuo-Taisha Station",
+     "lat": "35.000319",
+     "lng": "135.688243",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:嵐山駅",
+     "name_ja": "嵐山駅",
+     "name_romaji": "Arashiyama Station",
+     "lat": "35.010035",
+     "lng": "135.681915",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    }
+   ]
+  },
+  {
+   "line_id": "KEIFUKU_ARASHIYAMA",
+   "line_name_ja": "嵐電嵐山本線",
+   "line_name_romaji": "Randen Arashiyama Main Line",
+   "order_from": {
+    "article": "京福電気鉄道嵐山本線",
+    "revid": 107213873,
+    "timestamp": "2025-11-13T03:27:31Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:四条大宮駅",
+     "name_ja": "四条大宮駅",
+     "name_romaji": "Shijo-Omiya Station",
+     "lat": "35.003248",
+     "lng": "135.748490",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:西院駅",
+     "name_ja": "西院駅",
+     "name_romaji": "Saiin Station",
+     "lat": "35.003566",
+     "lng": "135.731766",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:西大路三条駅",
+     "name_ja": "西大路三条駅",
+     "name_romaji": "Nishioji-Sanjo Station",
+     "lat": "35.008372",
+     "lng": "135.731662",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:山ノ内駅",
+     "name_ja": "山ノ内駅",
+     "name_romaji": "Yamanouchi Station",
+     "lat": "35.008318",
+     "lng": "135.723152",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:嵐電天神川駅",
+     "name_ja": "嵐電天神川駅",
+     "name_romaji": "Randen-Tenjingawa Station",
+     "lat": "35.010235",
+     "lng": "135.715058",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:蚕ノ社駅",
+     "name_ja": "蚕ノ社駅",
+     "name_romaji": "Kaikonoyashiro Station",
+     "lat": "35.011906",
+     "lng": "135.712999",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:太秦広隆寺駅",
+     "name_ja": "太秦広隆寺駅",
+     "name_romaji": "Uzumasa-Koryuji Station",
+     "lat": "35.013427",
+     "lng": "135.708320",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:帷子ノ辻駅",
+     "name_ja": "帷子ノ辻駅",
+     "name_romaji": "Katabiranotsuji Station",
+     "lat": "35.015251",
+     "lng": "135.700398",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:有栖川駅",
+     "name_ja": "有栖川駅",
+     "name_romaji": "Arisugawa Station",
+     "lat": "35.015211",
+     "lng": "135.694615",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:車折神社駅",
+     "name_ja": "車折神社駅",
+     "name_romaji": "Kurumazaki-Jinja Station",
+     "lat": "35.016747",
+     "lng": "135.689032",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:鹿王院駅",
+     "name_ja": "鹿王院駅",
+     "name_romaji": "Rokuoin Station",
+     "lat": "35.016990",
+     "lng": "135.685683",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:嵐電嵯峨駅",
+     "name_ja": "嵐電嵯峨駅",
+     "name_romaji": "Randen-Saga Station",
+     "lat": "35.016445",
+     "lng": "135.681443",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:嵐山駅 (嵐電嵐山本線)",
+     "name_ja": "嵐山駅",
+     "name_romaji": "Arashiyama Station",
+     "lat": "35.015287",
+     "lng": "135.677996",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 13
+    }
+   ]
+  },
+  {
+   "line_id": "KEIFUKU_KITANO",
+   "line_name_ja": "嵐電北野線",
+   "line_name_romaji": "Randen Kitano Line",
+   "order_from": {
+    "article": "京福電気鉄道北野線",
+    "revid": 107746920,
+    "timestamp": "2025-12-26T13:51:00Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:北野白梅町駅",
+     "name_ja": "北野白梅町駅",
+     "name_romaji": "Kitano-Hakubaicho Station",
+     "lat": "35.027416",
+     "lng": "135.730873",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:等持院・立命館大学衣笠キャンパス前駅",
+     "name_ja": "等持院・立命館大学衣笠キャンパス前駅",
+     "name_romaji": "Tojiin・Ritsumeikan University Station",
+     "lat": "35.027843",
+     "lng": "135.723907",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:龍安寺駅",
+     "name_ja": "龍安寺駅",
+     "name_romaji": "Ryoanji Station",
+     "lat": "35.027887",
+     "lng": "135.721190",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:妙心寺駅",
+     "name_ja": "妙心寺駅",
+     "name_romaji": "Myoshinji Station",
+     "lat": "35.026471",
+     "lng": "135.718155",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:御室仁和寺駅",
+     "name_ja": "御室仁和寺駅",
+     "name_romaji": "Omuro-Ninnaji Station",
+     "lat": "35.026452",
+     "lng": "135.713957",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:宇多野駅",
+     "name_ja": "宇多野駅",
+     "name_romaji": "Utano Station",
+     "lat": "35.027164",
+     "lng": "135.710094",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:鳴滝駅",
+     "name_ja": "鳴滝駅",
+     "name_romaji": "Narutaki Station",
+     "lat": "35.023605",
+     "lng": "135.705789",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:常盤駅",
+     "name_ja": "常盤駅",
+     "name_romaji": "Tokiwa Station",
+     "lat": "35.020597",
+     "lng": "135.704886",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:撮影所前駅",
+     "name_ja": "撮影所前駅",
+     "name_romaji": "Satsueisho-Mae Station",
+     "lat": "35.015830",
+     "lng": "135.702913",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:帷子ノ辻駅",
+     "name_ja": "帷子ノ辻駅",
+     "name_romaji": "Katabiranotsuji Station",
+     "lat": "35.015251",
+     "lng": "135.700398",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "KEIFUKU_CABLE",
+   "line_name_ja": "叡山ケーブル",
+   "line_name_romaji": "Eizan Cable",
+   "order_from": {
+    "article": "京福電気鉄道鋼索線",
+    "revid": 108629635,
+    "timestamp": "2026-03-04T18:03:55Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:ケーブル八瀬駅",
+     "name_ja": "ケーブル八瀬駅",
+     "name_romaji": "Cable Yase Station",
+     "lat": "35.066924",
+     "lng": "135.808664",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:ケーブル比叡駅",
+     "name_ja": "ケーブル比叡駅",
+     "name_romaji": "Cable Hiei Station",
+     "lat": "35.064221",
+     "lng": "135.822356",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    }
+   ]
+  },
+  {
+   "line_id": "EIZAN_MAIN",
+   "line_name_ja": "叡山電鉄叡山本線",
+   "line_name_romaji": "Eizan Electric Railway Eizan Main Line",
+   "order_from": {
+    "article": "叡山電鉄叡山本線",
+    "revid": 110242149,
+    "timestamp": "2026-07-11T14:10:39Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:出町柳駅（京阪）",
+     "name_ja": "出町柳駅（京阪）",
+     "name_romaji": "Demachiyanagi Station (Keihan)",
+     "lat": "35.030272",
+     "lng": "135.772679",
+     "prefecture": "京都府",
+     "municipality": "京都市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:元田中駅",
+     "name_ja": "元田中駅",
+     "name_romaji": "Mototanaka Station",
+     "lat": "35.034845",
+     "lng": "135.780688",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:茶山・京都芸術大学駅",
+     "name_ja": "茶山・京都芸術大学駅",
+     "name_romaji": "Chayama Station",
+     "lat": "35.038263",
+     "lng": "135.784530",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:一乗寺駅",
+     "name_ja": "一乗寺駅",
+     "name_romaji": "Ichijoji Station",
+     "lat": "35.044210",
+     "lng": "135.787416",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:修学院駅",
+     "name_ja": "修学院駅",
+     "name_romaji": "Shugakuin Station",
+     "lat": "35.050246",
+     "lng": "135.790406",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:宝ケ池駅",
+     "name_ja": "宝ケ池駅",
+     "name_romaji": "Takaragaike Station",
+     "lat": "35.058176",
+     "lng": "135.792344",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:三宅八幡駅",
+     "name_ja": "三宅八幡駅",
+     "name_romaji": "Miyake-Hachiman Station",
+     "lat": "35.062441",
+     "lng": "135.796189",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:八瀬比叡山口駅",
+     "name_ja": "八瀬比叡山口駅",
+     "name_romaji": "Yase-Hieizanguchi Station",
+     "lat": "35.065222",
+     "lng": "135.808489",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    }
+   ]
+  },
+  {
+   "line_id": "EIZAN_KURAMA",
+   "line_name_ja": "叡山電鉄鞍馬線",
+   "line_name_romaji": "Eizan Electric Railway Kurama Line",
+   "order_from": {
+    "article": "叡山電鉄鞍馬線",
+    "revid": 110244512,
+    "timestamp": "2026-07-11T19:38:26Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:宝ケ池駅",
+     "name_ja": "宝ケ池駅",
+     "name_romaji": "Takaragaike Station",
+     "lat": "35.058176",
+     "lng": "135.792344",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:八幡前駅",
+     "name_ja": "八幡前駅",
+     "name_romaji": "Hachiman-Mae Station",
+     "lat": "35.066440",
+     "lng": "135.792389",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:岩倉駅 (叡山電鉄鞍馬線)",
+     "name_ja": "岩倉駅",
+     "name_romaji": "Iwakura Station",
+     "lat": "35.071234",
+     "lng": "135.786592",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:木野駅",
+     "name_ja": "木野駅",
+     "name_romaji": "Kino Station",
+     "lat": "35.071086",
+     "lng": "135.776431",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:京都精華大前駅",
+     "name_ja": "京都精華大前駅",
+     "name_romaji": "Kyoto Seikadai-Mae Station",
+     "lat": "35.073109",
+     "lng": "135.768892",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:二軒茶屋駅",
+     "name_ja": "二軒茶屋駅",
+     "name_romaji": "Nikenchaya Station",
+     "lat": "35.077828",
+     "lng": "135.765890",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:市原駅",
+     "name_ja": "市原駅",
+     "name_romaji": "Ichihara Station",
+     "lat": "35.088325",
+     "lng": "135.763081",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:二ノ瀬駅",
+     "name_ja": "二ノ瀬駅",
+     "name_romaji": "Ninose Station",
+     "lat": "35.097853",
+     "lng": "135.763005",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:貴船口駅",
+     "name_ja": "貴船口駅",
+     "name_romaji": "Kibuneguchi Station",
+     "lat": "35.106009",
+     "lng": "135.763832",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:鞍馬駅",
+     "name_ja": "鞍馬駅",
+     "name_romaji": "Kurama Station",
+     "lat": "35.112896",
+     "lng": "135.772269",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    }
+   ]
+  },
+  {
+   "line_id": "TANGO_MIYAFUKU",
+   "line_name_ja": "京都丹後鉄道宮福線",
+   "line_name_romaji": "Kyoto Tango Railway Miyafuku Line",
+   "order_from": {
+    "article": "京都丹後鉄道宮福線",
+    "revid": 111379181,
+    "timestamp": "2026-10-13T22:05:56Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:宮津駅",
+     "name_ja": "宮津駅",
+     "name_romaji": "Miyazu Station",
+     "lat": "35.534219",
+     "lng": "135.199773",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:宮村駅",
+     "name_ja": "宮村駅",
+     "name_romaji": "Miyamura Station",
+     "lat": "35.523329",
+     "lng": "135.192098",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:喜多駅",
+     "name_ja": "喜多駅",
+     "name_romaji": "Kita Station",
+     "lat": "35.509480",
+     "lng": "135.187578",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:辛皮駅",
+     "name_ja": "辛皮駅",
+     "name_romaji": "Karakawa Station",
+     "lat": "35.462558",
+     "lng": "135.173150",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:大江山口内宮駅",
+     "name_ja": "大江山口内宮駅",
+     "name_romaji": "Oeyamaguchi-Naiku Station",
+     "lat": "35.432088",
+     "lng": "135.158259",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:二俣駅",
+     "name_ja": "二俣駅",
+     "name_romaji": "Futamata Station",
+     "lat": "35.413128",
+     "lng": "135.154535",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:大江高校前駅",
+     "name_ja": "大江高校前駅",
+     "name_romaji": "Oe-Kokomae Station",
+     "lat": "35.395557",
+     "lng": "135.152630",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:大江駅 (京都丹後鉄道宮福線)",
+     "name_ja": "大江駅",
+     "name_romaji": "Oe Station",
+     "lat": "35.388775",
+     "lng": "135.147541",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:公庄駅",
+     "name_ja": "公庄駅",
+     "name_romaji": "Gujo Station",
+     "lat": "35.371886",
+     "lng": "135.129288",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:下天津駅",
+     "name_ja": "下天津駅",
+     "name_romaji": "Shimo-Amazu Station",
+     "lat": "35.359221",
+     "lng": "135.111547",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:牧駅",
+     "name_ja": "牧駅",
+     "name_romaji": "Maki Station",
+     "lat": "35.337983",
+     "lng": "135.101677",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 11
+    },
+    {
+     "key": "EKI_STAMP:荒河かしの木台駅",
+     "name_ja": "荒河かしの木台駅",
+     "name_romaji": "Araga-Kashinokidai Station",
+     "lat": "35.318875",
+     "lng": "135.105660",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 12
+    },
+    {
+     "key": "EKI_STAMP:福知山市民病院口駅",
+     "name_ja": "福知山市民病院口駅",
+     "name_romaji": "Fukuchiyama-Shimin-Byoin-Guchi Station",
+     "lat": "35.306688",
+     "lng": "135.108553",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 13
+    },
+    {
+     "key": "EKI_STAMP:福知山駅",
+     "name_ja": "福知山駅",
+     "name_romaji": "Fukuchiyama Station",
+     "lat": "35.296035",
+     "lng": "135.118870",
+     "prefecture": "京都府",
+     "municipality": "福知山市",
+     "seq": 14,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "TANGO_MIYAMAI",
+   "line_name_ja": "京都丹後鉄道宮舞線",
+   "line_name_romaji": "Kyoto Tango Railway Miyamai Line",
+   "order_from": {
+    "article": "京都丹後鉄道宮舞線",
+    "revid": 112303141,
+    "timestamp": "2026-12-26T23:11:42Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:西舞鶴駅",
+     "name_ja": "西舞鶴駅",
+     "name_romaji": "Nishi-Maizuru Station",
+     "lat": "35.441673",
+     "lng": "135.330587",
+     "prefecture": "京都府",
+     "municipality": "舞鶴市",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:四所駅",
+     "name_ja": "四所駅",
+     "name_romaji": "Shisho Station",
+     "lat": "35.446296",
+     "lng": "135.290269",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:東雲駅 (京都丹後鉄道宮舞線)",
+     "name_ja": "東雲駅",
+     "name_romaji": "Shinonome Station",
+     "lat": "35.474903",
+     "lng": "135.284994",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:丹後神崎駅",
+     "name_ja": "丹後神崎駅",
+     "name_romaji": "Tango-Kanzaki Station",
+     "lat": "35.506756",
+     "lng": "135.293593",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:丹後由良駅",
+     "name_ja": "丹後由良駅",
+     "name_romaji": "Tango-Yura Station",
+     "lat": "35.515876",
+     "lng": "135.279412",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:栗田駅",
+     "name_ja": "栗田駅",
+     "name_romaji": "Kunda Station",
+     "lat": "35.543793",
+     "lng": "135.235277",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:宮津駅",
+     "name_ja": "宮津駅",
+     "name_romaji": "Miyazu Station",
+     "lat": "35.534219",
+     "lng": "135.199773",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7,
+     "existing": true
+    }
+   ]
+  },
+  {
+   "line_id": "TANGO_MIYATOYO",
+   "line_name_ja": "京都丹後鉄道宮豊線",
+   "line_name_romaji": "Kyoto Tango Railway Miyatoyo Line",
+   "order_from": {
+    "article": "京都丹後鉄道宮豊線",
+    "revid": 112303131,
+    "timestamp": "2026-12-26T23:09:32Z"
+   },
+   "stations": [
+    {
+     "key": "EKI_STAMP:宮津駅",
+     "name_ja": "宮津駅",
+     "name_romaji": "Miyazu Station",
+     "lat": "35.534219",
+     "lng": "135.199773",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1,
+     "existing": true
+    },
+    {
+     "key": "EKI_STAMP:天橋立駅",
+     "name_ja": "天橋立駅",
+     "name_romaji": "Amanohashidate Station",
+     "lat": "35.557585",
+     "lng": "135.182426",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    },
+    {
+     "key": "EKI_STAMP:岩滝口駅",
+     "name_ja": "岩滝口駅",
+     "name_romaji": "Iwatakiguchi Station",
+     "lat": "35.550405",
+     "lng": "135.151142",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 3
+    },
+    {
+     "key": "EKI_STAMP:与謝野駅",
+     "name_ja": "与謝野駅",
+     "name_romaji": "Yosano Station",
+     "lat": "35.543330",
+     "lng": "135.126284",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 4
+    },
+    {
+     "key": "EKI_STAMP:京丹後大宮駅",
+     "name_ja": "京丹後大宮駅",
+     "name_romaji": "Kyotango-Omiya Station",
+     "lat": "35.579330",
+     "lng": "135.094122",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 5
+    },
+    {
+     "key": "EKI_STAMP:峰山駅",
+     "name_ja": "峰山駅",
+     "name_romaji": "Mineyama Station",
+     "lat": "35.625700",
+     "lng": "135.072215",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 6
+    },
+    {
+     "key": "EKI_STAMP:網野駅",
+     "name_ja": "網野駅",
+     "name_romaji": "Amino Station",
+     "lat": "35.667361",
+     "lng": "135.025438",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 7
+    },
+    {
+     "key": "EKI_STAMP:夕日ヶ浦木津温泉駅",
+     "name_ja": "夕日ヶ浦木津温泉駅",
+     "name_romaji": "Yuhigaura-Kitsu-Onsen Station",
+     "lat": "35.649988",
+     "lng": "134.972455",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 8
+    },
+    {
+     "key": "EKI_STAMP:小天橋駅",
+     "name_ja": "小天橋駅",
+     "name_romaji": "Shotenkyo Station",
+     "lat": "35.630567",
+     "lng": "134.928805",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 9
+    },
+    {
+     "key": "EKI_STAMP:かぶと山駅",
+     "name_ja": "かぶと山駅",
+     "name_romaji": "Kabutoyama Station",
+     "lat": "35.606802",
+     "lng": "134.919754",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 10
+    },
+    {
+     "key": "EKI_STAMP:久美浜駅",
+     "name_ja": "久美浜駅",
+     "name_romaji": "Kumihama Station",
+     "lat": "35.602340",
+     "lng": "134.894962",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 11
+    }
+   ]
+  },
+  {
+   "line_id": "SAGANO_SCENIC",
+   "line_name_ja": "嵯峨野観光線",
+   "line_name_romaji": "Sagano Scenic Railway",
+   "order_from": "The table names the first station after JR Saga-Arashiyama, next to it; the station is トロッコ嵯峨.",
+   "stations": [
+    {
+     "key": "EKI_STAMP:トロッコ嵯峨駅",
+     "name_ja": "トロッコ嵯峨駅",
+     "name_romaji": "Torokko Saga Station",
+     "lat": "35.018589",
+     "lng": "135.680707",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 1
+    },
+    {
+     "key": "EKI_STAMP:トロッコ嵐山駅",
+     "name_ja": "トロッコ嵐山駅",
+     "name_romaji": "Torokko Arashiyama Station Station",
+     "lat": "35.017145",
+     "lng": "135.670241",
+     "prefecture": "京都府",
+     "municipality": "",
+     "seq": 2
+    }
+   ]
+  }
+ ]
+}
