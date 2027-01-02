@@ -34,6 +34,15 @@ class RestoreGuardTest {
         assertTrue(RestoreGuard.changed(rows(), rows(photos = listOf(pic, pic.copy(id = "p2")))))
     }
 
+    // Item pages (schema v12): a card read added or changed meanwhile is in neither the safety copy nor the backup
+    @Test fun aChangedDetailStopsARestore() {
+        val d1 = ItemDetail("d1", "i1", labelKey = "lot", value = "003", source = ItemDetail.SOURCE_CARD, sure = true)
+        val with = AllRows(listOf(stamp), listOf(first), listOf(pic), emptyList(), emptyList(), emptyList(), listOf(d1))
+        assertTrue(RestoreGuard.changed(with, AllRows(listOf(stamp), listOf(first), listOf(pic), emptyList(), emptyList(), emptyList(), listOf(d1.copy(value = "x")))))
+        assertTrue(RestoreGuard.changed(rows(), with))
+        assertFalse(RestoreGuard.changed(with, AllRows(listOf(stamp), listOf(first), listOf(pic), emptyList(), emptyList(), emptyList(), listOf(d1))))
+    }
+
     @Test fun nothingNewLetsTheRestoreGoOn() {
         assertFalse(RestoreGuard.changed(rows(), rows()))
         // Rows can come back in another order

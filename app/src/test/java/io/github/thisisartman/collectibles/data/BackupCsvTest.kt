@@ -42,6 +42,44 @@ class BackupCsvTest {
         assertEquals("JR東日本", t[1][t[0].indexOf("operator")])
     }
 
+    // Item pages (schema v12): the new item fields, a photo's label, a line's colour and the card details
+    @Test fun theItemsListCarriesTheNewFields() {
+        val i = item.copy(buildingSpot = "改札横, 2階", handoutStatus = "suspended", handoutSince = "2026-11-07", officialText = "配布休止中\n再開未定", priceYen = 500)
+        val t = CatalogAndBackup.itemsCsv(listOf(i, item)).trimEnd('\n').let { Csv.parse(it) }
+        listOf("building_spot", "handout_status", "handout_since", "official_text", "price_yen").forEach { assertTrue(it, it in t[0]) }
+        fun v(r: Int, c: String) = t[r][t[0].indexOf(c)]
+        assertEquals("改札横, 2階", v(1, "building_spot"))
+        assertEquals("suspended", v(1, "handout_status"))
+        assertEquals("2026-11-07", v(1, "handout_since"))
+        assertEquals("配布休止中\n再開未定", v(1, "official_text"))
+        assertEquals("500", v(1, "price_yen"))
+        // Empty as ""
+        assertEquals("", v(2, "building_spot")); assertEquals("", v(2, "price_yen"))
+        t.drop(1).forEach { assertEquals(t[0].size, it.size) }
+    }
+
+    @Test fun photoLabelsAndLineColoursRoundTrip() {
+        val p = Csv.parse(CatalogAndBackup.photosCsv(listOf(photo.copy(label = "看板"), photo.copy(id = "ph2"))))
+        assertEquals("看板", p[1][p[0].indexOf("label")])
+        assertEquals("", p[2][p[0].indexOf("label")])
+        val l = Csv.parse(CatalogAndBackup.linesCsv(listOf(Line("L1", "越後線", colour = 0xFF00A0DE)), listOf(LineStation("L1", "i1", 3))))
+        assertEquals(0xFF00A0DE, l[1][l[0].indexOf("colour")].toLong())
+    }
+
+    @Test fun detailsListHasOneRowPerDetail() {
+        val d = listOf(
+            ItemDetail("d1", "i1", labelKey = "lot", value = "003", source = ItemDetail.SOURCE_CARD, side = "back", seq = 0, readAt = 9, sure = true),
+            ItemDetail("d2", "i1", rawLabel = "標高, \"山頂\"\n駅", value = "1,778m", source = ItemDetail.SOURCE_CARD, side = "back", seq = 1, readAt = 9, sure = false),
+            ItemDetail("d3", "i1", labelKey = "series", value = "01", source = ItemDetail.SOURCE_CATALOGUE),
+        )
+        val t = Csv.parse(CatalogAndBackup.detailsCsv(d))
+        assertEquals(listOf("id", "item_id", "label_key", "raw_label", "value", "source", "side", "seq", "read_at", "sure"), t[0])
+        assertEquals(4, t.size)
+        assertEquals("標高, \"山頂\"\n駅", t[2][t[0].indexOf("raw_label")])
+        assertEquals("1,778m", t[2][t[0].indexOf("value")])
+        assertEquals("true", t[1][t[0].indexOf("sure")]); assertEquals("false", t[2][t[0].indexOf("sure")]); assertEquals("", t[3][t[0].indexOf("sure")])
+    }
+
     @Test fun regionsWithoutTheirItemsAreNoLongerInstalled() {
         fun pack(id: String, type: ItemType?, kind: String = "catalogue", items: Int = 10) =
             Pack(id, kind, type, true, "JP-15", "新潟県", "Niigata", items, "$id.gz", 1, "sha")

@@ -16,11 +16,18 @@ enum class CollectibleGroup(val key: String?) {
     }
 }
 
+/**
+ * Whether an item is a card: a built-in card kind, or one of your own in the Cards group ([group]; pass
+ * `CollectibleGroups.of(category)` for a CUSTOM item). Every card can hold its back (owner, 2026-12-21).
+ */
+fun isCardKind(type: ItemType, group: CollectibleGroup?): Boolean =
+    CollectibleGroups.of(type) == CollectibleGroup.CARDS || (type == ItemType.CUSTOM && group == CollectibleGroup.CARDS)
+
 object CollectibleGroups {
     /** Null for a Place or Spot, and for CUSTOM: a category of your own carries its group itself. */
     fun of(type: ItemType): CollectibleGroup? = when (type) {
-        ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.GOSHUIN, ItemType.ROADSIDE_STATION -> CollectibleGroup.STAMPS
-        ItemType.MANHOLE_CARD, ItemType.DAM_CARD -> CollectibleGroup.CARDS
+        ItemType.EKI_STAMP, ItemType.MUSEUM_STAMP, ItemType.GOSHUIN, ItemType.ROADSIDE_STATION, ItemType.FERRY_STAMP -> CollectibleGroup.STAMPS
+        ItemType.MANHOLE_CARD, ItemType.DAM_CARD, ItemType.PLACE_CARD -> CollectibleGroup.CARDS
         ItemType.EKITAG -> CollectibleGroup.DIGITAL
         ItemType.CUSTOM, ItemType.PLACE -> null
     }
@@ -33,6 +40,9 @@ object CollectibleGroups {
         c.icon in setOf("stamp", "museum", "station", "goshuin") -> CollectibleGroup.STAMPS
         else -> CollectibleGroup.OWN
     }
+
+    /** The group of an item: a built-in type's own, else its category's ([custom], null when not known). */
+    fun ofItem(type: ItemType, custom: CollectionType?): CollectibleGroup? = of(type) ?: custom?.let { of(it) }
 
     /** True for a sub-category (it has a parent), false for a category. */
     fun isSub(c: CollectionType) = c.parentType != null

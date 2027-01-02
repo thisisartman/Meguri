@@ -35,6 +35,32 @@ fun openDirections(context: Context, item: Item, meters: Double? = null) {
     }
 }
 
+/**
+ * Whether Directions to a thing of [type] looks its place up by name (owner, 2026-12-30: a card's hand-out place,
+ * stamps and Ekitags route by the place's name, because coordinates can snap to a random nearby place). Only a manhole
+ * cover routes to its exact position, from the cover's own Directions. One place for that answer.
+ */
+@Suppress("UNUSED_PARAMETER")
+fun directionsByName(type: ItemType): Boolean = true
+
+/** Percent-encoding for a Google Maps query, spaces as %20 (pure, so the JVM tests can check it; `Uri.encode` is Android's). */
+fun mapsEncode(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+
+/**
+ * Google Maps at the item's address (owner, round 3 part 2: the address opens Google Maps at that place), with the
+ * place's name and town ([placeQuery]) where there is no address. Null when there is neither.
+ */
+fun addressUrl(item: Item): String? {
+    val q = item.address?.trim()?.takeIf { it.isNotEmpty() } ?: placeQuery(item).trim().takeIf { it.isNotEmpty() } ?: return null
+    return "https://www.google.com/maps/search/?api=1&query=" + mapsEncode(q)
+}
+
+/** Opens Google Maps (or the maps app) at the item's address; nothing is read back. */
+fun openAddress(context: Context, item: Item) {
+    val url = addressUrl(item) ?: return
+    startDirections(context, url) { item.address?.let { "geo:0,0?q=" + Uri.encode(it) } }
+}
+
 /** Directions to a point: a card's cover (#203), which has no place name to look up, only the position printed on the card. */
 fun pointDirectionsUrl(lat: Double, lng: Double, meters: Double?): String =
     String.format(java.util.Locale.US, "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=%s", lat, lng, travelMode(meters))
