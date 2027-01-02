@@ -15,7 +15,13 @@ enum class TagIcon { LINE, NOTE }
 sealed interface BoxLine {
     data class Collected(val day: Long) : BoxLine
     /** [more]: lines left out after the first 4 of a station's or stamp's lines, shown as "+N more" (owner, 2027-01-02). */
-    data class Tag(val text: String, val icon: TagIcon, val more: Int = 0) : BoxLine
+    data class Tag(val text: String, val icon: TagIcon, val more: Int = 0) : BoxLine {
+        /**
+         * The names, and the count as [moreText] words it (null for none), shown apart: only the names are cut in a
+         * narrow box, the count stays whole (Poco, Ueno, 2027-01-02: "+6 more" was cut off behind an ellipsis).
+         */
+        fun parts(moreText: (Int) -> String): Pair<String, String?> = text to more.takeIf { it > 0 }?.let(moreText)
+    }
     data class Location(val city: String?, val prefecture: String?) : BoxLine
     data class Price(val yen: Int) : BoxLine
     /** A manhole card's series as a badge, with its code, on the tag line (owner, 2026-12-30). */
