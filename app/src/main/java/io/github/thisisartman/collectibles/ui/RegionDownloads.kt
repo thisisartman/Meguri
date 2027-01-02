@@ -18,6 +18,7 @@ import javax.inject.Singleton
 class RegionDownloads @Inject constructor(
     private val packs: RegionPacks,
     private val work: SettingsWork,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) {
     /** The pack index: the last one read, then refreshed from the server when Catalogue opens. */
     val index = MutableStateFlow<PackIndex?>(packs.cachedIndex())
@@ -46,6 +47,14 @@ class RegionDownloads @Inject constructor(
         error.value = null
         _queue.value = CatalogueRegions.add(_queue.value, jobs)
         if (runner?.isActive != true) runner = work.launch { drain() }
+        // Background downloads (0.8.5): a foreground job keeps the queue going with Meguri closed
+        if (io.github.thisisartman.collectibles.data.BackgroundDownloads.on(context)) io.github.thisisartman.collectibles.data.DownloadsWorker.enqueue(context)
+    }
+
+    /** Stops the region downloading and empties the queue (Cancel in the notification). */
+    fun cancelAll() {
+        _queue.value.waiting.forEach { cancel(it.prefecture) }
+        _queue.value.running?.let { cancel(it.prefecture) }
     }
 
     /** Takes a waiting region out of the queue, or stops the one downloading (what it already installed stays). */

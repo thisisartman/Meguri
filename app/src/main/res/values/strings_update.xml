@@ -46,4 +46,31 @@
     <string name="update_skip_title">Skip %1$s?</string>
     <string name="update_skip_text">You won\'t be reminded about this version again, but you\'ll still be notified when a newer one is released.</string>
     <string name="update_skip_confirm">Skip</string>
+    <!-- Background downloads and Install automatically (0.8.5, owner 2027-01-02) -->
+    <string name="update_download_action">Download</string>
+    <string name="bg_downloads">Background downloads</string>
+    <string name="bg_downloads_sub">Keep downloading when you leave Meguri</string>
+    <string name="auto_install">Install automatically</string>
+    <string name="auto_install_sub">Install updates as soon as they download</string>
+    <string name="channel_downloads">Downloads</string>
+    <string name="channel_downloads_sub">Update and region download progress</string>
+    <string name="dl_update_title">Downloading Meguri %1$s</string>
+    <string name="dl_progress">%1$s of %2$s MB</string>
+    <string name="dl_ready_title">Meguri %1$s is ready to install</string>
+    <string name="dl_ready_text">Downloaded and checked</string>
+    <string name="dl_installing">Installing Meguri %1$s…</string>
+    <string name="dl_install_failed">Couldn\'t install the update</string>
+    <string name="dl_region_title">Downloading %1$s</string>
+    <string name="dl_regions_title">Downloading regions</string>
+    <string name="dl_percent">%1$d%%</string>
+    <plurals name="dl_region_waiting">
+        <item quantity="one">%1$d%%, %2$d more waiting</item>
+        <item quantity="other">%1$d%%, %2$d more waiting</item>
+    </plurals>
+    <string name="dl_cards_title">Downloading card pictures</string>
+    <string name="dl_cards_text">%1$d of %2$d</string>
+    <string name="update_installing">Installing %1$s…</string>
+    <string name="auto_prompt_title">Install updates automatically?</string>
+    <string name="auto_prompt_text">Meguri %1$s is downloaded. Future updates can skip the Install tap.</string>
+    <string name="auto_prompt_done">Done</string>
 </resources>

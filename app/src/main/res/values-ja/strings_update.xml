@@ -46,4 +46,30 @@
     <string name="update_skip_title">%1$sをスキップしますか？</string>
     <string name="update_skip_text">このバージョンについては今後お知らせしませんが、新しいバージョンが出たときはお知らせします。</string>
     <string name="update_skip_confirm">スキップ</string>
+    <!-- Background downloads and Install automatically (0.8.5, owner 2027-01-02) -->
+    <string name="update_download_action">ダウンロード</string>
+    <string name="bg_downloads">バックグラウンドでダウンロード</string>
+    <string name="bg_downloads_sub">Meguriを離れてもダウンロードを続けます</string>
+    <string name="auto_install">自動でインストール</string>
+    <string name="auto_install_sub">ダウンロードが終わるとすぐにインストール</string>
+    <string name="channel_downloads">ダウンロード</string>
+    <string name="channel_downloads_sub">アップデートと地域のダウンロードの進み具合</string>
+    <string name="dl_update_title">Meguri %1$sをダウンロード中</string>
+    <string name="dl_progress">%2$s MB中 %1$s MB</string>
+    <string name="dl_ready_title">Meguri %1$sをインストールできます</string>
+    <string name="dl_ready_text">ダウンロードと確認が完了しました</string>
+    <string name="dl_installing">Meguri %1$sをインストール中…</string>
+    <string name="dl_install_failed">アップデートをインストールできませんでした</string>
+    <string name="dl_region_title">%1$sをダウンロード中</string>
+    <string name="dl_regions_title">地域をダウンロード中</string>
+    <string name="dl_percent">%1$d%%</string>
+    <plurals name="dl_region_waiting">
+        <item quantity="other">%1$d%%、ほか%2$d件が待機中</item>
+    </plurals>
+    <string name="dl_cards_title">カードの画像をダウンロード中</string>
+    <string name="dl_cards_text">%2$d枚中 %1$d枚</string>
+    <string name="update_installing">%1$s をインストール中…</string>
+    <string name="auto_prompt_title">アップデートを自動でインストールしますか？</string>
+    <string name="auto_prompt_text">Meguri %1$sをダウンロードしました。次回から「インストール」のタップを省けます。</string>
+    <string name="auto_prompt_done">完了</string>
 </resources>
