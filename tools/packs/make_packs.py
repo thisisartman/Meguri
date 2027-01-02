@@ -55,6 +55,32 @@ NOT_CONFIRMED = "Paper stamp not confirmed at this station."
 OPTIONAL_COLUMNS = ["building_spot", "handout_status", "handout_since", "official_text", "price_yen", "line_colour"]
 
 
+# An Ekitag row without a line is JR East's (the app's rule, StationOperators). Meguri 0.8.4's station page shows an
+# Ekitag without a line only when no Ekitag at the station has one, so beside another railway's tag JR East's was
+# hidden (Ueno, Omiya and 25 more with the 2027-01 packs). Its line name says whose it is instead: the line id stays
+# empty, so the item's key, the station's lines and the import are as before
+JR_EAST_TAG = ("JR東日本", "JR East")
+
+
+def label_jr_tags(header, rows):
+    """Gives each Ekitag row without a line the line name JR East where another Ekitag row of the same station (name,
+    prefecture) has a line. Returns the rows changed."""
+    col = {name: i for i, name in enumerate(header)}
+
+    def station(r):
+        return r[col["prefecture"]].strip(), r[col["name_ja"]].strip()
+
+    tags = [r for r in rows if r[col["type"]].strip() == "EKITAG"]
+    lined = {station(r) for r in tags if r[col["line_id"]].strip()}
+    changed = []
+    for r in tags:
+        if station(r) in lined and not r[col["line_id"]].strip() and not r[col["line_name_ja"]].strip() \
+                and r[col["catalog_key"]].strip() in ("", "EKITAG:" + r[col["name_ja"]].strip()):
+            r[col["line_name_ja"]], r[col["line_name_romaji"]] = JR_EAST_TAG
+            changed.append(r)
+    return changed
+
+
 def pack_columns(header, group):
     """The indexes of [header] a pack of [group] carries: all but the optional columns no row of it fills."""
     return [i for i, name in enumerate(header)
@@ -119,6 +145,9 @@ def main(argv):
             r[col["availability"]] = availability(r[col["type"]].strip(), r[col["notes"]])
         r[col["source_url"]] = ""
         r[col["notes"]] = clean_notes(r[col["notes"]])
+    jr = label_jr_tags(header, rows)
+    if jr:
+        print(f"JR East's Ekitag named at {len(jr)} stations with another railway's tag")
 
     groups = {}
     unknown = set()
