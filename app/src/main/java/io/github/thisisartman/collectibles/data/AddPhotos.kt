@@ -229,7 +229,7 @@ object AddPhotos {
         // cards were filed as covers); a cover prints none of it, so a cover photo still never collects the card
         val card = !screenshot && PhotoSuggest.isCard(card, text)
         val cover = cover && !card
-        // A card is only ever a card: never the station or stamp of a name printed on it (長岡市 is no Nagaoka Station)
+        // A card is only ever a card: never the station or stamp of a name printed on it (見本市 is no 見本駅)
         val suggestion = if (card && suggestion?.rule != PhotoSuggest.Rule.CARD) null else suggestion
         val suggested =(suggestion?.target as? PhotoSuggest.Target.Existing)?.id
         val firstMatch = known.firstOrNull { it.id == suggested }
@@ -329,7 +329,7 @@ object AddPhotos {
         bare.take(3).forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.NAME) }
         val fromStamp = cands.size > before
         // A whole code of a card the phone doesn't have: said as read, with the prefecture its digits name, to download
-        // when Meguri has it (Poco check of 0.8.5: 22-205-A001 said No name read)
+        // when Meguri has it (Poco check of 0.8.5: a code like this said No name read)
         val have = if (card) known.mapNotNullTo(HashSet()) { it.code } else emptySet()
         val codeRead = if (card && match == null && cands.isEmpty()) CardCode.findAll(text).firstOrNull { it !in have } else null
         // A card with part of its code read and several cards fitting it (and its town): each offered, the person picks
@@ -340,11 +340,11 @@ object AddPhotos {
         // time ([placeByPosition]); a card with its town printed and no part of its code read the same
         val city = if ((cover || card) && codeRead == null && !screenshot && match == null && cands.isEmpty()) ReadName.cityOnCover(text, known) else null
         city?.second?.take(3)?.forEach { cands += Cand(it.id, it.nameJa, it.nameRomaji, Why.CITY) }
-        // No code read, and a prefecture printed on the card that no card on the phone is in (福井県 敦賀市): the town
+        // No code read, and a prefecture printed on the card that no card on the phone is in (青森県 試験市): the town
         // as read, and whose card it is
         val printed = if (card && codeRead == null && match == null && cands.isEmpty()) CardCode.placeOnCard(text)
             ?.takeIf { (pref, _) -> known.none { it.type == ItemType.MANHOLE_CARD && it.prefecture == pref } } else null
-        // A town alone, its prefecture not read ("岡山市"): shown as read, its prefecture looked up by the town's name
+        // A town alone, its prefecture not read ("試作村"): shown as read, its prefecture looked up by the town's name
         // where the phone knows it ([MainViewModel])
         val townOnly = if (card && codeRead == null && printed == null && match == null && cands.isEmpty() && CardCode.placeOnCard(text) == null)
             CardCode.townOnCard(text) else null
@@ -882,9 +882,9 @@ object AddPhotos {
         data object Already : Line
         /** "Manhole cover photographed, 22 Dec 2026": covers of a card not collected, which stays to get ([CoverFind]). */
         data class CoverOnly(val day: Long?) : Line
-        /** "Shizuoka card": a card read ([P.cardRead]) of a [prefecture] not on the phone, its download offered. */
+        /** "Aomori card": a card read ([P.cardRead]) of a [prefecture] not on the phone, its download offered. */
         data class CardOfRegion(val prefecture: String) : Line
-        /** "Shizuoka card. Shizuoka isn't in Meguri yet": a card code read of a [prefecture] Meguri has no download for. */
+        /** "Aomori card. Aomori isn't in Meguri yet": a card code read of a [prefecture] Meguri has no download for. */
         data class CardNotInMeguri(val prefecture: String) : Line
         /** "No card with this number on your phone": a card code read that no card has, its region on the phone. */
         data object CardNotInCatalogue : Line
