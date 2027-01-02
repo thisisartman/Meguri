@@ -31,7 +31,61 @@ object CoverCrop {
     fun detect(gray: IntArray, w: Int, h: Int): Circle? = raw(gray, w, h)?.takeIf { it.third }?.first
 
     /** The best circle and the share of the picture that is edge, before any threshold (for tuning). */
-    fun raw(gray: IntArray, w: Int, h: Int): Triple<Circle, Float, Boolean>? {
+    fun raw(gray: IntArray, w: Int, h: Int): Triple<Circle, Float, Boolean>? = full(gray, w, h)?.let { Triple(it.circle, it.density, it.passed) }
+
+    /**
+     * Below this share of a rim's edges running along it (not across it), a circle is not a cover's rim ([isCover]).
+     * A lid's rim is one round edge, so nearly all of it runs along the circle; a circle the votes make up from many small
+     * shapes (leaves, blobs, a page's marks) crosses their edges at any angle. On the owner's backup of 2026-12-22 the
+     * five cover photos came to 0.90-1.00 and the four place photos to 0.60-0.81; the leaf test picture of the second
+     * Poco pass, taken for a cover under the Goshuin it was given, came to 0.62.
+     */
+    const val ALONG_SHARE = 0.85f
+
+    /**
+     * Whether [gray] shows a manhole cover, for telling what a photo is (Add photos' "Looks like a manhole cover"): the
+     * circle [detect] finds, and its rim running along the circle ([ALONG_SHARE]). Cutting a cover still takes [detect]
+     * and [plan] as they are. Pure, for tests.
+     */
+    fun isCover(gray: IntArray, w: Int, h: Int): Boolean {
+        val f = full(gray, w, h)?.takeIf { it.passed } ?: return false
+        val c = f.first
+        val along = along(f.g, w, h, c.cx, c.cy, c.r)
+        return along >= MIN_SCORE && along >= c.score * ALONG_SHARE
+    }
+
+    /** [isCover] on a picture. */
+    fun looksLikeCover(bmp: Bitmap): Boolean {
+        val (gray, w, h, _) = small(bmp)
+        return isCover(gray, w, h)
+    }
+
+    private class Grad(val mag: FloatArray, val gx: FloatArray, val gy: FloatArray, val edge: Float)
+
+    /** The circle [raw] gives, the first one found before it grows to the frame ([first]), and the gradients. */
+    private class Full(val circle: Circle, val first: Circle, val density: Float, val passed: Boolean, val g: Grad)
+
+    /** The share of the circle's rim on an edge that runs along it: the edge's gradient within about 37 degrees of the radius. */
+    private fun along(g: Grad, w: Int, h: Int, cx: Float, cy: Float, r: Float): Float {
+        var hit = 0; val n = 90
+        for (t in 0 until n) {
+            val ang = 2 * Math.PI * t / n
+            val px = (cx + r * cos(ang)).roundToInt(); val py = (cy + r * sin(ang)).roundToInt()
+            if (px !in 1 until w - 1 || py !in 1 until h - 1) continue
+            var on = false
+            for (dy in -1..1) for (dx in -1..1) {
+                val i = (py + dy) * w + px + dx
+                if (g.mag[i] < g.edge) continue
+                val vx = px + dx - cx; val vy = py + dy - cy
+                val d = hypot(vx, vy).takeIf { it > 0f } ?: 1f
+                if (kotlin.math.abs((g.gx[i] * vx + g.gy[i] * vy) / (g.mag[i] * d)) >= 0.8f) on = true
+            }
+            if (on) hit++
+        }
+        return hit.toFloat() / n
+    }
+
+    private fun full(gray: IntArray, w: Int, h: Int): Full? {
         val mag = FloatArray(w * h); val gx = FloatArray(w * h); val gy = FloatArray(w * h)
         var maxMag = 0f
         for (y in 1 until h - 1) for (x in 1 until w - 1) {
@@ -86,6 +140,7 @@ object CoverCrop {
         val density = edges.toFloat() / mag.size
         // The check is on the first circle; growing only finds the frame's size
         val passed = best?.let { it.score >= MIN_SCORE && it.score >= density * 2.5f } == true
+        val first = best ?: return null
         // A lid's metal frame is a second ring just outside the coloured design: grow to the outermost clear rim
         best?.takeIf { it.score >= MIN_SCORE && it.score >= density * 2.5f }?.let { b ->
             var grown: Circle = b
@@ -99,7 +154,7 @@ object CoverCrop {
             }
             best = grown
         }
-        return best?.let { Triple(it, density, passed) }
+        return best?.let { Full(it, first, density, passed, Grad(mag, gx, gy, edge)) }
     }
 
     /** The share of the circle's rim that sits on an edge. */

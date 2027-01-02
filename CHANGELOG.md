@@ -96,6 +96,7 @@ All notable changes to Meguri are listed here, newest first. Versions follow [Se
 - Sharing more photos while an Add photos list was open left the old list behind the new one, and Done then showed an empty page. A new share now replaces the open list.
 - A double tap on Done, or a second Back while a page was closing, could close the screen under it too and leave an empty page that Back could not leave. Back from Add photos, a place page or New item now closes only that screen, and never the last one.
 - A photo chosen from the gallery takes its date from the time the camera wrote in it, as its find does. Before, many photos took the file's date instead, so a station's square could show the day the photo was copied to the phone, such as 2 Jan for a find of 20 Dec
+- Add photos: a photo of many small round shapes, such as leaves, is no longer taken for a manhole cover, and no longer says "Looks like a manhole cover" under the type you picked. A cover is known by its round rim
 
 ### Changed
 - Map: things to collect show as rounded tiles, like the tiles in My Book. Collected is a tile filled in its category colour; not collected is a dark tile with a dashed edge in that colour (white in the light theme), so the two differ by more than colour. Pictures from street level are tiles too, with a check tag when collected
