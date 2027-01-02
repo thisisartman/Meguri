@@ -257,6 +257,10 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     LaunchedEffect(Unit) { CameraCapture.cleanEmptyRows(resolver) }
     // Check for updates (#131): does nothing unless its switch is on and a day has passed since the last ask
     LaunchedEffect(Unit) { io.github.thisisartman.collectibles.data.UpdateCheck.checkIfDue(appContext) }
+    // Background downloads (0.8.5): an update downloaded while Meguri was closed offers Install, and the first finished
+    // download asks once about installing by itself
+    LaunchedEffect(Unit) { io.github.thisisartman.collectibles.data.UpdateInstall.restore(appContext) }
+    AutoInstallPrompt()
     // Ask for location at start only once there is a catalogue: before that the onboarding asks, after saying why (#81).
     // At most once per run, and not after a no (finding 42)
     LaunchedEffect(hasCatalogue) {
@@ -307,6 +311,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                 val release = io.github.thisisartman.collectibles.data.UpdateCheck.available.value
                 val install = io.github.thisisartman.collectibles.data.UpdateInstall
                 if (r.start && release?.apk != null && install.state.value == null) install.start(context, release)
+                else install.restore(context)
             }
             // The region pack update notification (#394): Settings › Catalogue, where "Update all" is
             AppRequest.Catalogue -> {
