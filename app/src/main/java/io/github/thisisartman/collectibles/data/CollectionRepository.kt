@@ -1126,6 +1126,9 @@ class CollectionRepository @Inject constructor(
         autoRegroups(repairData(), moved)
     }
 
+    suspend fun customMatches(): List<CustomSpots.Match> = emptyList()
+    suspend fun answerCustomMatch(m: CustomSpots.Match, merge: Boolean) {}
+
     /** Which line each photo is, answered ([assign]: photo id to item id); null leaves the finds as they are. */
     suspend fun answerRegroup(regroups: List<StationRepair.Regroup>, assign: Map<String, String>?) = kotlinx.coroutines.withContext(Dispatchers.IO) {
         for (r in regroups) {

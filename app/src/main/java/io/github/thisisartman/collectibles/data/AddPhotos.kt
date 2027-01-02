@@ -1166,6 +1166,11 @@ object AddPhotos {
         // One company's Ekitag of several is never taken in passing: the sheet shows them all
         p.problem != Problem.WHICH_COMPANY
 
+    fun offersCustom(p: P): Boolean = p.screenshot && !canSayYes(p)
+    fun asCustom(p: P, name: String, kind: String): P = p
+    fun done(p: P, typed: String, hits: Int, kind: String): P = p
+    fun customPlaceKind(kind: String): String = "STATION"
+
     /** Yes in the row: the best guess is taken, and the photo's type follows the item ([kindFor]). */
     fun answerYes(p: P, type: ItemType?): P {
         if (p.cands.isEmpty()) return p
