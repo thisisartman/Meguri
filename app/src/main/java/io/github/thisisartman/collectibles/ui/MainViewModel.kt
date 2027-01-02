@@ -577,6 +577,10 @@ class MainViewModel @Inject constructor(
     }
 
     fun setPhotoKind(photoId: String, kind: String) { viewModelScope.launch { repo.setPhotoKind(photoId, kind) } }
+    fun setPhotoLabel(photoId: String, role: String, label: String?) { viewModelScope.launch { repo.setPhotoLabel(photoId, role, label) } }
+    /** Labels typed on photos (Task 5.7), offered again at the same kind of place. */
+    val photoLabels: StateFlow<List<io.github.thisisartman.collectibles.data.PhotoLabelRow>> =
+        repo.photoLabels().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun removeItem(itemId: String, alsoItem: Boolean, onDone: () -> Unit = {}) {
         viewModelScope.launch { repo.removeItem(itemId, alsoItem); onDone() }
     }
@@ -1133,7 +1137,10 @@ class MainViewModel @Inject constructor(
             val other = rows.filter { it.item.type == ItemType.EKI_STAMP && it.item.id !in onLine }
             if (other.isNotEmpty()) out += CollectionSummary("l:", ItemType.EKI_STAMP, "", other.count { it.collected }, null, last(other), memberIds = other.ids())
 
-            listOf(ItemType.GOSHUIN to "g", ItemType.DAM_CARD to "dam", ItemType.MUSEUM_STAMP to "mus", ItemType.ROADSIDE_STATION to "road").forEach { (kind, key) ->
+            listOf(
+                ItemType.GOSHUIN to "g", ItemType.DAM_CARD to "dam", ItemType.PLACE_CARD to "pcard", ItemType.MUSEUM_STAMP to "mus",
+                ItemType.ROADSIDE_STATION to "road", ItemType.FERRY_STAMP to "ferry",
+            ).forEach { (kind, key) ->
                 val l = rows.filter { it.item.type == kind }
                 if (l.isNotEmpty()) out += CollectionSummary(key, kind, "", l.count { it.collected }, null, last(l), memberIds = l.ids())
             }

@@ -49,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
@@ -108,6 +110,8 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
     val error by vm.packError.collectAsState()
     val queue by vm.downloads.queue.collectAsState()
     val installed by vm.packs.installed.collectAsState()
+    // Each region's version on this phone, for "2.1 → 2.2" (#394)
+    val versions by vm.packs.versions.collectAsState()
     // Prefectures with items on this phone: downloaded, from before region downloads, or loaded from a file
     val local by vm.catalogue.collectAsState()
     val cardCodes by vm.cardCodesByPrefecture.collectAsState()
@@ -160,6 +164,9 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                 }
             }
         }
+        // Card pictures missing: offered here, at the top (0.8.5, owner 2026-12-30)
+        val allCodes = remember(cardCodes) { cardCodes.values.flatten().toSet() }
+        CardPicturesOffer(allCodes, vm)
         if (idx != null) {
             val getAll = CatalogueRegions.downloadAll(idx, installed, local.keys, metered).filter { it.prefecture !in queued }
             val updateAll = CatalogueRegions.updateAll(idx, installed, local.keys).filter { it.prefecture !in queued }
@@ -231,8 +238,12 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                         counts.joinToString(", "),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    // An update with both versions known says them: "2.1 → 2.2" (#394)
+                    val change = if (state == RegionState.UPDATE_AVAILABLE) CatalogueRegions.versionChange(packs.firstOrNull()?.code, idx, versions, installed) else null
+                    val changeSaid = change?.let { stringResource(R.string.catalogue_state_version_said, it.first, it.second) }
                     Text(
-                        stateText(state, packs, installed, fraction),
+                        change?.let { stringResource(R.string.catalogue_state_version, it.first, it.second) } ?: stateText(state, packs, installed, fraction),
+                        modifier = if (changeSaid != null) Modifier.semantics { contentDescription = changeSaid } else Modifier,
                         style = MaterialTheme.typography.bodyMedium,
                         color = when (state) {
                             RegionState.UPDATE_AVAILABLE, RegionState.DOWNLOADING -> MaterialTheme.colorScheme.primary
@@ -308,7 +319,7 @@ fun CataloguePage(vm: MoreViewModel, onLoadCsv: () -> Unit) {
                                 catUpdates.isNotEmpty() -> stringResource(R.string.catalogue_state_update) + ", " + size(catUpdates.sumOf { it.bytes })
                                 else -> stringResource(R.string.regions_on_phone_plain) + ", " + size(catalogue.filter { it.id in installed }.sumOf { it.bytes })
                             },
-                            note = if (!haveCatalogue && pref in local) stringResource(R.string.regions_builtin) else null,
+                            note = builtInNote(haveCatalogue, pref in local, hasMap = map != null)?.let { stringResource(it) },
                         ) {
                             when {
                                 !haveCatalogue -> Button(
@@ -486,6 +497,16 @@ private fun stateText(state: RegionState, packs: List<Pack>, installed: Map<Stri
     RegionState.ON_PHONE -> stringResource(R.string.catalogue_state_on_phone)
     RegionState.WAITING -> stringResource(R.string.catalogue_state_waiting)
     RegionState.DOWNLOADING -> stringResource(R.string.catalogue_state_downloading, ((fraction ?: 0f) * 100).toInt())
+}
+
+/**
+ * The note on a region whose cards and stamps come with the app, until its catalogue is downloaded. It mentions the
+ * map only when the region has one to download (review Rg1, #324: Gunma promised a map it had none of).
+ */
+internal fun builtInNote(haveCatalogue: Boolean, builtIn: Boolean, hasMap: Boolean): Int? = when {
+    haveCatalogue || !builtIn -> null
+    hasMap -> R.string.regions_builtin
+    else -> R.string.regions_builtin_no_map
 }
 
 /**

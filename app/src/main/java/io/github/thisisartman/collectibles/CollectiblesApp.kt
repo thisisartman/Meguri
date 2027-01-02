@@ -18,6 +18,7 @@ class CollectiblesApp : Application() {
     @Inject lateinit var log: FileLog
     @Inject lateinit var restore: BackupRestore
     @Inject lateinit var autoBackup: AutoBackup
+    @Inject lateinit var backupReminder: io.github.thisisartman.collectibles.data.BackupReminder
     @Inject lateinit var notifier: io.github.thisisartman.collectibles.alerts.AlertNotifier
     @Inject lateinit var geofences: io.github.thisisartman.collectibles.alerts.Geofences
     @Inject lateinit var catalogue: io.github.thisisartman.collectibles.data.CatalogAndBackup
@@ -37,7 +38,11 @@ class CollectiblesApp : Application() {
         )
         autoBackup.catchUpIfOverdue()
         notifier.createChannels()
+        // No backup for a while (#363): checked once a day, the weekly backup on or not
+        backupReminder.schedule()
         geofences.refreshInBackground()
+        // The daily region pack check (#394) runs while "Automatically check for updates" is on
+        io.github.thisisartman.collectibles.data.PackUpdateCheck.schedule(this, io.github.thisisartman.collectibles.data.UpdateCheck.on(this))
         // The new-photo hint waits for the next gallery photo again after each start (M7)
         if (alertSettings.photoHintsOn) io.github.thisisartman.collectibles.photo.NewPhotoWatcher.schedule(this, androidx.work.ExistingWorkPolicy.KEEP)
         CoroutineScope(Dispatchers.IO).launch {

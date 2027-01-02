@@ -16,4 +16,15 @@
     <string name="check_cards_download">Download %1$d</string>
     <string name="station_title">Station</string>
     <string name="privacy_regions">Region downloads, when you open Regions or download one: the list of regions and the files you choose</string>
+    <!-- Bulk add and My Book's squares (0.8.5, owner 2026-12-30) -->
+    <string name="bulk_title">Bulk add</string>
+    <string name="bulk_card_text">Add collectibles in bulk from Meguri\'s list</string>
+    <string name="bulk_choose">Choose from list</string>
+    <string name="bulk_hint">Tick what you collected. Swipe for the next group.</string>
+    <string name="bulk_collected">Collected: %1$s</string>
+    <string name="bulk_today">Today</string>
+    <string name="bulk_add_none">Add</string>
+    <plurals name="bulk_add"><item quantity="one">Add %d</item><item quantity="other">Add %d</item></plurals>
+    <plurals name="bulk_added"><item quantity="one">Added %d</item><item quantity="other">Added %d</item></plurals>
+    <string name="book_no_finds">No finds yet</string>
 </resources>

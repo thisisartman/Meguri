@@ -73,10 +73,10 @@ import io.github.thisisartman.collectibles.data.ItemType
 import kotlinx.coroutines.launch
 
 @Composable
-fun BookScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHostState, onMarkingChange: (Boolean) -> Unit = {}) {
+fun BookScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHostState) {
     val wide = rememberWideLayout()
-    if (wide == null) BookHome(vm, nav, snackbar, onMarkingChange)
-    else WideBook(wide, vm, nav, snackbar, onMarkingChange)
+    if (wide == null) BookHome(vm, nav)
+    else WideBook(wide, vm, nav)
 }
 
 /**
@@ -85,7 +85,7 @@ fun BookScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHost
  * the same sheet with a back arrow. The choice is kept when the tablet turns.
  */
 @Composable
-private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHostState, onMarkingChange: (Boolean) -> Unit) {
+private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController) {
     val rows by vm.rows.collectAsStateWithLifecycle()
     val lineStations by vm.lineStations.collectAsStateWithLifecycle()
     val customTypes = LocalCustomTypes.current
@@ -109,7 +109,7 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
         wide, pageOpen = stack.isNotEmpty(),
         list = {
             BookHome(
-                vm, nav, snackbar, onMarkingChange, inSheet = true,
+                vm, nav, inSheet = true,
                 chosen = if (wide.singlePane) null else stack.firstOrNull(), onOpen = { set(BookPages.choose(it)) },
             )
         },
@@ -124,7 +124,12 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
                         is BookPage.Line -> LineScreen(vm, page.id, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Timeline -> TimelineScreen(vm, nav, onBack = onBack, inSheet = true, open = open)
                         is BookPage.Unclassified -> UnclassifiedScreen(vm, onBack = onBack, inSheet = true)
-                        is BookPage.Item -> PlaceScreen(vm, page.id, page.id, onBack = onBack ?: {}, inSheet = true)
+                        is BookPage.Item -> ItemPageScreen(
+                            vm, page.id, itemPage = true, openArg = null, onBack = onBack ?: {}, inSheet = true,
+                            onOpenItem = { open(BookPage.Item(it)) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) },
+                            // A line label opens the line's page in the same sheet, so Back returns here
+                            onOpenLine = { l -> open(BookPage.Line(l)) },
+                        )
                     }
                 }
             }
@@ -133,35 +138,28 @@ private fun WideBook(wide: Wide, vm: MainViewModel, nav: NavHostController, snac
 }
 
 /**
- * My book's own page: totals, categories, Rapid check, Timeline. [inSheet]: in a tablet's sheet, as tall as its content
- * (upright); [onOpen] there opens a category or the Timeline beside it or in the sheet, and [chosen] is highlighted.
+ * My book's own page: totals, My Map and Timeline, categories. [inSheet]: in a tablet's sheet, as tall as its content
+ * (upright); [onOpen] there opens a group or the Timeline beside it or in the sheet, and [chosen] is highlighted.
  */
 /** Something to point out at the top of My book, above the summary; nothing when null (place names, owner 2026-12-02). */
 val LocalBookNotice = androidx.compose.runtime.staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
 @Composable
 private fun BookHome(
-    vm: MainViewModel, nav: NavHostController, snackbar: SnackbarHostState, onMarkingChange: (Boolean) -> Unit,
+    vm: MainViewModel, nav: NavHostController,
     inSheet: Boolean = false, chosen: BookPage? = null, onOpen: ((BookPage) -> Unit)? = null,
 ) {
-    val ja = isJapanese()
     val rows by vm.rows.collectAsStateWithLifecycle()
-    val summaries by vm.summaries.collectAsStateWithLifecycle()
-    val lines by vm.lines.collectAsStateWithLifecycle()
-    var marking by rememberSaveable { mutableStateOf(false) }
-    var selected by remember { mutableStateOf(setOf<String>()) }
-    val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(marking) { onMarkingChange(marking) }
-    DisposableEffect(Unit) { onDispose { onMarkingChange(false) } }
+    val open: (BookPage) -> Unit = { page -> if (onOpen != null) onOpen(page) else nav.openBookPage(page) }
 
     Column(if (inSheet) Modifier else Modifier.fillMaxSize()) {
         // The first open of My book (#224): the rings, pointing at the first one; then, once that is closed, that a
         // hold on My book opens Settings, pointing at My book in the bar or on the island (#315: both pointed at the title)
-        TipHost(TipId.BOOK, listOf(TipLine(androidx.compose.material.icons.Icons.Outlined.DonutLarge, null, stringResource(R.string.tip_book_rings))), enabled = !marking)
+        TipHost(TipId.BOOK, listOf(TipLine(androidx.compose.material.icons.Icons.Outlined.DonutLarge, null, stringResource(R.string.tip_book_rings))))
         TipHost(
             TipId.BOOK_HOLD, listOf(TipLine(androidx.compose.material.icons.Icons.Filled.TouchApp, null, stringResource(R.string.tip_book_hold))),
-            enabled = !marking && TipId.BOOK in Tips.log(context).seen,
+            enabled = TipId.BOOK in Tips.log(context).seen,
         )
         // The title never wraps; the action takes what is left and wraps instead (large text)
         Row(
@@ -175,203 +173,50 @@ private fun BookHome(
             Spacer(Modifier.width(8.dp))
             // The actions sit together at the end, like a top app bar's, not floating mid-row (#298)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                // Rapid check moved into "Your collections" (#301); the header keeps only Cancel while marking
-                // 48 dp tall like every other control (it measured 32 dp in the 2026-11-06 Poco review)
-                if (marking) TextButton(onClick = { marking = false; selected = emptySet() }, modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.cancel), textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
                 // The same top-right menu as Nearby: Settings and Logs
-                if (!marking) MenuButton(nav)
+                MenuButton(nav)
             }
         }
-        // Sections fold on a tap, so a long book stays easy to get around (overnight review round 8)
-        var folded by remember { mutableStateOf(setOf<String>()) }
-        fun isOpen(key: String) = marking || key !in folded
-        fun toggle(key: String) { folded = if (key in folded) folded - key else folded + key }
-        val customTypes = LocalCustomTypes.current
-        val customLabel = stringResource(R.string.type_custom)
         val notice = LocalBookNotice.current
-        // Grouped and sorted once per change of the list, not again on every tap while marking (#269 P5)
-        val manholeGroups = remember(rows) { rows.filter { it.item.type == ItemType.MANHOLE_CARD }.groupBy { it.item.prefecture.orEmpty() }.toSortedMap() }
-        val openEnded = remember(rows, ja) {
-            listOf(ItemType.GOSHUIN, ItemType.DAM_CARD, ItemType.MUSEUM_STAMP, ItemType.ROADSIDE_STATION).associateWith { kind ->
-                rows.filter { it.item.type == kind }
-                    .sortedWith(compareByDescending<io.github.thisisartman.collectibles.data.ItemRow> { it.lastAt ?: 0L }.thenBy { it.item.displayName(ja) })
-            }
-        }
-        val customGroups = remember(rows, customTypes) {
-            rows.filter { it.item.type == ItemType.CUSTOM }.groupBy { it.item.customTypeId.orEmpty() }
-                .toSortedMap(compareBy { customTypes[it]?.createdAt ?: Long.MAX_VALUE })
-                .mapValues { (_, l) -> l.sortedByDescending { it.lastAt ?: 0L } }
-        }
         // No floating button any more (Log is in the bottom bar), so the list only needs a little room at the end
         LazyColumn(Modifier.weight(1f, fill = !inSheet), contentPadding = PaddingValues(bottom = 16.dp)) {
             // What used to be the profile page (owner, 2026-11-08: one page, called My book)
-            if (!marking) {
-                notice?.let { n -> item(key = "notice") { n() } }
-                item(key = "summary") { BookSummary(vm, nav) }
-                // Regions loaded, nothing collected yet: Nearby is the next step (ergonomics review, finding 10)
-                if (rows.isNotEmpty() && rows.none { it.collected }) item(key = "nothing-yet") {
-                    BookEmpty(stringResource(R.string.book_nothing_yet), stringResource(R.string.book_open_nearby)) { nav.openTab("nearby") }
-                }
-                // B1 (owner, 2026-11-08): one tile per kind; each kind's collections and finds are a tap away
-                item(key = "kinds") {
-                    // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards, Digital and Your own, one tile
-                    // each, opening the group's own page; Spots are the first row of Your own
-                    val shelves = rememberShelves(vm)
-                    if (rows.isNotEmpty()) {
-                        SectionTitle(stringResource(R.string.book_your_collections))
-                        ShelfTiles(
-                            shelves, selected = chosen,
-                            onOpen = { page -> if (onOpen != null) onOpen(page) else nav.openBookPage(page) },
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    // Rapid check (#301, was "Collection check" in the header): part of Your collections. Only catalogue
-                    // items still to get can be ticked; things added by hand already have their find
-                    if (rows.any { !it.collected && it.item.origin != io.github.thisisartman.collectibles.data.Origin.USER }) BookRow(
-                        stringResource(R.string.book_mark_owned), { Icon(Icons.Filled.DoneAll, contentDescription = null) }, selected = false,
-                    ) { nav.navigate("check") }
-                    // Timeline (M6): every find by day; on a tablet it opens beside My book (#301)
-                    BookRow(
-                        stringResource(R.string.timeline_title), { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_history), contentDescription = null) },
-                        selected = chosen == BookPage.Timeline,
-                    ) { if (onOpen != null) onOpen(BookPage.Timeline) else nav.openBookPage(BookPage.Timeline) }
-                    // Unclassified finds (owner, 2026-12-22): finds waiting for a line or a link, a quiet row with its
-                    // count in place of questions at start; gone when there are none
-                    val unclassified by vm.unclassifiedCount.collectAsStateWithLifecycle()
-                    if (unclassified > 0) androidx.compose.material3.ListItem(
-                        headlineContent = { Text(stringResource(R.string.book_unclassified)) },
-                        leadingContent = { Icon(androidx.compose.material.icons.Icons.Outlined.Inbox, contentDescription = null) },
-                        trailingContent = { Text(unclassified.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) },
-                        colors = if (chosen == BookPage.Unclassified) androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                        else androidx.compose.material3.ListItemDefaults.colors(),
-                        modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp))
-                            .clickable { if (onOpen != null) onOpen(BookPage.Unclassified) else nav.openBookPage(BookPage.Unclassified) },
-                    )
-                }
+            notice?.let { n -> item(key = "notice") { n() } }
+            // The totals, then My Map and Timeline side by side (0.8.5, owner 2026-12-30); on a tablet the Timeline
+            // opens beside My book, as its row did (#301)
+            item(key = "summary") {
+                BookSummary(vm, nav, timelineSelected = chosen == BookPage.Timeline, onTimeline = { open(BookPage.Timeline) })
             }
-            // The long list is only for marking what you already have
-            if (marking) {
-            // Manhole cards by prefecture
-            manholeGroups.forEach { (pref, list) ->
-                val key = "h:m:$pref"
-                val got = list.count { it.collected }
-                stickyHeader(key = key) {
-                    GroupHeader(
-                        ItemType.MANHOLE_CARD, stringResource(R.string.type_manhole_plural) + sep() + pref.ifEmpty { stringResource(R.string.book_no_prefecture) }.let { prefectureName(it, ja) },
-                        "$got / ${list.size}", complete = got == list.size, open = isOpen(key), onToggle = if (marking) null else ({ toggle(key) }),
-                    )
-                }
-                if (isOpen(key)) items(list, key = { it.item.id }) { r ->
-                    ItemListRow(r, ja, vm.distanceTo(r), marking, r.item.id in selected,
-                        onToggle = { selected = if (r.item.id in selected) selected - r.item.id else selected + r.item.id },
-                        onOpen = { nav.openItem(r.item.id) })
-                }
+            // Regions loaded, nothing collected yet: Nearby is the next step (ergonomics review, finding 10)
+            if (rows.isNotEmpty() && rows.none { it.collected }) item(key = "nothing-yet") {
+                BookEmpty(stringResource(R.string.book_nothing_yet), stringResource(R.string.book_open_nearby)) { nav.openTab("nearby") }
             }
-            // Eki stamps: one row per line (opens the stamp book), then other stations
-            val ekiSummaries = summaries.filter { it.type == ItemType.EKI_STAMP }
-            if (ekiSummaries.isNotEmpty()) {
-                stickyHeader(key = "h:e") { GroupHeader(ItemType.EKI_STAMP, stringResource(R.string.type_eki_plural), null) }
-                items(ekiSummaries, key = { "e:" + it.key }) { s ->
-                    val name = lines.firstOrNull { it.id == s.lineId }?.let { if (ja) it.nameJa else it.nameRomaji ?: it.nameJa }
-                    // The group header already says "Eki stamps"; the card names only the line
-                    SummaryCard(s, name ?: s.lineId ?: stringResource(R.string.book_other_stations), onClick = { nav.openLine(s.lineId.orEmpty()) })
+            // B1 (owner, 2026-11-08): one tile per kind; each kind's collections and finds are a tap away
+            item(key = "kinds") {
+                // Folded into their groups (owner, 2026-12-22, mockup 07): Stamps, Cards, Digital and Your own, one tile
+                // each, opening the group's own page; Spots are the first row of Your own
+                val shelves = rememberShelves(vm)
+                if (rows.isNotEmpty()) {
+                    SectionTitle(stringResource(R.string.book_your_collections))
+                    ShelfTiles(shelves, selected = chosen, onOpen = open)
                 }
-            }
-            // Goshuin, dam cards, museum stamps (#55): one section each, open-ended (no fixed total)
-            listOf(Triple(ItemType.GOSHUIN, R.string.type_goshuin, "h:g"), Triple(ItemType.DAM_CARD, R.string.type_dam_plural, "h:dam"),
-                Triple(ItemType.MUSEUM_STAMP, R.string.type_museum_plural, "h:mus"), Triple(ItemType.ROADSIDE_STATION, R.string.type_roadside_plural, "h:road")).forEach { (kind, label, hk) ->
-            val goshuin = openEnded[kind].orEmpty()
-            if (goshuin.isNotEmpty()) {
-                stickyHeader(key = hk) {
-                    // Dam cards are a known list (MLIT), so they count against it; goshuin and museum stamps are open-ended
-                    val got = goshuin.count { it.collected }
-                    GroupHeader(kind, stringResource(label), if (kind == ItemType.DAM_CARD) "$got / ${goshuin.size}" else got.toString(),
-                        open = isOpen(hk), onToggle = if (marking) null else ({ toggle(hk) }))
-                }
-                if (isOpen(hk)) items(goshuin, key = { it.item.id }) { r ->
-                    ItemListRow(r, ja, vm.distanceTo(r), marking, r.item.id in selected,
-                        onToggle = { selected = if (r.item.id in selected) selected - r.item.id else selected + r.item.id },
-                        onOpen = { nav.openItem(r.item.id) })
-                }
-            }
-            }
-            // Your own collections (#64), one section each, newest collections last
-            customGroups.forEach { (typeId, list) ->
-                    val key = "h:c:$typeId"
-                    val got = list.count { it.collected }
-                    stickyHeader(key = key) {
-                        GroupHeader(ItemType.CUSTOM, customTypes[typeId]?.name ?: customLabel, "$got / ${list.size}",
-                            complete = got == list.size, open = isOpen(key), onToggle = if (marking) null else ({ toggle(key) }))
-                    }
-                    if (isOpen(key)) items(list, key = { it.item.id }) { r ->
-                        ItemListRow(r, ja, vm.distanceTo(r), marking, r.item.id in selected,
-                            onToggle = { selected = if (r.item.id in selected) selected - r.item.id else selected + r.item.id },
-                            onOpen = { nav.openItem(r.item.id) })
-                    }
-                }
+                Spacer(Modifier.height(8.dp))
+                // Unclassified finds (owner, 2026-12-22): finds waiting for a line or a link, a quiet row with its
+                // count in place of questions at start; gone when there are none
+                val unclassified by vm.unclassifiedCount.collectAsStateWithLifecycle()
+                if (unclassified > 0) androidx.compose.material3.ListItem(
+                    headlineContent = { Text(stringResource(R.string.book_unclassified)) },
+                    leadingContent = { Icon(androidx.compose.material.icons.Icons.Outlined.Inbox, contentDescription = null) },
+                    trailingContent = { Text(unclassified.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) },
+                    colors = if (chosen == BookPage.Unclassified) androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                    else androidx.compose.material3.ListItemDefaults.colors(),
+                    modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp)).clickable { open(BookPage.Unclassified) },
+                )
             }
             // No region yet: that is the next step (ergonomics review, finding 10)
             if (rows.isEmpty()) {
                 item { BookEmpty(stringResource(R.string.book_no_regions), stringResource(R.string.book_get_region)) { MoreStart.regions(); nav.openMore() } }
             }
-        }
-        if (marking) {
-            Button(
-                onClick = {
-                    val ids = selected
-                    // Collected today, with no place (#194: every find has a date)
-                    vm.markOn(ids, System.currentTimeMillis()) { made -> scope.launch { snackbar.showSnackbar(context.getString(R.string.book_marked, made.size)) } }
-                    marking = false
-                    selected = emptySet()
-                },
-                enabled = selected.isNotEmpty(),
-                // The + button is hidden while marking, so this can take the full width
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-            ) {
-                Text(if (selected.isEmpty()) stringResource(R.string.book_mark_choose) else stringResource(R.string.book_mark_done, selected.size))
-            }
-        }
-    }
-}
-
-/** A row in My book's "Your collections": Rapid check and Timeline. [selected]: the page shown beside My book on a tablet. */
-@Composable
-private fun BookRow(title: String, icon: @Composable () -> Unit, selected: Boolean, onClick: () -> Unit) {
-    androidx.compose.material3.ListItem(
-        headlineContent = { Text(title) },
-        leadingContent = icon,
-        colors = if (selected) androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        else androidx.compose.material3.ListItemDefaults.colors(),
-        modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
-            .then(if (selected) Modifier.semantics { this.selected = true } else Modifier),
-    )
-}
-
-@Composable
-fun GroupHeader(
-    type: ItemType, title: String, count: String?,
-    complete: Boolean = false, open: Boolean = true, onToggle: (() -> Unit)? = null,
-) {
-    // Pinned while its rows scroll, so it needs the page colour behind it
-    val tap = if (onToggle != null) Modifier.tapShape(onClick = onToggle).heightIn(min = 48.dp) else Modifier
-    Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).then(tap).padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TypeDot(type)
-        Spacer(Modifier.width(6.dp))
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (count != null) CountText(count, complete, MaterialTheme.typography.titleSmall)
-        if (onToggle != null) {
-            Icon(
-                if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                contentDescription = stringResource(if (open) R.string.book_fold else R.string.book_unfold),
-                modifier = Modifier.padding(start = 4.dp),
-            )
-        } else {
-            Spacer(Modifier.width(8.dp))
         }
     }
 }
@@ -386,40 +231,6 @@ fun CountText(text: String, complete: Boolean, style: androidx.compose.ui.text.T
         }
         Text(text, style = style.copy(fontFeatureSettings = "tnum"), color = color)
     }
-}
-
-@Composable
-fun ItemListRow(
-    r: ItemRow, ja: Boolean, meters: Double?, marking: Boolean, checked: Boolean,
-    onToggle: () -> Unit, onOpen: () -> Unit,
-) {
-    val canMark = marking && !r.collected
-    val rowAction = if (canMark) {
-        Modifier.tapShape().toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
-    } else {
-        Modifier.tapShape(onClick = onOpen)
-    }
-    val state = stringResource(if (r.collected) R.string.state_collected else R.string.state_to_get)
-    Row(
-        Modifier.fillMaxWidth().then(rowAction).collectedState(state).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The row handles the tap; the box only shows the state
-        if (marking) Checkbox(checked = checked || r.collected, onCheckedChange = null, enabled = canMark, modifier = Modifier.padding(end = 12.dp))
-        Mark(r, 36.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(r.item.displayName(ja), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(
-                r.item.code,
-                distanceText(meters),
-                if (r.collected) r.lastAt?.let { dateText(it) } else null,
-            ).joinToString(sep())
-            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        // Round 5, B2: the book is for looking; logging happens on Nearby, the item page and +
-    }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -131,6 +131,7 @@ object PhotoBundle {
 
     private val STAMP_TYPES = setOf(
         ItemType.EKI_STAMP, ItemType.EKITAG, ItemType.ROADSIDE_STATION, ItemType.MUSEUM_STAMP, ItemType.PLACE, ItemType.CUSTOM,
+        ItemType.FERRY_STAMP,
     )
 
     /** Whether the photo is a goshuin, cut to its page (#221): a goshuin item's stamp photo, or a goshuin photo of any item. */

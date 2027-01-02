@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.thisisartman.collectibles.BuildConfig
 
+/** The release a build belongs to: "0.8.5" for "0.8.5-devrelease" (review H1, #324). */
+internal fun releaseName(versionName: String): String = versionName.substringBefore('-')
+
 /**
  * "What's new" on the first open after an update (#77), in the owner's changelog format (2026-11-07): short sections,
  * one item per line, each starting with the feature's name. Never shown on a fresh install.
@@ -202,7 +205,7 @@ object WhatsNew {
      * five: add the new version at the top when [current] changes, drop the oldest.
      */
     val releases: List<Release> = listOf(
-        Release(BuildConfig.VERSION_NAME.substringBefore('-'), current),
+        Release(releaseName(BuildConfig.VERSION_NAME), current),
         Release("0.8.3", v083),
         Release("0.8.2", v082),
         Release("0.8.1", v081),

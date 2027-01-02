@@ -71,15 +71,26 @@ private const val NEARBY = WideRoutes.NEARBY
 private const val BOOK = WideRoutes.BOOK
 private const val MORE = WideRoutes.MORE
 private const val TRIP = WideRoutes.TRIP
-private const val CHECK = WideRoutes.CHECK
 /** Trip report's route as the back stack names it, with its argument pattern. */
 private const val TRIP_REPORT = WideRoutes.TRIP_REPORT
 
 /**
- * A thing opens the page of the place it is at, with its card open (owner, 2026-11-26: one page per place, no inner
- * pages). The page finds the place from the thing (Places.placeOf), so this needs no rows and works before they load.
+ * A thing opens its own page (item pages, 0.8.5): a collectible at a place holding more than it gets a page of its
+ * own, a place's only thing its place page ([pageOf]). The page finds the place from the thing (Places.placeOf), so
+ * this needs no rows and works before they load.
  */
-fun NavHostController.openItem(id: String) = openPlace(id, open = id)
+fun NavHostController.openItem(id: String) = navigate("item/" + android.net.Uri.encode(id))
+/**
+ * Add photos, replacing any Add photos list already open (and the pages opened from it). The list lives in one
+ * place, so a second share used to leave the first list under the new one, showing the finished batch as an empty
+ * page after Done (Poco, 2027-01-01).
+ */
+fun NavHostController.openAddPhotos() = navigate(WideRoutes.ADD_PHOTOS) {
+    popUpTo(WideRoutes.ADD_PHOTOS) { inclusive = true }
+    launchSingleTop = true
+}
+/** The map with this thing's pin picked and in view (the map button on an item page). */
+fun NavHostController.showOnMap(id: String) { MapPick.ask(id); openMap(MapSection.ALL) }
 /** A place (#192), by any thing at it; [open] is the thing whose card shows open. */
 fun NavHostController.openPlace(id: String, open: String? = null) =
     navigate("place/" + android.net.Uri.encode(id) + (open?.let { "?open=" + android.net.Uri.encode(it) } ?: ""))
@@ -188,7 +199,6 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     // Tablets (#151, option B): in a sheet where Nearby's sits instead (below, over the page)
     if (whatsNew && rememberWideLayout() == null) WhatsNewDialog(onDismiss = { WhatsNew.markSeen(appContext); whatsNew = false }, onMore = { WhatsNew.markSeen(appContext); whatsNew = false; MoreStart.changelog(); nav.openMore() })
     // The station repair's questions wait on My book's Unclassified finds (owner, 2026-12-22): nothing pops up at start
-    var bookMarking by remember { mutableStateOf(false) }
     // No tip over What's new or the + card (#315)
     androidx.compose.runtime.SideEffect { TipGate.whatsNew = whatsNew; TipGate.plusCard = showLog }
 
@@ -290,7 +300,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
             }
             AppRequest.StartTrip -> if (!startTrip(context, alertsVm, askFirst = true)) tripPerms.launch(foregroundAlertPermissions())
             // Photos shared from the gallery open the same review as Choose photos (trial 0.8.2, F27.44)
-            is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.navigate(WideRoutes.ADD_PHOTOS) }
+            is AppRequest.Share -> { vm.startAddPhotos(r.uris); nav.openAddPhotos() }
             is AppRequest.TripLink -> { vm.tripLink.value = r.text; nav.navigate("trip") { popUpTo(NEARBY); launchSingleTop = true } }
             is AppRequest.Attach -> vm.attachPhoto(r.itemId, r.uri) { nav.openItem(r.itemId) }
             // Take photo on the suggestion after a collect (#228): the camera, the picture as the find's place photo
@@ -307,6 +317,21 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                 val release = io.github.thisisartman.collectibles.data.UpdateCheck.available.value
                 val install = io.github.thisisartman.collectibles.data.UpdateInstall
                 if (r.start && release?.apk != null && install.state.value == null) install.start(context, release)
+            }
+            // A backup notification (#363): Settings, at Data & backup; on Nearby, so Back goes there. Through
+            // Tour.section, which reaches a Settings page already open too
+            is AppRequest.OpenPage -> {
+                showLog = false
+                // The stacked Nearby alerts' summary (#363): Nearby itself
+                if (r.page == io.github.thisisartman.collectibles.alerts.NearbyStack.PAGE) nav.popBackStack(NEARBY, inclusive = false)
+                else { Tour.section = r.page; nav.navigate(MORE) { popUpTo(NEARBY); launchSingleTop = true } }
+            }
+            // The region pack update notification (#394): Settings › Catalogue, where "Update all" is
+            AppRequest.Catalogue -> {
+                androidx.core.app.NotificationManagerCompat.from(context).cancel(io.github.thisisartman.collectibles.alerts.AlertNotifier.PACKS_ID)
+                showLog = false
+                MoreStart.catalogueNow()
+                nav.openMore()
             }
             // App shortcuts (#205): each page sits straight on Nearby, so Back goes to Nearby
             is AppRequest.Shortcut -> when (r.target) {
@@ -338,8 +363,7 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
     val topLevel = route == null || route in setOf(NEARBY, BOOK)
     // Tablets (#151): corner islands in place of the bottom bar; null on phones, which keep the bar
     val wide = rememberWideLayout()
-    // Hidden while marking owned cards: the mark button takes the bottom of the screen
-    val showBar = topLevel && !(route == BOOK && bookMarking)
+    val showBar = topLevel
     // Tablets: the islands stay on every page, each in its sheet between them (#151, #302); phones keep the bar as it was
     val showIslands = wide != null && (showBar || WideRoutes.sheetOf(route) != null)
     // The bar's actions, shared by the bottom bar and the tablet's islands.
@@ -436,8 +460,8 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     // Tablets (#151): My book and Settings are sheets over a map, so no solid page under them (it hid the
                     // map's surface) and the full width
                     composable(BOOK) {
-                        if (wide != null) BookScreen(vm, nav, snackbar, onMarkingChange = { bookMarking = it })
-                        else Page { BookScreen(vm, nav, snackbar, onMarkingChange = { bookMarking = it }) }
+                        if (wide != null) BookScreen(vm, nav, snackbar)
+                        else Page { BookScreen(vm, nav, snackbar) }
                     }
                     composable(MORE) {
                         val rows by vm.rows.collectAsStateWithLifecycle()
@@ -453,7 +477,23 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     // of where you collected; a place opened from anywhere but Nearby (My book's map, a tile, an alert)
                     // takes the sheet where Nearby's sits, as a place does in Nearby
                     composable(WideRoutes.PLACE, listOf(navArgument("id") { type = NavType.StringType }, navArgument("open") { type = NavType.StringType; nullable = true; defaultValue = null })) {
-                        Sheet(vm, nav, WideRoutes.PLACE) { PlaceScreen(vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.popBackStack() }, inSheet = wide != null) }
+                        PageBack(nav, it)
+                        Sheet(vm, nav, WideRoutes.PLACE) {
+                            PlaceScreen(
+                                vm, it.arguments?.getString("id").orEmpty(), it.arguments?.getString("open"), onBack = { nav.leavePage(it) }, inSheet = wide != null,
+                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
+                            )
+                        }
+                    }
+                    // One collectible's own page (item pages, 0.8.5): Back returns to where it was opened from
+                    composable(WideRoutes.ITEM, listOf(navArgument("id") { type = NavType.StringType })) {
+                        PageBack(nav, it)
+                        Sheet(vm, nav, WideRoutes.ITEM) {
+                            ItemPageScreen(
+                                vm, it.arguments?.getString("id").orEmpty(), itemPage = true, openArg = null, onBack = { nav.leavePage(it) }, inSheet = wide != null,
+                                onOpenItem = { id -> nav.openItem(id) }, onShowOnMap = { r -> nav.showOnMap(r.item.id) }, onOpenLine = { l -> nav.openLine(l) },
+                            )
+                        }
                     }
                     composable(WideRoutes.LINE, listOf(navArgument("id") { type = NavType.StringType })) {
                         val id = it.arguments?.getString("id").orEmpty().let { s -> if (s == "_other") "" else s }
@@ -499,23 +539,24 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                     }
                     composable(WideRoutes.NEW) {
                         Sheet(vm, nav, WideRoutes.NEW) {
-                            NewItemScreen(vm, onBack = { nav.popBackStack() }, onSaved = { itemId, findId, withPhoto ->
+                            NewItemScreen(vm, onBack = { nav.popFrom(it) }, onSaved = { itemId, findId, withPhoto ->
                                 // The new item's page replaces the form, so Back goes to where + was pressed
                                 nav.popBackStack()
                                 nav.openItem(itemId)
                                 if (withPhoto) photo.capture(findId)
                             }, onExisting = { itemId -> nav.popBackStack(); nav.openItem(itemId) },
-                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.navigate(WideRoutes.ADD_PHOTOS) })
+                                onPhotos = { uris -> vm.startAddPhotos(uris); nav.openAddPhotos() },
+                                onBulk = { nav.navigate(WideRoutes.BULK_ADD) })
                         }
                     }
                     // Add photos (owner, 2026-12-06): the review of photos picked in New collectible
                     composable(WideRoutes.ADD_PHOTOS) {
                         Sheet(vm, nav, WideRoutes.ADD_PHOTOS) {
                             AddPhotosScreen(vm,
-                                onClose = { nav.popBackStack() },
+                                onClose = { nav.popFrom(it) },
                                 // Done after Add: back to where Add photos was opened. From a share there is no New
                                 // collectible behind it: then only the list closes
-                                onFinished = { if (!nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popBackStack() },
+                                onFinished = { if (nav.currentBackStackEntry?.id == it.id && !nav.popBackStack(WideRoutes.NEW, inclusive = true)) nav.popFrom(it) },
                                 // A row of the list after Add: its item's page, and Back returns to the list (round 2 Flow)
                                 onOpenItem = { id -> nav.openItem(id) },
                                 // A region a read name is in: Catalogue, where its download shows its size first
@@ -531,11 +572,9 @@ fun App(request: AppRequest? = null, onRequestHandled: () -> Unit = {}) {
                             NewItemScreen(vm, forNotebook = true, onBack = { nav.popBackStack() }, onSaved = { itemId, _, _ -> use(itemId) }, onExisting = use)
                         }
                     }
-                    // Tablets (#151): Collection check, Trip and Trip report are sheets over a map, so no solid page under them
-                    composable(CHECK) {
-                        if (wide != null) CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() })
-                        else Page { CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() }) }
-                    }
+                    // Bulk add (0.8.5, owner 2026-12-30): from + › Add and the welcome screen's Add manually
+                    composable(WideRoutes.BULK_ADD) { Sheet(vm, nav, WideRoutes.BULK_ADD) { CollectionCheckScreen(vm, snackbar, onBack = { nav.popBackStack() }) } }
+                    // Tablets (#151): Trip and Trip report are sheets over a map, so no solid page under them
                     composable(TRIP) {
                         if (wide != null) TripScreen(vm, nav, snackbar, onBack = { nav.popBackStack() }, onAlready = { nav.navigate("trip-check") })
                         else Page { TripScreen(vm, nav, snackbar, onBack = { nav.popBackStack() }, onAlready = { nav.navigate("trip-check") }) }

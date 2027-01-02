@@ -51,4 +51,36 @@ class MapStyleRulesTest {
         assertNull(MapStyleRules.loadOrNull<String> { throw java.io.IOException("no pack") })
         assertEquals("{}", MapStyleRules.loadOrNull { "{}" })
     }
+
+    private fun json(s: String) = com.google.gson.JsonParser.parseString(s)
+
+    @Test fun legacyAndExpressionFiltersAreToldApart() {
+        // The offline pack's rail layer, and filters in both syntaxes
+        assertTrue(MapStyleRules.isLegacyFilter(json("""["==", "kind", "rail"]""")))
+        assertTrue(MapStyleRules.isLegacyFilter(json("""["all", ["has", "is_tunnel"], ["in", "kind", "other", "path"]]""")))
+        assertTrue(MapStyleRules.isLegacyFilter(json("""["!has", "is_tunnel"]""")))
+        assertFalse(MapStyleRules.isLegacyFilter(json("""["==", ["get", "kind"], "rail"]""")))
+        assertFalse(MapStyleRules.isLegacyFilter(json("""["all", ["has", "is_tunnel"], ["==", ["get", "kind"], "highway"], ["!", ["has", "is_link"]]]""")))
+        assertFalse(MapStyleRules.isLegacyFilter(null))
+    }
+
+    @Test fun aRailFilterIsSplitInItsOwnSyntax() {
+        // Look C (2026-12-31): open-air track and tunnels, each one filter MapLibre reads in one syntax
+        val (open, tunnel) = MapStyleRules.railFilters(json("""["==", "kind", "rail"]"""))
+        assertTrue(MapStyleRules.isLegacyFilter(json(open)))
+        assertTrue(MapStyleRules.isLegacyFilter(json(tunnel)))
+        assertTrue("\"!has\"" in open && "\"kind\"" in open)
+        assertTrue("\"is_tunnel\"" in tunnel && "\"kind\"" in tunnel)
+        assertFalse("[\"get\"" in open + tunnel)
+
+        val (open2, tunnel2) = MapStyleRules.railFilters(json("""["==", ["get", "class"], "rail"]"""))
+        assertFalse(MapStyleRules.isLegacyFilter(json(open2)))
+        assertFalse(MapStyleRules.isLegacyFilter(json(tunnel2)))
+        assertTrue(open2.contains("[\"!\""))
+
+        // No filter of its own: the tunnel test alone
+        val (open3, tunnel3) = MapStyleRules.railFilters(null)
+        assertTrue(json(open3).asJsonArray[0].asString == "all")
+        assertTrue(json(tunnel3).asJsonArray[0].asString == "any")
+    }
 }

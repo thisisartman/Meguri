@@ -7,6 +7,9 @@
     <string name="catalogue_hide_parts">内訳を閉じる</string>
     <string name="catalogue_cancel">%1$sのダウンロードをキャンセル</string>
     <string name="catalogue_state_update">更新あり</string>
+    <!-- A region with an update, both versions known (#394): "2.1 → 2.2" -->
+    <string name="catalogue_state_version">%1$s → %2$s</string>
+    <string name="catalogue_state_version_said">更新あり、バージョン%1$sから%2$sへ</string>
     <string name="catalogue_state_not">未ダウンロード</string>
     <string name="catalogue_state_on_phone">この端末にあり</string>
     <string name="catalogue_state_waiting">待機中</string>
